@@ -49,6 +49,31 @@ public sealed class DocumentPageTests : BunitContext
     }
 
     [Fact]
+    public void EachDocumentShowsTheIconOfItsFileType()
+    {
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
+
+        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("[data-testid=document-row]").Count));
+        var kinds = list.FindAll("[data-testid=document-type]").Select(e => e.GetAttribute("data-kind")).ToList();
+        Assert.Equal([FileTypeIcons.Pdf, FileTypeIcons.Excel], kinds);
+    }
+
+    [Theory]
+    [InlineData("Vertrag.DOCX", null, FileTypeIcons.Word)]
+    [InlineData("alt.doc", null, FileTypeIcons.Word)]
+    [InlineData("brief.odt", null, FileTypeIcons.Word)]
+    [InlineData("liste.xlsm", null, FileTypeIcons.Excel)]
+    [InlineData("export.csv", null, FileTypeIcons.Excel)]
+    [InlineData("folien.pptx", null, FileTypeIcons.PowerPoint)]
+    [InlineData("scan.pdf", null, FileTypeIcons.Pdf)]
+    [InlineData("foto.HEIC", null, FileTypeIcons.Image)]
+    [InlineData("ohne-endung", "application/pdf", FileTypeIcons.Pdf)]
+    [InlineData("ohne-endung", "image/jpeg", FileTypeIcons.Image)]
+    [InlineData("archiv.zip", "application/zip", FileTypeIcons.Other)]
+    public void FileTypeFollowsTheExtensionThenTheContentType(string fileName, string? contentType, string expected) =>
+        Assert.Equal(expected, FileTypeIcons.KindOf(fileName, contentType));
+
+    [Fact]
     public void ReadersSeeNoUploadButton()
     {
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, false));

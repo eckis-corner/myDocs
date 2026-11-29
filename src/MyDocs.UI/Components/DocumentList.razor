@@ -38,20 +38,40 @@
     }
     else
     {
-        <MudSimpleTable Dense Elevation="0" Hover>
+        <MudSimpleTable Dense Elevation="0" Hover Class="mydocs-document-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px"></th>
+                    <th>@L["DocumentTitle"]</th>
+                    <th class="d-none d-sm-table-cell">@L["DocumentColumnDate"]</th>
+                    <th class="d-none d-sm-table-cell mydocs-number">@L["DocumentColumnSize"]</th>
+                    <th class="d-none d-md-table-cell mydocs-number">@L["DocumentColumnVersions"]</th>
+                    <th></th>
+                </tr>
+            </thead>
             <tbody>
                 @foreach (var document in _documents)
                 {
+                    var kind = FileTypeIcons.KindOf(document.Current.FileName, document.Current.ContentType);
+                    var color = FileTypeIcons.Color(kind);
                     <tr data-testid="document-row">
-                        <td style="width: 56px">
-                            @if (document.Current.HasThumbnail)
-                            {
-                                <img src="@Links.Thumbnail(document.Id)" alt="" loading="lazy" class="mydocs-thumbnail" data-testid="document-thumbnail" />
-                            }
-                            else
-                            {
-                                <MudIcon Icon="@Icons.Material.Outlined.Description" Class="mydocs-muted" />
-                            }
+                        <td>
+                            <MudTooltip Placement="Placement.Right" Arrow>
+                                <ChildContent>
+                                    <MudIcon Icon="@FileTypeIcons.Icon(kind)" Title="@L[$"FileType_{kind}"]" Class="@(color is null ? "mydocs-muted" : null)"
+                                             Style="@(color is null ? null : $"color: {color}")" data-testid="document-type" data-kind="@kind" />
+                                </ChildContent>
+                                <TooltipContent>
+                                    @if (document.Current.HasThumbnail)
+                                    {
+                                        <img src="@Links.Thumbnail(document.Id)" alt="" class="mydocs-thumbnail-preview" data-testid="document-thumbnail" />
+                                    }
+                                    else
+                                    {
+                                        @L[$"FileType_{kind}"]
+                                    }
+                                </TooltipContent>
+                            </MudTooltip>
                         </td>
                         <td>
                             <MudStack Spacing="0">
@@ -63,8 +83,10 @@
                                 {
                                     <MudLink Href="@Links.Download(document.Id)" OnClick="() => OpenAsync(document, null)">@document.Title</MudLink>
                                 }
-                                <MudText Typo="Typo.caption" Class="mydocs-muted">
-                                    @document.Current.FileName · @FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
+                                <MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere">@document.Current.FileName</MudText>
+                                @* Auf schmalen Bildschirmen fehlen die Spalten; die Angaben stehen dann hier. *@
+                                <MudText Typo="Typo.caption" Class="mydocs-muted d-sm-none">
+                                    @FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
                                     @if (document.Versions.Count > 1)
                                     {
                                         <text> · @L["DocumentVersions", document.Versions.Count]</text>
@@ -102,6 +124,9 @@
                                 }
                             </MudStack>
                         </td>
+                        <td class="d-none d-sm-table-cell" style="white-space: nowrap">@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</td>
+                        <td class="d-none d-sm-table-cell mydocs-number">@FormatSize(document.Current.Size)</td>
+                        <td class="d-none d-md-table-cell mydocs-number">@document.Versions.Count</td>
                         <td style="text-align: right; white-space: nowrap">
                             @if (CanEdit && document.CanEdit)
                             {

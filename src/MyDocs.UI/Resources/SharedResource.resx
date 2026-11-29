@@ -196,6 +196,9 @@
   <data name="DisplayName" xml:space="preserve"><value>Name</value></data>
   <data name="DocumentCheckIn" xml:space="preserve"><value>Fertig: einchecken</value></data>
   <data name="DocumentCheckedIn" xml:space="preserve"><value>„{0}“ ist eingecheckt.</value></data>
+  <data name="DocumentColumnDate" xml:space="preserve"><value>Datum</value></data>
+  <data name="DocumentColumnSize" xml:space="preserve"><value>Größe</value></data>
+  <data name="DocumentColumnVersions" xml:space="preserve"><value>Versionen</value></data>
   <data name="DocumentDate" xml:space="preserve"><value>Datum des Dokuments</value></data>
   <data name="DocumentDeleteConfirm" xml:space="preserve"><value>„{0}“ löschen? Alle Versionen kommen in den Papierkorb.</value></data>
   <data name="DocumentDiscardCheckout" xml:space="preserve"><value>Änderungen verwerfen</value></data>
@@ -257,6 +260,13 @@
   <data name="Email" xml:space="preserve"><value>E-Mail-Adresse</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Ablaufdatum</value></data>
+  <data name="FileType_excel" xml:space="preserve"><value>Excel</value></data>
+  <data name="FileType_image" xml:space="preserve"><value>Bild</value></data>
+  <data name="FileType_other" xml:space="preserve"><value>Datei</value></data>
+  <data name="FileType_pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="FileType_powerpoint" xml:space="preserve"><value>PowerPoint</value></data>
+  <data name="FileType_text" xml:space="preserve"><value>Text</value></data>
+  <data name="FileType_word" xml:space="preserve"><value>Word</value></data>
   <data name="Filter" xml:space="preserve"><value>Filtern</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Änderungen</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Bereiche</value></data>

@@ -34,6 +34,24 @@ h1:focus {
     overflow-wrap: anywhere;
 }
 
+.mydocs-document-table td {
+    vertical-align: top;
+}
+
+.mydocs-document-table .mydocs-number {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Vorschaubild der ersten Seite im Tooltip über dem Typ-Symbol */
+.mydocs-thumbnail-preview {
+    width: 160px;
+    display: block;
+    background: #fff;
+    border-radius: 2px;
+}
+
 .mydocs-thumbnail {
     width: 40px;
     max-height: 56px;

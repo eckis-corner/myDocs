@@ -554,7 +554,7 @@ internal static class TemplateEndpoints
         return version;
     }
 
-    /// <summary>Layoutvorlage prüfen (203, 211): Probe-PDF und Schriften im Worker, fehlende Formatvorlagen, {{Inhalt}}, Rahmen.</summary>
+    /// <summary>Layoutvorlage prüfen (203, 223): Probe-PDF und Schriften im Worker, fehlende Formatvorlagen, {{Inhalt}}, Rahmen.</summary>
     private static async Task CheckLayoutAsync(DocTemplate template, DocTemplateVersion version, IDocumentWorker worker, BlobStore blobs, DateTimeOffset now, CancellationToken ct)
     {
         if (template.Kind != TemplateKinds.Layout)

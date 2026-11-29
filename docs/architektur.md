@@ -221,7 +221,7 @@ flowchart LR
 - **Ableitung je Fassung:** Schlüssel aus Inhalt, Version der Layoutvorlage und Hash der Einstellungen. Eine neue Version der Vorlage gilt erst für die nächste Fassung oder nach „PDF mit aktueller Vorlage neu erzeugen“ (189).
 - **Editor im WebAssembly-Client:** Tiptap-Bündel aus `MyDocs.UI/wwwroot/lib/editor` (CSP `script-src 'self'` genügt). Markdig, `EditorMarkdown` und `MarkdownNormalizer` laufen im Client; der Server prüft beim Speichern der Fassung die .md noch einmal.
 - **Sperre:** dieselben Sperrfelder am Dokument wie der Check-out, mit der Art „Editor“ (193, 218).
-- **Worker:** neuer Schritt `/v1/docx-pdf` (Python-UNO, Verzeichnisse und Felder aktualisiert, 207) und `/v1/fonts` (Schriften im PDF für die Prüfung, 211).
+- **Worker:** neuer Schritt `/v1/docx-pdf` (Python-UNO, Verzeichnisse und Felder aktualisiert, 219) und `/v1/fonts` (Schriften im PDF für die Prüfung, 223).
 
 ## 7. Suche (25, 26)
 

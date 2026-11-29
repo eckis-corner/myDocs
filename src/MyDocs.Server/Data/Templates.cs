@@ -68,7 +68,7 @@ public sealed class DocTemplateVersion
     /// <summary>Platzhalter in der Datei (201), beim Hochladen gelesen.</summary>
     public List<string> Placeholders { get; set; } = [];
 
-    /// <summary>Ergebnis der Prüfung einer Layoutvorlage als JSON (203, 211).</summary>
+    /// <summary>Ergebnis der Prüfung einer Layoutvorlage als JSON (203, 223).</summary>
     public string? Check { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

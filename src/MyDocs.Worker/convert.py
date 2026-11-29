@@ -1,4 +1,4 @@
-"""DOCX -> PDF mit LibreOffice über UNO (207, Spike M7.0).
+"""DOCX -> PDF mit LibreOffice über UNO (219, Spike M7.0).
 
 Aufruf: python3 convert.py <in.docx> <out.pdf> <profilordner>
 Lädt die Datei, aktualisiert zweimal alle Verzeichnisse und Felder (das Verzeichnis kann selbst Seiten verschieben)

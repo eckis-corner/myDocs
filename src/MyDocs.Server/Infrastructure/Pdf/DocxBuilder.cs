@@ -24,14 +24,14 @@ public sealed record RenditionResult(byte[] Docx, IReadOnlyList<string> Warnings
 
 /// <summary>
 /// Fassung + Layoutvorlage → DOCX (197, Spike M7.0). Die Vorlage liefert Formatvorlagen, Kopf- und Fußzeilen, Ränder und
-/// das Deckblatt (alles vor <c>{{Inhalt}}</c>, wenn es mit einem Umbruch endet, 209); myDocs liefert nur die Struktur.
+/// das Deckblatt (alles vor <c>{{Inhalt}}</c>, wenn es mit einem Umbruch endet, 221); myDocs liefert nur die Struktur.
 /// </summary>
 public static partial class DocxBuilder
 {
     [GeneratedRegex(@"\{\{\s*Inhalt\s*\}\}")]
     private static partial Regex ContentAnchor();
 
-    /// <summary>Word-Felder, die beim Bauen ihren Wert bekommen (208); sonst stünde dort etwa der Name der Arbeitsdatei.</summary>
+    /// <summary>Word-Felder, die beim Bauen ihren Wert bekommen (220); sonst stünde dort etwa der Name der Arbeitsdatei.</summary>
     private static readonly string[] FrozenFields = ["FILENAME", "TITLE", "AUTHOR", "SAVEDATE", "CREATEDATE", "PRINTDATE", "LASTSAVEDBY"];
 
     public static RenditionResult Build(byte[] template, RenditionInput input)
@@ -68,7 +68,7 @@ public static partial class DocxBuilder
             var margin = sect?.GetFirstChild<PageMargin>();
             var textWidthTwips = pageWidth - (margin?.Left?.Value ?? 1418) - (margin?.Right?.Value ?? 1418);
 
-            // Anker {{Inhalt}}; Deckblatt nur, wenn der Teil davor mit einem Umbruch endet (209)
+            // Anker {{Inhalt}}; Deckblatt nur, wenn der Teil davor mit einem Umbruch endet (221)
             var anchor = body.Elements<Paragraph>().FirstOrDefault(p => ContentAnchor().IsMatch(OfficeFiles.TextOf(p)));
             hasAnchor = anchor is not null;
             var before = anchor is null ? body.Elements<Paragraph>().ToList() : body.Elements().TakeWhile(e => e != anchor).OfType<Paragraph>().ToList();
@@ -194,7 +194,7 @@ public static partial class DocxBuilder
             anchor?.Remove();
             map.Save();
 
-            // Platzhalter in Text, Kopf- und Fußzeilen (201) und eingefrorene Word-Felder (208)
+            // Platzhalter in Text, Kopf- und Fußzeilen (201) und eingefrorene Word-Felder (220)
             foreach (var root in OfficeFiles.WordRoots(doc))
             {
                 foreach (var paragraph in root.Descendants<Paragraph>().ToList())
@@ -299,7 +299,7 @@ public static partial class DocxBuilder
     }
 
     /// <summary>
-    /// Überschrift eines Kapitels: Einstellungen wirken ausdrücklich am Absatz (210), damit sie die Vorlage überstimmen.
+    /// Überschrift eines Kapitels: Einstellungen wirken ausdrücklich am Absatz (222), damit sie die Vorlage überstimmen.
     /// Briefe haben keine Überschriften (199): im Brief-Modus keine.
     /// </summary>
     private static Paragraph? Heading(ChapterDto chapter, string number, StyleIds ids, StyleMap map, PdfSettingsDto settings, ref bool atPageStart, int bookmarkId)
@@ -349,7 +349,7 @@ public static partial class DocxBuilder
         new Run(new Text("Das Verzeichnis wird beim Erzeugen des PDF aktualisiert.")),
         new Run(new FieldChar { FieldCharType = FieldCharValues.End }));
 
-    /// <summary>Word-Felder wie FILENAME oder SAVEDATE durch Titel, Autor und Datum der Fassung ersetzen (208).</summary>
+    /// <summary>Word-Felder wie FILENAME oder SAVEDATE durch Titel, Autor und Datum der Fassung ersetzen (220).</summary>
     private static void FreezeFields(OpenXmlElement root, RenditionInput input)
     {
         string? Value(string instruction)

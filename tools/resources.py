@@ -1151,7 +1151,7 @@ TEXTS: dict[str, tuple[str, str]] = {
     "EditorMarkdownOnly": ("Dieses Kapitel enthält etwas, das der Editor nicht darstellen kann. Es bleibt im Markdown-Modus, damit beim Speichern nichts verloren geht.",
                            "This chapter contains something the editor cannot show. It stays in Markdown mode so that nothing gets lost when saving."),
     "Back": ("Zurück", "Back"),
-    # PDF mit Layoutvorlage (M7.3, 197–200, 207–211)
+    # PDF mit Layoutvorlage (M7.3, 197–200, 219–223)
     "ChapterPreview": ("Vorschau (PDF)", "Preview (PDF)"),
     "ChapterPdfSettings": ("PDF-Einstellungen", "PDF settings"),
     "ChapterLayout": ("Layoutvorlage", "Layout template"),

@@ -24,10 +24,10 @@ public interface IDocumentWorker
 
     Task<T> ThumbnailAsync<T>(WorkerInput pdf, Func<Stream, Task<T>> consume, CancellationToken ct);
 
-    /// <summary>DOCX einer Fassung → PDF mit aktualisiertem Verzeichnis (207).</summary>
+    /// <summary>DOCX einer Fassung → PDF mit aktualisiertem Verzeichnis (219).</summary>
     Task<T> DocxToPdfAsync<T>(WorkerInput docx, Func<Stream, Task<T>> consume, CancellationToken ct);
 
-    /// <summary>Schriften, die ein PDF tatsächlich enthält (211).</summary>
+    /// <summary>Schriften, die ein PDF tatsächlich enthält (223).</summary>
     Task<IReadOnlyList<string>> FontsAsync(WorkerInput pdf, CancellationToken ct);
 
     Task<bool> IsHealthyAsync(CancellationToken ct);

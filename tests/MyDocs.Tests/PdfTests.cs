@@ -15,7 +15,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 
 namespace MyDocs.Tests;
 
-/// <summary>DOCX aus Fassung und Layoutvorlage (M7.3, 197–200, 207–211), ohne Server.</summary>
+/// <summary>DOCX aus Fassung und Layoutvorlage (M7.3, 197–200, 219–223), ohne Server.</summary>
 public sealed class DocxBuilderTests
 {
     private static RenditionInput Input(PdfSettingsDto settings, ChapterFrontDto? front = null, params ChapterDto[] chapters) =>
@@ -53,7 +53,7 @@ public sealed class DocxBuilderTests
         var body = doc.MainDocumentPart!.Document!.Body!;
         Assert.DoesNotContain(body.Descendants<W.FieldCode>(), f => f.Text.Contains("TOC", StringComparison.Ordinal));
         Assert.DoesNotContain("Änderungsverzeichnis", FakeWorker.DocxText(result.Docx), StringComparison.Ordinal);
-        // Kapitel nicht auf neuer Seite: ausdrücklich false am Absatz (210)
+        // Kapitel nicht auf neuer Seite: ausdrücklich false am Absatz (222)
         var headings = body.Descendants<W.Paragraph>().Where(p => p.ParagraphProperties?.ParagraphStyleId?.Val == "Heading1").ToList();
         Assert.Equal(2, headings.Count);
         Assert.All(headings, h => Assert.False(h.ParagraphProperties!.PageBreakBefore!.Val!.Value));

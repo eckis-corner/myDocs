@@ -18,7 +18,7 @@ public sealed record VersionInfo(int Number, DateOnly Date, string Author);
 /// <summary>
 /// PDF einer Fassung (197–200): Layoutvorlage in der gemerkten Version (189), Einstellungen global → Layout → Dokument
 /// (199), Platzhalter aus Brief und Eintrag (201, 202), Bilder aus den Anlagen (194). Das DOCX entsteht hier, das PDF im
-/// Worker (207).
+/// Worker (219).
 /// </summary>
 public sealed class RenditionService(MyDocsDbContext db, BlobStore blobs, IDocumentWorker worker)
 {
@@ -70,7 +70,7 @@ public sealed class RenditionService(MyDocsDbContext db, BlobStore blobs, IDocum
         return DocxBuilder.Build(await ReadAsync(layoutVersion.BlobHash, ct), input);
     }
 
-    /// <summary>PDF aus dem DOCX im Worker (207).</summary>
+    /// <summary>PDF aus dem DOCX im Worker (219).</summary>
     public Task<T> PdfAsync<T>(byte[] docx, Func<Stream, Task<T>> consume, CancellationToken ct) =>
         worker.DocxToPdfAsync(new WorkerInput((stream, token) => stream.WriteAsync(docx, token).AsTask(), docx.Length), consume, ct);
 
@@ -139,7 +139,7 @@ public sealed class RenditionService(MyDocsDbContext db, BlobStore blobs, IDocum
 }
 
 /// <summary>
-/// Prüfung einer Layoutvorlage beim Hochladen (203, 211): Probe-PDF im Worker, Schriften im PDF gegen die der Vorlage,
+/// Prüfung einer Layoutvorlage beim Hochladen (203, 223): Probe-PDF im Worker, Schriften im PDF gegen die der Vorlage,
 /// fehlende Formatvorlagen, fehlendes <c>{{Inhalt}}</c> und Rahmen am Ende einer Kopfzeile.
 /// </summary>
 public static class LayoutCheck

@@ -151,7 +151,7 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
     }
 
     /// <summary>
-    /// Kapiteldokument (197): DOCX aus Fassung und Layoutvorlage, PDF im Worker mit aktualisiertem Verzeichnis (207). Der
+    /// Kapiteldokument (197): DOCX aus Fassung und Layoutvorlage, PDF im Worker mit aktualisiertem Verzeichnis (219). Der
     /// Text für die Suche kommt aus der .md selbst (206). Ohne Dokument zu diesem Inhalt wie eine Textdatei.
     /// </summary>
     private async Task<(string? Pdf, string Text)?> ChaptersAsync(string hash, List<string> errors, CancellationToken ct)

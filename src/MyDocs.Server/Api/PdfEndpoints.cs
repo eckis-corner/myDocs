@@ -283,7 +283,7 @@ internal static class PdfEndpoints
         return TypedResults.Ok(settings);
     }
 
-    /// <summary>Probe-PDF der Prüfung einer Layoutvorlage (211).</summary>
+    /// <summary>Probe-PDF der Prüfung einer Layoutvorlage (223).</summary>
     private static async Task<IResult> ProbeAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs, HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);

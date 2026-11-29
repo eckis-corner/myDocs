@@ -35,7 +35,7 @@ public sealed record TemplateDto(Guid Id, string Kind, string Name, string? Desc
     /// <summary>Bei Kapitelvorlagen: die Layoutvorlage für das PDF.</summary>
     public Guid? LayoutTemplateId { get; init; }
 
-    /// <summary>Bei Layoutvorlagen: PDF-Einstellungen der Vorlage (199) und das Ergebnis der Prüfung (211).</summary>
+    /// <summary>Bei Layoutvorlagen: PDF-Einstellungen der Vorlage (199) und das Ergebnis der Prüfung (223).</summary>
     public MyDocs.Shared.Documents.PdfSettingsDto? PdfSettings { get; init; }
 
     public TemplateCheckDto? Check { get; init; }
@@ -121,7 +121,7 @@ public sealed record PdfDefaultsDto
     public MyDocs.Shared.Documents.PdfSettingsDto Settings { get; init; } = new();
 }
 
-/// <summary>Ergebnis der Prüfung einer Layoutvorlage (203, 211).</summary>
+/// <summary>Ergebnis der Prüfung einer Layoutvorlage (203, 223).</summary>
 public sealed record TemplateCheckDto
 {
     /// <summary>Hinweise: <c>missing-style:caption</c>, <c>font-substituted:Titillium Web</c>, <c>no-content-anchor</c>, <c>header-frame-last</c>, <c>worker-unavailable</c>.</summary>

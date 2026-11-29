@@ -57,7 +57,7 @@ public sealed class WorkerIntegrationTests
     }
 
     /// <summary>
-    /// Kapiteldokument mit Layoutvorlage (197, 207): LibreOffice über UNO füllt das Inhaltsverzeichnis mit Seitenzahlen;
+    /// Kapiteldokument mit Layoutvorlage (197, 219): LibreOffice über UNO füllt das Inhaltsverzeichnis mit Seitenzahlen;
     /// <c>--convert-to</c> ließe den Platzhaltertext stehen (Spike M7.0).
     /// </summary>
     [Fact]

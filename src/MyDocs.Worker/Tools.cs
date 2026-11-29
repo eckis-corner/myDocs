@@ -10,10 +10,10 @@ public static class WorkerPaths
     public const string Text = "/v1/text";
     public const string Thumbnail = "/v1/thumbnail";
 
-    /// <summary>DOCX einer Fassung → PDF mit aktualisiertem Verzeichnis (207).</summary>
+    /// <summary>DOCX einer Fassung → PDF mit aktualisiertem Verzeichnis (219).</summary>
     public const string DocxPdf = "/v1/docx-pdf";
 
-    /// <summary>Schriften in einem PDF (pdffonts), eine je Zeile (211).</summary>
+    /// <summary>Schriften in einem PDF (pdffonts), eine je Zeile (223).</summary>
     public const string Fonts = "/v1/fonts";
 }
 
@@ -133,7 +133,7 @@ public sealed partial class Tools(ILogger<Tools> logger) : IDisposable
     }
 
     /// <summary>
-    /// DOCX → PDF über LibreOffice mit UNO (207): Verzeichnisse und Felder werden vorher aktualisiert. Das Profil liegt
+    /// DOCX → PDF über LibreOffice mit UNO (219): Verzeichnisse und Felder werden vorher aktualisiert. Das Profil liegt
     /// im Arbeitsordner der Anfrage und verschwindet mit ihm.
     /// </summary>
     public Task DocxToPdfAsync(string input, string output, CancellationToken ct)
@@ -142,7 +142,7 @@ public sealed partial class Tools(ILogger<Tools> logger) : IDisposable
         return RunToolAsync("python3", [Path.Combine(AppContext.BaseDirectory, "convert.py"), input, output, Path.Combine(directory, "profile")], directory, OfficeTimeout, ct);
     }
 
-    /// <summary>Namen der Schriften in einem PDF (ohne Präfix der Teilmenge), je Zeile eine (211).</summary>
+    /// <summary>Namen der Schriften in einem PDF (ohne Präfix der Teilmenge), je Zeile eine (223).</summary>
     public async Task FontsAsync(string input, string output, CancellationToken ct)
     {
         var list = await RunToolAsync("pdffonts", [input], Path.GetDirectoryName(input)!, ShortTimeout, ct);

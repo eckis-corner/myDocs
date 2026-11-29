@@ -49,7 +49,7 @@ public sealed class TemplateClient(HttpClient http)
     public Task<MyDocs.Shared.Documents.PdfSettingsDto> SetPdfSettingsAsync(Guid id, MyDocs.Shared.Documents.PdfSettingsDto settings, CancellationToken ct = default) =>
         http.SendAsync<MyDocs.Shared.Documents.PdfSettingsDto, MyDocs.Shared.Documents.PdfSettingsDto>(HttpMethod.Put, $"api/templates/{id}/pdf-settings", settings, ct);
 
-    /// <summary>Probe-PDF der Prüfung einer Layoutvorlage (211).</summary>
+    /// <summary>Probe-PDF der Prüfung einer Layoutvorlage (223).</summary>
     public static string ProbeUrl(Guid id) => $"api/templates/{id}/probe";
 
     /// <summary>Adresse zum Herunterladen der aktuellen Version (Muster für eigene Vorlagen).</summary>

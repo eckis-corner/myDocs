@@ -1,0 +1,120 @@
+@* Verweis, Textmarke oder Platzhalter einfügen (195, 201): Kapitel und Marken aus der Gliederung, Dokumente und Einträge aus der Suche. *@
+@inject IStringLocalizer<SharedResource> L
+@inject SearchClient Search
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="2">
+            @if (Mode is LinkMode.Document or LinkMode.Entry)
+            {
+                <MudTextField T="string" Value="_query" ValueChanged="SearchAsync" Label="@L["EditorSearch"]" Variant="Variant.Outlined" Immediate DebounceInterval="300"
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" UserAttributes="@(new() { ["data-testid"] = "link-search" })" />
+            }
+            @if (Mode == LinkMode.SetMark || Mode == LinkMode.Field)
+            {
+                <MudTextField T="string" @bind-Value="_free" Label="@(Mode == LinkMode.SetMark ? L["EditorMarkName"] : L["EditorFieldName"])" Variant="Variant.Outlined" Immediate
+                              HelperText="@(Mode == LinkMode.SetMark ? L["EditorMarkHelp"] : L["EditorFieldHelp"])" />
+            }
+            @if (Mode is LinkMode.Chapter or LinkMode.Mark)
+            {
+                <MudRadioGroup T="Darstellung" @bind-Value="_display">
+                    <MudRadio T="Darstellung" Value="Darstellung.Beides" Color="Color.Primary">@L["EditorShowBoth"]</MudRadio>
+                    <MudRadio T="Darstellung" Value="Darstellung.Nummer" Color="Color.Primary">@L["EditorShowNumber"]</MudRadio>
+                    <MudRadio T="Darstellung" Value="Darstellung.Titel" Color="Color.Primary">@L["EditorShowTitle"]</MudRadio>
+                </MudRadioGroup>
+            }
+            <div class="verweis-liste">
+                @foreach (var item in _items)
+                {
+                    <div class="@(item.Value == _selected?.Value ? "verweis-eintrag gewaehlt" : "verweis-eintrag")" style="@($"padding-left: {0.5 + item.Indent}rem")"
+                         @onclick="() => _selected = item" @ondblclick="() => Pick(item)" data-testid="link-item">
+                        <MudText Typo="Typo.body2">@item.Label</MudText>
+                        @if (item.Detail is { } detail)
+                        {
+                            <MudText Typo="Typo.caption" Class="mydocs-muted">@detail</MudText>
+                        }
+                    </div>
+                }
+                @if (_items.Count == 0)
+                {
+                    <MudText Typo="Typo.body2" Class="mydocs-muted pa-2">@L["EditorNothingFound"]</MudText>
+                }
+            </div>
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_selected is null && string.IsNullOrWhiteSpace(_free))" OnClick="Ok" data-testid="link-ok">@L["Ok"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private List<Item> _items = [];
+    private Item? _selected;
+    private string? _query;
+    private string? _free;
+    private Darstellung _display = Darstellung.Beides;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter] public LinkMode Mode { get; set; }
+
+    [Parameter] public VerweisKontext Context { get; set; } = VerweisKontext.Leer;
+
+    /// <summary>Feldschlüssel des Eintrags, an dem das Dokument hängt, für <c>{{Eintrag.…}}</c>.</summary>
+    [Parameter] public IReadOnlyList<string> EntryFields { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        _items = Mode switch
+        {
+            LinkMode.Chapter => [.. Context.Gliederung.Select(k => new Item(k.Kennung, $"{k.Nummer} {k.Titel}", null, k.Ebene - 1))],
+            LinkMode.Mark or LinkMode.SetMark => [.. Context.Marken.OrderBy(m => m.Key, StringComparer.Ordinal).Select(m => new Item(m.Key, m.Key, $"{m.Value.Nummer} {m.Value.Titel}", 0))],
+            LinkMode.Field => [.. Felder.Alle.Select(f => new Item(f.Name, "{{" + f.Name + "}}", f.Bedeutung, 0)),
+                .. EntryFields.Select(f => new Item($"Eintrag.{f}", $"{{{{Eintrag.{f}}}}}", null, 0))],
+            _ => [],
+        };
+    }
+
+    private async Task SearchAsync(string? query)
+    {
+        _query = query;
+        _selected = null;
+        if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < 2)
+        {
+            _items = [];
+            return;
+        }
+
+        var kind = Mode == LinkMode.Document ? MyDocs.Shared.Search.SearchKinds.Document : MyDocs.Shared.Search.SearchKinds.Entry;
+        var hits = await Search.SearchAsync(new MyDocs.Shared.Search.SearchFilter(query.Trim(), kind));
+        _items = [.. hits.Where(h => h.Kind == kind).Take(30).Select(h => new Item(h.Id.ToString(), h.Title, h.ObjectTitle, 0))];
+    }
+
+    private void Pick(Item item)
+    {
+        _selected = item;
+        Ok();
+    }
+
+    private void Ok()
+    {
+        var value = _selected?.Value ?? _free!.Trim();
+        var label = _selected?.Label ?? value;
+        Dialog.Close(DialogResult.Ok(new Result(value, Mode is LinkMode.Document or LinkMode.Entry ? label : null, _display)));
+    }
+
+    private sealed record Item(string Value, string Label, string? Detail, int Indent);
+
+    public sealed record Result(string Value, string? Text, Darstellung Display);
+
+    public enum LinkMode
+    {
+        Chapter,
+        Mark,
+        Document,
+        Entry,
+        SetMark,
+        Field,
+    }
+}

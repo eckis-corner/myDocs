@@ -17,6 +17,9 @@ public sealed class DocumentLinks(IServiceProvider services)
 
     public string Thumbnail(Guid id, int? version = null) => Wrap(DocumentClient.ThumbnailUrl(id, version));
 
+    /// <summary>Bild aus dem Kapitel-Editor (194).</summary>
+    public string Image(Guid documentId, Guid attachmentId) => Wrap(MyDocs.ApiClient.ChapterClient.ImageUrl(documentId, attachmentId));
+
     /// <summary>Link zum Herunterladen; null im Desktop, dort <see cref="OpenAsync"/>.</summary>
     public string? Download(Guid id, int? version = null) => Desktop is null ? DocumentClient.ContentUrl(id, version, download: true) : null;
 

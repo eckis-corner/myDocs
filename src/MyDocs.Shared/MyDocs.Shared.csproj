@@ -2,6 +2,10 @@
   <PropertyGroup>
     <RootNamespace>MyDocs.Shared</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Kapiteldokumente (M7.2): Markdown im Client und auf dem Server, wie cleverDocs -->
+    <PackageReference Include="Markdig" />
+  </ItemGroup>
   <ItemGroup Condition="'$(UseMyCommonSource)' == 'true'">
     <ProjectReference Include="$(MyCommonDir)src\MyCommon.Catalog\MyCommon.Catalog.csproj" />
   </ItemGroup>

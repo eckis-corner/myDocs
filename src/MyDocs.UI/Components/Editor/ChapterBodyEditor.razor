@@ -1,0 +1,497 @@
+@* Text eines Kapitels im Editor (194, aus cleverDocs): Tiptap im Browser, Markdown ↔ Editor über Markdig und EditorMarkdown.
+   Kann der Editor ein Kapitel nicht verlustfrei zeigen, bleibt es im Markdown-Modus mit Vorschau. *@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject DocumentLinks Links
+
+<div class="editor-leiste" role="toolbar" aria-label="@L["EditorToolbar"]">
+    @if (!_markdownMode)
+    {
+        <EditorButton Title="@L["EditorUndo"]" Icon="@Icons.Material.Filled.Undo" Disabled="@(!_state.Rueckgaengig)" OnClick="@(() => CommandAsync("rueckgaengig"))" />
+        <EditorButton Title="@L["EditorRedo"]" Icon="@Icons.Material.Filled.Redo" Disabled="@(!_state.Wiederholen)" OnClick="@(() => CommandAsync("wiederholen"))" />
+        <span class="editor-trenner"></span>
+        <EditorButton Title="@L["EditorBold"]" Icon="@Icons.Material.Filled.FormatBold" Active="@_state.Fett" OnClick="@(() => CommandAsync("fett"))" />
+        <EditorButton Title="@L["EditorItalic"]" Icon="@Icons.Material.Filled.FormatItalic" Active="@_state.Kursiv" OnClick="@(() => CommandAsync("kursiv"))" />
+        <EditorButton Title="@L["EditorStrike"]" Icon="@Icons.Material.Filled.StrikethroughS" Active="@_state.Durchgestrichen" OnClick="@(() => CommandAsync("durchgestrichen"))" />
+        <EditorButton Title="@L["EditorHighlight"]" Icon="@Icons.Material.Filled.BorderColor" Active="@_state.Textmarker" OnClick="@(() => CommandAsync("textmarker"))" />
+        <EditorButton Title="@L["EditorCode"]" Icon="@Icons.Material.Filled.Code" Active="@_state.Code" OnClick="@(() => CommandAsync("code"))" />
+        <EditorButton Title="@L["EditorKey"]" Icon="@Icons.Material.Filled.Keyboard" Active="@_state.Taste" OnClick="@(() => CommandAsync("taste"))" />
+        <span class="editor-trenner"></span>
+        <EditorButton Title="@L["EditorBullets"]" Icon="@Icons.Material.Filled.FormatListBulleted" Active="@_state.Aufzaehlung" OnClick="@(() => CommandAsync("aufzaehlung"))" />
+        <EditorButton Title="@L["EditorNumbered"]" Icon="@Icons.Material.Filled.FormatListNumbered" Active="@_state.Nummeriert" OnClick="@(() => CommandAsync("nummeriert"))" />
+        <EditorButton Title="@L["EditorIndent"]" Icon="@Icons.Material.Filled.FormatIndentIncrease" Disabled="@(!_state.Einruecken)" OnClick="@(() => CommandAsync("einruecken"))" />
+        <EditorButton Title="@L["EditorOutdent"]" Icon="@Icons.Material.Filled.FormatIndentDecrease" Disabled="@(!_state.Ausruecken)" OnClick="@(() => CommandAsync("ausruecken"))" />
+        <span class="editor-trenner"></span>
+        <EditorButton Title="@L["EditorQuote"]" Icon="@Icons.Material.Filled.FormatQuote" Active="@_state.Zitat" OnClick="@(() => CommandAsync("zitat"))" />
+        <EditorButton Title="@L["EditorCodeBlock"]" Icon="@Icons.Material.Filled.Terminal" Active="@_state.Codeblock" OnClick="@(() => CommandAsync("codeblock"))" />
+        <EditorButton Title="@L["EditorLink"]" Icon="@Icons.Material.Filled.Link" Active="@_state.Verweis" OnClick="LinkAsync" />
+        <span class="editor-trenner"></span>
+        <MudTooltip Text="@L["EditorTable"]" Delay="400">
+            <MudMenu Icon="@Icons.Material.Filled.TableChart" Size="Size.Small" AriaLabel="@L["EditorTable"]" Color="@(_state.Tabelle ? Color.Primary : Color.Default)" Dense
+                     AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft">
+                <MudMenuItem Icon="@Icons.Material.Filled.Add" OnClick="@(() => CommandAsync("tabelle"))" Disabled="@_state.Tabelle">@L["EditorTableInsert"]</MudMenuItem>
+                <MudDivider />
+                <MudMenuItem OnClick="@(() => CommandAsync("zeileOben"))" Disabled="@(!_state.Tabelle)">@L["EditorRowAbove"]</MudMenuItem>
+                <MudMenuItem OnClick="@(() => CommandAsync("zeileUnten"))" Disabled="@(!_state.Tabelle)">@L["EditorRowBelow"]</MudMenuItem>
+                <MudMenuItem OnClick="@(() => CommandAsync("spalteLinks"))" Disabled="@(!_state.Tabelle)">@L["EditorColumnLeft"]</MudMenuItem>
+                <MudMenuItem OnClick="@(() => CommandAsync("spalteRechts"))" Disabled="@(!_state.Tabelle)">@L["EditorColumnRight"]</MudMenuItem>
+                <MudDivider />
+                <MudMenuItem Icon="@Icons.Material.Filled.FormatAlignLeft" OnClick="@(() => CommandAsync("ausrichten", "left"))" Disabled="@(!_state.Tabelle)">@L["EditorAlignLeft"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.FormatAlignCenter" OnClick="@(() => CommandAsync("ausrichten", "center"))" Disabled="@(!_state.Tabelle)">@L["EditorAlignCenter"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.FormatAlignRight" OnClick="@(() => CommandAsync("ausrichten", "right"))" Disabled="@(!_state.Tabelle)">@L["EditorAlignRight"]</MudMenuItem>
+                <MudDivider />
+                <MudMenuItem OnClick="@(() => CommandAsync("zeileLoeschen"))" Disabled="@(!_state.Tabelle)">@L["EditorRowDelete"]</MudMenuItem>
+                <MudMenuItem OnClick="@(() => CommandAsync("spalteLoeschen"))" Disabled="@(!_state.Tabelle)">@L["EditorColumnDelete"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.Delete" OnClick="@(() => CommandAsync("tabelleLoeschen"))" Disabled="@(!_state.Tabelle)">@L["EditorTableDelete"]</MudMenuItem>
+            </MudMenu>
+        </MudTooltip>
+        <EditorButton Title="@L["EditorImage"]" Icon="@Icons.Material.Filled.Image" OnClick="ImageAsync" />
+        <EditorButton Title="@L["EditorFootnote"]" Icon="@Icons.Material.Filled.Superscript" OnClick="FootnoteAsync" />
+        <MudTooltip Text="@L["EditorReference"]" Delay="400">
+            <MudMenu Icon="@Icons.Material.Filled.DataObject" Size="Size.Small" AriaLabel="@L["EditorReference"]" Dense AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
+                     data-testid="editor-reference">
+                <MudMenuItem Icon="@Icons.Material.Filled.Article" OnClick="@(() => ReferenceAsync(LinkTargetDialog.LinkMode.Chapter))">@L["EditorRefChapter"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.Bookmark" OnClick="@(() => ReferenceAsync(LinkTargetDialog.LinkMode.Mark))">@L["EditorRefMark"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.Description" OnClick="@(() => ReferenceAsync(LinkTargetDialog.LinkMode.Document))">@L["EditorRefDocument"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.FolderOpen" OnClick="@(() => ReferenceAsync(LinkTargetDialog.LinkMode.Entry))">@L["EditorRefEntry"]</MudMenuItem>
+                <MudDivider />
+                <MudMenuItem Icon="@Icons.Material.Filled.BookmarkAdd" OnClick="@(() => ReferenceAsync(LinkTargetDialog.LinkMode.SetMark))">@L["EditorSetMark"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.DataObject" OnClick="@(() => ReferenceAsync(LinkTargetDialog.LinkMode.Field))">@L["EditorField"]</MudMenuItem>
+            </MudMenu>
+        </MudTooltip>
+    }
+    else
+    {
+        <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Image" OnClick="ImageAsync">@L["EditorImage"]</MudButton>
+    }
+    <MudSpacer />
+    <MudSwitch T="bool" Value="_markdownMode" ValueChanged="ToggleMarkdownAsync" Color="Color.Primary" Size="Size.Small" Disabled="@(_editorId == 0)" data-testid="editor-markdown">
+        <MudText Typo="Typo.caption">Markdown</MudText>
+    </MudSwitch>
+</div>
+
+@if (_notice is { } notice)
+{
+    <MudAlert Severity="Severity.Info" Dense Class="mb-2">@notice</MudAlert>
+}
+
+@* Der Editor bleibt auch im Markdown-Modus im Baum, nur verborgen: so bleibt „Rückgängig“ erhalten. *@
+<div class="editor-flaeche" style="@(_markdownMode ? "display:none" : null)" @ref="_element" data-testid="editor-area"></div>
+
+@if (!_markdownMode && _footnotes.Count > 0)
+{
+    <div class="editor-fussnoten markdown-vorschau">
+        <MudText Typo="Typo.caption" Class="mydocs-muted">@L["EditorFootnotes"]</MudText>
+        <ol>
+            @foreach (var text in _footnotes)
+            {
+                <li>@((MarkupString)Markdown.ToHtml(text))</li>
+            }
+        </ol>
+    </div>
+}
+
+@if (_markdownMode)
+{
+    <MudGrid Spacing="2">
+        <MudItem xs="12" md="6" Class="d-flex flex-column">
+            <MudTextField T="string" @bind-Value="_body" Label="Markdown" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="16" Immediate
+                          DebounceInterval="250" OnDebounceIntervalElapsed="MarkdownChangedAsync" Class="markdown-eingabe" UserAttributes="@(new() { ["data-testid"] = "editor-markdown-text" })" />
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudPaper Elevation="0" Class="pa-3 mt-2 mb-1 markdown-vorschau" Style="border:1px solid var(--mud-palette-divider); min-height:340px;">
+                @((MarkupString)_preview)
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private static readonly MarkdownService Markdown = new();
+    private ElementReference _element;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<ChapterBodyEditor>? _self;
+    private int _editorId;
+    private bool _markdownMode;
+    private string _body = string.Empty;
+    private string _preview = string.Empty;
+    private string? _notice;
+    private List<string> _footnotes = [];
+    private EditorState _state = new();
+
+    [Parameter, EditorRequired] public Guid DocumentId { get; set; }
+
+    /// <summary>Kapitel, Nummern und Marken des Dokuments für Verweise.</summary>
+    [Parameter] public VerweisKontext Context { get; set; } = VerweisKontext.Leer;
+
+    [Parameter] public IReadOnlyList<AttachmentDto> Attachments { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<string> EntryFields { get; set; } = [];
+
+    /// <summary>Nach einer Pause im Tippen oder einem Befehl: der Text hat sich geändert.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    [Parameter] public EventCallback<AttachmentDto> ImageAdded { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/MyDocs.UI/lib/editor/editor.js");
+            _self = DotNetObjectReference.Create(this);
+            _editorId = await _module.InvokeAsync<int>("erstellen", _element, _self, EditorHtml());
+        }
+        catch (JSException exception)
+        {
+            _markdownMode = true;
+            _notice = L["EditorNotStarted", exception.Message];
+            Render();
+        }
+
+        await CheckDisplayableAsync();
+        StateHasChanged();
+    }
+
+    /// <summary>Anderen Text laden, etwa beim Wechsel des Kapitels.</summary>
+    public async Task LoadAsync(string markdown)
+    {
+        _body = markdown;
+        _notice = null;
+        _footnotes = MarkdownService.FussnotenTexte(markdown);
+        if (_module is not null && _editorId != 0)
+        {
+            _markdownMode = false;
+            await _module.InvokeVoidAsync("setzen", _editorId, EditorHtml());
+            await CheckDisplayableAsync();
+        }
+
+        Render();
+        StateHasChanged();
+    }
+
+    /// <summary>Der Text als Markdown; null, wenn der Editor etwas Unbekanntes liefert (dann bleibt der letzte Stand).</summary>
+    public async Task<string> GetMarkdownAsync()
+    {
+        if (!_markdownMode && await EditorMarkdownAsync() is { } text)
+        {
+            _body = text;
+        }
+
+        return _body;
+    }
+
+    private string EditorHtml() => Markdown.ToEditorHtml(_body, ImageUrl, Context);
+
+    private string? ImageUrl(Guid id) => Attachments.Any(a => a.Id == id) ? Links.Image(DocumentId, id) : null;
+
+    private void Render() => _preview = Markdown.ToHtml(_body, new MarkdownService.HtmlOptionen(ImageUrl, Kontext: Context));
+
+    /// <summary>Zeigt der Editor den Text ohne Verlust? Sonst Markdown-Modus, damit beim Speichern nichts verloren geht.</summary>
+    private async Task<bool> CheckDisplayableAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_body))
+        {
+            return true;
+        }
+
+        if (await EditorMarkdownAsync() is { } back && MarkdownNormalizer.Gleichwertig(_body, back))
+        {
+            _footnotes = MarkdownService.FussnotenTexte(back);
+            return true;
+        }
+
+        _markdownMode = true;
+        _notice = L["EditorMarkdownOnly"];
+        Render();
+        return false;
+    }
+
+    private async Task<string?> EditorMarkdownAsync()
+    {
+        if (_module is null || _editorId == 0)
+        {
+            return null;
+        }
+
+        var json = await _module.InvokeAsync<string>("inhalt", _editorId);
+        try
+        {
+            return EditorMarkdown.AusJson(json);
+        }
+        catch (EditorMarkdown.UnbekanntesElement exception)
+        {
+            Snackbar.Add(exception.Message, Severity.Warning);
+            return null;
+        }
+    }
+
+    private async Task ToggleMarkdownAsync(bool markdown)
+    {
+        if (markdown)
+        {
+            if (await EditorMarkdownAsync() is not { } text)
+            {
+                return;
+            }
+
+            _body = text;
+            _markdownMode = true;
+            _notice = null;
+            Render();
+            return;
+        }
+
+        await _module!.InvokeVoidAsync("setzen", _editorId, EditorHtml());
+        _markdownMode = false;
+        _notice = null;
+        if (await CheckDisplayableAsync() && _module is not null)
+        {
+            await _module.InvokeVoidAsync("fokus", _editorId);
+        }
+    }
+
+    private async Task MarkdownChangedAsync()
+    {
+        Render();
+        await Changed.InvokeAsync();
+    }
+
+    private async Task CommandAsync(string name, object? value = null)
+    {
+        if (_module is not null && _editorId != 0)
+        {
+            await _module.InvokeAsync<bool>("befehl", _editorId, name, value);
+        }
+    }
+
+    // ----- Rückrufe aus dem Editor -----
+
+    [JSInvokable]
+    public void Zustand(EditorState state)
+    {
+        _state = state;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task Geaendert()
+    {
+        if (!_markdownMode && await EditorMarkdownAsync() is { } text)
+        {
+            _body = text;
+            _footnotes = MarkdownService.FussnotenTexte(text);
+            StateHasChanged();
+        }
+
+        await Changed.InvokeAsync();
+    }
+
+    [JSInvokable]
+    public void Hinweis(string text) => Snackbar.Add(text, Severity.Info);
+
+    [JSInvokable]
+    public Task VerweisAnfordern() => InvokeAsync(LinkAsync);
+
+    /// <summary>Bild aus der Zwischenablage oder hineingezogen: hochladen und die Angaben für die Abbildung zurückgeben.</summary>
+    [JSInvokable]
+    public async Task<object?> BildEingefuegt(IJSStreamReference file, string name)
+    {
+        byte[] bytes;
+        try
+        {
+            await using var stream = await file.OpenReadStreamAsync(ChapterRules.MaxImageBytes + 1);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            bytes = buffer.ToArray();
+        }
+        catch (InvalidOperationException)
+        {
+            Snackbar.Add(L["ChapterError_invalid-image"], Severity.Error);
+            return null;
+        }
+
+        var result = await ImageDialogAsync(new DialogParameters<ImageDialog> { { d => d.DocumentId, DocumentId }, { d => d.Prepared, bytes }, { d => d.PreparedName, name } });
+        return result is null ? null : Figure(result);
+    }
+
+    [JSInvokable]
+    public async Task FussnoteBearbeiten(int pos, string text)
+    {
+        if (await PromptAsync(L["EditorFootnote"], L["EditorFootnoteText"], text, removable: true) is { } value)
+        {
+            await CommandAsync("fussnoteSetzen", new { pos, text = value });
+        }
+    }
+
+    [JSInvokable]
+    public async Task AbbildungBearbeiten(int pos, string beschriftung, int breite)
+    {
+        var result = await ImageDialogAsync(new DialogParameters<ImageDialog> { { d => d.Editing, true }, { d => d.Caption, beschriftung }, { d => d.Width, breite } });
+        if (result is not null)
+        {
+            await CommandAsync("abbildungSetzen", new { pos, beschriftung = result.Caption, breite = result.Width });
+        }
+    }
+
+    // ----- Werkzeugleiste -----
+
+    private async Task LinkAsync()
+    {
+        var current = await _module!.InvokeAsync<string>("verweis", _editorId);
+        if (await PromptAsync(L["EditorLink"], L["EditorLinkAddress"], current, removable: !string.IsNullOrEmpty(current), help: L["EditorLinkHelp"], placeholder: "https://") is { } value)
+        {
+            await CommandAsync("verweis", value);
+        }
+    }
+
+    private async Task FootnoteAsync()
+    {
+        if (await PromptAsync(L["EditorFootnote"], L["EditorFootnoteText"], string.Empty) is { Length: > 0 } text)
+        {
+            await CommandAsync("fussnote", text);
+        }
+    }
+
+    private async Task ImageAsync()
+    {
+        if (await ImageDialogAsync(new DialogParameters<ImageDialog> { { d => d.DocumentId, DocumentId } }) is not { } result)
+        {
+            return;
+        }
+
+        if (!_markdownMode)
+        {
+            await CommandAsync("abbildung", Figure(result));
+            return;
+        }
+
+        var markdown = new BildVerweis(result.AttachmentId, result.Width).Markdown(result.Caption);
+        _body = string.IsNullOrWhiteSpace(_body) ? markdown : $"{_body.TrimEnd()}\n\n{markdown}\n";
+        Render();
+        await Changed.InvokeAsync();
+    }
+
+    private async Task ReferenceAsync(LinkTargetDialog.LinkMode mode)
+    {
+        var parameters = new DialogParameters<LinkTargetDialog> { { d => d.Mode, mode }, { d => d.Context, Context }, { d => d.EntryFields, EntryFields } };
+        var dialog = await Dialogs.ShowAsync<LinkTargetDialog>(L["EditorReference"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is not { Canceled: false, Data: LinkTargetDialog.Result result })
+        {
+            return;
+        }
+
+        object node = mode switch
+        {
+            LinkTargetDialog.LinkMode.Field => new { type = "feld", attrs = new { name = result.Value, text = result.Value } },
+            LinkTargetDialog.LinkMode.SetMark => new { type = "marke", attrs = new { name = result.Value } },
+            _ => new
+            {
+                type = "verweis",
+                attrs = new
+                {
+                    art = VerweisInline.Vorsilbe(mode switch
+                    {
+                        LinkTargetDialog.LinkMode.Chapter => VerweisArt.Kapitel,
+                        LinkTargetDialog.LinkMode.Mark => VerweisArt.Marke,
+                        LinkTargetDialog.LinkMode.Entry => VerweisArt.Eintrag,
+                        _ => VerweisArt.Dokument,
+                    }),
+                    ziel = result.Value,
+                    darstellung = result.Display.ToString().ToLowerInvariant(),
+                    text = result.Text ?? Context.Aufloesen(new VerweisInline
+                    {
+                        Art = mode == LinkTargetDialog.LinkMode.Mark ? VerweisArt.Marke : VerweisArt.Kapitel,
+                        Ziel = result.Value,
+                        Darstellung = result.Display,
+                    })?.Text ?? result.Value,
+                },
+            },
+        };
+        await CommandAsync("knoten", node);
+    }
+
+    private object Figure(ImageDialog.Result result) => new
+    {
+        datei = result.AttachmentId.ToString(),
+        breite = result.Width,
+        beschriftung = result.Caption,
+        src = Links.Image(DocumentId, result.AttachmentId),
+    };
+
+    private async Task<ImageDialog.Result?> ImageDialogAsync(DialogParameters<ImageDialog> parameters)
+    {
+        var dialog = await Dialogs.ShowAsync<ImageDialog>(L["EditorImage"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is not { Canceled: false, Data: ImageDialog.Result result })
+        {
+            return null;
+        }
+
+        if (result.Attachment is { } attachment)
+        {
+            Attachments = [.. Attachments, attachment];
+            await ImageAdded.InvokeAsync(attachment);
+        }
+
+        return result;
+    }
+
+    private async Task<string?> PromptAsync(string title, string label, string? value, bool removable = false, string? help = null, string? placeholder = null)
+    {
+        var parameters = new DialogParameters<TextPromptDialog>
+        {
+            { d => d.Label, label }, { d => d.Value, value }, { d => d.Removable, removable }, { d => d.Help, help }, { d => d.Placeholder, placeholder },
+        };
+        var dialog = await Dialogs.ShowAsync<TextPromptDialog>(title, parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        return await dialog.Result is { Canceled: false, Data: string text } ? text : null;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is not null)
+        {
+            try
+            {
+                if (_editorId != 0)
+                {
+                    await _module.InvokeVoidAsync("entfernen", _editorId);
+                }
+
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+
+        _self?.Dispose();
+    }
+
+    /// <summary>Was an der Schreibmarke gilt; vom Editor gemeldet (Namen wie im JavaScript).</summary>
+    public sealed record EditorState
+    {
+        public bool Fett { get; init; }
+        public bool Kursiv { get; init; }
+        public bool Durchgestrichen { get; init; }
+        public bool Textmarker { get; init; }
+        public bool Code { get; init; }
+        public bool Taste { get; init; }
+        public bool Verweis { get; init; }
+        public bool Aufzaehlung { get; init; }
+        public bool Nummeriert { get; init; }
+        public bool Zitat { get; init; }
+        public bool Codeblock { get; init; }
+        public bool Tabelle { get; init; }
+        public bool Rueckgaengig { get; init; }
+        public bool Wiederholen { get; init; }
+        public bool Einruecken { get; init; }
+        public bool Ausruecken { get; init; }
+    }
+}

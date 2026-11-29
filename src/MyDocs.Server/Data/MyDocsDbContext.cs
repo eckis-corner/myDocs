@@ -62,6 +62,12 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
 
     public DbSet<DocTemplateVersion> TemplateVersions => Set<DocTemplateVersion>();
 
+    public DbSet<DocumentDraft> DocumentDrafts => Set<DocumentDraft>();
+
+    public DbSet<DocumentChapter> DocumentChapters => Set<DocumentChapter>();
+
+    public DbSet<DocumentAttachment> DocumentAttachments => Set<DocumentAttachment>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -157,6 +163,7 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.Property(x => x.SuggestedTaxHint).HasMaxLength(80);
             entity.HasIndex(x => x.SuggestedTaxYear).HasFilter("suggested_tax_year IS NOT NULL AND tax_year IS NULL AND NOT tax_suggestion_dismissed");
             entity.Property(x => x.Source).HasMaxLength(20);
+            entity.Property(x => x.LockKind).HasMaxLength(20);
             entity.Property(x => x.SourceDetail).HasMaxLength(300);
             entity.HasIndex(x => new { x.InInbox, x.InboxPersonId }).HasFilter("in_inbox");
             entity.HasOne<Person>().WithMany().HasForeignKey(x => x.InboxPersonId).OnDelete(DeleteBehavior.SetNull);
@@ -173,7 +180,37 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.ToTable("document_versions");
             entity.Property(x => x.FileName).HasMaxLength(255);
             entity.Property(x => x.ContentType).HasMaxLength(200);
+            entity.Property(x => x.Note).HasMaxLength(500);
             entity.HasIndex(x => new { x.DocumentId, x.Number }).IsUnique();
+            entity.HasOne<Document>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Blob>().WithMany().HasForeignKey(x => x.BlobHash).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Kapiteldokumente (191–194)
+        builder.Entity<DocumentDraft>(entity =>
+        {
+            entity.ToTable("document_drafts");
+            entity.HasKey(x => x.DocumentId);
+            entity.Property(x => x.Title).HasMaxLength(200);
+            entity.Property(x => x.Front).HasColumnType("jsonb");
+            entity.HasOne<Document>().WithOne().HasForeignKey<DocumentDraft>(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DocumentChapter>(entity =>
+        {
+            entity.ToTable("document_chapters");
+            entity.Property(x => x.Key).HasMaxLength(80);
+            entity.Property(x => x.Title).HasMaxLength(200);
+            entity.HasIndex(x => new { x.DocumentId, x.SortOrder });
+            entity.HasOne<DocumentDraft>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<DocumentAttachment>(entity =>
+        {
+            entity.ToTable("document_attachments");
+            entity.Property(x => x.Name).HasMaxLength(255);
+            entity.Property(x => x.ContentType).HasMaxLength(50);
+            entity.HasIndex(x => x.DocumentId);
             entity.HasOne<Document>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Blob>().WithMany().HasForeignKey(x => x.BlobHash).OnDelete(DeleteBehavior.Restrict);
         });

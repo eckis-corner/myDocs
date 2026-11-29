@@ -533,3 +533,294 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
     opacity: 0;
     cursor: pointer;
 }
+
+/* ---------- Kapiteldokumente (M7.2): Editor und Vorschau, übernommen aus cleverDocs ---------- */
+
+   nach etwas aussehen, was das PDF nachher nicht kann. */
+
+/* Das Eingabefeld füllt seine Spalte, damit es so hoch steht wie die Vorschau daneben. */
+.markdown-eingabe .mud-input-control-input-container { flex: 1 1 auto; }
+.markdown-eingabe .mud-input { flex: 1 1 auto; align-items: stretch; }
+
+.markdown-eingabe textarea {
+    font-family: 'JetBrains Mono NL', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+    font-size: .85rem;
+    line-height: 1.5;
+}
+
+.markdown-vorschau > *:first-child { margin-top: 0; }
+.markdown-vorschau > *:last-child { margin-bottom: 0; }
+
+.markdown-vorschau p,
+.markdown-vorschau ul,
+.markdown-vorschau ol {
+    margin: 0 0 .75rem;
+    line-height: 1.6;
+}
+
+.markdown-vorschau ul, .markdown-vorschau ol { padding-left: 1.4rem; }
+.markdown-vorschau li { margin-bottom: .25rem; }
+
+.markdown-vorschau blockquote {
+    margin: 0 0 .75rem;
+    padding: .25rem 0 .25rem .9rem;
+    border-left: 3px solid var(--mud-palette-primary);
+    color: var(--mud-palette-text-secondary);
+}
+
+.markdown-vorschau table {
+    border-collapse: collapse;
+    margin-bottom: .75rem;
+    width: 100%;
+}
+
+.markdown-vorschau th, .markdown-vorschau td {
+    border: 1px solid var(--mud-palette-divider);
+    padding: .35rem .6rem;
+    text-align: left;
+}
+
+.markdown-vorschau th { background-color: var(--mud-palette-background-gray); }
+
+.markdown-vorschau img { max-width: 100%; height: auto; }
+
+.markdown-vorschau code {
+    font-family: 'JetBrains Mono NL', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+    font-size: .85em;
+    padding: .05rem .3rem;
+    background-color: var(--mud-palette-background-gray);
+    border-radius: 3px;
+}
+
+/* Wie im PDF: Zeilen bleiben stehen, wie sie eingegeben wurden; zu lange brechen um. */
+.markdown-vorschau pre {
+    font-size: .85em;
+    margin: 0 0 .75rem;
+    padding: .5rem .7rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background-color: var(--mud-palette-background-gray);
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 4px;
+    line-height: 1.45;
+}
+
+.markdown-vorschau pre code {
+    font-size: inherit;
+    line-height: inherit;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+}
+
+/* Abbildung wie im PDF: mittig in der gewaehlten Breite, Unterschrift darunter. */
+.markdown-vorschau figure {
+    margin: .5rem auto 1rem;
+    text-align: center;
+}
+
+.markdown-vorschau .abbildung-25 { width: 25%; }
+.markdown-vorschau .abbildung-50 { width: 50%; }
+.markdown-vorschau .abbildung-100 { width: 100%; }
+
+.markdown-vorschau figure img { width: 100%; height: auto; display: block; }
+
+.markdown-vorschau figcaption {
+    margin-top: .3rem;
+    font-size: .8rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.markdown-vorschau .abbildung-fehlt {
+    padding: 1.5rem .5rem;
+    border: 1px dashed var(--mud-palette-divider);
+    color: var(--mud-palette-text-secondary);
+    font-size: .85rem;
+}
+
+/* Die Farbe ausdruecklich: Bootstrap setzt kbd weiss auf schwarz, mit dem hellen Grund hier
+   bliebe weisse Schrift auf Hellgrau. */
+.markdown-vorschau kbd {
+    font-family: 'JetBrains Mono NL', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+    font-size: .8em;
+    color: var(--mud-palette-text-primary);
+    padding: .05rem .35rem;
+    border: 1px solid var(--mud-palette-divider);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background-color: var(--mud-palette-background-gray);
+}
+
+.markdown-vorschau .fussnote-verweis {
+    color: var(--mud-palette-primary);
+    font-size: .7em;
+}
+
+/* Fussnoten am Kapitelende wie im PDF: kurze Linie, kleinere Schrift. */
+.markdown-vorschau ol.fussnoten {
+    margin-top: 1rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--mud-palette-divider);
+    font-size: .85rem;
+    width: 100%;
+}
+
+.markdown-vorschau ol.fussnoten p { margin-bottom: .25rem; }
+
+/* ---------- Kapitel-Editor ----------
+   Werkzeugleiste oben, Editorflaeche darunter - beide mit gemeinsamem Rahmen, wie ein Feld. */
+
+.editor-leiste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 6px;
+    border: 1px solid var(--mud-palette-divider);
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    background-color: var(--mud-palette-background-gray);
+}
+
+.editor-trenner {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background-color: var(--mud-palette-divider);
+}
+
+.editor-knopf.aktiv { background-color: var(--mud-palette-primary-hover); }
+
+.editor-flaeche {
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 0 0 4px 4px;
+    min-height: 340px;
+    max-height: 60vh;
+    overflow: auto;
+    margin-bottom: .5rem;
+}
+
+.editor-flaeche.editor-vollbild { max-height: calc(100vh - 290px); }
+
+.editor-flaeche:focus-within { border-color: var(--mud-palette-primary); }
+
+/* Absaetze im Editor so eng wie im PDF (6 pt nach jedem Absatz). Ein Zeilenumbruch ohne neuen
+   Absatz: Umschalt+Eingabe. */
+.kapitel-editor p { margin-bottom: .45rem; line-height: 1.5; }
+.kapitel-editor li { margin-bottom: .1rem; }
+.kapitel-editor li > p { margin-bottom: .1rem; }
+
+.editor-fussnoten {
+    padding: .4rem 1rem .2rem;
+    margin-bottom: .5rem;
+    border-left: 3px solid var(--mud-palette-divider);
+    font-size: .85rem;
+}
+
+.editor-fussnoten ol { margin: .2rem 0 0; }
+.editor-fussnoten p { margin: 0; }
+
+.kapitel-editor {
+    min-height: 338px;
+    padding: .75rem 1rem;
+    outline: none;
+    counter-reset: abbildung fussnote;
+}
+
+/* Abbildungen und Fussnoten zaehlt das CSS - so stimmt die Nummer auch nach dem Verschieben. */
+.kapitel-editor figure { counter-increment: abbildung; cursor: pointer; }
+
+.kapitel-editor figcaption::before {
+    content: "Abbildung " counter(abbildung) ": ";
+    font-weight: 600;
+}
+
+.kapitel-editor sup.fussnote-marke {
+    cursor: pointer;
+    color: var(--mud-palette-primary);
+    font-weight: 600;
+    padding: 0 1px;
+}
+
+.kapitel-editor sup.fussnote-marke::after {
+    counter-increment: fussnote;
+    content: counter(fussnote);
+}
+
+.kapitel-editor .ProseMirror-selectednode {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.kapitel-editor table p { margin: 0; }
+.kapitel-editor .tableWrapper { overflow-x: auto; }
+.kapitel-editor td, .kapitel-editor th { position: relative; vertical-align: top; }
+
+.kapitel-editor .selectedCell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--mud-palette-primary-hover);
+    pointer-events: none;
+}
+
+/* ---------- Verweise, Felder, Textmarken ----------
+   In der Vorschau wie Text mit leichter Kennzeichnung; im Editor als Kaestchen, die man als
+   Ganzes greift und loescht. */
+
+.markdown-vorschau mark { background-color: #fff3a3; color: inherit; padding: 0 .1em; }
+
+.markdown-vorschau .verweis { color: var(--mud-palette-primary); text-decoration: underline dotted; }
+.markdown-vorschau .feld { border-bottom: 1px dotted var(--mud-palette-text-secondary); }
+.markdown-vorschau .verweis-fehlt { color: var(--mud-palette-error); text-decoration: wavy underline; }
+.markdown-vorschau .marke { display: inline-block; width: 0; }
+
+.kapitel-editor .verweis-knoten,
+.kapitel-editor .feld-knoten,
+.kapitel-editor .marke-knoten {
+    padding: 0 .3em;
+    border-radius: 3px;
+    white-space: nowrap;
+    cursor: default;
+}
+
+.kapitel-editor .verweis-knoten {
+    color: var(--mud-palette-primary);
+    background-color: var(--mud-palette-primary-hover);
+}
+
+.kapitel-editor .feld-knoten {
+    background-color: var(--mud-palette-background-gray);
+    border: 1px dashed var(--mud-palette-divider);
+}
+
+.kapitel-editor .marke-knoten {
+    font-size: .75em;
+    color: var(--mud-palette-text-secondary);
+    border: 1px solid var(--mud-palette-divider);
+}
+
+.kapitel-editor .marke-knoten::before { content: "\2691\00a0"; }
+
+.verweis-liste {
+    max-height: 45vh;
+    overflow-y: auto;
+    border: 1px solid var(--mud-palette-divider);
+    border-radius: 4px;
+}
+
+.verweis-eintrag {
+    padding: .35rem .5rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--mud-palette-divider);
+}
+
+
+.verweis-eintrag:hover { background-color: var(--mud-palette-action-default-hover); }
+.verweis-eintrag.gewaehlt { background-color: var(--mud-palette-primary-hover); }
+
+/* Gliederung im Kapitel-Editor */
+.chapter-outline .chapter-item { cursor: pointer; border-radius: 4px; padding: 2px 4px; }
+.chapter-outline .chapter-item:hover { background-color: var(--mud-palette-action-default-hover); }
+.chapter-outline .chapter-item.selected { background-color: var(--mud-palette-primary-hover); }
+.text-editor textarea { font-family: "JetBrains Mono NL", "Cascadia Mono", Consolas, "Courier New", monospace; font-size: .9rem; line-height: 1.5; }

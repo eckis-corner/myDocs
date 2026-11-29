@@ -20,7 +20,8 @@ public static partial class OfficeFiles
     private static partial Regex Pattern();
 
     /// <summary>Endungen, deren Platzhalter myDocs füllt.</summary>
-    public static bool SupportsPlaceholders(string extension) => extension is "docx" or "dotx" or "odt" or "ott" or "md" or "txt";
+    /// <summary>Kapiteldokumente (.md) füllt erst jede Fassung im PDF (201); hier nur Office-Dateien und Text.</summary>
+    public static bool SupportsPlaceholders(string extension) => extension is "docx" or "dotx" or "odt" or "ott" or "txt";
 
     /// <summary>Aus einer Vorlage (.dotx, .xltx, .ott …) ein normales Dokument des Formats machen.</summary>
     public static byte[] ToDocument(byte[] template, string templateExtension)

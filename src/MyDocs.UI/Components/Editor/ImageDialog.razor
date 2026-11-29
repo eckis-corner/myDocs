@@ -1,0 +1,115 @@
+@* Bild im Kapitel-Editor (194): PNG oder JPEG bis 5 MB hochladen, Beschriftung und Breite wählen; beim Bearbeiten nur die Angaben. *@
+@inject IStringLocalizer<SharedResource> L
+@inject ChapterClient Chapters
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            @if (!Editing)
+            {
+                @if (Prepared is null)
+                {
+                    <InputFile id="image-file" class="mydocs-hidden-input" accept="image/png,image/jpeg" OnChange="ChooseAsync" />
+                    <MudButton HtmlTag="label" for="image-file" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Image">@L["EditorImageChoose"]</MudButton>
+                }
+
+                <MudText Typo="Typo.body2">@(_name ?? L["EditorImageNone"])</MudText>
+            }
+            <MudTextField T="string" @bind-Value="_caption" Label="@L["EditorImageCaption"]" Variant="Variant.Outlined" Immediate
+                          UserAttributes="@(new() { ["data-testid"] = "image-caption" })" />
+            <MudRadioGroup T="int" @bind-Value="_width">
+                @foreach (var width in MyDocs.Shared.Markdown.BildVerweis.Breiten)
+                {
+                    <MudRadio T="int" Value="@width" Color="Color.Primary">@width %</MudRadio>
+                }
+            </MudRadioGroup>
+            @if (_error is { } error)
+            {
+                <MudAlert Severity="Severity.Error" Dense>@error</MudAlert>
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_busy || (!Editing && _bytes is null))" OnClick="OkAsync" data-testid="image-ok">@L["Ok"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _name;
+    private byte[]? _bytes;
+    private string? _caption;
+    private int _width = 100;
+    private string? _error;
+    private bool _busy;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter] public Guid DocumentId { get; set; }
+
+    /// <summary>Nur Beschriftung und Breite ändern.</summary>
+    [Parameter] public bool Editing { get; set; }
+
+    [Parameter] public string? Caption { get; set; }
+
+    [Parameter] public int Width { get; set; } = 100;
+
+    /// <summary>Bild aus der Zwischenablage oder hineingezogen: schon da, nur noch die Angaben.</summary>
+    [Parameter] public byte[]? Prepared { get; set; }
+
+    [Parameter] public string? PreparedName { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _caption = Caption;
+        _width = Width;
+        _bytes = Prepared;
+        _name = PreparedName;
+    }
+
+    private async Task ChooseAsync(InputFileChangeEventArgs args)
+    {
+        _error = null;
+        if (args.File.Size > ChapterRules.MaxImageBytes)
+        {
+            _error = L["ChapterError_invalid-image"];
+            return;
+        }
+
+        await using var stream = args.File.OpenReadStream(ChapterRules.MaxImageBytes);
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer);
+        _bytes = buffer.ToArray();
+        _name = args.File.Name;
+        _caption ??= Path.GetFileNameWithoutExtension(args.File.Name);
+    }
+
+    private async Task OkAsync()
+    {
+        if (Editing)
+        {
+            Dialog.Close(DialogResult.Ok(new Result(Guid.Empty, _caption ?? string.Empty, _width)));
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var attachment = await Chapters.UploadImageAsync(DocumentId, new MemoryStream(_bytes!), _name ?? "Bild.png");
+            Dialog.Close(DialogResult.Ok(new Result(attachment.Id, _caption ?? string.Empty, _width) { Attachment = attachment }));
+        }
+        catch (ApiException exception)
+        {
+            _error = L[$"ChapterError_{exception.Code}"];
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    public sealed record Result(Guid AttachmentId, string Caption, int Width)
+    {
+        public AttachmentDto? Attachment { get; init; }
+    }
+}

@@ -86,6 +86,7 @@
   <data name="AuthError_server-unreachable" xml:space="preserve"><value>Der Server ist nicht erreichbar. Bitte versuche es später erneut.</value></data>
   <data name="AuthError_setup-code-invalid" xml:space="preserve"><value>Der Einrichtungscode stimmt nicht.</value></data>
   <data name="AuthError_setup-done" xml:space="preserve"><value>myDocs ist bereits eingerichtet.</value></data>
+  <data name="Back" xml:space="preserve"><value>Zurück</value></data>
   <data name="BackToHome" xml:space="preserve"><value>Zur Übersicht</value></data>
   <data name="BackupDaily" xml:space="preserve"><value>Tägliche Sicherung</value></data>
   <data name="BackupDone" xml:space="preserve"><value>Sicherung erstellt.</value></data>
@@ -107,6 +108,8 @@
   <data name="BuiltInTemplate_blank-pptx" xml:space="preserve"><value>Leere PowerPoint-Präsentation</value></data>
   <data name="BuiltInTemplate_blank-txt" xml:space="preserve"><value>Leere Textdatei</value></data>
   <data name="BuiltInTemplate_blank-xlsx" xml:space="preserve"><value>Leere Excel-Tabelle</value></data>
+  <data name="BuiltInTemplate_chapter-documentation" xml:space="preserve"><value>Dokumentation</value></data>
+  <data name="BuiltInTemplate_chapter-protocol" xml:space="preserve"><value>Protokoll</value></data>
   <data name="CameraCrop" xml:space="preserve"><value>Zuschneiden</value></data>
   <data name="CameraCropBottom" xml:space="preserve"><value>Unten</value></data>
   <data name="CameraCropLeft" xml:space="preserve"><value>Links</value></data>
@@ -127,6 +130,45 @@
   <data name="CameraTooMany" xml:space="preserve"><value>Höchstens {0} Seiten je Dokument.</value></data>
   <data name="CameraUp" xml:space="preserve"><value>Nach vorn</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="ChapterAdd" xml:space="preserve"><value>Kapitel dahinter</value></data>
+  <data name="ChapterAddSub" xml:space="preserve"><value>Unterkapitel</value></data>
+  <data name="ChapterCommit" xml:space="preserve"><value>Fassung speichern</value></data>
+  <data name="ChapterCommitHelp" xml:space="preserve"><value>Steht im Änderungsverzeichnis des PDF.</value></data>
+  <data name="ChapterCommitNote" xml:space="preserve"><value>Was hat sich geändert?</value></data>
+  <data name="ChapterCommitted" xml:space="preserve"><value>Fassung gespeichert.</value></data>
+  <data name="ChapterDelete" xml:space="preserve"><value>Kapitel löschen</value></data>
+  <data name="ChapterDeleteConfirm" xml:space="preserve"><value>Kapitel „{0}“ samt {1} Unterkapitel(n) löschen?</value></data>
+  <data name="ChapterDiscard" xml:space="preserve"><value>Änderungen verwerfen</value></data>
+  <data name="ChapterDiscardConfirm" xml:space="preserve"><value>Den Arbeitsstand verwerfen und zur letzten Fassung zurückkehren?</value></data>
+  <data name="ChapterDown" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="ChapterEditorTitle" xml:space="preserve"><value>Kapiteldokument</value></data>
+  <data name="ChapterError_conflict" xml:space="preserve"><value>Inzwischen gibt es eine neuere Version. Bitte neu öffnen.</value></data>
+  <data name="ChapterError_duplicate-key" xml:space="preserve"><value>Zwei Kapitel haben dieselbe Kennung.</value></data>
+  <data name="ChapterError_invalid-image" xml:space="preserve"><value>Nur PNG oder JPEG bis 5 MB.</value></data>
+  <data name="ChapterError_invalid-key" xml:space="preserve"><value>Ungültige Kennung eines Kapitels.</value></data>
+  <data name="ChapterError_invalid-structure" xml:space="preserve"><value>Die Gliederung beginnt mit Ebene 1 und springt höchstens eine Ebene tiefer.</value></data>
+  <data name="ChapterError_locked" xml:space="preserve"><value>Jemand anderes bearbeitet das Dokument gerade.</value></data>
+  <data name="ChapterError_no-draft" xml:space="preserve"><value>Es gibt keinen Arbeitsstand.</value></data>
+  <data name="ChapterError_no-file" xml:space="preserve"><value>Keine Datei ausgewählt.</value></data>
+  <data name="ChapterError_not-chapter-document" xml:space="preserve"><value>Das ist kein Kapiteldokument bzw. keine Textdatei.</value></data>
+  <data name="ChapterError_not-found" xml:space="preserve"><value>Das Dokument gibt es nicht (mehr).</value></data>
+  <data name="ChapterError_not-locked" xml:space="preserve"><value>Du bearbeitest das Dokument gerade nicht (Sperre abgelaufen?). Bitte neu öffnen.</value></data>
+  <data name="ChapterError_title-required" xml:space="preserve"><value>Dokument und jedes Kapitel brauchen einen Titel (höchstens 200 Zeichen).</value></data>
+  <data name="ChapterError_too-large" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
+  <data name="ChapterError_too-long" xml:space="preserve"><value>Der Text ist zu lang.</value></data>
+  <data name="ChapterIndent" xml:space="preserve"><value>Einrücken</value></data>
+  <data name="ChapterMobileReadOnly" xml:space="preserve"><value>Auf schmalen Bildschirmen lässt sich nur lesen. Zum Bearbeiten ein Tablet oder einen Computer nehmen.</value></data>
+  <data name="ChapterNew" xml:space="preserve"><value>Neues Kapitel</value></data>
+  <data name="ChapterOutdent" xml:space="preserve"><value>Ausrücken</value></data>
+  <data name="ChapterOutline" xml:space="preserve"><value>Gliederung</value></data>
+  <data name="ChapterRestore" xml:space="preserve"><value>Version {0} vom {1} zurückholen</value></data>
+  <data name="ChapterRestored" xml:space="preserve"><value>Version {0} ist jetzt der Arbeitsstand. „Fassung speichern“ macht sie zur neuen Version.</value></data>
+  <data name="ChapterSaving" xml:space="preserve"><value>Wird gespeichert …</value></data>
+  <data name="ChapterSubtitle" xml:space="preserve"><value>Untertitel</value></data>
+  <data name="ChapterTitle" xml:space="preserve"><value>Kapiteltitel</value></data>
+  <data name="ChapterUnsavedSince" xml:space="preserve"><value>Ungespeicherte Änderungen seit {0}</value></data>
+  <data name="ChapterUp" xml:space="preserve"><value>Nach oben</value></data>
+  <data name="ChapterUpToDate" xml:space="preserve"><value>Entspricht der letzten Fassung</value></data>
   <data name="CheckInBlocked" xml:space="preserve"><value>Noch nicht alles hochgeladen. Bitte warten, bis myDocs erreichbar ist.</value></data>
   <data name="CheckoutConflict" xml:space="preserve"><value>Konfliktdokument</value></data>
   <data name="CheckoutOpen" xml:space="preserve"><value>Öffnen</value></data>
@@ -216,6 +258,7 @@
   <data name="DocumentDeleteConfirm" xml:space="preserve"><value>„{0}“ löschen? Alle Versionen kommen in den Papierkorb.</value></data>
   <data name="DocumentDiscardCheckout" xml:space="preserve"><value>Änderungen verwerfen</value></data>
   <data name="DocumentEdit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="DocumentEditInApp" xml:space="preserve"><value>Im Editor bearbeiten</value></data>
   <data name="DocumentError_forbidden" xml:space="preserve"><value>Dafür fehlt die Berechtigung.</value></data>
   <data name="DocumentError_http-413" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
   <data name="DocumentError_invalid-image" xml:space="preserve"><value>Eine Seite ist kein lesbares Bild.</value></data>
@@ -274,6 +317,62 @@
   <data name="Download" xml:space="preserve"><value>Herunterladen</value></data>
   <data name="DropZone" xml:space="preserve"><value>Dateien hierher ziehen oder klicken</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="EditorAlignCenter" xml:space="preserve"><value>Spalte zentriert</value></data>
+  <data name="EditorAlignLeft" xml:space="preserve"><value>Spalte linksbündig</value></data>
+  <data name="EditorAlignRight" xml:space="preserve"><value>Spalte rechtsbündig</value></data>
+  <data name="EditorBold" xml:space="preserve"><value>Fett (Strg+B)</value></data>
+  <data name="EditorBullets" xml:space="preserve"><value>Aufzählung</value></data>
+  <data name="EditorCode" xml:space="preserve"><value>Code</value></data>
+  <data name="EditorCodeBlock" xml:space="preserve"><value>Codeblock</value></data>
+  <data name="EditorColumnDelete" xml:space="preserve"><value>Spalte löschen</value></data>
+  <data name="EditorColumnLeft" xml:space="preserve"><value>Spalte links</value></data>
+  <data name="EditorColumnRight" xml:space="preserve"><value>Spalte rechts</value></data>
+  <data name="EditorField" xml:space="preserve"><value>Platzhalter einfügen …</value></data>
+  <data name="EditorFieldHelp" xml:space="preserve"><value>Etwa Titel oder Eintrag.policyNumber – im PDF steht der Wert.</value></data>
+  <data name="EditorFieldName" xml:space="preserve"><value>Platzhalter</value></data>
+  <data name="EditorFootnote" xml:space="preserve"><value>Fußnote</value></data>
+  <data name="EditorFootnoteText" xml:space="preserve"><value>Text der Fußnote</value></data>
+  <data name="EditorFootnotes" xml:space="preserve"><value>Fußnoten – zum Bearbeiten auf die Nummer im Text klicken</value></data>
+  <data name="EditorHighlight" xml:space="preserve"><value>Textmarker</value></data>
+  <data name="EditorImage" xml:space="preserve"><value>Bild einfügen</value></data>
+  <data name="EditorImageCaption" xml:space="preserve"><value>Beschriftung</value></data>
+  <data name="EditorImageChoose" xml:space="preserve"><value>Bild wählen (PNG, JPEG)</value></data>
+  <data name="EditorImageNone" xml:space="preserve"><value>Noch kein Bild gewählt.</value></data>
+  <data name="EditorIndent" xml:space="preserve"><value>Einrücken (Tab)</value></data>
+  <data name="EditorItalic" xml:space="preserve"><value>Kursiv (Strg+I)</value></data>
+  <data name="EditorKey" xml:space="preserve"><value>Taste, etwa Strg+S</value></data>
+  <data name="EditorLink" xml:space="preserve"><value>Link (Strg+K)</value></data>
+  <data name="EditorLinkAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="EditorLinkHelp" xml:space="preserve"><value>http, https oder mailto. Zuerst den Text markieren, der zum Link wird.</value></data>
+  <data name="EditorMarkHelp" xml:space="preserve"><value>Kleinbuchstaben, Ziffern und Bindestrich.</value></data>
+  <data name="EditorMarkName" xml:space="preserve"><value>Name der Textmarke</value></data>
+  <data name="EditorMarkdownOnly" xml:space="preserve"><value>Dieses Kapitel enthält etwas, das der Editor nicht darstellen kann. Es bleibt im Markdown-Modus, damit beim Speichern nichts verloren geht.</value></data>
+  <data name="EditorNotStarted" xml:space="preserve"><value>Der Editor ließ sich nicht starten ({0}). Der Text lässt sich als Markdown bearbeiten.</value></data>
+  <data name="EditorNothingFound" xml:space="preserve"><value>Nichts gefunden.</value></data>
+  <data name="EditorNumbered" xml:space="preserve"><value>Nummerierte Liste</value></data>
+  <data name="EditorOutdent" xml:space="preserve"><value>Ausrücken (Umschalt+Tab)</value></data>
+  <data name="EditorQuote" xml:space="preserve"><value>Zitat</value></data>
+  <data name="EditorRedo" xml:space="preserve"><value>Wiederholen (Strg+Y)</value></data>
+  <data name="EditorRefChapter" xml:space="preserve"><value>Verweis auf ein Kapitel …</value></data>
+  <data name="EditorRefDocument" xml:space="preserve"><value>Verweis auf ein Dokument …</value></data>
+  <data name="EditorRefEntry" xml:space="preserve"><value>Verweis auf einen Eintrag …</value></data>
+  <data name="EditorRefMark" xml:space="preserve"><value>Verweis auf eine Textmarke …</value></data>
+  <data name="EditorReference" xml:space="preserve"><value>Verweis, Textmarke oder Platzhalter</value></data>
+  <data name="EditorRemove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="EditorRowAbove" xml:space="preserve"><value>Zeile darüber</value></data>
+  <data name="EditorRowBelow" xml:space="preserve"><value>Zeile darunter</value></data>
+  <data name="EditorRowDelete" xml:space="preserve"><value>Zeile löschen</value></data>
+  <data name="EditorSearch" xml:space="preserve"><value>Suchen</value></data>
+  <data name="EditorSetMark" xml:space="preserve"><value>Textmarke hier setzen …</value></data>
+  <data name="EditorShowBoth" xml:space="preserve"><value>Nummer und Titel</value></data>
+  <data name="EditorShowNumber" xml:space="preserve"><value>Nur Nummer</value></data>
+  <data name="EditorShowTitle" xml:space="preserve"><value>Nur Titel</value></data>
+  <data name="EditorStrike" xml:space="preserve"><value>Durchgestrichen</value></data>
+  <data name="EditorTable" xml:space="preserve"><value>Tabelle</value></data>
+  <data name="EditorTableDelete" xml:space="preserve"><value>Tabelle löschen</value></data>
+  <data name="EditorTableInsert" xml:space="preserve"><value>Tabelle einfügen (3 × 3)</value></data>
+  <data name="EditorToolbar" xml:space="preserve"><value>Formatierung</value></data>
+  <data name="EditorUndo" xml:space="preserve"><value>Rückgängig (Strg+Z)</value></data>
   <data name="Email" xml:space="preserve"><value>E-Mail-Adresse</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Ablaufdatum</value></data>
@@ -539,6 +638,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ObjectSummary" xml:space="preserve"><value>Angaben</value></data>
   <data name="ObjectTitle" xml:space="preserve"><value>Titel</value></data>
   <data name="ObjectType" xml:space="preserve"><value>Art</value></data>
+  <data name="Ok" xml:space="preserve"><value>OK</value></data>
   <data name="OpenMenu" xml:space="preserve"><value>Menü öffnen</value></data>
   <data name="OwnerHousehold" xml:space="preserve"><value>Haushalt</value></data>
   <data name="OwnerMe" xml:space="preserve"><value>Mir (privat)</value></data>
@@ -866,6 +966,8 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TemplatesIntro_file" xml:space="preserve"><value>Dateivorlagen für Word, Excel und andere Formate. Platzhalter wie {{Empfänger.Adresse}} oder {{Eintrag.policyNumber}} füllt myDocs beim Anlegen in Word- und Writer-Dateien.</value></data>
   <data name="TemplatesIntro_layout" xml:space="preserve"><value>Layoutvorlagen (.dotx/.docx) liefern Design und Branding für das PDF der Kapiteldokumente. Der Inhalt kommt an {{Inhalt}}, alles davor ist das Deckblatt.</value></data>
   <data name="TemplatesTitle" xml:space="preserve"><value>Vorlagen</value></data>
+  <data name="TextEditorTitle" xml:space="preserve"><value>Textdatei</value></data>
+  <data name="TextUnsaved" xml:space="preserve"><value>Ungespeichert</value></data>
   <data name="ToggleDarkMode" xml:space="preserve"><value>Hell/Dunkel umschalten</value></data>
   <data name="TotpCode" xml:space="preserve"><value>Code aus der Authenticator-App</value></data>
   <data name="TrashEmpty" xml:space="preserve"><value>Der Papierkorb ist leer.</value></data>

@@ -233,6 +233,7 @@ app.MapPaymentEndpoints();
 app.MapCleanupEndpoints();
 app.MapTaxEndpoints();
 app.MapTemplateEndpoints(maxRequestBytes);
+app.MapChapterEndpoints(maxRequestBytes);
 
 app.MapStaticAssets();
 // Die Seiten sind nur die leere Hülle (kein Prerendering); [Authorize] prüft der Client. Geschützt sind die Daten:

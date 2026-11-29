@@ -169,7 +169,9 @@ Ursprünglicher Auftrag M7.1 (184–190, 201 für Dateien, 202):
 - Anschrift an Personen und Empfänger aus Kontakten
 - im Desktop sofort Check-out
 
-**M7.2 Kapiteldokumente und Editor (191–195, 205):**
+**M7.2 Kapiteldokumente und Editor ✅ (29.11.2026):** Kapitel als Arbeitsstand mit verzögertem Speichern, **Fassung speichern** mit Änderungsnotiz als .md mit YAML-Vorspann (Änderungsverzeichnis aus allen Versionen), Verwerfen und ältere Fassung zurückholen; Editor-Sperre wie der Check-out (Art „Editor“); Tiptap-Editor aus cleverDocs (Bündel unverändert, Quellen unter `tools/editor`) mit Verlustprüfung und Markdown-Modus, Gliederung mit Verschieben und Ein-/Ausrücken samt Unterkapiteln, Bilder als Anlagen des Dokuments, Fußnoten, Links auf Kapitel, Textmarken, Dokumente und Einträge, Platzhalter; Kapitelvorlagen „Dokumentation“ und „Protokoll“; Texteditor für .txt; Suche über die letzte Fassung. Auf schmalen Bildschirmen nur lesen. Im echten Chrome durchgespielt (Playwright). 321 Tests, 317 grün, 4 übersprungen.
+
+Ursprünglicher Auftrag M7.2 (191–195, 205):
 - Kapitel als Arbeitsstand, Fassung als .md mit Vorspann, Wiederherstellen
 - Sperre im Editor
 - Tiptap-Editor aus cleverDocs mit Verlustprüfung, Bilder als Anlagen

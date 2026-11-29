@@ -13,7 +13,9 @@ using MyDocs.Server.Infrastructure.Processing;
 using MyDocs.Server.Infrastructure.Search;
 using MyDocs.Server.Infrastructure.Templates;
 using MyDocs.Shared.Audit;
+using System.Text;
 using MyDocs.Shared.Documents;
+using MyDocs.Shared.Markdown;
 using MyDocs.Shared.Templates;
 
 namespace MyDocs.Server.Api;
@@ -389,7 +391,11 @@ internal static class TemplateEndpoints
         await blobs.CopyToAsync(version.BlobHash, buffer, ct);
         var templateExtension = FileFormats.ExtensionOf(version.FileName);
         var content = OfficeFiles.ToDocument(buffer.ToArray(), templateExtension);
-        if (OfficeFiles.SupportsPlaceholders(format.Extension))
+        if (format.Extension == "md")
+        {
+            content = Encoding.UTF8.GetBytes(ChapterDocument(content, title, template, request, values));
+        }
+        else if (OfficeFiles.SupportsPlaceholders(format.Extension))
         {
             content = OfficeFiles.FillPlaceholders(content, format.Extension, values.Resolve);
         }
@@ -455,6 +461,38 @@ internal static class TemplateEndpoints
         // Der Betreff darf selbst Platzhalter enthalten, etwa die Versicherungsnummer.
         values["Betreff"] = OfficeFiles.ReplaceInText(string.IsNullOrWhiteSpace(request.Subject) ? title : request.Subject.Trim(), values.Resolve);
         return values;
+    }
+
+    /// <summary>
+    /// Kapiteldokument aus einer Kapitelvorlage (191): myDocs schreibt die Datei selbst, mit dem gewählten Titel, der
+    /// Layoutvorlage der Kapitelvorlage und den Briefangaben. Platzhalter im Text bleiben stehen; sie füllt jede
+    /// Fassung im PDF (201).
+    /// </summary>
+    private static string ChapterDocument(byte[] template, string title, DocTemplate source, NewDocumentRequest request, PlaceholderValues values)
+    {
+        var file = ChapterMarkdown.Read(Encoding.UTF8.GetString(template), title);
+        var letter = file.Front.Letter;
+        if (file.Front.Settings?.LetterMode == true || request.RecipientObjectId is not null || !string.IsNullOrWhiteSpace(request.RecipientName) || !string.IsNullOrWhiteSpace(request.Subject))
+        {
+            letter = new LetterDto
+            {
+                SenderName = values["Absender.Name"],
+                SenderAddress = values["Absender.Adresse"],
+                RecipientName = values["Empfänger.Name"],
+                RecipientAddress = values["Empfänger.Adresse"],
+                Subject = string.IsNullOrWhiteSpace(request.Subject) ? letter?.Subject : request.Subject.Trim(),
+            };
+        }
+
+        var front = file.Front with
+        {
+            LayoutTemplateId = file.Front.LayoutTemplateId ?? source.LayoutTemplateId,
+            LayoutVersion = null,
+            Letter = letter,
+            History = [],
+            Related = [],
+        };
+        return ChapterMarkdown.Write(title, front, file.Chapters);
     }
 
     // ----- Hilfen -----

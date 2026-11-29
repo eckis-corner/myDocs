@@ -1,0 +1,20 @@
+{
+  "name": "mydocs-editor",
+  "private": true,
+  "description": "Der Kapitel-Editor von myDocs (aus cleverDocs, Tiptap 3). Gebaut nach src/MyDocs.UI/wwwroot/lib/editor – das Ergebnis liegt im Repository, damit der Build ohne Node auskommt.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/editor.js --bundle --format=esm --minify --target=es2022 --legal-comments=external --outfile=../../src/MyDocs.UI/wwwroot/lib/editor/editor.js && node lizenzen.mjs"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.31.4",
+    "@tiptap/extension-highlight": "3.31.4",
+    "@tiptap/extension-table": "3.31.4",
+    "@tiptap/pm": "3.31.4",
+    "@tiptap/starter-kit": "3.31.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "jsdom": "^26.1.0"
+  }
+}

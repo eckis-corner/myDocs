@@ -51,6 +51,7 @@ internal static class CheckoutEndpoints
         document.LockedBy = caller.UserId;
         document.LockedAt = DocumentEndpoints.IsLocked(document, now) ? document.LockedAt : now;
         document.LockExpiresAt = now + CheckoutRules.LockLifetime;
+        document.LockKind = LockKinds.Checkout;
         var number = await db.DocumentVersions.Where(v => v.DocumentId == id).MaxAsync(v => v.Number, ct);
         audit.Add(AuditActions.DocumentCheckedOut, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title);
         await db.SaveChangesAsync(ct);
@@ -99,6 +100,7 @@ internal static class CheckoutEndpoints
         document.LockedBy = null;
         document.LockedAt = null;
         document.LockExpiresAt = null;
+        document.LockKind = null;
         audit.Add(AuditActions.DocumentCheckedIn, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title, details: details);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();

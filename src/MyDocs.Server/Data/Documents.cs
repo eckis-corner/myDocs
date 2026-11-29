@@ -71,6 +71,9 @@ public sealed class Document
 
     public DateTimeOffset? LockExpiresAt { get; set; }
 
+    /// <summary>Art der Sperre: Check-out im Desktop-Client oder Editor (193); <see cref="MyDocs.Shared.Documents.LockKinds"/>.</summary>
+    public string? LockKind { get; set; }
+
     /// <summary>Aufbewahrung von Hand (174): bis zu diesem Tag, <see cref="DateOnly.MaxValue"/> dauerhaft; null heißt nach der Regel der Dokumentart.</summary>
     public DateOnly? RetainUntil { get; set; }
 
@@ -124,6 +127,9 @@ public sealed class DocumentVersion
     public DateTimeOffset CreatedAt { get; set; }
 
     public Guid CreatedBy { get; set; }
+
+    /// <summary>Änderungsnotiz beim Speichern einer Fassung (192, 200).</summary>
+    public string? Note { get; set; }
 }
 
 /// <summary>Zuordnung Dokument ↔ Objekt (n:m, 21).</summary>

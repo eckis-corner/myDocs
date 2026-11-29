@@ -1,0 +1,513 @@
+@page "/documents/{Id:guid}/edit"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
+@* Kapiteldokument bearbeiten (191–195): links die Gliederung, rechts Titel und Text des Kapitels. Der Arbeitsstand
+   speichert sich verzögert; „Fassung speichern“ schreibt eine neue Version. Öffnen sperrt wie ein Check-out (193). *@
+@implements IAsyncDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject ChapterClient Chapters
+@inject DocumentClient Documents
+@inject ObjectClient Objects
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>@(_title ?? L["ChapterEditorTitle"]) – myDocs</PageTitle>
+
+@if (_error is { } error)
+{
+    <MudAlert Severity="Severity.Warning">@error</MudAlert>
+    <MudButton Class="mt-2" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" OnClick="BackAsync">@L["Back"]</MudButton>
+}
+else if (_chapters is null)
+{
+    <MudProgressLinear Indeterminate Color="Color.Primary" />
+}
+else
+{
+    <MudStack Spacing="2">
+        <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+            <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" aria-label="@L["Back"]" OnClick="BackAsync" />
+            <MudTextField T="string" Value="_title" ValueChanged="TitleChanged" Label="@L["DocumentTitle"]" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate
+                          ReadOnly="!_editing" Style="min-width: 280px" UserAttributes="@(new() { ["data-testid"] = "chapter-doc-title" })" />
+            <MudSpacer />
+            <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="chapter-status">@Status</MudText>
+            @if (_editing)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" Disabled="_busy" OnClick="CommitAsync"
+                           data-testid="chapter-commit">@L["ChapterCommit"]</MudButton>
+                <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Undo" OnClick="DiscardAsync" Disabled="_changedSince is null" data-testid="chapter-discard">@L["ChapterDiscard"]</MudMenuItem>
+                    @foreach (var version in _versions.Skip(1))
+                    {
+                        <MudMenuItem Icon="@Icons.Material.Outlined.History" OnClick="() => RestoreAsync(version)">
+                            @L["ChapterRestore", version.Number, version.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]
+                        </MudMenuItem>
+                    }
+                </MudMenu>
+            }
+        </MudStack>
+        @if (!_editing)
+        {
+            <MudAlert Severity="Severity.Info" Dense data-testid="chapter-readonly">@_readOnlyReason</MudAlert>
+        }
+        @* Auf schmalen Bildschirmen nur ansehen (185). *@
+        <MudHidden Breakpoint="Breakpoint.SmAndDown" HiddenChanged="NarrowChanged" />
+        @if (_editing && _narrow)
+        {
+            <MudAlert Severity="Severity.Info" Dense>@L["ChapterMobileReadOnly"]</MudAlert>
+        }
+
+        <MudGrid Spacing="2">
+            <MudItem xs="12" md="3">
+                <MudPaper Class="pa-2 chapter-outline" Elevation="1">
+                    <MudStack Row AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@L["ChapterOutline"]</MudText>
+                        @if (EditingHere)
+                        {
+                            <MudTooltip Text="@L["ChapterAdd"]"><MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" OnClick="() => AddAsync(false)" data-testid="chapter-add" /></MudTooltip>
+                            <MudTooltip Text="@L["ChapterAddSub"]"><MudIconButton Icon="@Icons.Material.Filled.SubdirectoryArrowRight" Size="Size.Small" Disabled="@(_chapters[_selected].Level >= SectionOutline.MaxLevel)" OnClick="() => AddAsync(true)" /></MudTooltip>
+                        }
+                    </MudStack>
+                    @{ var numbers = SectionOutline.Numbers(_chapters.Select(c => c.Level).ToList()); }
+                    @for (var i = 0; i < _chapters.Count; i++)
+                    {
+                        var index = i;
+                        <div class="@(index == _selected ? "chapter-item selected" : "chapter-item")" style="@($"padding-left: {(_chapters[index].Level - 1) * 0.9 + 0.25}rem")"
+                             @onclick="() => SelectAsync(index)" data-testid="chapter-item">
+                            <MudText Typo="Typo.body2">@numbers[index] @_chapters[index].Title</MudText>
+                        </div>
+                    }
+                    @if (EditingHere)
+                    {
+                        <MudStack Row Spacing="0" Class="mt-2" Wrap="Wrap.Wrap">
+                            <MudTooltip Text="@L["ChapterUp"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="@(Move(-1) is null)" OnClick="() => MoveAsync(-1)" /></MudTooltip>
+                            <MudTooltip Text="@L["ChapterDown"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="@(Move(1) is null)" OnClick="() => MoveAsync(1)" /></MudTooltip>
+                            <MudTooltip Text="@L["ChapterIndent"]"><MudIconButton Icon="@Icons.Material.Filled.FormatIndentIncrease" Size="Size.Small" Disabled="@(!SectionOutline.CanIndent(Levels, _selected))" OnClick="() => ShiftAsync(1)" /></MudTooltip>
+                            <MudTooltip Text="@L["ChapterOutdent"]"><MudIconButton Icon="@Icons.Material.Filled.FormatIndentDecrease" Size="Size.Small" Disabled="@(_chapters[_selected].Level <= 1)" OnClick="() => ShiftAsync(-1)" /></MudTooltip>
+                            <MudSpacer />
+                            <MudTooltip Text="@L["ChapterDelete"]"><MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Color="Color.Error" Disabled="@(_chapters.Count <= 1)" OnClick="DeleteAsync" data-testid="chapter-delete" /></MudTooltip>
+                        </MudStack>
+                        <MudTextField T="string" Value="_subtitle" ValueChanged="SubtitleChanged" Label="@L["ChapterSubtitle"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-3" Immediate />
+                    }
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" md="9">
+                <MudPaper Class="pa-3" Elevation="1">
+                    @if (EditingHere)
+                    {
+                        <MudTextField T="string" Value="_chapters[_selected].Title" ValueChanged="ChapterTitleChanged" Label="@L["ChapterTitle"]" Variant="Variant.Outlined"
+                                      Margin="Margin.Dense" Class="mb-3" Immediate MaxLength="200" UserAttributes="@(new() { ["data-testid"] = "chapter-title" })" />
+                        <ChapterBodyEditor @ref="_editor" DocumentId="Id" Context="Context" Attachments="_attachments" EntryFields="_entryFields"
+                                           Changed="MarkDirty" ImageAdded="a => _attachments.Add(a)" />
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.h6">@_chapters[_selected].Title</MudText>
+                        <div class="markdown-vorschau mt-2" data-testid="chapter-preview">@((MarkupString)Preview(_chapters[_selected].Body))</div>
+                    }
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </MudStack>
+}
+
+@code {
+    private static readonly MarkdownService Markdown = new();
+    private ChapterBodyEditor? _editor;
+    private List<ChapterDto>? _chapters;
+    private List<AttachmentDto> _attachments = [];
+    private List<DocumentVersionDto> _versions = [];
+    private IReadOnlyList<string> _entryFields = [];
+    private ChapterFrontDto _front = new();
+    private string? _title;
+    private string? _subtitle;
+    private int _selected;
+    private bool _editing;
+    private bool _dirty;
+    private bool _busy;
+    private bool _closed;
+    private string? _error;
+    private string? _readOnlyReason;
+    private DateTimeOffset? _changedSince;
+    private CancellationTokenSource? _saveDelay;
+    private PeriodicTimer? _heartbeat;
+
+    [Parameter] public Guid Id { get; set; }
+
+    [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState>? Authentication { get; set; }
+
+    /// <summary>Auf schmalen Bildschirmen nur ansehen (185).</summary>
+    private bool EditingHere => _editing && !_narrow;
+
+    private bool _narrow;
+
+    private void NarrowChanged(bool hidden) => _narrow = hidden;
+
+    private List<int> Levels => [.. _chapters!.Select(c => c.Level)];
+
+    private VerweisKontext Context => VerweisKontext.Aus(_chapters!.Select(c => new DocumentSectionView(c.Title, c.Key, c.Level, c.Body)));
+
+    private string Status => _dirty ? L["ChapterSaving"]
+        : _changedSince is { } since ? L["ChapterUnsavedSince", since.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]
+        : L["ChapterUpToDate"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var document = await Documents.GetAsync(Id);
+            _versions = [.. document.Versions];
+            if (document.ObjectIds.FirstOrDefault() is var objectId && objectId != Guid.Empty)
+            {
+                _entryFields = await EntryFieldsAsync(objectId);
+            }
+
+            try
+            {
+                await Chapters.LockAsync(Id);
+                _editing = true;
+            }
+            catch (ApiException exception) when (exception.Code == DocumentErrors.Locked)
+            {
+                _readOnlyReason = L["DocumentLockedBy", document.LockedByName ?? "?", document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty];
+            }
+
+            Apply(await Chapters.GetAsync(Id));
+            if (_editing)
+            {
+                _heartbeat = new PeriodicTimer(TimeSpan.FromMinutes(10));
+                _ = HeartbeatAsync(_heartbeat);
+            }
+        }
+        catch (ApiException exception)
+        {
+            _error = L[$"ChapterError_{exception.Code}"];
+        }
+    }
+
+    private async Task<IReadOnlyList<string>> EntryFieldsAsync(Guid objectId)
+    {
+        try
+        {
+            var item = await Objects.GetAsync(objectId);
+            return MyDocsCatalog.Find(item.TypeKey)?.Fields.Select(f => f.Key).ToList() ?? [];
+        }
+        catch (ApiException)
+        {
+            return [];
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_editor is not null && !_loaded && _chapters is not null)
+        {
+            _loaded = true;
+            await _editor.LoadAsync(_chapters[_selected].Body);
+        }
+    }
+
+    private bool _loaded;
+
+    private void Apply(ChapterDocumentDto dto)
+    {
+        _chapters = [.. dto.Chapters];
+        _front = dto.Front;
+        _title = dto.Title;
+        _subtitle = dto.Front.Subtitle;
+        _attachments = [.. dto.Attachments];
+        _changedSince = dto.ChangedSince;
+        _editing = dto.Editing;
+        _selected = Math.Clamp(_selected, 0, _chapters.Count - 1);
+        _loaded = false;
+    }
+
+    private string Preview(string body) => Markdown.ToHtml(body, new MarkdownService.HtmlOptionen(id => _attachments.Any(a => a.Id == id) ? $"api/documents/{Id}/attachments/{id}" : null, Kontext: Context));
+
+    // ----- Gliederung -----
+
+    private async Task SelectAsync(int index)
+    {
+        if (index == _selected || _chapters is null)
+        {
+            return;
+        }
+
+        await FlushAsync();
+        _selected = index;
+        if (_editor is not null)
+        {
+            await _editor.LoadAsync(_chapters[index].Body);
+        }
+    }
+
+    /// <summary>Text des Editors ins Kapitel übernehmen.</summary>
+    private async Task FlushAsync()
+    {
+        if (_editor is not null && _chapters is not null)
+        {
+            var body = await _editor.GetMarkdownAsync();
+            if (body != _chapters[_selected].Body)
+            {
+                _chapters[_selected] = _chapters[_selected] with { Body = body };
+                _dirty = true;
+            }
+        }
+    }
+
+    private async Task AddAsync(bool sub)
+    {
+        await FlushAsync();
+        var levels = Levels;
+        var level = Math.Min(_chapters![_selected].Level + (sub ? 1 : 0), SectionOutline.MaxLevel);
+        var at = sub ? _selected + 1 : SectionOutline.BlockEnd(levels, _selected);
+        var used = _chapters.Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
+        var title = L["ChapterNew"].Value;
+        _chapters.Insert(at, new ChapterDto(Kennung.Frei(title, used), title, level, string.Empty));
+        _selected = at;
+        await (_editor?.LoadAsync(string.Empty) ?? Task.CompletedTask);
+        MarkDirty();
+    }
+
+    private async Task DeleteAsync()
+    {
+        var end = SectionOutline.BlockEnd(Levels, _selected);
+        var count = end - _selected;
+        if (await Dialogs.ShowMessageBoxAsync(L["ChapterDelete"], L["ChapterDeleteConfirm", _chapters![_selected].Title, count - 1].Value, L["Delete"], L["Cancel"]) != true)
+        {
+            return;
+        }
+
+        _chapters.RemoveRange(_selected, count);
+        if (_chapters.Count == 0 || _chapters[0].Level != 1)
+        {
+            // Die Gliederung beginnt immer mit Ebene 1.
+            for (var i = 0; i < _chapters.Count && (i == 0 || _chapters[i].Level > _chapters[0].Level); i++)
+            {
+                _chapters[i] = _chapters[i] with { Level = Math.Max(1, _chapters[i].Level - 1) };
+            }
+        }
+
+        _selected = Math.Clamp(_selected - 1, 0, _chapters.Count - 1);
+        await (_editor?.LoadAsync(_chapters[_selected].Body) ?? Task.CompletedTask);
+        MarkDirty();
+    }
+
+    private int? Move(int offset) => _chapters is null ? null : SectionOutline.MoveTarget(Levels, _selected, offset);
+
+    private async Task MoveAsync(int offset)
+    {
+        if (Move(offset) is not { } target)
+        {
+            return;
+        }
+
+        await FlushAsync();
+        var end = SectionOutline.BlockEnd(Levels, _selected);
+        var block = _chapters!.GetRange(_selected, end - _selected);
+        _chapters.RemoveRange(_selected, block.Count);
+        _chapters.InsertRange(target, block);
+        _selected = target;
+        MarkDirty();
+    }
+
+    private async Task ShiftAsync(int delta)
+    {
+        await FlushAsync();
+        var end = SectionOutline.BlockEnd(Levels, _selected);
+        for (var i = _selected; i < end; i++)
+        {
+            _chapters![i] = _chapters[i] with { Level = Math.Clamp(_chapters[i].Level + delta, 1, SectionOutline.MaxLevel) };
+        }
+
+        MarkDirty();
+    }
+
+    private void ChapterTitleChanged(string? title)
+    {
+        _chapters![_selected] = _chapters[_selected] with { Title = (title ?? string.Empty).Replace('\n', ' ') };
+        MarkDirty();
+    }
+
+    private void TitleChanged(string? title)
+    {
+        _title = title;
+        MarkDirty();
+    }
+
+    private void SubtitleChanged(string? subtitle)
+    {
+        _subtitle = subtitle;
+        _front = _front with { Subtitle = string.IsNullOrWhiteSpace(subtitle) ? null : subtitle.Trim() };
+        MarkDirty();
+    }
+
+    // ----- Speichern -----
+
+    /// <summary>Geändert: in 1,5 s speichern, wenn nichts mehr kommt.</summary>
+    private void MarkDirty()
+    {
+        _dirty = true;
+        _saveDelay?.Cancel();
+        _saveDelay = new CancellationTokenSource();
+        var token = _saveDelay.Token;
+        _ = Task.Delay(TimeSpan.FromSeconds(1.5), token).ContinueWith(t =>
+        {
+            if (!t.IsCanceled)
+            {
+                _ = InvokeAsync(SaveAsync);
+            }
+        }, TaskScheduler.Default);
+        StateHasChanged();
+    }
+
+    private async Task<bool> SaveAsync()
+    {
+        if (!_editing || _chapters is null || _closed)
+        {
+            return true;
+        }
+
+        await FlushAsync();
+        if (!_dirty)
+        {
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(_title) || _chapters.Any(c => string.IsNullOrWhiteSpace(c.Title)))
+        {
+            return false;
+        }
+
+        try
+        {
+            var saved = await Chapters.SaveAsync(Id, new ChapterSaveRequest(_title.Trim(), _front, _chapters));
+            _changedSince = saved.ChangedSince;
+            _dirty = false;
+            StateHasChanged();
+            return true;
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"ChapterError_{exception.Code}"], Severity.Error);
+            return false;
+        }
+    }
+
+    private async Task CommitAsync()
+    {
+        var parameters = new DialogParameters<TextPromptDialog> { { d => d.Label, L["ChapterCommitNote"].Value }, { d => d.Help, L["ChapterCommitHelp"].Value }, { d => d.Lines, 2 } };
+        var dialog = await Dialogs.ShowAsync<TextPromptDialog>(L["ChapterCommit"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is not { Canceled: false, Data: string note })
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            if (!await SaveAsync())
+            {
+                return;
+            }
+
+            Apply(await Chapters.CommitAsync(Id, note));
+            _versions = [.. (await Documents.GetAsync(Id)).Versions];
+            Snackbar.Add(L["ChapterCommitted"], Severity.Success);
+            await (_editor?.LoadAsync(_chapters![_selected].Body) ?? Task.CompletedTask);
+            _loaded = true;
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"ChapterError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DiscardAsync()
+    {
+        if (await Dialogs.ShowMessageBoxAsync(L["ChapterDiscard"], L["ChapterDiscardConfirm"].Value, L["ChapterDiscard"], L["Cancel"]) != true)
+        {
+            return;
+        }
+
+        _saveDelay?.Cancel();
+        _dirty = false;
+        Apply(await Chapters.DiscardAsync(Id));
+        await (_editor?.LoadAsync(_chapters![_selected].Body) ?? Task.CompletedTask);
+        _loaded = true;
+    }
+
+    private async Task RestoreAsync(DocumentVersionDto version)
+    {
+        _saveDelay?.Cancel();
+        _dirty = false;
+        Apply(await Chapters.RestoreAsync(Id, version.Number));
+        await (_editor?.LoadAsync(_chapters![_selected].Body) ?? Task.CompletedTask);
+        _loaded = true;
+        Snackbar.Add(L["ChapterRestored", version.Number], Severity.Info);
+    }
+
+    private async Task HeartbeatAsync(PeriodicTimer timer)
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync())
+            {
+                try
+                {
+                    await Chapters.HeartbeatAsync(Id);
+                }
+                catch (Exception exception) when (exception is ApiException or HttpRequestException)
+                {
+                    // Beim nächsten Mal wieder.
+                }
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    private async Task BackAsync()
+    {
+        await CloseAsync();
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    /// <summary>Arbeitsstand speichern und die Sperre aufheben; der Arbeitsstand bleibt (192).</summary>
+    private async Task CloseAsync()
+    {
+        if (_closed)
+        {
+            return;
+        }
+
+        _saveDelay?.Cancel();
+        if (_editing)
+        {
+            await SaveAsync();
+            _closed = true;
+            try
+            {
+                await Chapters.ReleaseAsync(Id);
+            }
+            catch (Exception exception) when (exception is ApiException or HttpRequestException)
+            {
+            }
+        }
+
+        _closed = true;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await CloseAsync();
+        _heartbeat?.Dispose();
+        _saveDelay?.Dispose();
+    }
+}

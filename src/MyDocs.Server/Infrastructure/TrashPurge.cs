@@ -52,8 +52,12 @@ public sealed partial class TrashPurge(IServiceProvider services, TimeProvider t
         var ids = documents.Select(d => d.Id).ToList();
         var versions = await db.DocumentVersions.Where(v => ids.Contains(v.DocumentId)).ToListAsync(ct);
         db.DocumentVersions.RemoveRange(versions);
+        // Bilder aus dem Editor (194) gehen mit dem Dokument.
+        var attachments = await db.DocumentAttachments.Where(a => ids.Contains(a.DocumentId)).ToListAsync(ct);
+        db.DocumentAttachments.RemoveRange(attachments);
         db.Documents.RemoveRange(documents);
-        var hashes = versions.GroupBy(v => v.BlobHash).ToDictionary(g => g.Key, g => g.Count());
+        var hashes = versions.Select(v => v.BlobHash).Concat(attachments.Select(a => a.BlobHash))
+            .GroupBy(h => h).ToDictionary(g => g.Key, g => g.Count());
         var unused = await blobs.ReleaseAsync(hashes, ct);
         if (objects.Count + documents.Count > 0)
         {

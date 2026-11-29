@@ -1,0 +1,118 @@
+@page "/documents/{Id:guid}/text"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
+@* Texteditor (205): Monospace-Textfeld, gleiche Sperre wie der Kapitel-Editor, Speichern ergibt eine neue Version. *@
+@implements IAsyncDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject ChapterClient Chapters
+@inject DocumentClient Documents
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<PageTitle>@(_document?.Title ?? L["TextEditorTitle"]) – myDocs</PageTitle>
+
+@if (_error is { } error)
+{
+    <MudAlert Severity="Severity.Warning">@error</MudAlert>
+}
+else if (_document is null)
+{
+    <MudProgressLinear Indeterminate Color="Color.Primary" />
+}
+else
+{
+    <MudStack Spacing="2">
+        <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+            <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" aria-label="@L["Back"]" OnClick="BackAsync" />
+            <MudText Typo="Typo.h5" HtmlTag="h1">@_document.Title</MudText>
+            <MudSpacer />
+            @if (_document.Editing)
+            {
+                <MudText Typo="Typo.caption" Class="mydocs-muted">@(_text == _document.Text ? L["ChapterUpToDate"] : L["TextUnsaved"])</MudText>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" Disabled="@(_busy || _text == _document.Text)" OnClick="SaveAsync"
+                           data-testid="text-save">@L["Save"]</MudButton>
+            }
+        </MudStack>
+        @if (!_document.Editing)
+        {
+            <MudAlert Severity="Severity.Info" Dense>@_readOnlyReason</MudAlert>
+        }
+        <MudTextField T="string" @bind-Value="_text" Variant="Variant.Outlined" Lines="28" Immediate ReadOnly="!_document.Editing" Class="text-editor"
+                      UserAttributes="@(new() { ["data-testid"] = "text-content", ["spellcheck"] = "false" })" />
+    </MudStack>
+}
+
+@code {
+    private TextDocumentDto? _document;
+    private string? _text;
+    private string? _error;
+    private string? _readOnlyReason;
+    private bool _busy;
+    private bool _locked;
+
+    [Parameter] public Guid Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            try
+            {
+                await Chapters.LockAsync(Id);
+                _locked = true;
+            }
+            catch (ApiException exception) when (exception.Code == DocumentErrors.Locked)
+            {
+                var document = await Documents.GetAsync(Id);
+                _readOnlyReason = L["DocumentLockedBy", document.LockedByName ?? "?", document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty];
+            }
+
+            _document = await Chapters.TextAsync(Id);
+            _text = _document.Text;
+        }
+        catch (ApiException exception)
+        {
+            _error = L[$"ChapterError_{exception.Code}"];
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        try
+        {
+            _document = await Chapters.SaveTextAsync(Id, _text ?? string.Empty, _document!.Version);
+            Snackbar.Add(L["DocumentVersionAdded"], Severity.Success);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"ChapterError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task BackAsync()
+    {
+        await ReleaseAsync();
+        await JS.InvokeVoidAsync("history.back");
+    }
+
+    private async Task ReleaseAsync()
+    {
+        if (_locked)
+        {
+            _locked = false;
+            try
+            {
+                await Chapters.ReleaseAsync(Id);
+            }
+            catch (Exception exception) when (exception is ApiException or HttpRequestException)
+            {
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync() => await ReleaseAsync();
+}

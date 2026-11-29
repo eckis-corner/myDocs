@@ -1,0 +1,39 @@
+@* Eine Eingabe für Fußnote, Adresse eines Links oder Name einer Textmarke. Leer mit „Entfernen“ heißt löschen. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudDialog>
+    <DialogContent>
+        <MudTextField T="string" @bind-Value="_value" Label="@Label" Variant="Variant.Outlined" Immediate AutoFocus Lines="@Lines"
+                      HelperText="@Help" Placeholder="@Placeholder" UserAttributes="@(new() { ["data-testid"] = "prompt-value" })" />
+    </DialogContent>
+    <DialogActions>
+        @if (Removable)
+        {
+            <MudButton Color="Color.Error" OnClick="() => Dialog.Close(DialogResult.Ok(string.Empty))">@L["EditorRemove"]</MudButton>
+            <MudSpacer />
+        }
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="string.IsNullOrWhiteSpace(_value)" OnClick="() => Dialog.Close(DialogResult.Ok(_value!.Trim()))"
+                   data-testid="prompt-ok">@L["Ok"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _value;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter] public string Label { get; set; } = string.Empty;
+
+    [Parameter] public string? Value { get; set; }
+
+    [Parameter] public string? Help { get; set; }
+
+    [Parameter] public string? Placeholder { get; set; }
+
+    [Parameter] public bool Removable { get; set; }
+
+    [Parameter] public int Lines { get; set; } = 1;
+
+    protected override void OnInitialized() => _value = Value;
+}

@@ -503,7 +503,7 @@ internal static class DocumentEndpoints
                           from user in users.DefaultIfEmpty()
                           where v.DocumentId == document.Id
                           orderby v.Number descending
-                          select new { v.Number, v.FileName, v.ContentType, v.Size, v.CreatedAt, v.BlobHash, Name = user != null ? user.DisplayName : "?" }).ToListAsync(ct);
+                          select new { v.Number, v.FileName, v.ContentType, v.Size, v.CreatedAt, v.BlobHash, v.Note, Name = user != null ? user.DisplayName : "?" }).ToListAsync(ct);
         var hashes = rows.Select(r => r.BlobHash).Distinct().ToList();
         var states = await db.ProcessingJobs.Where(j => hashes.Contains(j.SourceHash)).ToDictionaryAsync(j => j.SourceHash, j => j.State, ct);
         var derived = (await db.BlobDerivatives.Where(d => hashes.Contains(d.SourceHash)).Select(d => new { d.SourceHash, d.Kind }).ToListAsync(ct))
@@ -513,6 +513,7 @@ internal static class DocumentEndpoints
             Processing = states.GetValueOrDefault(r.BlobHash, ProcessingStates.Done),
             PreviewType = derived.Contains((r.BlobHash, DerivativeKinds.Pdf)) ? "application/pdf" : Previews.InlineTypes.Contains(r.ContentType) ? r.ContentType : null,
             HasThumbnail = derived.Contains((r.BlobHash, DerivativeKinds.Thumbnail)),
+            Note = r.Note,
         }).ToList();
         var visible = VisibleObjects(access, caller).Select(o => o.Id);
         var objects = await db.DocumentObjects.Where(l => l.DocumentId == document.Id && visible.Contains(l.ObjectId)).Select(l => l.ObjectId).ToListAsync(ct);
@@ -527,6 +528,8 @@ internal static class DocumentEndpoints
             LockedByName = lockedBy,
             LockedAt = lockedBy is null ? null : document.LockedAt,
             LockedByMe = lockedBy is not null && document.LockedBy == caller.UserId,
+            LockKind = lockedBy is null ? null : document.LockKind ?? LockKinds.Checkout,
+            EditMode = EditModeOf(rows.Count > 0 ? rows[0].FileName : null),
             ToMyLife = document.ToMyLife,
             RetainUntil = retainUntil,
             RetentionManual = document.RetainUntil is not null,
@@ -535,6 +538,14 @@ internal static class DocumentEndpoints
             TaxSuggestion = Infrastructure.Documents.TaxSuggestions.Visible(document),
         };
     }
+
+    /// <summary>Wie ein Dokument bearbeitet wird (185): nach der Endung der aktuellen Version.</summary>
+    internal static string? EditModeOf(string? fileName) => fileName is null ? null : MyDocs.Shared.Templates.FileFormats.ExtensionOf(fileName) switch
+    {
+        "md" => MyDocs.Shared.Templates.EditModes.Chapters,
+        "txt" => MyDocs.Shared.Templates.EditModes.Text,
+        _ => MyDocs.Shared.Templates.EditModes.Checkout,
+    };
 
     /// <summary>Gesperrt durch einen Check-out, dessen Frist noch läuft (156).</summary>
     internal static bool IsLocked(Document document, DateTimeOffset now) => document.LockedBy is not null && document.LockExpiresAt > now;

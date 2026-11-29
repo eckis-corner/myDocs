@@ -2,6 +2,9 @@ namespace MyDocs.Shared.Documents;
 
 public sealed record DocumentVersionDto(int Number, string FileName, string ContentType, long Size, DateTimeOffset CreatedAt, string CreatedByName)
 {
+    /// <summary>Änderungsnotiz der Fassung (200).</summary>
+    public string? Note { get; init; }
+
     /// <summary>Stand der Verarbeitung im Worker (<see cref="ProcessingStates"/>).</summary>
     public string Processing { get; init; } = ProcessingStates.Pending;
 
@@ -41,6 +44,12 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
 
     public bool LockedByMe { get; init; }
 
+    /// <summary>Art der Sperre (<see cref="LockKinds"/>): Check-out im Desktop oder Editor.</summary>
+    public string? LockKind { get; init; }
+
+    /// <summary>Wie das Dokument bearbeitet wird (185): Kapitel-Editor, Texteditor oder Check-out.</summary>
+    public string? EditMode { get; init; }
+
     /// <summary>Aufbewahren bis (28, 174): nach Regel oder von Hand; <see cref="RetentionRules.Forever"/> dauerhaft, null ohne Frist.</summary>
     public DateOnly? RetainUntil { get; init; }
 
@@ -68,6 +77,13 @@ public sealed record CheckoutDto(DocumentDto Document, int BaseVersion, DateTime
 /// Sperre war weg; die Datei liegt dann als eigenes Dokument vor, an dem weitergearbeitet wird.
 /// </summary>
 public sealed record CheckoutUploadResult(DocumentDto Document, bool Conflict, int BaseVersion);
+
+/// <summary>Art einer Sperre (156, 193).</summary>
+public static class LockKinds
+{
+    public const string Checkout = "checkout";
+    public const string Editor = "editor";
+}
 
 public static class CheckoutRules
 {

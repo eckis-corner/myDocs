@@ -33,11 +33,12 @@ public static class BuiltInTemplates
         new("blank-odt", TemplateKinds.File, "odt", "Leer.odt", 1, () => Embedded("blank.odt")),
         new("blank-ods", TemplateKinds.File, "ods", "Leer.ods", 1, () => Embedded("blank.ods")),
         new("blank-odp", TemplateKinds.File, "odp", "Leer.odp", 1, () => Embedded("blank.odp")),
-        new("blank-md", TemplateKinds.Chapter, "md", "Leer.md", 1, () => Encoding.UTF8.GetBytes("# Einleitung\n")),
+        new("blank-md", TemplateKinds.Chapter, "md", "Leer.md", 2, () => Encoding.UTF8.GetBytes(MyDocs.Shared.Markdown.ChapterMarkdown.Write("Leer",
+            new MyDocs.Shared.Documents.ChapterFrontDto(), [new MyDocs.Shared.Documents.ChapterDto("einleitung", "Einleitung", 1, string.Empty)]))),
         new("blank-txt", TemplateKinds.File, "txt", "Leer.txt", 1, () => []),
     ];
 
-    public static IReadOnlyList<BuiltInTemplate> All => Registered;
+    public static IReadOnlyList<BuiltInTemplate> All => [.. Registered, .. BuiltInChapters.All.Where(c => Registered.All(r => r.Key != c.Key))];
 
     /// <summary>Weitere mitgelieferte Vorlagen (Layouts, Kapitelvorlagen) melden sich hier an.</summary>
     public static void Register(BuiltInTemplate template)
@@ -48,7 +49,7 @@ public static class BuiltInTemplates
         }
     }
 
-    public static BuiltInTemplate? Find(string? key) => Registered.FirstOrDefault(t => t.Key == key);
+    public static BuiltInTemplate? Find(string? key) => All.FirstOrDefault(t => t.Key == key);
 
     internal static byte[] Embedded(string name)
     {

@@ -159,7 +159,14 @@
                                     <MudIconButton HtmlTag="label" for="@($"version-{document.Id}")" Icon="@Icons.Material.Outlined.Upload" aria-label="@L["DocumentNewVersion"]" Size="Size.Small" />
                                 </MudTooltip>
                             }
-                            @if (Desktop is not null && CanEdit && document.CanEdit && (document.LockedByName is null || document.LockedByMe))
+                            @if (CanEdit && document.CanEdit && document.EditMode is EditModes.Chapters or EditModes.Text && (document.LockedByName is null || document.LockedByMe))
+                            {
+                                <MudTooltip Text="@L["DocumentEditInApp"]">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEditInApp"]" Href="@EditorUrl(document)"
+                                                   data-testid="document-edit-app" />
+                                </MudTooltip>
+                            }
+                            else if (Desktop is not null && CanEdit && document.CanEdit && (document.LockedByName is null || document.LockedByMe))
                             {
                                 <MudTooltip Text="@L["DocumentEdit"]">
                                     <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEdit"]" OnClick="() => RunAsync(() => Desktop.EditAsync(document.Id))"
@@ -463,6 +470,8 @@
             }
         }
     }
+
+    private static string EditorUrl(DocumentDto document) => document.EditMode == EditModes.Chapters ? $"documents/{document.Id}/edit" : $"documents/{document.Id}/text";
 
     private static string FormatSize(long bytes) => bytes switch
     {

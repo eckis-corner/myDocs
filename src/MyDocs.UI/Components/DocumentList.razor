@@ -6,6 +6,7 @@
 @inject AppInfoClient AppInfo
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@implements IDisposable
 
 <MudPaper Class="pa-4" Elevation="1" data-testid="documents">
     <MudStack Row AlignItems="AlignItems.Center" Class="mb-2">
@@ -216,6 +217,64 @@
 
     private bool _isAdmin;
 
+    /// <summary>Erste Wartezeit, bis die Liste für wartende Dokumente neu geladen wird; danach doppelt so lang, höchstens 30 s.</summary>
+    [Parameter] public TimeSpan ProcessingPollInterval { get; set; } = TimeSpan.FromSeconds(2);
+
+    private static readonly TimeSpan MaxPollInterval = TimeSpan.FromSeconds(30);
+    private CancellationTokenSource? _poll;
+    private TimeSpan _pollDelay;
+
+    private bool AnyPending => _documents?.Any(d => d.Current.Processing == ProcessingStates.Pending) == true;
+
+    /// <summary>
+    /// Wartet ein Dokument auf den Worker, lädt die Liste immer wieder, bis keins mehr wartet. Erst nach dem Rendern,
+    /// damit das Vorab-Rendern auf dem Server keine Schleife startet.
+    /// </summary>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (AnyPending && _poll is null)
+        {
+            _poll = new CancellationTokenSource();
+            _ = PollAsync(_poll.Token);
+        }
+    }
+
+    private async Task PollAsync(CancellationToken ct)
+    {
+        _pollDelay = ProcessingPollInterval;
+        try
+        {
+            while (AnyPending)
+            {
+                await Task.Delay(_pollDelay, ct);
+                _pollDelay = TimeSpan.FromTicks(Math.Min(_pollDelay.Ticks * 2, MaxPollInterval.Ticks));
+                try
+                {
+                    _documents = await Documents.ListAsync(ObjectId);
+                    await InvokeAsync(StateHasChanged);
+                }
+                catch (Exception exception) when (exception is HttpRequestException or ApiException)
+                {
+                    // Beim nächsten Durchlauf wieder.
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        _poll?.Dispose();
+        _poll = null;
+    }
+
+    public void Dispose()
+    {
+        _poll?.Cancel();
+        _poll?.Dispose();
+        _poll = null;
+    }
+
     private Task CheckInAsync(DocumentDto document) => RunAsync(async () =>
     {
         if (await Desktop!.CheckInAsync(document.Id))
@@ -361,6 +420,7 @@
             try
             {
                 _documents = await Documents.ListAsync(ObjectId);
+                _pollDelay = ProcessingPollInterval;
             }
             catch (HttpRequestException)
             {

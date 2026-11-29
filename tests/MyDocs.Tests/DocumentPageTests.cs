@@ -107,6 +107,26 @@ public sealed class DocumentPageTests : BunitContext
         list.WaitForAssertion(() => Assert.Contains($"POST /api/objects/{ObjectId}/documents", _api.Calls));
     }
 
+    [Fact]
+    public void ProcessingNoticeDisappearsOnceTheWorkerIsDone()
+    {
+        var id = Guid.NewGuid();
+        var loads = 0;
+        _api.On($"GET /api/objects/{ObjectId}/documents", _ =>
+        {
+            var state = Interlocked.Increment(ref loads) == 1 ? ProcessingStates.Pending : ProcessingStates.Done;
+            var document = new DocumentDto(id, "Brief", null, null,
+                [new(1, "brief.jpg", "image/jpeg", 3, DateTimeOffset.UtcNow, "Anna") { Processing = state }], [ObjectId], true, DateTimeOffset.UtcNow, null);
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = System.Net.Http.Json.JsonContent.Create(new List<DocumentDto> { document }) };
+        });
+
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.ProcessingPollInterval, TimeSpan.FromMilliseconds(20)));
+
+        list.WaitForAssertion(() => Assert.NotEmpty(list.FindAll("[data-testid=document-processing]")));
+        list.WaitForAssertion(() => Assert.Empty(list.FindAll("[data-testid=document-processing]")));
+        Assert.Equal(2, loads);
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)

@@ -214,12 +214,12 @@ docker compose -f docker-compose.yml -f compose.dev.yml up -d db   # nur die Dat
 dotnet run --project src/MyDocs.Server                             # http://localhost:5072
 ```
 
-Den Worker lokal starten und in der App eintragen (ohne ihn speichert myDocs Dokumente, verarbeitet sie aber nicht):
+Den Worker lokal starten (ohne ihn speichert myDocs Dokumente, verarbeitet sie aber nicht, und sie bleiben auf „Wird verarbeitet …“). In VS Code erledigt das die Task `worker: start` vor jedem Start (F5, `watch`). `appsettings.Development.json` trägt `http://localhost:18080` als `MyDocs:WorkerUrl` ein:
 
 ```bash
 docker build -f Dockerfile.worker -t mydocs-worker:dev .
 docker run --rm -d --name mydocs-worker --read-only --tmpfs /tmp:size=768m -p 127.0.0.1:18080:8080 mydocs-worker:dev
-MyDocs__WorkerUrl=http://localhost:18080 dotnet run --project src/MyDocs.Server
+dotnet run --project src/MyDocs.Server
 # Tests gegen die echten Werkzeuge:
 MYDOCS_WORKER_URL=http://localhost:18080 dotnet test --project tests/MyDocs.Tests -- --filter-class MyDocs.Tests.WorkerIntegrationTests
 ```

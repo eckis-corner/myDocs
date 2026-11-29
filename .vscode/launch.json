@@ -5,7 +5,7 @@
       "name": "myDocs (Server)",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "db + build",
+      "preLaunchTask": "db + worker + build",
       "program": "${workspaceFolder}/src/MyDocs.Server/bin/Debug/net10.0/MyDocs.Server.dll",
       "cwd": "${workspaceFolder}/src/MyDocs.Server",
       "env": {

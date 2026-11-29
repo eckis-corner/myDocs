@@ -169,6 +169,7 @@
   <data name="ChapterOutline" xml:space="preserve"><value>Outline</value></data>
   <data name="ChapterPdfSettings" xml:space="preserve"><value>PDF settings</value></data>
   <data name="ChapterPreview" xml:space="preserve"><value>Preview (PDF)</value></data>
+  <data name="ChapterPreviewFailed" xml:space="preserve"><value>The preview could not be created.</value></data>
   <data name="ChapterRestore" xml:space="preserve"><value>Bring back version {0} of {1}</value></data>
   <data name="ChapterRestored" xml:space="preserve"><value>Version {0} is now the working copy. “Save version” makes it the new version.</value></data>
   <data name="ChapterSaving" xml:space="preserve"><value>Saving …</value></data>

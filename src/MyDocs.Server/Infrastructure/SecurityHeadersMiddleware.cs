@@ -4,7 +4,8 @@ namespace MyDocs.Server.Infrastructure;
 /// Setzt strikte Sicherheits-Header. Skripte nur vom eigenen Server, kein Inline-JavaScript;
 /// 'wasm-unsafe-eval' ist für Blazor WebAssembly nötig. Inline-Styles erlaubt MudBlazor (nur CSS).
 /// <c>blob:</c> bei Bildern und Frames dient der Vorschau von Dokumenten im Browser.
-/// API-Antworten landen in keinem Cache.
+/// API-Antworten landen in keinem Cache. Dateien, die der Browser direkt zeigt (<see cref="AllowSameOriginFraming"/>),
+/// darf nur die eigene Seite einbetten, etwa das PDF im Vorschaudialog; sonst blockiert der Browser den Rahmen.
 /// </summary>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
@@ -22,14 +23,30 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         "form-action 'self'; " +
         "frame-ancestors 'none'";
 
+    /// <summary>Für Dateien im Rahmen der eigenen Seite: keine Skripte, nur Darstellung (PDF-Betrachter, Bilder).</summary>
+    internal const string EmbeddedFilePolicy =
+        "default-src 'none'; " +
+        "img-src 'self' data: blob:; " +
+        "style-src 'unsafe-inline'; " +
+        "object-src 'self'; " +
+        "base-uri 'none'; " +
+        "form-action 'none'; " +
+        "frame-ancestors 'self'";
+
+    private static readonly object EmbeddableKey = new();
+
+    /// <summary>Erlaubt, die Antwort im Rahmen der eigenen Seite zu zeigen (Vorschau von PDF und Bildern).</summary>
+    public static void AllowSameOriginFraming(HttpContext context) => context.Items[EmbeddableKey] = true;
+
     public Task InvokeAsync(HttpContext context)
     {
         context.Response.OnStarting(() =>
         {
             var headers = context.Response.Headers;
-            headers.ContentSecurityPolicy = ContentSecurityPolicy;
+            var embeddable = context.Items.ContainsKey(EmbeddableKey);
+            headers.ContentSecurityPolicy = embeddable ? EmbeddedFilePolicy : ContentSecurityPolicy;
             headers.XContentTypeOptions = "nosniff";
-            headers.XFrameOptions = "DENY";
+            headers.XFrameOptions = embeddable ? "SAMEORIGIN" : "DENY";
             headers["Referrer-Policy"] = "no-referrer";
             headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=(), payment=(), usb=()";
             headers["Cross-Origin-Opener-Policy"] = "same-origin";

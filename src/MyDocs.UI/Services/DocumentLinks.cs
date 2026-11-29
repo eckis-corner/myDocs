@@ -38,5 +38,9 @@ public sealed class DocumentLinks(IServiceProvider services)
 
     public Task OpenAsync(Guid id, int? version, string fileName) => Desktop?.OpenAsync(id, version, fileName) ?? Task.CompletedTask;
 
+    /// <summary>Entwurfs-PDF eines Kapiteldokuments im Desktop mit der Standard-App öffnen.</summary>
+    public Task OpenDraftPreviewAsync(Guid id, string fileName) =>
+        Desktop?.OpenResourceAsync(MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id), fileName) ?? Task.CompletedTask;
+
     private string Wrap(string path) => Desktop?.ResourceUrl(path) ?? path;
 }

@@ -47,6 +47,17 @@ public sealed class ChapterClient(HttpClient http)
     /// <summary>Vorschau des Arbeitsstands als PDF mit „Entwurf“ (199).</summary>
     public static string DraftPreviewUrl(Guid id) => $"api/documents/{id}/chapters/preview";
 
+    /// <summary>
+    /// Das PDF der Vorschau selbst laden, damit ein Fehler (Worker nicht erreichbar, Sperre abgelaufen) als Meldung
+    /// erscheint statt als leerer Rahmen.
+    /// </summary>
+    public async Task<byte[]> DraftPreviewAsync(Guid id, CancellationToken ct = default)
+    {
+        using var response = await http.GetAsync(new Uri(DraftPreviewUrl(id), UriKind.Relative), ct);
+        await ApiException.EnsureSuccessAsync(response, ct);
+        return await response.Content.ReadAsByteArrayAsync(ct);
+    }
+
     public static string PdfUrl(Guid id) => $"api/documents/{id}/pdf";
 
     public static string DocxUrl(Guid id) => $"api/documents/{id}/docx";

@@ -35,6 +35,13 @@ public sealed record FileFormat(string Extension, string Group, string EditMode,
 /// </summary>
 public static partial class FileFormats
 {
+    /// <summary>Dateiname aus dem Titel: ohne Zeichen, die Windows, macOS oder Linux nicht mögen.</summary>
+    public static string SafeFileName(string title)
+    {
+        var clean = new string([.. title.Where(c => !char.IsControl(c) && c is not ('\\' or '/' or ':' or '*' or '?' or '"' or '<' or '>' or '|'))]).Trim().TrimEnd('.');
+        return string.IsNullOrWhiteSpace(clean) ? "Dokument" : clean[..Math.Min(clean.Length, 120)];
+    }
+
     public static IReadOnlyList<FileFormat> BuiltIn { get; } =
     [
         new("docx", FormatGroups.Microsoft, EditModes.Checkout, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", true, ["docx", "dotx"]),

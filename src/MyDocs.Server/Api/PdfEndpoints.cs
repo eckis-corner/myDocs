@@ -75,6 +75,8 @@ internal static class PdfEndpoints
                 await stream.CopyToAsync(buffer, ct);
                 return buffer.ToArray();
             }, ct);
+            // Im Vorschaudialog der eigenen Seite anzeigbar, wie die Vorschau der Dokumente.
+            SecurityHeadersMiddleware.AllowSameOriginFraming(response.HttpContext);
             return File(response, pdf, "application/pdf", $"{TemplateEndpoints.SafeFileName(draft.Title)} (Entwurf).pdf", inline: true);
         }
         catch (Exception exception) when (exception is WorkerUnavailableException or WorkerRejectedException)
@@ -252,6 +254,7 @@ internal static class PdfEndpoints
         response.Headers.ContentDisposition = disposition.ToString();
         response.Headers.CacheControl = "private, no-store";
         response.ContentLength = blob.Size;
+        SecurityHeadersMiddleware.AllowSameOriginFraming(response.HttpContext);
         return TypedResults.Stream(output => blobs.CopyToAsync(hash, output, response.HttpContext.RequestAborted), "application/pdf");
     }
 

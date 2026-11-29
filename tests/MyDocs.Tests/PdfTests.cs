@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text;
 using DocumentFormat.OpenXml.Packaging;
 using Microsoft.Extensions.DependencyInjection;
+using MyDocs.ApiClient;
 using MyDocs.Server.Infrastructure.Pdf;
 using MyDocs.Server.Infrastructure.Processing;
 using MyDocs.Shared.Documents;
@@ -150,6 +151,8 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
 
         using var pdf = await _member.GetAsync($"/api/documents/{document}/pdf", Ct);
         Assert.Equal("attachment", pdf.Content.Headers.ContentDisposition?.DispositionType);
+        // Downloads bleiben ohne Rahmen.
+        Assert.Equal("DENY", Assert.Single(pdf.Headers.GetValues("X-Frame-Options")));
         using var docx = await _member.GetAsync($"/api/documents/{document}/docx", Ct);
         Assert.Contains("Der Schuppen hat", FakeWorker.DocxText(await docx.Content.ReadAsByteArrayAsync(Ct)), StringComparison.Ordinal);
 
@@ -176,6 +179,9 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
             using var preview = await _member.GetAsync($"/api/documents/{document}/chapters/preview", Ct);
             Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
             Assert.Equal("application/pdf", preview.Content.Headers.ContentType?.MediaType);
+            // Nur die eigene Seite darf die Vorschau im Rahmen zeigen (Vorschaudialog).
+            Assert.Equal("SAMEORIGIN", Assert.Single(preview.Headers.GetValues("X-Frame-Options")));
+            Assert.Contains("frame-ancestors 'self'", Assert.Single(preview.Headers.GetValues("Content-Security-Policy")), StringComparison.Ordinal);
             var docx = server.Worker.LastDocx!;
             using var package = WordprocessingDocument.Open(new MemoryStream(docx), false);
             Assert.Contains(package.MainDocumentPart!.HeaderParts, h => h.Header!.OuterXml.Contains("ENTWURF", StringComparison.Ordinal));
@@ -184,6 +190,26 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
         finally
         {
             await _admin.PutAsJsonAsync("/api/admin/pdf", new PdfDefaultsDto(), Ct);
+        }
+    }
+
+    [Fact]
+    public async Task TheDraftPreviewReportsAnUnreachableWorkerAsAnError()
+    {
+        var document = await ChapterDocumentAsync("Vorschau ohne Worker", "Arbeitsstand.", commit: false);
+        var chapters = new ChapterClient(_member);
+        Assert.NotEmpty(await chapters.DraftPreviewAsync(document, Ct));
+
+        server.Worker.Unavailable = true;
+        try
+        {
+            // Der Editor zeigt dazu eine Meldung statt eines leeren Dialogs.
+            var error = await Assert.ThrowsAsync<ApiException>(() => chapters.DraftPreviewAsync(document, Ct));
+            Assert.Equal(TemplateErrors.WorkerUnavailable, error.Code);
+        }
+        finally
+        {
+            server.Worker.Unavailable = false;
         }
     }
 
@@ -239,6 +265,7 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
             Assert.Contains(template.Check.Warnings, w => w.StartsWith("missing-style:", StringComparison.Ordinal));
             using var probe = await _member.GetAsync($"/api/templates/{template.Id}/probe", Ct);
             Assert.Equal(HttpStatusCode.OK, probe.StatusCode);
+            Assert.Equal("SAMEORIGIN", Assert.Single(probe.Headers.GetValues("X-Frame-Options")));
 
             // Einstellungen der Layoutvorlage; mitgelieferte nicht
             var settings = await _member.PutAsJsonAsync($"/api/templates/{template.Id}/pdf-settings", new PdfSettingsDto { Cover = false }, Ct);

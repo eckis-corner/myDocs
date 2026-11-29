@@ -445,7 +445,11 @@ else
         }
     }
 
-    /// <summary>Vorschau des Arbeitsstands als PDF mit „Entwurf“ (199); vorher speichern.</summary>
+    /// <summary>
+    /// Vorschau des Arbeitsstands als PDF mit „Entwurf“ (199); vorher speichern. Im Browser lädt die Seite das PDF
+    /// selbst und zeigt es als Blob, damit ein Fehler als Meldung erscheint statt als leerer Dialog. Der Desktop-Client
+    /// lädt es weiter über <c>mydocs://</c>.
+    /// </summary>
     private async Task PreviewAsync()
     {
         if (!await SaveAsync())
@@ -453,16 +457,68 @@ else
             return;
         }
 
+        // Wie der Name, den der Server dem Entwurf gibt.
+        var draftName = $"{FileFormats.SafeFileName(_title ?? string.Empty)} (Entwurf).pdf";
+        string? blobUrl = null;
+        if (!Links.IsDesktop)
+        {
+            _busy = true;
+            try
+            {
+                var pdf = await Chapters.DraftPreviewAsync(Id);
+                blobUrl = await JS.InvokeAsync<string>("myDocs.createObjectUrl", pdf, "application/pdf");
+            }
+            catch (ApiException exception)
+            {
+                Snackbar.Add(PreviewError(exception.Code), Severity.Error);
+                return;
+            }
+            catch (HttpRequestException)
+            {
+                Snackbar.Add(L["ChapterPreviewFailed"], Severity.Error);
+                return;
+            }
+            finally
+            {
+                _busy = false;
+            }
+        }
+
         var parameters = new DialogParameters<DocumentPreviewDialog>
         {
-            { d => d.Url, Links.DraftPreview(Id) },
-            { d => d.DownloadUrl, null },
+            { d => d.Url, blobUrl ?? Links.DraftPreview(Id) },
+            { d => d.DownloadUrl, blobUrl },
+            { d => d.DownloadName, blobUrl is null ? null : draftName },
+            { d => d.Open, () => Links.OpenDraftPreviewAsync(Id, draftName) },
             { d => d.DocumentId, Id },
-            { d => d.FileName, $"{_title}.pdf" },
+            { d => d.FileName, draftName },
             { d => d.Title, _title ?? string.Empty },
             { d => d.ContentType, "application/pdf" },
         };
-        await Dialogs.ShowAsync<DocumentPreviewDialog>(L["ChapterPreview"], parameters, new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
+        var dialog = await Dialogs.ShowAsync<DocumentPreviewDialog>(L["ChapterPreview"], parameters, new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
+        if (blobUrl is not null)
+        {
+            await dialog.Result;
+            try
+            {
+                await JS.InvokeVoidAsync("myDocs.revokeObjectUrl", blobUrl);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+
+    /// <summary>Meldung zum Fehler der Vorschau: Worker, Sperre oder allgemein.</summary>
+    private string PreviewError(string code)
+    {
+        if (code == TemplateErrors.WorkerUnavailable)
+        {
+            return L[$"TemplateError_{code}"];
+        }
+
+        var chapter = L[$"ChapterError_{code}"];
+        return chapter.ResourceNotFound ? L["ChapterPreviewFailed"] : chapter;
     }
 
     private async Task PdfSettingsAsync()

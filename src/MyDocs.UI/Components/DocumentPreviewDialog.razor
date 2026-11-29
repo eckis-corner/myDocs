@@ -14,7 +14,7 @@
         }
     </DialogContent>
     <DialogActions>
-        <MudButton Href="@DownloadUrl" OnClick="OpenAsync" StartIcon="@Icons.Material.Filled.Download">@L["Download"]</MudButton>
+        <MudButton Href="@DownloadUrl" OnClick="OpenAsync" StartIcon="@Icons.Material.Filled.Download" UserAttributes="@DownloadAttributes">@L["Download"]</MudButton>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => Dialog.Close()">@L["Close"]</MudButton>
     </DialogActions>
 </MudDialog>
@@ -31,7 +31,20 @@
 
     [Parameter] public string FileName { get; set; } = string.Empty;
 
-    private Task OpenAsync() => DownloadUrl is null ? Links.OpenAsync(DocumentId, null, FileName) : Task.CompletedTask;
+    /// <summary>Statt der Version des Dokuments etwas anderes öffnen (Desktop), etwa das Entwurfs-PDF.</summary>
+    [Parameter] public Func<Task>? Open { get; set; }
+
+    /// <summary>
+    /// Dateiname für <see cref="DownloadUrl"/> als <c>download</c>-Attribut, nötig bei Blob-URLs (Entwurfs-PDF); bei
+    /// Links der API gilt der Name aus der Antwort.
+    /// </summary>
+    [Parameter] public string? DownloadName { get; set; }
+
+    private Dictionary<string, object?> DownloadAttributes => DownloadName is null
+        ? new() { ["data-testid"] = "preview-download" }
+        : new() { ["data-testid"] = "preview-download", ["download"] = DownloadName };
+
+    private Task OpenAsync() => DownloadUrl is not null ? Task.CompletedTask : Open?.Invoke() ?? Links.OpenAsync(DocumentId, null, FileName);
 
     [Parameter] public string Title { get; set; } = string.Empty;
 

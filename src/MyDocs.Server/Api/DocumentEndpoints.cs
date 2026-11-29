@@ -231,6 +231,11 @@ internal static class DocumentEndpoints
         response.Headers.ContentDisposition = disposition.ToString();
         response.Headers.CacheControl = "private, no-store";
         response.ContentLength = size;
+        if (inline)
+        {
+            SecurityHeadersMiddleware.AllowSameOriginFraming(response.HttpContext);
+        }
+
         return TypedResults.Stream(output => blobs.CopyToAsync(hash, output, response.HttpContext.RequestAborted), contentType);
     }
 

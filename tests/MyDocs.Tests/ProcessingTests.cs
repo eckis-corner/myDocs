@@ -125,9 +125,15 @@ public sealed class ProcessingTests(ServerFixture server) : IClassFixture<Server
         using var preview = await _admin.GetAsync($"/api/documents/{document.Id}/preview", Ct);
         Assert.Equal("application/pdf", preview.Content.Headers.ContentType?.MediaType);
         Assert.Equal("inline", preview.Content.Headers.ContentDisposition?.DispositionType);
+        // Nur die eigene Seite darf die Vorschau im Rahmen zeigen (Vorschaudialog).
+        Assert.Equal("SAMEORIGIN", Assert.Single(preview.Headers.GetValues("X-Frame-Options")));
+        var csp = Assert.Single(preview.Headers.GetValues("Content-Security-Policy"));
+        Assert.Contains("frame-ancestors 'self'", csp, StringComparison.Ordinal);
+        Assert.Contains("default-src 'none'", csp, StringComparison.Ordinal);
         // Der Download bleibt das Original und wird nie im Browser angezeigt.
         using var download = await _admin.GetAsync($"/api/documents/{document.Id}/content", Ct);
         Assert.Equal("application/octet-stream", download.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("DENY", Assert.Single(download.Headers.GetValues("X-Frame-Options")));
     }
 
     [Fact]

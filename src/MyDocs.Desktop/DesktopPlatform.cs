@@ -136,10 +136,13 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
 
     public string ResourceUrl(string apiPath) => $"{Scheme}://local/{apiPath}";
 
-    public async Task OpenAsync(Guid documentId, int? version, string fileName)
+    public Task OpenAsync(Guid documentId, int? version, string fileName) =>
+        OpenResourceAsync($"api/documents/{documentId}/content?download=true{(version is { } v ? $"&version={v}" : string.Empty)}", fileName);
+
+    public async Task OpenResourceAsync(string apiPath, string fileName)
     {
         using var api = session.CreateApiClient();
-        using var response = await api.GetAsync(new Uri($"api/documents/{documentId}/content?download=true{(version is { } v ? $"&version={v}" : string.Empty)}", UriKind.Relative));
+        using var response = await api.GetAsync(new Uri(apiPath, UriKind.Relative));
         response.EnsureSuccessStatusCode();
         DesktopPaths.EnsurePrivateDirectory(paths.Open);
         var folder = Path.Combine(paths.Open, Guid.NewGuid().ToString("N"));

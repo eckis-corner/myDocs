@@ -596,12 +596,7 @@ internal static class TemplateEndpoints
             })];
     }
 
-    /// <summary>Dateiname aus dem Titel: ohne Zeichen, die Windows, macOS oder Linux nicht mögen.</summary>
-    internal static string SafeFileName(string title)
-    {
-        var clean = new string([.. title.Where(c => !char.IsControl(c) && c is not ('\\' or '/' or ':' or '*' or '?' or '"' or '<' or '>' or '|'))]).Trim().TrimEnd('.');
-        return string.IsNullOrWhiteSpace(clean) ? "Dokument" : clean[..Math.Min(clean.Length, 120)];
-    }
+    internal static string SafeFileName(string title) => FileFormats.SafeFileName(title);
 
     private static IResult NotFound() => ApiProblems.Of(TemplateErrors.NotFound, StatusCodes.Status404NotFound);
 

@@ -12,6 +12,9 @@ public interface IDesktopPlatform
     /// <summary>Lädt eine Version herunter und öffnet sie schreibgeschützt mit der Standard-App.</summary>
     Task OpenAsync(Guid documentId, int? version, string fileName);
 
+    /// <summary>Lädt eine Datei der API (etwa das Entwurfs-PDF) und öffnet sie schreibgeschützt mit der Standard-App.</summary>
+    Task OpenResourceAsync(string apiPath, string fileName);
+
     /// <summary>Widerruft das Gerät und zeigt wieder „Verbinden“.</summary>
     Task DisconnectAsync();
 

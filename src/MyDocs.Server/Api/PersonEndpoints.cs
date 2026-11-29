@@ -33,6 +33,7 @@ internal static class PersonEndpoints
             DisplayName = request.DisplayName.Trim(),
             BirthDate = request.BirthDate,
             Note = Clean(request.Note),
+            Address = Clean(request.Address, 500),
             CreatedAt = time.GetUtcNow(),
         };
         db.Persons.Add(person);
@@ -60,6 +61,7 @@ internal static class PersonEndpoints
 
         person.BirthDate = request.BirthDate;
         person.Note = Clean(request.Note);
+        person.Address = Clean(request.Address, 500);
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(ToDto(person));
     }
@@ -84,7 +86,7 @@ internal static class PersonEndpoints
     private static IResult? Validate(PersonRequest request) =>
         string.IsNullOrWhiteSpace(request.DisplayName) || request.DisplayName.Length > 200 ? ApiProblems.Of(HouseholdErrors.NameRequired) : null;
 
-    private static string? Clean(string? note) => string.IsNullOrWhiteSpace(note) ? null : note.Trim()[..Math.Min(note.Trim().Length, 2000)];
+    private static string? Clean(string? note, int max = 2000) => string.IsNullOrWhiteSpace(note) ? null : note.Trim()[..Math.Min(note.Trim().Length, max)];
 
-    private static PersonDto ToDto(Person p) => new(p.Id, p.DisplayName, p.BirthDate, p.UserId, p.Note);
+    private static PersonDto ToDto(Person p) => new(p.Id, p.DisplayName, p.BirthDate, p.UserId, p.Note) { Address = p.Address };
 }

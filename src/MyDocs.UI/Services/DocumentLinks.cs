@@ -20,6 +20,9 @@ public sealed class DocumentLinks(IServiceProvider services)
     /// <summary>Link zum Herunterladen; null im Desktop, dort <see cref="OpenAsync"/>.</summary>
     public string? Download(Guid id, int? version = null) => Desktop is null ? DocumentClient.ContentUrl(id, version, download: true) : null;
 
+    /// <summary>Download einer Vorlage im Browser; im Desktop-Client gibt es ihn nicht (null).</summary>
+    public string? Template(Guid id) => Desktop is null ? MyDocs.ApiClient.TemplateClient.ContentUrl(id) : null;
+
     public Task OpenAsync(Guid id, int? version, string fileName) => Desktop?.OpenAsync(id, version, fileName) ?? Task.CompletedTask;
 
     private string Wrap(string path) => Desktop?.ResourceUrl(path) ?? path;

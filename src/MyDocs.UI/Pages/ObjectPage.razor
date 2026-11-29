@@ -103,7 +103,7 @@ else
                 <ReviewPanel Item="_item" ItemChanged="item => _item = item" OnTaskCreated="LoadTasksAsync" />
             }
 
-            <DocumentList ObjectId="_item.Id" CanEdit="_item.CanEdit" MyLifeAvailable="MyDocsCatalog.GoesToMyLife(_item.TypeKey)" />
+            <DocumentList ObjectId="_item.Id" ObjectTitle="@_item.Data.Title" CanEdit="_item.CanEdit" MyLifeAvailable="MyDocsCatalog.GoesToMyLife(_item.TypeKey)" />
 
             @if (_item.TypeKey == "taxYear" && TaxYears.Parse(_item.Data.Get("year")) is { } taxYear)
             {

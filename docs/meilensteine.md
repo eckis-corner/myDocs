@@ -159,7 +159,9 @@ Ursprünglicher Auftrag (197, 203): Wegwerf-Prototyp ohne UI. Er schreibt Kapite
 
 Vergleich mit dem PDF aus Word. **Ergebnis:** Weg bestätigt, oder Rückfall auf QuestPDF.
 
-**M7.1 Formate, Dateivorlagen, Neu anlegen (184–190, 201 für Dateien, 202):**
+**M7.1 Formate, Dateivorlagen, Neu anlegen ✅ (29.11.2026):** Formatkatalog mit Karte „Formate“ in den Einstellungen (Sichtbarkeit, eigene Formate), Seite **Vorlagen** mit Datei-, Kapitel- und Layoutvorlagen (Haushalt und privat, Versionen, Ausblenden, Makros abgelehnt), mitgelieferte leere Dateien für docx, xlsx, pptx, odt, ods, odp, md und txt, Dialog **Neues Dokument** am Eintrag und im Posteingang, Platzhalter in docx, odt, md und txt beim Anlegen (auch über zerteilte Läufe und im Betreff), Anschrift an Personen, Empfänger aus Kontakten mit Vorschlag über die Verweisfelder des Eintrags, im Desktop sofort Check-out. 312 Tests, 308 grün, 4 übersprungen (Worker, nur in der CI).
+
+Ursprünglicher Auftrag M7.1 (184–190, 201 für Dateien, 202):
 - Formatkatalog mit der Seite „Formate“ und Haushalts- und private Vorlagen mit Versionen und Makroprüfung
 - mitgelieferte leere Dateien
 - Dialog **Neues Dokument** am Eintrag und global (Posteingang)

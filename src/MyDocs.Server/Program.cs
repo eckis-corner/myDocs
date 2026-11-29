@@ -232,6 +232,7 @@ app.MapMyLifeEndpoints();
 app.MapPaymentEndpoints();
 app.MapCleanupEndpoints();
 app.MapTaxEndpoints();
+app.MapTemplateEndpoints(maxRequestBytes);
 
 app.MapStaticAssets();
 // Die Seiten sind nur die leere Hülle (kein Prerendering); [Authorize] prüft der Client. Geschützt sind die Daten:
@@ -246,6 +247,8 @@ await DatabaseMigrator.MigrateAsync(app.Services);
 await app.Services.GetRequiredService<MyDocs.Server.Infrastructure.Settings.SettingsStore>().GetAsync();
 // Hauptschlüssel beim Start anlegen bzw. prüfen, nicht erst beim ersten Upload.
 app.Services.GetRequiredService<MyDocs.Server.Infrastructure.Files.MasterKey>();
+// Mitgelieferte Vorlagen anlegen bzw. auf den Stand des Codes bringen (190).
+await MyDocs.Server.Infrastructure.Templates.TemplateSeeder.EnsureAsync(app.Services);
 await MyDocs.Server.Infrastructure.Search.SearchIndex.BackfillAsync(app.Services);
 
 await app.RunAsync();

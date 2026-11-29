@@ -1,0 +1,57 @@
+using System.Net.Http.Headers;
+using MyDocs.Shared.Documents;
+using MyDocs.Shared.Templates;
+
+namespace MyDocs.ApiClient;
+
+/// <summary>Vorlagen (187–190), Formatkatalog (186) und „Neues Dokument“ (184).</summary>
+public sealed class TemplateClient(HttpClient http)
+{
+    public Task<List<FormatDto>> FormatsAsync(CancellationToken ct = default) => http.GetAsync<List<FormatDto>>("api/formats", ct);
+
+    public Task<FormatSettingsDto> FormatSettingsAsync(CancellationToken ct = default) => http.GetAsync<FormatSettingsDto>("api/admin/formats", ct);
+
+    public Task<FormatSettingsDto> SaveFormatSettingsAsync(FormatSettingsDto settings, CancellationToken ct = default) =>
+        http.SendAsync<FormatSettingsDto, FormatSettingsDto>(HttpMethod.Put, "api/admin/formats", settings, ct);
+
+    public Task<List<TemplateDto>> ListAsync(string? kind = null, CancellationToken ct = default) =>
+        http.GetAsync<List<TemplateDto>>(kind is null ? "api/templates" : $"api/templates?kind={Uri.EscapeDataString(kind)}", ct);
+
+    public Task<TemplateDto> GetAsync(Guid id, CancellationToken ct = default) => http.GetAsync<TemplateDto>($"api/templates/{id}", ct);
+
+    public Task<TemplateDto> UploadAsync(Stream content, string fileName, string kind, bool household, CancellationToken ct = default) =>
+        PostFileAsync($"api/templates?kind={Uri.EscapeDataString(kind)}&household={(household ? "true" : "false")}", content, fileName, ct);
+
+    public Task<TemplateDto> AddVersionAsync(Guid id, Stream content, string fileName, CancellationToken ct = default) =>
+        PostFileAsync($"api/templates/{id}/versions", content, fileName, ct);
+
+    public Task<TemplateDto> UpdateAsync(Guid id, TemplateUpdateRequest request, CancellationToken ct = default) =>
+        http.SendAsync<TemplateUpdateRequest, TemplateDto>(HttpMethod.Put, $"api/templates/{id}", request, ct);
+
+    public Task<TemplateDto> SetHiddenAsync(Guid id, bool hidden, CancellationToken ct = default) =>
+        http.SendAsync<TemplateHiddenRequest, TemplateDto>(HttpMethod.Put, $"api/templates/{id}/hidden", new TemplateHiddenRequest(hidden), ct);
+
+    public Task DeleteAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/templates/{id}", ct);
+
+    public Task<List<RecipientDto>> RecipientsAsync(Guid? objectId, CancellationToken ct = default) =>
+        http.GetAsync<List<RecipientDto>>(objectId is { } id ? $"api/templates/recipients?objectId={id}" : "api/templates/recipients", ct);
+
+    /// <summary>Neues Dokument aus einer Vorlage, am Eintrag oder im eigenen Posteingang.</summary>
+    public Task<DocumentDto> CreateDocumentAsync(NewDocumentRequest request, CancellationToken ct = default) =>
+        http.SendAsync<NewDocumentRequest, DocumentDto>(HttpMethod.Post, "api/documents/new", request, ct);
+
+    /// <summary>Adresse zum Herunterladen der aktuellen Version (Muster für eigene Vorlagen).</summary>
+    public static string ContentUrl(Guid id) => $"api/templates/{id}/content";
+
+    private async Task<TemplateDto> PostFileAsync(string path, Stream content, string fileName, CancellationToken ct)
+    {
+        using var form = new MultipartFormDataContent();
+        var file = new StreamContent(content);
+        file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+        form.Add(file, "file", fileName);
+        using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative)) { Content = form };
+        using var response = await http.SendAsync(message, ct);
+        await ApiException.EnsureSuccessAsync(response, ct);
+        return (await System.Net.Http.Json.HttpContentJsonExtensions.ReadFromJsonAsync<TemplateDto>(response.Content, ct))!;
+    }
+}

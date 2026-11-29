@@ -1,0 +1,60 @@
+@* Angaben einer Vorlage (187, 188): Name, Beschreibung, Dokumentart, Haushalt oder privat, bei Kapitelvorlagen das Layout. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudTextField T="string" @bind-Value="_name" Label="@L["TemplateName"]" Variant="Variant.Outlined" Required MaxLength="200" Immediate
+                          UserAttributes="@(new() { ["data-testid"] = "template-name" })" />
+            <MudTextField T="string" @bind-Value="_description" Label="@L["TemplateDescription"]" Variant="Variant.Outlined" Lines="2" MaxLength="1000" />
+            @if (Template.Kind != TemplateKinds.Layout)
+            {
+                <MudSelect T="string" @bind-Value="_kind" Label="@L["TemplateDocumentKind"]" Variant="Variant.Outlined" Clearable HelperText="@L["TemplateDocumentKindHelp"]">
+                    @foreach (var kind in DocumentKinds.All)
+                    {
+                        <MudSelectItem T="string" Value="@kind">@L[$"DocumentKind_{kind}"]</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            @if (Template.Kind == TemplateKinds.Chapter)
+            {
+                <MudSelect T="Guid?" @bind-Value="_layout" Label="@L["TemplateLayout"]" Variant="Variant.Outlined" Clearable HelperText="@L["TemplateLayoutHelp"]">
+                    @foreach (var option in Layouts)
+                    {
+                        <MudSelectItem T="Guid?" Value="@option.Id">@(option.BuiltInKey is { } key ? L[$"BuiltInTemplate_{key}"].Value : option.Name)</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            <MudSwitch T="bool" @bind-Value="_household" Color="Color.Primary" Label="@L["TemplateForHousehold"]" data-testid="template-household" />
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="string.IsNullOrWhiteSpace(_name)" OnClick="Save" data-testid="template-save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _name;
+    private string? _description;
+    private string? _kind;
+    private Guid? _layout;
+    private bool _household;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public TemplateDto Template { get; set; } = default!;
+
+    [Parameter] public IReadOnlyList<TemplateDto> Layouts { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        _name = Template.Name;
+        _description = Template.Description;
+        _kind = Template.DocumentKind;
+        _layout = Template.LayoutTemplateId;
+        _household = Template.Household;
+    }
+
+    private void Save() => Dialog.Close(DialogResult.Ok(new TemplateUpdateRequest(_name!.Trim(), _description, _kind, _household) { LayoutTemplateId = _layout }));
+}

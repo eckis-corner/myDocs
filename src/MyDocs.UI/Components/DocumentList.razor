@@ -6,6 +6,7 @@
 @inject AppInfoClient AppInfo
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 @implements IDisposable
 
 <MudPaper Class="pa-4" Elevation="1" data-testid="documents">
@@ -14,6 +15,8 @@
         <MudSpacer />
         @if (CanEdit)
         {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.NoteAdd" Disabled="_busy" OnClick="NewAsync"
+                       data-testid="document-new">@L["NewDocument"]</MudButton>
             <InputFile id="@_uploadId" class="mydocs-hidden-input" OnChange="UploadAsync" multiple data-testid="document-input" />
             <MudButton HtmlTag="label" for="@_uploadId" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.UploadFile"
                        Disabled="_busy" data-testid="document-upload">@L["DocumentUpload"]</MudButton>
@@ -224,6 +227,9 @@
 
     [Parameter] public bool CanEdit { get; set; }
 
+    /// <summary>Titel des Eintrags für den Dialog „Neues Dokument“.</summary>
+    [Parameter] public string? ObjectTitle { get; set; }
+
     /// <summary>Geht der Eintrag nach myLife? Bei Zusatztypen (7) fehlt „Nach myLife übernehmen“.</summary>
     [Parameter] public bool MyLifeAvailable { get; set; } = true;
 
@@ -349,6 +355,18 @@
                 await Documents.UploadAsync(ObjectId, stream, file.Name, file.ContentType);
             }
         });
+    }
+
+    /// <summary>Neues Dokument aus einer Vorlage (184); Office-Formate öffnet der Desktop-Client gleich per Check-out (185).</summary>
+    private async Task NewAsync()
+    {
+        var parameters = new DialogParameters<NewDocumentDialog> { { d => d.ObjectId, ObjectId }, { d => d.ObjectTitle, ObjectTitle } };
+        var dialog = await Dialogs.ShowAsync<NewDocumentDialog>(L["NewDocument"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false, Data: NewDocumentDialog.CreatedDocument created })
+        {
+            Snackbar.Add(L["NewDocumentCreated", created.Document.Title], Severity.Success);
+            await RunAsync(() => DocumentEditing.OpenAsync(created.Document, created.EditMode, Desktop, Navigation));
+        }
     }
 
     private async Task AddVersionAsync(DocumentDto document, InputFileChangeEventArgs args)

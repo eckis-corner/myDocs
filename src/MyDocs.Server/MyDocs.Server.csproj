@@ -18,6 +18,7 @@
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="MailKit" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -26,6 +27,8 @@
   <ItemGroup>
     <!-- BIP-39, englische Wortliste wie in myLife (SHA-256 2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda) -->
     <EmbeddedResource Include="Resources\bip39-english.txt" LogicalName="MyDocs.Server.bip39-english.txt" />
+    <!-- Leere Dateien für Vorlagen (190), einmal mit LibreOffice erzeugt; docx und xlsx entstehen im Code -->
+    <EmbeddedResource Include="Resources\Templates\*" LogicalName="MyDocs.Server.Templates.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="MyDocs.Tests" />

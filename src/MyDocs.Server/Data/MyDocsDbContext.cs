@@ -58,6 +58,10 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
 
     public DbSet<Comment> Comments => Set<Comment>();
 
+    public DbSet<DocTemplate> Templates => Set<DocTemplate>();
+
+    public DbSet<DocTemplateVersion> TemplateVersions => Set<DocTemplateVersion>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -85,6 +89,7 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.ToTable("persons");
             entity.Property(x => x.DisplayName).HasMaxLength(200);
             entity.Property(x => x.Note).HasMaxLength(2000);
+            entity.Property(x => x.Address).HasMaxLength(500);
             entity.HasIndex(x => x.UserId).IsUnique().HasFilter("user_id IS NOT NULL");
             entity.HasOne<AppUser>().WithOne().HasForeignKey<Person>(x => x.UserId).OnDelete(DeleteBehavior.SetNull);
             entity.HasQueryFilter(x => !x.IsDeleted);
@@ -170,6 +175,33 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.Property(x => x.ContentType).HasMaxLength(200);
             entity.HasIndex(x => new { x.DocumentId, x.Number }).IsUnique();
             entity.HasOne<Document>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Blob>().WithMany().HasForeignKey(x => x.BlobHash).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Vorlagen (187–190)
+        builder.Entity<DocTemplate>(entity =>
+        {
+            entity.ToTable("templates");
+            entity.Property(x => x.Kind).HasMaxLength(20);
+            entity.Property(x => x.Name).HasMaxLength(200);
+            entity.Property(x => x.Description).HasMaxLength(1000);
+            entity.Property(x => x.Format).HasMaxLength(10);
+            entity.Property(x => x.DocumentKind).HasMaxLength(30);
+            entity.Property(x => x.BuiltInKey).HasMaxLength(50);
+            entity.Property(x => x.PdfSettings).HasColumnType("jsonb");
+            entity.HasIndex(x => x.BuiltInKey).IsUnique().HasFilter("built_in_key IS NOT NULL");
+            entity.HasIndex(x => x.OwnerPersonId);
+            entity.HasOne<Person>().WithMany().HasForeignKey(x => x.OwnerPersonId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<DocTemplate>().WithMany().HasForeignKey(x => x.LayoutTemplateId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<DocTemplateVersion>(entity =>
+        {
+            entity.ToTable("template_versions");
+            entity.Property(x => x.FileName).HasMaxLength(255);
+            entity.Property(x => x.Check).HasColumnType("jsonb");
+            entity.HasIndex(x => new { x.TemplateId, x.Number }).IsUnique();
+            entity.HasOne<DocTemplate>().WithMany().HasForeignKey(x => x.TemplateId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Blob>().WithMany().HasForeignKey(x => x.BlobHash).OnDelete(DeleteBehavior.Restrict);
         });
 

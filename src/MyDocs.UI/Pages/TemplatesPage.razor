@@ -1,0 +1,206 @@
+@page "/templates"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
+@* Vorlagen (187–190): Datei-, Kapitel- und Layoutvorlagen des Haushalts und eigene private; mitgelieferte nur ausblenden. *@
+@inject IStringLocalizer<SharedResource> L
+@inject TemplateClient Templates
+@inject DocumentLinks Links
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["TemplatesTitle"] – myDocs</PageTitle>
+
+<MudStack Spacing="3">
+    <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.h4" HtmlTag="h1">@L["TemplatesTitle"]</MudText>
+        <MudSpacer />
+        <MudSwitch T="bool" @bind-Value="_private" Color="Color.Primary" Label="@L["TemplateUploadPrivate"]" data-testid="templates-private" />
+        <InputFile id="template-upload" class="mydocs-hidden-input" OnChange="UploadAsync" data-testid="templates-input" />
+        <MudButton HtmlTag="label" for="template-upload" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.UploadFile"
+                   Disabled="_busy" data-testid="templates-upload">@L["TemplateUpload"]</MudButton>
+    </MudStack>
+    <MudText Typo="Typo.body2" Class="mydocs-muted">@L[$"TemplatesIntro_{_kind}"]</MudText>
+    <MudTabs @bind-ActivePanelIndex="_tab" Elevation="0" ApplyEffectsToContainer Border>
+        @foreach (var kind in TemplateKinds.All)
+        {
+            <MudTabPanel Text="@L[$"TemplateKind_{kind}"]" data-testid="@($"templates-tab-{kind}")" />
+        }
+    </MudTabs>
+    @if (_busy)
+    {
+        <MudProgressLinear Indeterminate Color="Color.Primary" />
+    }
+
+    @if (_templates is null)
+    {
+        <MudProgressLinear Indeterminate Color="Color.Primary" />
+    }
+    else if (!Visible.Any())
+    {
+        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["TemplatesEmpty"]</MudText>
+    }
+    else
+    {
+        <MudSimpleTable Dense Elevation="1" Hover>
+            <thead>
+                <tr>
+                    <th style="width: 40px"></th>
+                    <th>@L["TemplateName"]</th>
+                    <th class="d-none d-sm-table-cell">@L["TemplateFormat"]</th>
+                    <th class="d-none d-md-table-cell">@L["DocumentKind"]</th>
+                    <th class="d-none d-md-table-cell mydocs-number">@L["DocumentColumnVersions"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var template in Visible)
+                {
+                    var icon = FileTypeIcons.KindOf(template.FileName, string.Empty);
+                    <tr data-testid="template-row" class="@(template.Hidden ? "mydocs-muted" : null)">
+                        <td><MudIcon Icon="@FileTypeIcons.Icon(icon)" Style="@(FileTypeIcons.Color(icon) is { } color ? $"color: {color}" : null)" /></td>
+                        <td>
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.body2">@Name(template)</MudText>
+                                @if (template.Description is { } description)
+                                {
+                                    <MudText Typo="Typo.caption" Class="mydocs-muted">@description</MudText>
+                                }
+                                <MudStack Row Spacing="1" Wrap="Wrap.Wrap">
+                                    @if (template.BuiltIn)
+                                    {
+                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L["TemplateBuiltIn"]</MudChip>
+                                    }
+                                    @if (!template.Household)
+                                    {
+                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">@L["TemplatePrivate"]</MudChip>
+                                    }
+                                    @if (template.Hidden)
+                                    {
+                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" data-testid="template-hidden">@L["TemplateHidden"]</MudChip>
+                                    }
+                                </MudStack>
+                                @if (template.UnknownPlaceholders.Count > 0)
+                                {
+                                    <MudText Typo="Typo.caption" Color="Color.Warning" data-testid="template-unknown">
+                                        @L["TemplateUnknownPlaceholders", string.Join(", ", template.UnknownPlaceholders.Select(p => "{{" + p + "}}"))]
+                                    </MudText>
+                                }
+                            </MudStack>
+                        </td>
+                        <td class="d-none d-sm-table-cell">@L[$"Format_{template.Format}"]</td>
+                        <td class="d-none d-md-table-cell">@(template.DocumentKind is { } kind ? L[$"DocumentKind_{kind}"].Value : "–")</td>
+                        <td class="d-none d-md-table-cell mydocs-number">@template.Version</td>
+                        <td style="text-align: right; white-space: nowrap">
+                            @if (template.CanEdit)
+                            {
+                                <InputFile id="@($"tpl-version-{template.Id}")" class="mydocs-hidden-input" OnChange="args => AddVersionAsync(template, args)" />
+                                <MudTooltip Text="@L["DocumentNewVersion"]">
+                                    <MudIconButton HtmlTag="label" for="@($"tpl-version-{template.Id}")" Icon="@Icons.Material.Outlined.Upload" Size="Size.Small" aria-label="@L["DocumentNewVersion"]" />
+                                </MudTooltip>
+                            }
+                            @if (Links.Template(template.Id) is { } download)
+                            {
+                                <MudTooltip Text="@L["Download"]">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Download" Href="@download" Size="Size.Small" aria-label="@L["Download"]" />
+                                </MudTooltip>
+                            }
+                            <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense Size="Size.Small" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                                @if (template.CanEdit)
+                                {
+                                    <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(template)">@L["Edit"]</MudMenuItem>
+                                }
+                                <MudMenuItem Icon="@(template.Hidden ? Icons.Material.Outlined.Visibility : Icons.Material.Outlined.VisibilityOff)"
+                                             OnClick="() => RunAsync(() => Templates.SetHiddenAsync(template.Id, !template.Hidden))" data-testid="template-toggle-hidden">
+                                    @(template.Hidden ? L["TemplateShow"] : L["TemplateHide"])
+                                </MudMenuItem>
+                                @if (template.CanEdit)
+                                {
+                                    <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(template)">@L["Delete"]</MudMenuItem>
+                                }
+                            </MudMenu>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    }
+</MudStack>
+
+@code {
+    private List<TemplateDto>? _templates;
+    private int _tab;
+    private bool _private;
+    private bool _busy;
+    private const long MaxBytes = 100L * 1024 * 1024;
+
+    private string _kind => TemplateKinds.All[_tab];
+
+    private IEnumerable<TemplateDto> Visible => (_templates ?? []).Where(t => t.Kind == _kind);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync() => _templates = await Templates.ListAsync();
+
+    private string Name(TemplateDto template) => template.BuiltInKey is { } key ? L[$"BuiltInTemplate_{key}"] : template.Name;
+
+    private async Task UploadAsync(InputFileChangeEventArgs args)
+    {
+        var file = args.File;
+        await RunAsync(async () =>
+        {
+            await using var stream = file.OpenReadStream(MaxBytes);
+            var created = await Templates.UploadAsync(stream, file.Name, _kind, !_private);
+            Snackbar.Add(L["TemplateUploaded", created.Name], Severity.Success);
+        });
+    }
+
+    private async Task AddVersionAsync(TemplateDto template, InputFileChangeEventArgs args)
+    {
+        var file = args.File;
+        await RunAsync(async () =>
+        {
+            await using var stream = file.OpenReadStream(MaxBytes);
+            await Templates.AddVersionAsync(template.Id, stream, file.Name);
+            Snackbar.Add(L["DocumentVersionAdded"], Severity.Success);
+        });
+    }
+
+    private async Task EditAsync(TemplateDto template)
+    {
+        var parameters = new DialogParameters<TemplateDialog>
+        {
+            { d => d.Template, template },
+            { d => d.Layouts, (_templates ?? []).Where(t => t.Kind == TemplateKinds.Layout).ToList() },
+        };
+        var dialog = await Dialogs.ShowAsync<TemplateDialog>(L["Edit"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false, Data: TemplateUpdateRequest request })
+        {
+            await RunAsync(() => Templates.UpdateAsync(template.Id, request));
+        }
+    }
+
+    private async Task DeleteAsync(TemplateDto template)
+    {
+        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["TemplateDeleteConfirm", template.Name].Value, L["Delete"], L["Cancel"]) == true)
+        {
+            await RunAsync(() => Templates.DeleteAsync(template.Id));
+        }
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"TemplateError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+            await LoadAsync();
+        }
+    }
+}

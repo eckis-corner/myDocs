@@ -11,9 +11,16 @@ public static class HouseholdRoles
 }
 
 /// <summary>Person des Haushalts (77), mit oder ohne Login.</summary>
-public sealed record PersonDto(Guid Id, string DisplayName, DateOnly? BirthDate, Guid? UserId, string? Note);
+public sealed record PersonDto(Guid Id, string DisplayName, DateOnly? BirthDate, Guid? UserId, string? Note)
+{
+    /// <summary>Anschrift, mehrzeilig (202): Absender in Briefen.</summary>
+    public string? Address { get; init; }
+}
 
-public sealed record PersonRequest(string DisplayName, DateOnly? BirthDate, string? Note);
+public sealed record PersonRequest(string DisplayName, DateOnly? BirthDate, string? Note)
+{
+    public string? Address { get; init; }
+}
 
 /// <summary>Fehlercodes rund um Personen und Benutzer; Texte unter <c>HouseholdError_{Code}</c>.</summary>
 public static class HouseholdErrors

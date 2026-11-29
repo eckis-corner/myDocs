@@ -113,6 +113,9 @@ public static class DocumentSources
     public const string Scan = "scan";
     public const string Mail = "mail";
     public const string Desktop = "desktop";
+
+    /// <summary>In der App aus einer Vorlage angelegt (184).</summary>
+    public const string Template = "template";
 }
 
 /// <summary>Ein Dokument im Posteingang (20).</summary>

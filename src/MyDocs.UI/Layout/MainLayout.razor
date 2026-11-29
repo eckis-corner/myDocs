@@ -53,6 +53,9 @@
                         <MudNavLink Href="@($"area/{area.Number}")" Icon="@AreaIcons.For(area.Number)">@Catalog.Area(area.Number)</MudNavLink>
                     }
                 </MudNavGroup>
+                <AuthorizeView Roles="@HouseholdRoles.Member">
+                    <MudNavLink Href="templates" Icon="@Icons.Material.Outlined.FileCopy" data-testid="nav-templates">@L["TemplatesTitle"]</MudNavLink>
+                </AuthorizeView>
                 <MudNavLink Href="household" Icon="@Icons.Material.Outlined.Diversity3" data-testid="nav-household">@L["HouseholdTitle"]</MudNavLink>
                 <MudNavLink Href="cleanup" Icon="@Icons.Material.Outlined.CleaningServices" data-testid="nav-cleanup">@L["CleanupTitle"]</MudNavLink>
                 <MudNavLink Href="trash" Icon="@Icons.Material.Outlined.Delete" data-testid="nav-trash">@L["TrashTitle"]</MudNavLink>

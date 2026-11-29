@@ -11,6 +11,9 @@ public sealed class Person
 
     public string? Note { get; set; }
 
+    /// <summary>Anschrift, mehrzeilig (202).</summary>
+    public string? Address { get; set; }
+
     /// <summary>Konto der Person, falls sie sich anmelden kann; höchstens eine Person je Konto.</summary>
     public Guid? UserId { get; set; }
 

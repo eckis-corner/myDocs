@@ -9,6 +9,7 @@
 @inject AppInfoClient AppInfo
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 
 <PageTitle>@L["AppName"] – @L["InboxTitle"]</PageTitle>
 
@@ -20,6 +21,7 @@
         @if (!_discarded)
         {
             <MudSwitch T="bool" @bind-Value="_household" Color="Color.Primary" Label="@L["InboxForHousehold"]" data-testid="inbox-household" />
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.NoteAdd" OnClick="NewAsync" data-testid="inbox-new">@L["NewDocument"]</MudButton>
             <MudButton Href="inbox/camera" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.PhotoCamera" data-testid="inbox-camera">@L["InboxCamera"]</MudButton>
             <InputFile id="inbox-upload" class="mydocs-hidden-input" OnChange="UploadAsync" multiple data-testid="inbox-input" />
             <MudButton HtmlTag="label" for="inbox-upload" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.UploadFile"
@@ -366,6 +368,25 @@
         MyDocsCatalog.Lookup(typeKey) is { } type && type.Field(key) is { } field ? Catalog.Field(type, field) : key;
 
     private void RemoveObject(MudChip<Guid> chip) => _chosen.RemoveAll(c => c.Id == chip.Value);
+
+    /// <summary>Neues Dokument ohne Eintrag: kommt in den eigenen Posteingang (184).</summary>
+    private async Task NewAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<NewDocumentDialog>(L["NewDocument"], new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false, Data: NewDocumentDialog.CreatedDocument created })
+        {
+            Snackbar.Add(L["NewDocumentCreated", created.Document.Title], Severity.Success);
+            await LoadAsync(created.Document.Id);
+            try
+            {
+                await DocumentEditing.OpenAsync(created.Document, created.EditMode, Desktop, Navigation);
+            }
+            catch (ApiException exception)
+            {
+                Snackbar.Add(L[$"DocumentError_{exception.Code}"], Severity.Error);
+            }
+        }
+    }
 
     private async Task UploadAsync(InputFileChangeEventArgs args)
     {

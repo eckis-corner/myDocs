@@ -1,0 +1,104 @@
+namespace MyDocs.Shared.Templates;
+
+/// <summary>Arten von Vorlagen (187); Texte unter <c>TemplateKind_{Schlüssel}</c>.</summary>
+public static class TemplateKinds
+{
+    /// <summary>Beliebiges Format, wird kopiert; docx und odt mit Platzhaltern (201).</summary>
+    public const string File = "file";
+
+    /// <summary>Kapitelgerüst mit Mustertext für Kapiteldokumente (.md).</summary>
+    public const string Chapter = "chapter";
+
+    /// <summary>.dotx/.docx mit Design und Branding für das PDF der Kapiteldokumente.</summary>
+    public const string Layout = "layout";
+
+    public static IReadOnlyList<string> All { get; } = [File, Chapter, Layout];
+
+    public static bool IsValid(string? kind) => kind is not null && All.Contains(kind);
+}
+
+/// <summary>Eine Vorlage mit ihrer aktuellen Version und den Rechten des Aufrufers.</summary>
+public sealed record TemplateDto(Guid Id, string Kind, string Name, string? Description, string Format, string? DocumentKind, bool Household,
+    bool BuiltIn, bool Hidden, bool CanEdit, int Version, string FileName, DateTimeOffset UpdatedAt)
+{
+    /// <summary>Schlüssel einer mitgelieferten Vorlage (190); ihr Name steht dann unter <c>BuiltInTemplate_{Schlüssel}</c>.</summary>
+    public string? BuiltInKey { get; init; }
+
+    /// <summary>Wem eine private Vorlage gehört.</summary>
+    public string? OwnerName { get; init; }
+
+    /// <summary>Platzhalter in der Datei (201) und die darunter, die myDocs nicht kennt.</summary>
+    public IReadOnlyList<string> Placeholders { get; init; } = [];
+
+    public IReadOnlyList<string> UnknownPlaceholders { get; init; } = [];
+
+    /// <summary>Bei Kapitelvorlagen: die Layoutvorlage für das PDF.</summary>
+    public Guid? LayoutTemplateId { get; init; }
+}
+
+public sealed record TemplateUpdateRequest(string Name, string? Description, string? DocumentKind, bool Household)
+{
+    public Guid? LayoutTemplateId { get; init; }
+}
+
+public sealed record TemplateHiddenRequest(bool Hidden);
+
+/// <summary>
+/// Neues Dokument aus einer Vorlage (184): an einem Eintrag oder ohne im eigenen Posteingang. Absender und Empfänger
+/// füllen die Platzhalter (201, 202); fehlt der Empfänger-Eintrag, gelten Name und Anschrift wie eingetippt.
+/// </summary>
+public sealed record NewDocumentRequest(Guid TemplateId, string Title)
+{
+    public Guid? ObjectId { get; init; }
+
+    public string? Kind { get; init; }
+
+    public DateOnly? DocumentDate { get; init; }
+
+    public Guid? SenderPersonId { get; init; }
+
+    public Guid? RecipientObjectId { get; init; }
+
+    public string? RecipientName { get; init; }
+
+    public string? RecipientAddress { get; init; }
+
+    public string? Subject { get; init; }
+}
+
+/// <summary>Möglicher Empfänger: ein Kontakt; vorgeschlagen, wenn ein Verweisfeld des Eintrags auf ihn zeigt (202).</summary>
+public sealed record RecipientDto(Guid ObjectId, string Name, string? Address, bool Suggested);
+
+/// <summary>Fehlercodes; Texte unter <c>TemplateError_{Code}</c>.</summary>
+public static class TemplateErrors
+{
+    public const string NotFound = "not-found";
+    public const string Forbidden = "forbidden";
+    public const string NoFile = "no-file";
+    public const string Macros = "macros";
+    public const string UnknownFormat = "unknown-format";
+    public const string WrongFormat = "wrong-format";
+    public const string NameRequired = "name-required";
+    public const string BuiltIn = "built-in";
+    public const string TitleRequired = "title-required";
+    public const string InvalidKind = "invalid-kind";
+    public const string InvalidLayout = "invalid-layout";
+    public const string InvalidExtension = "invalid-extension";
+    public const string FormatInUse = "format-in-use";
+}
+
+/// <summary>Platzhalter <c>{{Name}}</c> (201), die myDocs füllt; dazu <c>{{Eintrag.&lt;Feldschlüssel&gt;}}</c>.</summary>
+public static class PlaceholderNames
+{
+    public const string Content = "Inhalt";
+    public const string EntryPrefix = "Eintrag.";
+
+    public static IReadOnlyList<string> Known { get; } =
+    [
+        "Titel", "Untertitel", "Datum", "Autor", "Fassung", Content, "Betreff",
+        "Absender.Name", "Absender.Adresse", "Absender.Zeile", "Empfänger.Name", "Empfänger.Adresse", "Eintrag.Titel",
+    ];
+
+    public static bool IsKnown(string name) =>
+        Known.Contains(name, StringComparer.OrdinalIgnoreCase) || (name.StartsWith(EntryPrefix, StringComparison.OrdinalIgnoreCase) && name.Length > EntryPrefix.Length);
+}

@@ -44,6 +44,10 @@ public static class AuditActions
     public const string MyLifeConnected = "mylife-connected";
     public const string MyLifeRevoked = "mylife-revoked";
     public const string MyLifeSynced = "mylife-synced";
+    public const string DocumentCreated = "document-created";
+    public const string TemplateCreated = "template-created";
+    public const string TemplateChanged = "template-changed";
+    public const string TemplateDeleted = "template-deleted";
 }
 
 /// <summary>Ein Eintrag im Audit-Log. Details ohne Inhalte, höchstens Titel.</summary>

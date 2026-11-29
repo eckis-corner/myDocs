@@ -36,6 +36,7 @@
   <data name="Audit_device-added" xml:space="preserve"><value>Device signed in</value></data>
   <data name="Audit_device-revoked" xml:space="preserve"><value>Device revoked</value></data>
   <data name="Audit_document-assigned" xml:space="preserve"><value>Document assigned</value></data>
+  <data name="Audit_document-created" xml:space="preserve"><value>Document created</value></data>
   <data name="Audit_document-deleted" xml:space="preserve"><value>Document deleted</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Document opened</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Document restored</value></data>
@@ -62,6 +63,9 @@
   <data name="Audit_setup-completed" xml:space="preserve"><value>myDocs set up</value></data>
   <data name="Audit_task-closed" xml:space="preserve"><value>Task closed</value></data>
   <data name="Audit_task-created" xml:space="preserve"><value>Task created</value></data>
+  <data name="Audit_template-changed" xml:space="preserve"><value>Template changed</value></data>
+  <data name="Audit_template-created" xml:space="preserve"><value>Template uploaded</value></data>
+  <data name="Audit_template-deleted" xml:space="preserve"><value>Template deleted</value></data>
   <data name="Audit_trash-purged" xml:space="preserve"><value>Trash emptied</value></data>
   <data name="Audit_user-changed" xml:space="preserve"><value>Account changed</value></data>
   <data name="Audit_user-created" xml:space="preserve"><value>Account created</value></data>
@@ -95,6 +99,14 @@
   <data name="BackupNow" xml:space="preserve"><value>Back up now</value></data>
   <data name="BackupTitle" xml:space="preserve"><value>Backup</value></data>
   <data name="BirthDate" xml:space="preserve"><value>Date of birth</value></data>
+  <data name="BuiltInTemplate_blank-docx" xml:space="preserve"><value>Blank Word document</value></data>
+  <data name="BuiltInTemplate_blank-md" xml:space="preserve"><value>Blank chapter document</value></data>
+  <data name="BuiltInTemplate_blank-odp" xml:space="preserve"><value>Blank Impress presentation</value></data>
+  <data name="BuiltInTemplate_blank-ods" xml:space="preserve"><value>Blank Calc spreadsheet</value></data>
+  <data name="BuiltInTemplate_blank-odt" xml:space="preserve"><value>Blank Writer document</value></data>
+  <data name="BuiltInTemplate_blank-pptx" xml:space="preserve"><value>Blank PowerPoint presentation</value></data>
+  <data name="BuiltInTemplate_blank-txt" xml:space="preserve"><value>Blank text file</value></data>
+  <data name="BuiltInTemplate_blank-xlsx" xml:space="preserve"><value>Blank Excel workbook</value></data>
   <data name="CameraCrop" xml:space="preserve"><value>Crop</value></data>
   <data name="CameraCropBottom" xml:space="preserve"><value>Bottom</value></data>
   <data name="CameraCropLeft" xml:space="preserve"><value>Left</value></data>
@@ -246,6 +258,7 @@
   <data name="DocumentSource_desktop" xml:space="preserve"><value>Desktop</value></data>
   <data name="DocumentSource_mail" xml:space="preserve"><value>Email</value></data>
   <data name="DocumentSource_scan" xml:space="preserve"><value>Scanner</value></data>
+  <data name="DocumentSource_template" xml:space="preserve"><value>Created</value></data>
   <data name="DocumentSource_upload" xml:space="preserve"><value>Uploaded</value></data>
   <data name="DocumentTax" xml:space="preserve"><value>Tax {0} · {1}</value></data>
   <data name="DocumentTitle" xml:space="preserve"><value>Title</value></data>
@@ -272,6 +285,27 @@
   <data name="FileType_text" xml:space="preserve"><value>Text</value></data>
   <data name="FileType_word" xml:space="preserve"><value>Word</value></data>
   <data name="Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="FormatAdd" xml:space="preserve"><value>Add format</value></data>
+  <data name="FormatExtension" xml:space="preserve"><value>Extension</value></data>
+  <data name="FormatGroup_apple" xml:space="preserve"><value>Apple</value></data>
+  <data name="FormatGroup_custom" xml:space="preserve"><value>Custom formats</value></data>
+  <data name="FormatGroup_libreoffice" xml:space="preserve"><value>LibreOffice</value></data>
+  <data name="FormatGroup_microsoft" xml:space="preserve"><value>Microsoft Office</value></data>
+  <data name="FormatGroup_text" xml:space="preserve"><value>Text</value></data>
+  <data name="FormatName" xml:space="preserve"><value>Name</value></data>
+  <data name="Format_docx" xml:space="preserve"><value>Word</value></data>
+  <data name="Format_key" xml:space="preserve"><value>Keynote</value></data>
+  <data name="Format_md" xml:space="preserve"><value>Chapter document (Markdown)</value></data>
+  <data name="Format_numbers" xml:space="preserve"><value>Numbers</value></data>
+  <data name="Format_odp" xml:space="preserve"><value>Impress (LibreOffice)</value></data>
+  <data name="Format_ods" xml:space="preserve"><value>Calc (LibreOffice)</value></data>
+  <data name="Format_odt" xml:space="preserve"><value>Writer (LibreOffice)</value></data>
+  <data name="Format_pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Format_pptx" xml:space="preserve"><value>PowerPoint</value></data>
+  <data name="Format_txt" xml:space="preserve"><value>Text</value></data>
+  <data name="Format_xlsx" xml:space="preserve"><value>Excel</value></data>
+  <data name="FormatsIntro" xml:space="preserve"><value>Which formats appear under “New document”. Custom formats are edited by checking them out in the desktop client; there is a preview only if the worker knows the format.</value></data>
+  <data name="FormatsTitle" xml:space="preserve"><value>Formats</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Changes</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Areas</value></data>
   <data name="HomeIntro" xml:space="preserve"><value>myDocs manages your household's records: insurance policies, accounts, contracts and subscriptions as entries of their own with their documents, follow-ups and a person in charge. What is needed in an emergency goes to myLife.</value></data>
@@ -327,6 +361,13 @@
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="LanguageName_de" xml:space="preserve"><value>Deutsch</value></data>
   <data name="LanguageName_en" xml:space="preserve"><value>English</value></data>
+  <data name="LetterNoAddress" xml:space="preserve"><value>no address</value></data>
+  <data name="LetterRecipient" xml:space="preserve"><value>Recipient from contacts</value></data>
+  <data name="LetterRecipientAddress" xml:space="preserve"><value>Recipient's address</value></data>
+  <data name="LetterRecipientName" xml:space="preserve"><value>Recipient</value></data>
+  <data name="LetterSender" xml:space="preserve"><value>Sender</value></data>
+  <data name="LetterSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="LetterSubjectHelp" xml:space="preserve"><value>Empty means the title. Placeholders such as {{Eintrag.policyNumber}} are allowed.</value></data>
   <data name="LifecycleChange" xml:space="preserve"><value>Change state</value></data>
   <data name="LifecycleDateLabel" xml:space="preserve"><value>Date of state</value></data>
   <data name="LifecycleDate_cancelled" xml:space="preserve"><value>Cancelled as of</value></data>
@@ -443,6 +484,13 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="NavAreas" xml:space="preserve"><value>Areas</value></data>
   <data name="NavHome" xml:space="preserve"><value>Overview</value></data>
   <data name="New" xml:space="preserve"><value>New</value></data>
+  <data name="NewDocument" xml:space="preserve"><value>New document</value></data>
+  <data name="NewDocumentAt" xml:space="preserve"><value>The document is created on the entry “{0}”.</value></data>
+  <data name="NewDocumentCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="NewDocumentCreated" xml:space="preserve"><value>“{0}” created.</value></data>
+  <data name="NewDocumentInbox" xml:space="preserve"><value>The document goes to your inbox; you can assign it later.</value></data>
+  <data name="NewDocumentLetter" xml:space="preserve"><value>Letter</value></data>
+  <data name="NewDocumentNoTemplates" xml:space="preserve"><value>There are no visible formats with templates yet. The administrator enables formats under Settings; templates are under “Templates”.</value></data>
   <data name="NewObject" xml:space="preserve"><value>New: {0}</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
   <data name="NotFoundText" xml:space="preserve"><value>The page you requested does not exist.</value></data>
@@ -529,6 +577,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PaymentsSum" xml:space="preserve"><value>Total</value></data>
   <data name="PaymentsSumYear" xml:space="preserve"><value>{0} per year</value></data>
   <data name="PaymentsTitle" xml:space="preserve"><value>Payments</value></data>
+  <data name="PersonAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="PersonAddressHelp" xml:space="preserve"><value>Several lines; sender in letters.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Add person</value></data>
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>Remove {0}?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Account</value></data>
@@ -774,6 +824,48 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TaxesIntro" xml:space="preserve"><value>All tax-relevant documents of a year from every area. A document belongs here if it has a tax year (Edit → Relevant for taxes) or belongs to an invoice or medical bill marked as relevant for taxes in that year.</value></data>
   <data name="TaxesOpenPage" xml:space="preserve"><value>All tax documents</value></data>
   <data name="TaxesTitle" xml:space="preserve"><value>Taxes</value></data>
+  <data name="TemplateBuiltIn" xml:space="preserve"><value>built in</value></data>
+  <data name="TemplateDeleteConfirm" xml:space="preserve"><value>Delete template “{0}”? Existing documents stay unchanged.</value></data>
+  <data name="TemplateDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="TemplateDocumentKind" xml:space="preserve"><value>Document type when creating</value></data>
+  <data name="TemplateDocumentKindHelp" xml:space="preserve"><value>Sets the document type of new documents, for example “Cancellation”.</value></data>
+  <data name="TemplateError_built-in" xml:space="preserve"><value>Built-in templates can only be hidden.</value></data>
+  <data name="TemplateError_forbidden" xml:space="preserve"><value>You may not change this template.</value></data>
+  <data name="TemplateError_format-in-use" xml:space="preserve"><value>There are still templates in this format.</value></data>
+  <data name="TemplateError_invalid-extension" xml:space="preserve"><value>Invalid extension: letters and digits only, not a built-in one and without macros.</value></data>
+  <data name="TemplateError_invalid-kind" xml:space="preserve"><value>Unknown type.</value></data>
+  <data name="TemplateError_invalid-layout" xml:space="preserve"><value>This layout template does not fit.</value></data>
+  <data name="TemplateError_macros" xml:space="preserve"><value>Templates with macros are not allowed.</value></data>
+  <data name="TemplateError_name-required" xml:space="preserve"><value>Please enter a name (at most 200 characters).</value></data>
+  <data name="TemplateError_needs-object" xml:space="preserve"><value>Without an entry this only works with an inbox of your own.</value></data>
+  <data name="TemplateError_no-file" xml:space="preserve"><value>No file selected.</value></data>
+  <data name="TemplateError_not-found" xml:space="preserve"><value>The template does not exist (anymore).</value></data>
+  <data name="TemplateError_title-required" xml:space="preserve"><value>Please enter a title (at most 200 characters).</value></data>
+  <data name="TemplateError_too-large" xml:space="preserve"><value>The file is too large.</value></data>
+  <data name="TemplateError_unknown-format" xml:space="preserve"><value>myDocs does not know this format. The administrator adds custom formats under Settings.</value></data>
+  <data name="TemplateError_wrong-format" xml:space="preserve"><value>The format does not fit: layout templates are .dotx/.docx, chapter templates .md, new versions in the template's format.</value></data>
+  <data name="TemplateForHousehold" xml:space="preserve"><value>For the whole household</value></data>
+  <data name="TemplateFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="TemplateHidden" xml:space="preserve"><value>hidden</value></data>
+  <data name="TemplateHide" xml:space="preserve"><value>Hide</value></data>
+  <data name="TemplateKind_chapter" xml:space="preserve"><value>Chapter templates</value></data>
+  <data name="TemplateKind_file" xml:space="preserve"><value>File templates</value></data>
+  <data name="TemplateKind_layout" xml:space="preserve"><value>Layout templates</value></data>
+  <data name="TemplateLabel" xml:space="preserve"><value>Template</value></data>
+  <data name="TemplateLayout" xml:space="preserve"><value>Layout template</value></data>
+  <data name="TemplateLayoutHelp" xml:space="preserve"><value>Design for the PDF; empty means the default layout template.</value></data>
+  <data name="TemplateName" xml:space="preserve"><value>Name</value></data>
+  <data name="TemplatePrivate" xml:space="preserve"><value>private</value></data>
+  <data name="TemplateShow" xml:space="preserve"><value>Show</value></data>
+  <data name="TemplateUnknownPlaceholders" xml:space="preserve"><value>Unknown placeholders stay as they are: {0}</value></data>
+  <data name="TemplateUpload" xml:space="preserve"><value>Upload template</value></data>
+  <data name="TemplateUploadPrivate" xml:space="preserve"><value>Private</value></data>
+  <data name="TemplateUploaded" xml:space="preserve"><value>Template “{0}” uploaded.</value></data>
+  <data name="TemplatesEmpty" xml:space="preserve"><value>No templates of this kind.</value></data>
+  <data name="TemplatesIntro_chapter" xml:space="preserve"><value>Chapter templates: a skeleton of chapters with sample text as a Markdown file, plus the layout template for the PDF.</value></data>
+  <data name="TemplatesIntro_file" xml:space="preserve"><value>File templates for Word, Excel and other formats. myDocs fills placeholders such as {{Empfänger.Adresse}} or {{Eintrag.policyNumber}} in Word and Writer files when creating a document.</value></data>
+  <data name="TemplatesIntro_layout" xml:space="preserve"><value>Layout templates (.dotx/.docx) provide design and branding for the PDF of chapter documents. The content goes to {{Inhalt}}; everything before it is the cover page.</value></data>
+  <data name="TemplatesTitle" xml:space="preserve"><value>Templates</value></data>
   <data name="ToggleDarkMode" xml:space="preserve"><value>Toggle light/dark mode</value></data>
   <data name="TotpCode" xml:space="preserve"><value>Code from the authenticator app</value></data>
   <data name="TrashEmpty" xml:space="preserve"><value>The trash is empty.</value></data>

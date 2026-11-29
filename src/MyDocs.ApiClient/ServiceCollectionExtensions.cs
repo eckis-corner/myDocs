@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DeviceClient>();
         services.AddScoped<MyLifeClient>();
         services.AddScoped<PaymentClient>();
+        services.AddScoped<TemplateClient>();
         return services;
     }
 }

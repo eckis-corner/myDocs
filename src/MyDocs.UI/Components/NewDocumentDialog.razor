@@ -1,0 +1,184 @@
+@* Neues Dokument aus einer Vorlage (184): Format → Vorlage → Titel; bei Briefvorlagen Absender, Empfänger und Betreff (201, 202). *@
+@inject IStringLocalizer<SharedResource> L
+@inject TemplateClient Templates
+@inject PersonClient Persons
+@inject SessionService Session
+
+<MudDialog>
+    <DialogContent>
+        @if (_formats is null || _templates is null)
+        {
+            <MudProgressLinear Indeterminate Color="Color.Primary" />
+        }
+        else if (_formats.Count == 0)
+        {
+            <MudAlert Severity="Severity.Info" Dense>@L["NewDocumentNoTemplates"]</MudAlert>
+        }
+        else
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body2" Class="mydocs-muted">@(ObjectTitle is { } target ? L["NewDocumentAt", target] : L["NewDocumentInbox"])</MudText>
+                <MudChipSet T="string" SelectedValue="_format" SelectedValueChanged="FormatChanged" SelectionMode="SelectionMode.SingleSelection" CheckMark data-testid="new-document-formats">
+                    @foreach (var format in _formats)
+                    {
+                        <MudChip T="string" Value="@format.Extension" Icon="@FileTypeIcons.Icon(FileTypeIcons.KindOf("x." + format.Extension, string.Empty))" data-testid="new-document-format">
+                            @FormatName(format)
+                        </MudChip>
+                    }
+                </MudChipSet>
+                <MudSelect T="Guid?" Value="_templateId" ValueChanged="TemplateChanged" Label="@L["TemplateLabel"]" Variant="Variant.Outlined" data-testid="new-document-template">
+                    @foreach (var template in _templates.Where(t => t.Format == _format))
+                    {
+                        <MudSelectItem T="Guid?" Value="@template.Id">@TemplateName(template)@(template.Household ? string.Empty : $" ({L["TemplatePrivate"]})")</MudSelectItem>
+                    }
+                </MudSelect>
+                @if (Selected?.Description is { } description)
+                {
+                    <MudText Typo="Typo.caption" Class="mydocs-muted">@description</MudText>
+                }
+                <MudTextField T="string" @bind-Value="_title" Label="@L["DocumentTitle"]" Variant="Variant.Outlined" Required MaxLength="200" Immediate
+                              UserAttributes="@(new() { ["data-testid"] = "new-document-title" })" />
+                <MudSelect T="string" @bind-Value="_kind" Label="@L["DocumentKind"]" Variant="Variant.Outlined" Clearable>
+                    @foreach (var kind in DocumentKinds.All)
+                    {
+                        <MudSelectItem T="string" Value="@kind">@L[$"DocumentKind_{kind}"]</MudSelectItem>
+                    }
+                </MudSelect>
+                @if (NeedsLetter)
+                {
+                    <MudDivider />
+                    <MudText Typo="Typo.subtitle2">@L["NewDocumentLetter"]</MudText>
+                    <MudSelect T="Guid?" @bind-Value="_sender" Label="@L["LetterSender"]" Variant="Variant.Outlined" data-testid="new-document-sender">
+                        @foreach (var person in _persons ?? [])
+                        {
+                            <MudSelectItem T="Guid?" Value="@person.Id">@person.DisplayName@(person.Address is null ? $" ({L["LetterNoAddress"]})" : string.Empty)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="Guid?" Value="_recipient" ValueChanged="RecipientChanged" Label="@L["LetterRecipient"]" Variant="Variant.Outlined" Clearable data-testid="new-document-recipient">
+                        @foreach (var recipient in _recipients ?? [])
+                        {
+                            <MudSelectItem T="Guid?" Value="@recipient.ObjectId">@recipient.Name@(recipient.Suggested ? $" ★" : string.Empty)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudTextField T="string" @bind-Value="_recipientName" Label="@L["LetterRecipientName"]" Variant="Variant.Outlined" />
+                    <MudTextField T="string" @bind-Value="_recipientAddress" Label="@L["LetterRecipientAddress"]" Variant="Variant.Outlined" Lines="3" />
+                    <MudTextField T="string" @bind-Value="_subject" Label="@L["LetterSubject"]" Variant="Variant.Outlined" HelperText="@L["LetterSubjectHelp"]" />
+                }
+                @if (_error is { } error)
+                {
+                    <MudAlert Severity="Severity.Error" Dense>@error</MudAlert>
+                }
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateAsync" Disabled="!Valid || _busy" data-testid="new-document-create">@L["NewDocumentCreate"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private List<FormatDto>? _formats;
+    private List<TemplateDto>? _templates;
+    private List<PersonDto>? _persons;
+    private List<RecipientDto>? _recipients;
+    private string? _format;
+    private Guid? _templateId;
+    private string? _title;
+    private string? _kind;
+    private Guid? _sender;
+    private Guid? _recipient;
+    private string? _recipientName;
+    private string? _recipientAddress;
+    private string? _subject;
+    private string? _error;
+    private bool _busy;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>Eintrag, an dem das Dokument entsteht; ohne Eintrag kommt es in den eigenen Posteingang.</summary>
+    [Parameter] public Guid? ObjectId { get; set; }
+
+    [Parameter] public string? ObjectTitle { get; set; }
+
+    private TemplateDto? Selected => _templates?.FirstOrDefault(t => t.Id == _templateId);
+
+    private bool Valid => Selected is not null && !string.IsNullOrWhiteSpace(_title);
+
+    /// <summary>Absender und Empfänger fragt der Dialog nur ab, wenn die Vorlage sie braucht.</summary>
+    private bool NeedsLetter => Selected?.Placeholders.Any(p => p.StartsWith("Absender", StringComparison.Ordinal) || p.StartsWith("Empfänger", StringComparison.Ordinal)
+        || p == "Betreff") == true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var formats = await Templates.FormatsAsync();
+        _templates = (await Templates.ListAsync()).Where(t => !t.Hidden && t.Kind != TemplateKinds.Layout).ToList();
+        _formats = formats.Where(f => f.Visible && _templates.Any(t => t.Format == f.Extension)).ToList();
+        _persons = await Persons.GetAllAsync();
+        _sender = Session.Me?.PersonId;
+        _recipients = await Templates.RecipientsAsync(ObjectId);
+        if (_formats.FirstOrDefault() is { } first)
+        {
+            FormatChanged(first.Extension);
+        }
+    }
+
+    private void FormatChanged(string? format)
+    {
+        _format = format;
+        TemplateChanged(_templates?.FirstOrDefault(t => t.Format == format)?.Id);
+    }
+
+    private void TemplateChanged(Guid? id)
+    {
+        _templateId = id;
+        _kind = Selected?.DocumentKind ?? _kind;
+        if (NeedsLetter && _recipient is null && _recipients?.FirstOrDefault(r => r.Suggested) is { } suggested)
+        {
+            RecipientChanged(suggested.ObjectId);
+        }
+    }
+
+    private void RecipientChanged(Guid? id)
+    {
+        _recipient = id;
+        var recipient = _recipients?.FirstOrDefault(r => r.ObjectId == id);
+        _recipientName = recipient?.Name;
+        _recipientAddress = recipient?.Address;
+    }
+
+    private string FormatName(FormatDto format) => format.Name ?? L[$"Format_{format.Extension}"];
+
+    private string TemplateName(TemplateDto template) => template.BuiltInKey is { } key ? L[$"BuiltInTemplate_{key}"] : template.Name;
+
+    private async Task CreateAsync()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            var document = await Templates.CreateDocumentAsync(new NewDocumentRequest(_templateId!.Value, _title!.Trim())
+            {
+                ObjectId = ObjectId,
+                Kind = _kind,
+                SenderPersonId = NeedsLetter ? _sender : null,
+                RecipientObjectId = NeedsLetter ? _recipient : null,
+                RecipientName = NeedsLetter ? _recipientName : null,
+                RecipientAddress = NeedsLetter ? _recipientAddress : null,
+                Subject = NeedsLetter ? _subject : null,
+            });
+            Dialog.Close(DialogResult.Ok(new CreatedDocument(document, _formats!.First(f => f.Extension == _format).EditMode)));
+        }
+        catch (ApiException exception)
+        {
+            _error = L[$"TemplateError_{exception.Code}"];
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Ergebnis des Dialogs: das neue Dokument und wie es bearbeitet wird.</summary>
+    public sealed record CreatedDocument(DocumentDto Document, string EditMode);
+}

@@ -326,7 +326,7 @@
             ?? new ObjectSummaryDto(suggestion.ObjectId, suggestion.TypeKey, suggestion.Title, null, null, null, default, []));
 
     private string FieldLabel(string typeKey, string key) =>
-        MyCommon.Catalog.ObjectCatalog.Find(typeKey) is { } type && type.Field(key) is { } field ? Catalog.Field(type, field) : key;
+        MyDocsCatalog.Lookup(typeKey) is { } type && type.Field(key) is { } field ? Catalog.Field(type, field) : key;
 
     private void RemoveObject(MudChip<Guid> chip) => _chosen.RemoveAll(c => c.Id == chip.Value);
 

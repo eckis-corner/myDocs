@@ -91,4 +91,7 @@ public static class MyLifeErrors
     public const string TooLarge = "too-large";
     public const string InvalidToken = "invalid-token";
     public const string InvalidFingerprint = "invalid-fingerprint";
+
+    /// <summary>Zusatztypen nur für myDocs (7) lassen sich nicht nach myLife markieren.</summary>
+    public const string NotForMyLife = "not-for-mylife";
 }

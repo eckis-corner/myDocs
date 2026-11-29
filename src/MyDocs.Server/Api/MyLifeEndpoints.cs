@@ -123,6 +123,11 @@ internal static partial class MyLifeEndpoints
             return ApiProblems.Of(ObjectErrors.Forbidden, StatusCodes.Status403Forbidden);
         }
 
+        if (request.Enabled && !MyDocsCatalog.GoesToMyLife(item.TypeKey))
+        {
+            return ApiProblems.Of(MyLifeErrors.NotForMyLife);
+        }
+
         if (item.MyLifeSync != request.Enabled)
         {
             db.ObjectHistory.Add(new ObjectHistoryEntry

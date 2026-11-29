@@ -141,10 +141,13 @@
                                 }
                                 @if (CanEdit && document.CanEdit)
                                 {
-                                    <MudMenuItem Icon="@(document.ToMyLife ? Icons.Material.Outlined.CloudOff : Icons.Material.Outlined.Shield)"
-                                                 OnClick="() => ToggleMyLifeAsync(document)" data-testid="document-mylife-toggle">
-                                        @(document.ToMyLife ? L["DocumentToMyLifeOff"] : L["DocumentToMyLifeOn"])
-                                    </MudMenuItem>
+                                    @if (MyLifeAvailable || document.ToMyLife)
+                                    {
+                                        <MudMenuItem Icon="@(document.ToMyLife ? Icons.Material.Outlined.CloudOff : Icons.Material.Outlined.Shield)"
+                                                     OnClick="() => ToggleMyLifeAsync(document)" data-testid="document-mylife-toggle">
+                                            @(document.ToMyLife ? L["DocumentToMyLifeOff"] : L["DocumentToMyLifeOn"])
+                                        </MudMenuItem>
+                                    }
                                     @if (document.RetentionManual)
                                     {
                                         <MudMenuItem Icon="@Icons.Material.Outlined.EventRepeat" OnClick="() => RunAsync(() => Documents.SetRetentionAsync(document.Id, null))"
@@ -174,6 +177,9 @@
     [Parameter, EditorRequired] public Guid ObjectId { get; set; }
 
     [Parameter] public bool CanEdit { get; set; }
+
+    /// <summary>Geht der Eintrag nach myLife? Bei Zusatztypen (7) fehlt „Nach myLife übernehmen“.</summary>
+    [Parameter] public bool MyLifeAvailable { get; set; } = true;
 
     [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState>? Authentication { get; set; }
 

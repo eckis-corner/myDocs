@@ -39,9 +39,30 @@ public static class RetentionRules
         ["statement"] = new("statement", 10, RetentionBasis.EndOfYear),
         ["certificate"] = new("certificate", 0, RetentionBasis.Forever),
         ["payslip"] = new("payslip", 0, RetentionBasis.Forever),
+        ["warranty"] = new("warranty", 0, RetentionBasis.ObjectEnd),
+        ["manual"] = new("manual", 0, RetentionBasis.ObjectEnd),
+        ["medicalReport"] = new("medicalReport", 0, RetentionBasis.Forever),
     };
 
+    /// <summary>
+    /// Typen, an denen Rechnungen und Belege so lange bleiben, wie der Eintrag läuft: Der Kaufbeleg einer Anschaffung
+    /// braucht man für Garantie, Gewährleistung und Hausrat, solange man das Gerät hat (objekttypen.md, Abschnitt 6).
+    /// </summary>
+    public static IReadOnlySet<string> KeepWhileObjectRuns { get; } = new HashSet<string>(StringComparer.Ordinal) { "purchase" };
+
     public static RetentionRule? For(string? kind) => kind is not null && ByKind.TryGetValue(kind, out var rule) ? rule : null;
+
+    /// <summary>
+    /// Die Regel für ein Dokument an Einträgen dieser Typen: Rechnung und Beleg an einer Anschaffung zählen ab ihrem
+    /// Ende statt ab dem Dokumentdatum, mit derselben Dauer.
+    /// </summary>
+    public static RetentionRule? For(string? kind, IEnumerable<string> linkedTypeKeys)
+    {
+        ArgumentNullException.ThrowIfNull(linkedTypeKeys);
+        return For(kind) is { Basis: RetentionBasis.DocumentDate or RetentionBasis.EndOfYear } rule && linkedTypeKeys.Any(KeepWhileObjectRuns.Contains)
+            ? rule with { Basis = RetentionBasis.ObjectEnd }
+            : For(kind);
+    }
 }
 
 /// <summary>Ein Dokument, dessen Aufbewahrung abgelaufen ist (Seite „Aufräumen“).</summary>

@@ -72,7 +72,8 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
     /// <summary>Der aktuelle Stand für myLife, mit Fingerabdruck über den Inhalt.</summary>
     public async Task<BridgeExport> BuildAsync(Person person, string instanceUrl, CancellationToken ct)
     {
-        var items = (await Scope(person.Id).ToListAsync(ct)).Where(o => MyDocsCatalog.Find(o.TypeKey) is not null).ToList();
+        // Zusatztypen (7) gehen nie nach myLife, auch wenn ihr Schalter in alten Daten noch an ist.
+        var items = (await Scope(person.Id).ToListAsync(ct)).Where(o => MyDocsCatalog.GoesToMyLife(o.TypeKey)).ToList();
 
         // Ablageorte, auf die diese Einträge verweisen, kommen mit, auch wenn jemand anderes für sie zuständig ist (63).
         var ids = items.Select(i => i.Id).ToHashSet();
@@ -164,7 +165,7 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
 
     private static BridgeObject ToBridge(DocObject item, HashSet<Guid> exported, List<BridgeDocument> documents)
     {
-        var type = ObjectCatalog.Find(item.TypeKey);
+        var type = MyDocsCatalog.Lookup(item.TypeKey);
         var fields = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var (key, value) in item.Fields)
         {

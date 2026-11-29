@@ -134,6 +134,8 @@ Stand: 27.11.2026. Nach jedem Meilenstein wird angehalten und abgenommen. Die Nu
 
 **M6.3 Zuordnungsvorschläge ✅ (28.11.2026):** Nummern, IBAN und Kennzeichen aus dem erkannten Text schlagen im Posteingang Einträge vor (175). **Damit ist M6 fertig.** 235 Tests grün, dazu 4 gegen den echten Worker in der CI. Nicht geprüft: Vorschläge mit echtem OCR-Text eines Scans.
 
+**Zusatztypen ✅ (29.11.2026):** Bereich 15 „Anschaffungen & Rechnungen“ mit Anschaffung (je Gegenstand, Garantie und Gewährleistung, Erinnerung 4 Wochen vorher) und Rechnung / Beleg, Bereich 16 „Gesundheit“ mit Arzt / Behandlung und Arztrechnung (Einreichung und Erstattung); neue Dokumentarten Garantieschein, Bedienungsanleitung, Befund; Kaufbelege bleiben, solange man den Gegenstand hat (176–179). Nie nach myLife; myLife bleibt unverändert. Braucht my-common 0.3.0. 242 Tests grün, 4 übersprungen (Worker, nur in der CI); my-common 25, myLife 286 grün.
+
 1. Übersicht „Zahlungen“ mit Haushaltssicht und Filter „gekündigt zum …“
 2. Aufbewahrungsfristen je Dokumentart, Vorgang „Aufräumen“
 3. Zuordnungsvorschläge aus der OCR

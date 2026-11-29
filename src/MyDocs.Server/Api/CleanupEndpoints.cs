@@ -38,7 +38,7 @@ internal static class CleanupEndpoints
                 continue;
             }
 
-            var rule = RetentionRules.For(document.Kind);
+            var rule = RetentionRules.For(document.Kind, linked.Where(o => !o.IsDeleted).Select(o => o.TypeKey));
             result.Add(new CleanupItemDto(document.Id, document.Title, document.Kind, document.DocumentDate, until, document.RetainUntil is null ? rule?.Basis : null,
                 rule?.Years ?? 0, [.. links.Where(l => l.DocumentId == document.Id).Select(l => l.ObjectId)],
                 await DocumentEndpoints.CanEditAsync(document.Id, caller, access, db, ct)));

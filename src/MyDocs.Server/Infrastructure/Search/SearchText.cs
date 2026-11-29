@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using MyCommon.Catalog;
 using MyDocs.Server.Data;
+using MyDocs.Shared.Objects;
 
 namespace MyDocs.Server.Infrastructure.Search;
 
@@ -19,7 +20,7 @@ internal static class SearchText
     {
         var text = new StringBuilder();
         Add(text, item.Title);
-        var type = ObjectCatalog.Find(item.TypeKey);
+        var type = MyDocsCatalog.Lookup(item.TypeKey);
         if (type is not null)
         {
             Add(text, CatalogTexts.Find($"Type_{type.Key}", German));

@@ -46,7 +46,7 @@ internal static class PaymentEndpoints
         {
             var (item, payment) = (r.Item, r.Payment!);
             var responsible = item.ResponsiblePersonId ?? item.OwnerPersonId;
-            return new PaymentDto(item.Id, item.Title, item.TypeKey, ObjectCatalog.Find(item.TypeKey)!.Area, payment.Amount, payment.Frequency,
+            return new PaymentDto(item.Id, item.Title, item.TypeKey, MyDocsCatalog.Lookup(item.TypeKey)!.Area, payment.Amount, payment.Frequency,
                 payment.AccountId is { } account && accounts.ContainsKey(account) ? account : null,
                 payment.AccountId is { } id ? accounts.GetValueOrDefault(id) : null,
                 responsible, responsible is { } person ? persons.GetValueOrDefault(person) : null, item.OwnerPersonId is null,

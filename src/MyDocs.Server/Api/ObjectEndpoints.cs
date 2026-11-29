@@ -81,7 +81,7 @@ internal static class ObjectEndpoints
         var caller = await access.CallerAsync(principal, ct);
         if (MyDocsCatalog.Find(request.TypeKey) is not { } type)
         {
-            return ApiProblems.Of(ObjectCatalog.Find(request.TypeKey) is null ? ObjectErrors.TypeUnknown : ObjectErrors.TypeOnlyInMyLife);
+            return ApiProblems.Of(MyDocsCatalog.Lookup(request.TypeKey) is null ? ObjectErrors.TypeUnknown : ObjectErrors.TypeOnlyInMyLife);
         }
 
         // Neu anlegen dürfen Mitglieder; privat nur für sich selbst.
@@ -112,6 +112,7 @@ internal static class ObjectEndpoints
             OwnerPersonId = request.OwnerPersonId,
             ResponsiblePersonId = request.ResponsiblePersonId,
             LifecycleState = Lifecycle.InitialState(type.Key),
+            MyLifeSync = type.MyLifeRelevant,
         };
         Apply(item, request.Data);
         db.Objects.Add(item);

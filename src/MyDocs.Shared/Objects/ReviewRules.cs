@@ -33,10 +33,13 @@ public static partial class ReviewRules
 
     public static int? DefaultIntervalMonths(string typeKey) => IntervalMonths.TryGetValue(typeKey, out var months) ? months : null;
 
+    /// <summary>Vorlauf vor dem Ende von Garantie oder Gewährleistung einer Anschaffung (4 Wochen, objekttypen.md Abschnitt 5).</summary>
+    public const int WarrantyLeadDays = 28;
+
     /// <summary>
     /// Frist aus den Feldern, frühestens heute: Versicherung (Hauptfälligkeit minus Kündigungsfrist, 6 Wochen Vorlauf),
-    /// Vertrag (Ablaufdatum minus Kündigungsfrist, 4 Wochen), Kredit (Ablaufdatum, 6 Monate). Null, wenn die Felder
-    /// fehlen oder sich nicht lesen lassen.
+    /// Vertrag (Ablaufdatum minus Kündigungsfrist, 4 Wochen), Kredit (Ablaufdatum, 6 Monate), Anschaffung (das nächste
+    /// Ende von Garantie oder Gewährleistung, 4 Wochen). Null, wenn die Felder fehlen oder sich nicht lesen lassen.
     /// </summary>
     public static Deadline? DeadlineFor(string typeKey, ObjectData data, DateOnly today)
     {
@@ -50,9 +53,23 @@ public static partial class ReviewRules
                 return new Deadline("cancellation-deadline", Subtract(end, ParsePeriod(data.Get("noticePeriod"))), 28);
             case "loan" when data.ExpiresOn is { } end:
                 return new Deadline("loan-end", end, 182);
+            case "purchase" when NextWarrantyEnd(data, today) is { } end:
+                return new Deadline("warranty-end", end, WarrantyLeadDays);
             default:
                 return null;
         }
+    }
+
+    /// <summary>
+    /// Das nächste Ende einer Anschaffung ab heute: Garantie (Ablaufdatum) oder Gewährleistung, je nachdem, was zuerst
+    /// kommt. Ist eines vorbei, zählt das andere.
+    /// </summary>
+    private static DateOnly? NextWarrantyEnd(ObjectData data, DateOnly today)
+    {
+        DateOnly? statutory = DateOnly.TryParseExact(data.Get("statutoryWarrantyUntil"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? date
+            : null;
+        return new[] { data.ExpiresOn, statutory }.Where(d => d >= today).Min();
     }
 
     /// <summary>Nächster Termin einer jährlichen Hauptfälligkeit („01.01.“, „1.1.2027“, „1. Januar“, „2027-01-01“) ab heute.</summary>

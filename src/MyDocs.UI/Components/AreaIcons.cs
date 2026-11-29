@@ -22,6 +22,8 @@ public static class AreaIcons
         12 => Icons.Material.Outlined.Checklist,
         13 => Icons.Material.Outlined.Savings,
         14 => Icons.Material.Outlined.Place,
+        15 => Icons.Material.Outlined.Chair,
+        16 => Icons.Material.Outlined.MedicalServices,
         _ => Icons.Material.Outlined.Folder,
     };
 }

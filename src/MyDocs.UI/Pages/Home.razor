@@ -152,7 +152,7 @@
         try
         {
             var items = await Objects.ListAsync();
-            _counts = items.Select(o => ObjectCatalog.Find(o.TypeKey)?.Area).OfType<int>().GroupBy(a => a).ToDictionary(g => g.Key, g => g.Count());
+            _counts = items.Select(o => MyDocsCatalog.Lookup(o.TypeKey)?.Area).OfType<int>().GroupBy(a => a).ToDictionary(g => g.Key, g => g.Count());
         }
         catch (ApiException)
         {

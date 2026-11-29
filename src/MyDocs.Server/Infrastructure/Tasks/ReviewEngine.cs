@@ -40,7 +40,13 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
                 var rule = $"deadline:{item.Id}:{deadline.Key}:{deadline.Date:yyyy-MM-dd}";
                 if (allRules.Add(rule))
                 {
-                    Add(item, TaskKinds.Deadline, deadline.Key, deadline.Key == "loan-end" ? "Kredit läuft aus: Anschluss klären" : "Kündigen oder verlängern?", rule, deadline.Date, now);
+                    var title = deadline.Key switch
+                    {
+                        "loan-end" => "Kredit läuft aus: Anschluss klären",
+                        "warranty-end" => "Garantie endet bald: Gerät prüfen und Mängel melden",
+                        _ => "Kündigen oder verlängern?",
+                    };
+                    Add(item, TaskKinds.Deadline, deadline.Key, title, rule, deadline.Date, now);
                     deadlines++;
                 }
             }

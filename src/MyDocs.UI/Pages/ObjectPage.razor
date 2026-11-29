@@ -69,7 +69,7 @@ else
                     <MudLink Href="@($"object/{successor}")" Typo="Typo.caption">@L["LifecycleReplacedByLink", Directory.TitleOf(successor) ?? "?"]</MudLink>
                 }
             }
-            @if (!_editing && _item is { DeletedAt: null })
+            @if (!_editing && _item is { DeletedAt: null } && MyDocsCatalog.GoesToMyLife(_item.TypeKey))
             {
                 <MudSpacer />
                 <MudTooltip Text="@L["MyLifeObjectHelp"]">
@@ -103,7 +103,7 @@ else
                 <ReviewPanel Item="_item" ItemChanged="item => _item = item" OnTaskCreated="LoadTasksAsync" />
             }
 
-            <DocumentList ObjectId="_item.Id" CanEdit="_item.CanEdit" />
+            <DocumentList ObjectId="_item.Id" CanEdit="_item.CanEdit" MyLifeAvailable="MyDocsCatalog.GoesToMyLife(_item.TypeKey)" />
 
             <MudPaper Class="pa-4" Elevation="1" data-testid="object-tasks">
                 <MudStack Row AlignItems="AlignItems.Center" Class="mb-2">

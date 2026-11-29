@@ -94,7 +94,7 @@
 
     private static string Icon(SearchHitDto hit) =>
         hit.Kind == SearchKinds.Document ? Icons.Material.Outlined.Description
-        : ObjectCatalog.Find(hit.TypeKey) is { } type ? AreaIcons.For(type.Area) : Icons.Material.Outlined.Folder;
+        : MyDocsCatalog.Lookup(hit.TypeKey) is { } type ? AreaIcons.For(type.Area) : Icons.Material.Outlined.Folder;
 
     private string Kind(SearchHitDto hit) =>
         hit.Kind == SearchKinds.Document ? hit.ObjectId is null ? L["InboxTitle"] : L["SearchDocumentIn", hit.ObjectTitle ?? string.Empty] : Catalog.Type(hit.TypeKey ?? string.Empty);

@@ -77,7 +77,8 @@ public static class DocumentKinds
 {
     public static IReadOnlyList<string> All { get; } =
     [
-        "invoice", "letter", "contract", "policy", "notice", "statement", "cancellation", "certificate", "receipt", "payslip", "other",
+        "invoice", "letter", "contract", "policy", "notice", "statement", "cancellation", "certificate", "receipt", "payslip",
+        "warranty", "manual", "medicalReport", "other",
     ];
 
     public static bool IsValid(string? kind) => kind is null || All.Contains(kind);

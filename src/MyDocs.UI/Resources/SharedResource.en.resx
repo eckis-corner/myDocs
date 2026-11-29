@@ -21,9 +21,6 @@
   <data name="AppName" xml:space="preserve"><value>myDocs</value></data>
   <data name="AreaEmpty" xml:space="preserve"><value>No entries yet.</value></data>
   <data name="AreaNotAvailable" xml:space="preserve"><value>myDocs does not keep this area.</value></data>
-  <data name="Audit_mylife-connected" xml:space="preserve"><value>Connected to myLife</value></data>
-  <data name="Audit_mylife-revoked" xml:space="preserve"><value>myLife connection removed</value></data>
-  <data name="Audit_mylife-synced" xml:space="preserve"><value>myLife sync applied</value></data>
   <data name="AuditAction" xml:space="preserve"><value>What</value></data>
   <data name="AuditActor" xml:space="preserve"><value>Who</value></data>
   <data name="AuditAt" xml:space="preserve"><value>Time</value></data>
@@ -50,6 +47,9 @@
   <data name="Audit_mail-failed" xml:space="preserve"><value>Email could not be delivered</value></data>
   <data name="Audit_mail-rejected" xml:space="preserve"><value>Mail rejected</value></data>
   <data name="Audit_master-key-shown" xml:space="preserve"><value>Master key shown</value></data>
+  <data name="Audit_mylife-connected" xml:space="preserve"><value>Connected to myLife</value></data>
+  <data name="Audit_mylife-revoked" xml:space="preserve"><value>myLife connection removed</value></data>
+  <data name="Audit_mylife-synced" xml:space="preserve"><value>myLife sync applied</value></data>
   <data name="Audit_object-changed" xml:space="preserve"><value>Entry changed</value></data>
   <data name="Audit_object-created" xml:space="preserve"><value>Entry created</value></data>
   <data name="Audit_object-deleted" xml:space="preserve"><value>Entry deleted</value></data>
@@ -220,12 +220,15 @@
   <data name="DocumentKind_contract" xml:space="preserve"><value>Contract</value></data>
   <data name="DocumentKind_invoice" xml:space="preserve"><value>Invoice</value></data>
   <data name="DocumentKind_letter" xml:space="preserve"><value>Letter</value></data>
+  <data name="DocumentKind_manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="DocumentKind_medicalReport" xml:space="preserve"><value>Medical report</value></data>
   <data name="DocumentKind_notice" xml:space="preserve"><value>Official notice</value></data>
   <data name="DocumentKind_other" xml:space="preserve"><value>Other</value></data>
   <data name="DocumentKind_payslip" xml:space="preserve"><value>Payslip</value></data>
   <data name="DocumentKind_policy" xml:space="preserve"><value>Policy</value></data>
   <data name="DocumentKind_receipt" xml:space="preserve"><value>Receipt</value></data>
   <data name="DocumentKind_statement" xml:space="preserve"><value>Statement</value></data>
+  <data name="DocumentKind_warranty" xml:space="preserve"><value>Warranty certificate</value></data>
   <data name="DocumentLockedBy" xml:space="preserve"><value>Being edited by {0} since {1}</value></data>
   <data name="DocumentLockedByMe" xml:space="preserve"><value>Checked out by you since {0}</value></data>
   <data name="DocumentNewVersion" xml:space="preserve"><value>Upload new version</value></data>
@@ -274,7 +277,6 @@
   <data name="HouseholdRole" xml:space="preserve"><value>Role in the household</value></data>
   <data name="HouseholdRoleHelp" xml:space="preserve"><value>Members read and change the shared records, guests only read.</value></data>
   <data name="HouseholdTitle" xml:space="preserve"><value>Household</value></data>
-  <data name="InboxSuggestions" xml:space="preserve"><value>Suggestions:</value></data>
   <data name="InTrash" xml:space="preserve"><value>In the trash</value></data>
   <data name="InboxAssign" xml:space="preserve"><value>Assign</value></data>
   <data name="InboxAssigned" xml:space="preserve"><value>“{0}” has been assigned.</value></data>
@@ -299,6 +301,7 @@
   <data name="InboxRestore" xml:space="preserve"><value>Restore</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Select a document.</value></data>
   <data name="InboxShowDiscarded" xml:space="preserve"><value>Discarded</value></data>
+  <data name="InboxSuggestions" xml:space="preserve"><value>Suggestions:</value></data>
   <data name="InboxTakeOver" xml:space="preserve"><value>Take it over</value></data>
   <data name="InboxTaskDue" xml:space="preserve"><value>Due on</value></data>
   <data name="InboxTaskTitle" xml:space="preserve"><value>What needs to be done?</value></data>
@@ -397,6 +400,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="MyLifeError_invalid-fingerprint" xml:space="preserve"><value>Invalid confirmation.</value></data>
   <data name="MyLifeError_invalid-token" xml:space="preserve"><value>The token is not valid (any more).</value></data>
   <data name="MyLifeError_no-person" xml:space="preserve"><value>Your account belongs to no person in the household. Without a person there is nothing for myLife.</value></data>
+  <data name="MyLifeError_not-for-mylife" xml:space="preserve"><value>Entries of this kind stay in myDocs and do not go to myLife.</value></data>
   <data name="MyLifeError_too-large" xml:space="preserve"><value>The file is larger than 25 MB; myLife does not accept it.</value></data>
   <data name="MyLifeIntro" xml:space="preserve"><value>myLife fetches from here what is needed in an emergency: your own entries and the household's entries you are in charge of, each with “Keep in myLife”, plus the documents marked “Copy to myLife”. myLife only reads, encrypts in the browser and shows you the changes first.</value></data>
   <data name="MyLifeLastSynced" xml:space="preserve"><value>Last synced: {0}</value></data>
@@ -404,13 +408,13 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="MyLifeNeverSynced" xml:space="preserve"><value>Never synced.</value></data>
   <data name="MyLifeNewToken" xml:space="preserve"><value>New token</value></data>
   <data name="MyLifeNewTokenConfirm" xml:space="preserve"><value>The previous token stops working; myLife needs the new one.</value></data>
-  <data name="MyLifeNotConnected" xml:space="preserve"><value>Not connected to myLife yet.</value></data>
   <data name="MyLifeNoUrl" xml:space="preserve"><value>The myLife address is not configured (MYDOCS_MYLIFE_URL). Paste address and token in myLife under “Sync with myDocs”.</value></data>
+  <data name="MyLifeNotConnected" xml:space="preserve"><value>Not connected to myLife yet.</value></data>
   <data name="MyLifeObjectHelp" xml:space="preserve"><value>Goes to the owner's vault, for household entries to the person in charge.</value></data>
+  <data name="MyLifeObjectSwitch" xml:space="preserve"><value>Keep in myLife</value></data>
   <data name="MyLifeObjectsEmpty" xml:space="preserve"><value>Nothing goes to myLife.</value></data>
   <data name="MyLifeObjectsIntro" xml:space="preserve"><value>References to entries that do not go along are dropped in myLife; storage locations come along.</value></data>
   <data name="MyLifeObjectsTitle" xml:space="preserve"><value>What goes to myLife ({0})</value></data>
-  <data name="MyLifeObjectSwitch" xml:space="preserve"><value>Keep in myLife</value></data>
   <data name="MyLifeOpen" xml:space="preserve"><value>Open in myLife</value></data>
   <data name="MyLifePending" xml:space="preserve"><value>Something has changed since the last sync. Open myLife to apply it.</value></data>
   <data name="MyLifeServerUrl" xml:space="preserve"><value>myDocs address</value></data>
@@ -537,6 +541,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="RetentionBasis_EndOfYear" xml:space="preserve"><value>{0} years from the end of the year</value></data>
   <data name="RetentionBasis_Forever" xml:space="preserve"><value>permanently</value></data>
   <data name="RetentionBasis_ObjectEnd" xml:space="preserve"><value>{0} years after the entry ended</value></data>
+  <data name="RetentionBasis_ObjectEndOnly" xml:space="preserve"><value>until the entry ends</value></data>
   <data name="RetentionByRule" xml:space="preserve"><value>Retention by rule</value></data>
   <data name="RetentionForever" xml:space="preserve"><value>keep permanently</value></data>
   <data name="RetentionManual" xml:space="preserve"><value>set by hand</value></data>
@@ -544,6 +549,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ReviewCreated" xml:space="preserve"><value>The review task is listed under tasks.</value></data>
   <data name="ReviewDeadline_cancellation-deadline" xml:space="preserve"><value>Last cancellation date</value></data>
   <data name="ReviewDeadline_loan-end" xml:space="preserve"><value>Loan ends</value></data>
+  <data name="ReviewDeadline_warranty-end" xml:space="preserve"><value>Warranty ends</value></data>
   <data name="ReviewEvery" xml:space="preserve"><value>every {0} months</value></data>
   <data name="ReviewFixedDate" xml:space="preserve"><value>Next review fixed on</value></data>
   <data name="ReviewIntervalHelp" xml:space="preserve"><value>Empty: rule of the type. 0: no regular review.</value></data>
@@ -705,6 +711,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TaskTitle_mylife-sync" xml:space="preserve"><value>Sync myLife</value></data>
   <data name="TaskTitle_renew-or-replace" xml:space="preserve"><value>Renew or replace?</value></data>
   <data name="TaskTitle_review" xml:space="preserve"><value>Check whether everything is still correct</value></data>
+  <data name="TaskTitle_warranty-end" xml:space="preserve"><value>Warranty ends soon: check the item and report defects</value></data>
   <data name="TaskWait" xml:space="preserve"><value>Waiting for others</value></data>
   <data name="TaskWaitUntil" xml:space="preserve"><value>Follow up on</value></data>
   <data name="TaskWaitUntilShort" xml:space="preserve"><value>until {0}</value></data>

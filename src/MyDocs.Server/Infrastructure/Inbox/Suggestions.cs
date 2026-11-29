@@ -1,6 +1,7 @@
 using MyCommon.Catalog;
 using MyDocs.Server.Data;
 using MyDocs.Shared.Documents;
+using MyDocs.Shared.Objects;
 
 namespace MyDocs.Server.Infrastructure.Inbox;
 
@@ -33,7 +34,7 @@ internal static class Suggestions
         var result = new List<(InboxSuggestionDto Suggestion, int Score)>();
         foreach (var item in objects)
         {
-            if (ObjectCatalog.Find(item.TypeKey) is not { } type)
+            if (MyDocsCatalog.Lookup(item.TypeKey) is not { } type)
             {
                 continue;
             }

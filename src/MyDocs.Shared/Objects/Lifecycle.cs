@@ -90,6 +90,7 @@ public static class Lifecycle
         ["onlineAccount"] = LifecyclePattern.Asset,
         ["cryptoWallet"] = LifecyclePattern.Asset,
         ["device"] = LifecyclePattern.Asset,
+        ["purchase"] = LifecyclePattern.Asset,
     };
 
     public static LifecyclePattern PatternOf(string typeKey) => ByType.GetValueOrDefault(typeKey, LifecyclePattern.None);

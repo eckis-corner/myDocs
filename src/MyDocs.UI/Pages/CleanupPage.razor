@@ -39,7 +39,7 @@
                                     · @string.Join(", ", item.ObjectIds.Select(id => Directory.TitleOf(id) ?? "?"))
                                 </MudText>
                             </td>
-                            <td>@(item.Basis is { } basis ? L[$"RetentionBasis_{basis}", item.Years] : L["RetentionManual"])</td>
+                            <td>@(item.Basis is { } basis ? (basis == RetentionBasis.ObjectEnd && item.Years == 0 ? L["RetentionBasis_ObjectEndOnly"] : L[$"RetentionBasis_{basis}", item.Years]) : L["RetentionManual"])</td>
                             <td style="white-space: nowrap">@item.RetainUntil.ToString("d", CultureInfo.CurrentCulture)</td>
                             <td style="text-align: right; white-space: nowrap">
                                 @if (item.CanEdit)

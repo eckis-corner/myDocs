@@ -15,7 +15,7 @@ internal static class Payments
     /// </summary>
     public static Payment? Of(DocObject item)
     {
-        if (item.IsDeleted || ObjectCatalog.Find(item.TypeKey)?.Payment is not { } definition
+        if (item.IsDeleted || MyDocsCatalog.Lookup(item.TypeKey)?.Payment is not { } definition
             || item.LifecycleState is LifecycleStates.Draft or LifecycleStates.Expired || (item.LifecycleState is { } state && LifecycleStates.Inactive.Contains(state)))
         {
             return null;

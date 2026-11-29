@@ -91,7 +91,7 @@ internal static class DashboardEndpoints
         var payments = new Dictionary<int, (decimal Monthly, int Count)>();
         foreach (var item in objects.Where(o => o.LifecycleState != LifecycleStates.Draft))
         {
-            if (Payments.Monthly(item) is not { } monthly || ObjectCatalog.Find(item.TypeKey) is not { } type)
+            if (Payments.Monthly(item) is not { } monthly || MyDocsCatalog.Lookup(item.TypeKey) is not { } type)
             {
                 continue;
             }
@@ -106,7 +106,7 @@ internal static class DashboardEndpoints
         var yearAgo = today.AddMonths(-12);
         foreach (var item in objects.OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase))
         {
-            if (ObjectCatalog.Find(item.TypeKey) is not { } type)
+            if (MyDocsCatalog.Lookup(item.TypeKey) is not { } type)
             {
                 continue;
             }

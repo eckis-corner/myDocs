@@ -21,9 +21,6 @@
   <data name="AppName" xml:space="preserve"><value>myDocs</value></data>
   <data name="AreaEmpty" xml:space="preserve"><value>Noch keine Einträge.</value></data>
   <data name="AreaNotAvailable" xml:space="preserve"><value>Diesen Bereich führt myDocs nicht.</value></data>
-  <data name="Audit_mylife-connected" xml:space="preserve"><value>Mit myLife verbunden</value></data>
-  <data name="Audit_mylife-revoked" xml:space="preserve"><value>Verbindung mit myLife getrennt</value></data>
-  <data name="Audit_mylife-synced" xml:space="preserve"><value>Abgleich mit myLife übernommen</value></data>
   <data name="AuditAction" xml:space="preserve"><value>Was</value></data>
   <data name="AuditActor" xml:space="preserve"><value>Wer</value></data>
   <data name="AuditAt" xml:space="preserve"><value>Zeitpunkt</value></data>
@@ -50,6 +47,9 @@
   <data name="Audit_mail-failed" xml:space="preserve"><value>Mail nicht zustellbar</value></data>
   <data name="Audit_mail-rejected" xml:space="preserve"><value>Mail abgelehnt</value></data>
   <data name="Audit_master-key-shown" xml:space="preserve"><value>Hauptschlüssel angezeigt</value></data>
+  <data name="Audit_mylife-connected" xml:space="preserve"><value>Mit myLife verbunden</value></data>
+  <data name="Audit_mylife-revoked" xml:space="preserve"><value>Verbindung mit myLife getrennt</value></data>
+  <data name="Audit_mylife-synced" xml:space="preserve"><value>Abgleich mit myLife übernommen</value></data>
   <data name="Audit_object-changed" xml:space="preserve"><value>Eintrag geändert</value></data>
   <data name="Audit_object-created" xml:space="preserve"><value>Eintrag angelegt</value></data>
   <data name="Audit_object-deleted" xml:space="preserve"><value>Eintrag gelöscht</value></data>
@@ -220,12 +220,15 @@
   <data name="DocumentKind_contract" xml:space="preserve"><value>Vertrag</value></data>
   <data name="DocumentKind_invoice" xml:space="preserve"><value>Rechnung</value></data>
   <data name="DocumentKind_letter" xml:space="preserve"><value>Schreiben</value></data>
+  <data name="DocumentKind_manual" xml:space="preserve"><value>Bedienungsanleitung</value></data>
+  <data name="DocumentKind_medicalReport" xml:space="preserve"><value>Befund / Arztbrief</value></data>
   <data name="DocumentKind_notice" xml:space="preserve"><value>Bescheid</value></data>
   <data name="DocumentKind_other" xml:space="preserve"><value>Sonstiges</value></data>
   <data name="DocumentKind_payslip" xml:space="preserve"><value>Gehaltsabrechnung</value></data>
   <data name="DocumentKind_policy" xml:space="preserve"><value>Police / Versicherungsschein</value></data>
   <data name="DocumentKind_receipt" xml:space="preserve"><value>Beleg / Quittung</value></data>
   <data name="DocumentKind_statement" xml:space="preserve"><value>Abrechnung / Kontoauszug</value></data>
+  <data name="DocumentKind_warranty" xml:space="preserve"><value>Garantieschein</value></data>
   <data name="DocumentLockedBy" xml:space="preserve"><value>In Bearbeitung von {0} seit {1}</value></data>
   <data name="DocumentLockedByMe" xml:space="preserve"><value>Von dir ausgecheckt seit {0}</value></data>
   <data name="DocumentNewVersion" xml:space="preserve"><value>Neue Version hochladen</value></data>
@@ -274,7 +277,6 @@
   <data name="HouseholdRole" xml:space="preserve"><value>Rolle im Haushalt</value></data>
   <data name="HouseholdRoleHelp" xml:space="preserve"><value>Mitglieder lesen und ändern den gemeinsamen Bestand, Gäste lesen nur.</value></data>
   <data name="HouseholdTitle" xml:space="preserve"><value>Haushalt</value></data>
-  <data name="InboxSuggestions" xml:space="preserve"><value>Vorschläge:</value></data>
   <data name="InTrash" xml:space="preserve"><value>Im Papierkorb</value></data>
   <data name="InboxAssign" xml:space="preserve"><value>Zuordnen</value></data>
   <data name="InboxAssigned" xml:space="preserve"><value>„{0}“ ist zugeordnet.</value></data>
@@ -299,6 +301,7 @@
   <data name="InboxRestore" xml:space="preserve"><value>Zurückholen</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Wähle ein Dokument aus.</value></data>
   <data name="InboxShowDiscarded" xml:space="preserve"><value>Verworfene</value></data>
+  <data name="InboxSuggestions" xml:space="preserve"><value>Vorschläge:</value></data>
   <data name="InboxTakeOver" xml:space="preserve"><value>Selbst übernehmen</value></data>
   <data name="InboxTaskDue" xml:space="preserve"><value>Fällig am</value></data>
   <data name="InboxTaskTitle" xml:space="preserve"><value>Was ist zu tun?</value></data>
@@ -397,6 +400,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="MyLifeError_invalid-fingerprint" xml:space="preserve"><value>Ungültige Quittung.</value></data>
   <data name="MyLifeError_invalid-token" xml:space="preserve"><value>Das Token gilt nicht (mehr).</value></data>
   <data name="MyLifeError_no-person" xml:space="preserve"><value>Dein Konto gehört zu keiner Person im Haushalt. Ohne Person gibt es nichts für myLife.</value></data>
+  <data name="MyLifeError_not-for-mylife" xml:space="preserve"><value>Einträge dieser Art bleiben in myDocs und gehen nicht nach myLife.</value></data>
   <data name="MyLifeError_too-large" xml:space="preserve"><value>Die Datei ist größer als 25 MB; myLife nimmt sie nicht an.</value></data>
   <data name="MyLifeIntro" xml:space="preserve"><value>myLife holt sich von hier, was im Ernstfall gebraucht wird: deine eigenen Einträge und die des Haushalts, für die du zuständig bist, jeweils mit „In myLife führen“, dazu die Dokumente mit „Nach myLife übernehmen“. myLife liest nur, verschlüsselt im Browser und zeigt dir vorher die Änderungen.</value></data>
   <data name="MyLifeLastSynced" xml:space="preserve"><value>Zuletzt abgeglichen: {0}</value></data>
@@ -404,13 +408,13 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="MyLifeNeverSynced" xml:space="preserve"><value>Noch nie abgeglichen.</value></data>
   <data name="MyLifeNewToken" xml:space="preserve"><value>Neues Token</value></data>
   <data name="MyLifeNewTokenConfirm" xml:space="preserve"><value>Das bisherige Token gilt danach nicht mehr; myLife braucht das neue.</value></data>
-  <data name="MyLifeNotConnected" xml:space="preserve"><value>Noch nicht mit myLife verbunden.</value></data>
   <data name="MyLifeNoUrl" xml:space="preserve"><value>Die Adresse von myLife ist nicht eingestellt (MYDOCS_MYLIFE_URL). Adresse und Token in myLife unter „Abgleich mit myDocs“ einfügen.</value></data>
+  <data name="MyLifeNotConnected" xml:space="preserve"><value>Noch nicht mit myLife verbunden.</value></data>
   <data name="MyLifeObjectHelp" xml:space="preserve"><value>Geht in den Tresor der Eigentümerin oder des Eigentümers, bei Haushaltseinträgen der zuständigen Person.</value></data>
+  <data name="MyLifeObjectSwitch" xml:space="preserve"><value>In myLife führen</value></data>
   <data name="MyLifeObjectsEmpty" xml:space="preserve"><value>Nichts, was an myLife geht.</value></data>
   <data name="MyLifeObjectsIntro" xml:space="preserve"><value>Verweise auf Einträge, die nicht mitgehen, entfallen in myLife; Ablageorte kommen mit.</value></data>
   <data name="MyLifeObjectsTitle" xml:space="preserve"><value>Was an myLife geht ({0})</value></data>
-  <data name="MyLifeObjectSwitch" xml:space="preserve"><value>In myLife führen</value></data>
   <data name="MyLifeOpen" xml:space="preserve"><value>In myLife öffnen</value></data>
   <data name="MyLifePending" xml:space="preserve"><value>Seit dem letzten Abgleich hat sich etwas geändert. Öffne myLife, um es zu übernehmen.</value></data>
   <data name="MyLifeServerUrl" xml:space="preserve"><value>Adresse von myDocs</value></data>
@@ -537,6 +541,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="RetentionBasis_EndOfYear" xml:space="preserve"><value>{0} Jahre ab Jahresende</value></data>
   <data name="RetentionBasis_Forever" xml:space="preserve"><value>dauerhaft</value></data>
   <data name="RetentionBasis_ObjectEnd" xml:space="preserve"><value>{0} Jahre nach dem Ende des Eintrags</value></data>
+  <data name="RetentionBasis_ObjectEndOnly" xml:space="preserve"><value>bis zum Ende des Eintrags</value></data>
   <data name="RetentionByRule" xml:space="preserve"><value>Aufbewahrung nach Regel</value></data>
   <data name="RetentionForever" xml:space="preserve"><value>dauerhaft aufbewahren</value></data>
   <data name="RetentionManual" xml:space="preserve"><value>von Hand gesetzt</value></data>
@@ -544,6 +549,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ReviewCreated" xml:space="preserve"><value>Der Vorgang „Prüfung“ steht unter Vorgänge.</value></data>
   <data name="ReviewDeadline_cancellation-deadline" xml:space="preserve"><value>Letzter Kündigungstermin</value></data>
   <data name="ReviewDeadline_loan-end" xml:space="preserve"><value>Kredit läuft aus</value></data>
+  <data name="ReviewDeadline_warranty-end" xml:space="preserve"><value>Garantie oder Gewährleistung endet</value></data>
   <data name="ReviewEvery" xml:space="preserve"><value>alle {0} Monate</value></data>
   <data name="ReviewFixedDate" xml:space="preserve"><value>Nächste Prüfung fest am</value></data>
   <data name="ReviewIntervalHelp" xml:space="preserve"><value>Leer: Regel der Art. 0: keine regelmäßige Prüfung.</value></data>
@@ -705,6 +711,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TaskTitle_mylife-sync" xml:space="preserve"><value>myLife abgleichen</value></data>
   <data name="TaskTitle_renew-or-replace" xml:space="preserve"><value>Verlängern oder ersetzen?</value></data>
   <data name="TaskTitle_review" xml:space="preserve"><value>Prüfen, ob alles noch stimmt</value></data>
+  <data name="TaskTitle_warranty-end" xml:space="preserve"><value>Garantie endet bald: Gerät prüfen und Mängel melden</value></data>
   <data name="TaskWait" xml:space="preserve"><value>Wartet auf Dritte</value></data>
   <data name="TaskWaitUntil" xml:space="preserve"><value>Wieder vorlegen am</value></data>
   <data name="TaskWaitUntilShort" xml:space="preserve"><value>bis {0}</value></data>

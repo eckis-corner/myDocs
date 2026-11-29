@@ -18,7 +18,7 @@ internal static class Retention
             return manual;
         }
 
-        if (RetentionRules.For(document.Kind) is not { } rule)
+        if (RetentionRules.For(document.Kind, linked.Where(o => !o.IsDeleted).Select(o => o.TypeKey)) is not { } rule)
         {
             return null;
         }

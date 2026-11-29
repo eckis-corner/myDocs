@@ -80,17 +80,25 @@ stateDiagram-v2
 | Ablageort | – | ja (63) |
 | Bestattung, Organspende, Haustier, Brief, Sonstiger Wunsch, Aufgabe der Checkliste, Passwortmanager | **nur in myLife** (64) | – |
 
-## 4. Zusatztypen nur in myDocs (7) – offen
+## 4. Zusatztypen nur in myDocs (7, 176–179)
 
-`MyLifeRelevant = false`. Die Felder sind ein erster Vorschlag und müssen noch durchgesehen werden.
+`MyLifeRelevant = false`. Sie stehen in `ObjectCatalog.MyDocsAreas` und `ObjectCatalog.MyDocsTypes` (my-common), nicht in den Listen, die myLife nutzt, und gehen nie nach myLife (176).
+
+**Umgesetzt (29.11.2026):**
+
+| Bereich | Typ | Muster | Felder |
+| --- | --- | --- | --- |
+| 15 Anschaffungen & Rechnungen | Anschaffung (`purchase`) | Bestand | *Art* (Haushaltsgerät, Möbel, Elektronik, Werkzeug & Garten, Fahrrad, Sonstiges), Marke/Modell, Seriennummer, Händler, Kaufdatum, Kaufpreis, Gewährleistung bis, Zahlungskonto; Ablaufdatum = **Garantie bis** |
+| 15 Anschaffungen & Rechnungen | Rechnung / Beleg (`invoice`) | – | *Art* (Handwerker, haushaltsnahe Dienstleistung, sonstige Dienstleistung, Kauf, Sonstiges), Aussteller, Rechnungsdatum, Betrag, davon Arbeitskosten (§ 35a EStG), bezahlt am, Zahlungskonto, steuerlich relevant, Steuerjahr |
+| 16 Gesundheit | Arzt / Behandlung (`healthProvider`) | – | Person, *Fachrichtung*, Arzt/Praxis (Kontakt), Krankenversicherung, Anlass / Behandlung; Befunde, Rezepte und Rechnungen als Dokumente |
+| 16 Gesundheit | Arztrechnung (`medicalBill`) | – | Person, Arzt/Praxis (Arzt / Behandlung oder Kontakt), Rechnungsdatum, Betrag, bezahlt am, Zahlungskonto, eingereicht bei und am, erstattet (Betrag) und am, steuerlich relevant, Steuerjahr |
+
+**Noch offen (Vorschlag):**
 
 | Typ | Muster | Felder (Vorschlag) |
 | --- | --- | --- |
-| Rechnung / Beleg | – | Aussteller (Kontakt), Datum, Betrag, *Art* (Handwerker, Kauf, Arzt, Sonstiges), steuerlich relevant (Steuerjahr), bezahlt am, Konto (Verweis) |
-| Garantie / Gewährleistung | Gültigkeit | Gegenstand (Verweis Gerät/Wertgegenstand), Händler, Kaufdatum, Garantie bis, Gewährleistung bis, Beleg (Verweis Rechnung) |
 | Steuerjahr | Vertrag (offen → abgegeben → beschieden → bestandskräftig) | Jahr, Finanzamt, Steuerberater (Kontakt), Abgabefrist, Bescheid vom, Einspruchsfrist |
 | Korrespondenz | – | Absender/Empfänger (Kontakt), Datum, Betreff, Bezug (Verweise) |
-| Gesundheit | – | Person, Arzt (Kontakt), *Art* (Befund, Impfung, Rezept, Bescheid), Datum |
 | Schule / Ausbildung | – | Person, Einrichtung, *Art* (Zeugnis, Bescheinigung, Vertrag), Datum |
 
 ## 5. Prüfregeln (13) – offen
@@ -105,19 +113,19 @@ Arbeitsstand für die Standardwerte. Jedes Objekt kann sie überschreiben.
 | Bankkonto, Depot | 12 Monate | – |
 | Ausweisdokument, Karte | – | 3 Monate vor dem Ablauf |
 | Urkunde (Vollmachten, Verfügungen) | 24 Monate | – |
-| Garantie | – | 4 Wochen vor dem Ende der Garantie |
+| Anschaffung | – | 4 Wochen vor dem nächsten Ende von Garantie oder Gewährleistung (177) |
 | Steuerjahr | – | 6 Wochen vor der Abgabefrist, 2 Wochen vor dem Ende der Einspruchsfrist |
 
 ## 6. Dokumentarten und Aufbewahrung (28)
 
-Umgesetzt mit Entscheidung 174 (`RetentionRules` in `MyDocs.Shared`): Rechnung 2 Jahre ab Jahresende, Beleg 2 Jahre ab Dokumentdatum, Brief 3 Jahre, Vertrag/Police/Kündigung 3 Jahre nach dem Ende der Einträge, Bescheid und Kontoauszug 10 Jahre ab Jahresende, Urkunde und Gehaltsabrechnung dauerhaft. Die Tabelle unten war der Vorschlag dazu.
+Umgesetzt mit Entscheidung 174 (`RetentionRules` in `MyDocs.Shared`): Rechnung 2 Jahre ab Jahresende, Beleg 2 Jahre ab Dokumentdatum, Brief 3 Jahre, Vertrag/Police/Kündigung 3 Jahre nach dem Ende der Einträge, Bescheid und Kontoauszug 10 Jahre ab Jahresende, Urkunde und Gehaltsabrechnung dauerhaft. Mit Entscheidung 179 dazu: Garantieschein und Bedienungsanleitung bis zum Ende des Eintrags, Befund / Arztbrief dauerhaft; Rechnung und Beleg an einer Anschaffung zählen ab deren Ende. Die Tabelle unten war der Vorschlag dazu.
 
 | Dokumentart | Aufbewahrung (Vorschlag) | Bezugspunkt |
 | --- | --- | --- |
 | Police / Vertrag | bis 3 Jahre nach dem Ende | Ende des Objekts |
 | Beitrags- und Änderungsmitteilung | 3 Jahre | Dokumentdatum |
 | Rechnung Handwerker / Dienstleistung am Grundstück | 2 Jahre (§ 14b UStG), steuerlich ggf. länger | Ende des Jahres |
-| Kaufbeleg mit Garantie | bis zum Ende der Garantie | Objekt Garantie |
+| Kaufbeleg mit Garantie | solange man den Gegenstand hat, danach 2 Jahre (179) | Ende der Anschaffung |
 | Steuerbescheid und Belege | bis zur Bestandskraft, Empfehlung 10 Jahre | Steuerjahr |
 | Renten- und Versicherungsverlauf, Urkunden | dauerhaft | – |
 | Kontoauszug | 10 Jahre bei steuerlichem Bezug, sonst 3 Jahre | Dokumentdatum |

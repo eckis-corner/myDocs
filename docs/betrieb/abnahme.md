@@ -1,6 +1,6 @@
 # Abnahme von M1 bis M7 auf der Synology
 
-Checkliste für die Meilensteine M1 (Teil 1–8), M2 (Teil 9–12), M3 (Teil 13–17), M4 (Teil 18), M5 (Teil 19), M6 (Teil 20) und M7 (Teil 21) auf der DS1520+ ([meilensteine.md](../meilensteine.md)). Erst danach kommen echte Daten (67). Zum Abhaken: `[ ]` durch `[x]` ersetzen. Wenn etwas nicht wie beschrieben funktioniert: notieren, was du getan hast und was passiert ist, dann weiter mit dem nächsten Punkt.
+Checkliste für die Meilensteine M1 (Teil 1–8), M2 (Teil 9–12), M3 (Teil 13–17), M4 (Teil 18), M5 (Teil 19), M6 (Teil 20, dazu Zusatztypen und Steuern in Teil 22) und M7 (Teil 21) auf der DS1520+ ([meilensteine.md](../meilensteine.md)). Erst danach kommen echte Daten (67). Zum Abhaken: `[ ]` durch `[x]` ersetzen. Wenn etwas nicht wie beschrieben funktioniert: notieren, was du getan hast und was passiert ist, dann weiter mit dem nächsten Punkt.
 
 Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), **B** (Mitglied) und **C** (Gast). Für Teil 1–8 müssen die Adressen nicht echt sein; für die Abnahme von M2 (Teil 9–12) brauchen A und B echte Postfächer.
 
@@ -278,6 +278,35 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Das abgelegte PDF aus Punkt 4 bleibt blau
 
 **Abnahme M7:** Brief aus Word-Vorlage, Kapiteldokument aus dem Browser und aus einer .md, PDF im eigenen Design mit Verzeichnis und Mitgeltenden, und eine neue Vorlage ändert erst die nächste Fassung.
+
+## 22. Zusatztypen und Steuern (nach M6, als B)
+
+**Anschaffungen & Rechnungen**
+
+- [ ] In der Navigation stehen die Bereiche „Anschaffungen & Rechnungen“ und „Gesundheit“ vor den Ablageorten
+- [ ] **Anschaffung** „Waschmaschine“: Art Haushaltsgerät, Kaufdatum, Kaufpreis, Garantie bis in 3 Wochen, Gewährleistung bis in 2 Jahren; Kaufbeleg als Dokumentart „Rechnung“ und einen Garantieschein anhängen
+- [ ] Nach höchstens 15 Minuten der Vorgang „Garantie endet bald: Gerät prüfen und Mängel melden“
+- [ ] Am Kaufbeleg steht kein „aufbewahren bis“, solange die Anschaffung vorhanden ist; nach „abgegeben/verkauft“ steht dort Ende + Aufbewahrungsdauer
+- [ ] An der Anschaffung gibt es keinen Schalter „In myLife führen“; nach dem Abgleich taucht sie in myLife nicht auf
+- [ ] **Rechnung / Beleg** „Heizungswartung“: Art Handwerker, Betrag, davon Arbeitskosten, steuerlich relevant mit Steuerjahr des Vorjahres
+
+**Gesundheit**
+
+- [ ] **Arzt / Behandlung** mit Person, Fachrichtung und Praxis aus den Kontakten; einen Befund als Dokumentart „Befund / Arztbrief“ anhängen (Aufbewahrung: dauerhaft)
+- [ ] **Arztrechnung** mit Verweis auf die Behandlung, Betrag, eingereicht und erstattet, steuerlich relevant mit Steuerjahr des Vorjahres
+
+**Steuern**
+
+- [ ] Eintrag **Steuerjahr** (Bereich „Einkommen, Rente & Steuern“) für das Vorjahr mit Abgabefrist in 5 Wochen → Frist zur Abgabe unter „Vorgänge“; „abgegeben am“ und „Einspruchsfrist bis“ in 10 Tagen eintragen → die Frist gilt jetzt der Einspruchsfrist
+- [ ] An einem beliebigen Dokument **Angaben ändern** → „Steuerlich relevant“: Steuerjahr vorgeschlagen, Kategorie „Spenden & Beiträge“ wählen
+- [ ] Seite **Steuern**, Vorjahr: das Dokument unter „Spenden & Beiträge“, die Dokumente der Heizungswartung und der Arztrechnung „über den Eintrag“ unter „Handwerker & haushaltsnahe Dienste“ und „Krankheitskosten“; unter „Einträge des Jahres“ beide Rechnungen mit Betrag
+- [ ] Eine Lohnsteuerbescheinigung (oder eine Zuwendungsbestätigung) scannen → im Posteingang ist das Steuerjahr vorausgefüllt; ein zweites Dokument dieser Art an einen Eintrag legen → in der Dokumentliste und unter „Vorschläge“ „Steuerlich relevant für …?“; **Übernehmen** markiert es, **Nicht steuerlich** lässt den Vorschlag nicht wiederkommen
+- [ ] Ein privates Dokument von A mit Steuerjahr: B sieht es auf der Seite „Steuern“ nicht
+- [ ] Suche ohne Begriff mit Filter Steuerjahr und Steuerkategorie zeigt dieselben Dokumente; die Adresse enthält die Filter
+- [ ] **Als ZIP herunterladen**: je Kategorie ein nummerierter Ordner, Dateien als „Datum Titel.endung“, „Übersicht.csv“ öffnet sich in Excel mit Umlauten und Spalten; Vorschläge sind nicht dabei; im Protokoll steht jedes Dokument als Download
+- [ ] Im Desktop-Client gibt es keinen ZIP-Export
+
+**Abnahme Zusatztypen und Steuern:** Belege zu Anschaffungen, Handwerkern und Arzt stehen an ihrem Eintrag, und die Seite „Steuern“ sammelt ein Jahr vollständig für die Steuerberatung.
 
 ## Ergebnis
 

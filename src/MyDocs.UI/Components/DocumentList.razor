@@ -42,7 +42,8 @@
             <thead>
                 <tr>
                     <th style="width: 40px"></th>
-                    <th>@L["DocumentTitle"]</th>
+                    <th>@L["DocumentColumnTitle"]</th>
+                    <th class="d-none d-sm-table-cell">@L["DocumentKind"]</th>
                     <th class="d-none d-sm-table-cell">@L["DocumentColumnDate"]</th>
                     <th class="d-none d-sm-table-cell mydocs-number">@L["DocumentColumnSize"]</th>
                     <th class="d-none d-md-table-cell mydocs-number">@L["DocumentColumnVersions"]</th>
@@ -86,7 +87,7 @@
                                 <MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere">@document.Current.FileName</MudText>
                                 @* Auf schmalen Bildschirmen fehlen die Spalten; die Angaben stehen dann hier. *@
                                 <MudText Typo="Typo.caption" Class="mydocs-muted d-sm-none">
-                                    @FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
+                                    @(document.Kind is { } shortKind ? $"{L[$"DocumentKind_{shortKind}"]} · " : string.Empty)@FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
                                     @if (document.Versions.Count > 1)
                                     {
                                         <text> · @L["DocumentVersions", document.Versions.Count]</text>
@@ -124,6 +125,7 @@
                                 }
                             </MudStack>
                         </td>
+                        <td class="d-none d-sm-table-cell" data-testid="document-kind">@(document.Kind is { } documentKind ? L[$"DocumentKind_{documentKind}"].Value : "–")</td>
                         <td class="d-none d-sm-table-cell" style="white-space: nowrap">@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</td>
                         <td class="d-none d-sm-table-cell mydocs-number">@FormatSize(document.Current.Size)</td>
                         <td class="d-none d-md-table-cell mydocs-number">@document.Versions.Count</td>

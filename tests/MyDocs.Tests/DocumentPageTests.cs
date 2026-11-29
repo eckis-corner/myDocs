@@ -30,7 +30,7 @@ public sealed class DocumentPageTests : BunitContext
             {
                 new(Guid.NewGuid(), "Police 2026", new DateOnly(2026, 1, 15), null,
                     [new(2, "police.pdf", "application/pdf", 250_000, now, "Anna"), new(1, "police.pdf", "application/pdf", 240_000, now.AddDays(-30), "Bea")],
-                    [ObjectId], CanEdit: true, now, null),
+                    [ObjectId], CanEdit: true, now, null) { Kind = "policy" },
                 new(Guid.NewGuid(), "Haushaltsbuch", null, null, [new(1, "budget.xlsx", "application/vnd.ms-excel", 12_000, now, "Anna")], [ObjectId], CanEdit: true, now, null),
             });
     }
@@ -56,6 +56,18 @@ public sealed class DocumentPageTests : BunitContext
         list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("[data-testid=document-row]").Count));
         var kinds = list.FindAll("[data-testid=document-type]").Select(e => e.GetAttribute("data-kind")).ToList();
         Assert.Equal([FileTypeIcons.Pdf, FileTypeIcons.Excel], kinds);
+    }
+
+    [Fact]
+    public void DocumentsShowTitleAndDocumentKind()
+    {
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
+
+        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("[data-testid=document-row]").Count));
+        Assert.Contains("Titel", list.Find("thead").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Dokumentart", list.Find("thead").TextContent, StringComparison.Ordinal);
+        var kinds = list.FindAll("[data-testid=document-kind]").Select(e => e.TextContent.Trim()).ToList();
+        Assert.Equal(["Police / Versicherungsschein", "–"], kinds);
     }
 
     [Theory]

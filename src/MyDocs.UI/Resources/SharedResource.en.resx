@@ -198,6 +198,7 @@
   <data name="DocumentCheckedIn" xml:space="preserve"><value>“{0}” has been checked in.</value></data>
   <data name="DocumentColumnDate" xml:space="preserve"><value>Date</value></data>
   <data name="DocumentColumnSize" xml:space="preserve"><value>Size</value></data>
+  <data name="DocumentColumnTitle" xml:space="preserve"><value>Title</value></data>
   <data name="DocumentColumnVersions" xml:space="preserve"><value>Versions</value></data>
   <data name="DocumentDate" xml:space="preserve"><value>Document date</value></data>
   <data name="DocumentDeleteConfirm" xml:space="preserve"><value>Delete “{0}”? All versions go to the trash.</value></data>

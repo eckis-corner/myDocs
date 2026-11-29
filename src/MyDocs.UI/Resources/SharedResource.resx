@@ -198,6 +198,7 @@
   <data name="DocumentCheckedIn" xml:space="preserve"><value>„{0}“ ist eingecheckt.</value></data>
   <data name="DocumentColumnDate" xml:space="preserve"><value>Datum</value></data>
   <data name="DocumentColumnSize" xml:space="preserve"><value>Größe</value></data>
+  <data name="DocumentColumnTitle" xml:space="preserve"><value>Titel</value></data>
   <data name="DocumentColumnVersions" xml:space="preserve"><value>Versionen</value></data>
   <data name="DocumentDate" xml:space="preserve"><value>Datum des Dokuments</value></data>
   <data name="DocumentDeleteConfirm" xml:space="preserve"><value>„{0}“ löschen? Alle Versionen kommen in den Papierkorb.</value></data>

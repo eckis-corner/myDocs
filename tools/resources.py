@@ -235,6 +235,7 @@ TEXTS: dict[str, tuple[str, str]] = {
     "DocumentVersionDownload": ("Version {0} vom {1} ({2})", "Version {0} of {1} ({2})"),
     "DocumentTitle": ("Bezeichnung", "Title"),
     "DocumentDate": ("Datum des Dokuments", "Document date"),
+    "DocumentColumnTitle": ("Titel", "Title"),
     "DocumentColumnDate": ("Datum", "Date"),
     "DocumentColumnSize": ("Größe", "Size"),
     "DocumentColumnVersions": ("Versionen", "Versions"),

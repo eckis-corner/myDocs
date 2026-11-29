@@ -44,6 +44,8 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
                     {
                         "loan-end" => "Kredit läuft aus: Anschluss klären",
                         "warranty-end" => "Garantie endet bald: Gerät prüfen und Mängel melden",
+                        "tax-filing" => "Steuererklärung abgeben",
+                        "tax-objection" => "Steuerbescheid prüfen: Einspruchsfrist läuft ab",
                         _ => "Kündigen oder verlängern?",
                     };
                     Add(item, TaskKinds.Deadline, deadline.Key, title, rule, deadline.Date, now);

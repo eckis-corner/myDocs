@@ -9,10 +9,13 @@ namespace MyDocs.Server.Infrastructure.Search;
 /// <summary>
 /// Suchtext eines Objekts oder Dokuments (25): Titel, Art, Feldwerte und Notizen. Auswahlwerte stehen mit ihrer
 /// deutschen und englischen Bezeichnung darin, IBANs auch gruppiert, Beträge auch mit Komma, damit die Suche nach dem
-/// fragt, was Menschen sehen, nicht nach den gespeicherten Schlüsseln.
+/// fragt, was Menschen sehen, nicht nach den gespeicherten Schlüsseln. Ein Ja/Nein-Feld mit „Ja“ steht mit seiner
+/// Bezeichnung darin (etwa „Steuerlich relevant“), Dokumente mit Dokumentart, Steuerkategorie und Steuerjahr (180).
 /// </summary>
 internal static class SearchText
 {
+    private static readonly System.Resources.ResourceManager Texts = new(typeof(MyDocs.UI.Resources.SharedResource));
+
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de");
     private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
 
@@ -36,8 +39,16 @@ internal static class SearchText
                     Add(text, CatalogTexts.Find($"Option_{field.OptionSet}_{value}", German));
                     Add(text, CatalogTexts.Find($"Option_{field.OptionSet}_{value}", English));
                     break;
-                case FieldType.Reference or FieldType.YesNo:
-                    // Verweise sind IDs, Ja/Nein trägt nichts zur Suche bei.
+                case FieldType.YesNo:
+                    if (value == "true")
+                    {
+                        Add(text, CatalogTexts.Find($"Field_{key}", German));
+                        Add(text, CatalogTexts.Find($"Field_{key}", English));
+                    }
+
+                    break;
+                case FieldType.Reference:
+                    // Verweise sind IDs.
                     break;
                 case FieldType.Iban:
                     Add(text, value);
@@ -62,12 +73,31 @@ internal static class SearchText
         var text = new StringBuilder();
         Add(text, document.Title);
         Add(text, document.Note);
+        if (document.Kind is { } kind)
+        {
+            Both(text, $"DocumentKind_{kind}");
+        }
+
+        if (document.TaxYear is { } year)
+        {
+            Add(text, string.Format(German, "{0} {1}", Texts.GetString("TaxYearLabel", German), year));
+            Add(text, string.Format(English, "{0} {1}", Texts.GetString("TaxYearLabel", English), year));
+            Both(text, $"TaxCategory_{document.TaxCategory ?? MyDocs.Shared.Documents.TaxCategories.Other}");
+        }
+
         foreach (var name in fileNames.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             Add(text, name);
         }
 
         return text.ToString().Trim();
+    }
+
+    /// <summary>Ein Text der Oberfläche auf Deutsch und Englisch.</summary>
+    private static void Both(StringBuilder text, string key)
+    {
+        Add(text, Texts.GetString(key, German));
+        Add(text, Texts.GetString(key, English));
     }
 
     private static void Add(StringBuilder text, string? value)

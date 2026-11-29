@@ -13,6 +13,9 @@ public enum LifecyclePattern
 
     /// <summary>vorhanden → abgegeben/verkauft → archiviert.</summary>
     Asset,
+
+    /// <summary>Steuerjahr (180): in Arbeit → abgegeben → beschieden → bestandskräftig → archiviert.</summary>
+    TaxReturn,
 }
 
 /// <summary>Zustände aller Muster. Texte unter <c>Lifecycle_{Zustand}</c>. Werte landen in der Datenbank: nur ergänzen.</summary>
@@ -29,12 +32,16 @@ public static class LifecycleStates
     public const string Present = "present";
     public const string Disposed = "disposed";
     public const string Archived = "archived";
+    public const string InProgress = "inProgress";
+    public const string Filed = "filed";
+    public const string Assessed = "assessed";
+    public const string Final = "final";
 
     /// <summary>Zustände, die nur der Wiedervorlage-Dienst setzt (aus dem Ablaufdatum).</summary>
     public static IReadOnlySet<string> Automatic { get; } = new HashSet<string>(StringComparer.Ordinal) { Expiring, Expired };
 
     /// <summary>Zustände, in denen ein Objekt nicht mehr läuft: keine Wiedervorlage, keine Zahlungen.</summary>
-    public static IReadOnlySet<string> Inactive { get; } = new HashSet<string>(StringComparer.Ordinal) { Ended, Replaced, Disposed, Archived };
+    public static IReadOnlySet<string> Inactive { get; } = new HashSet<string>(StringComparer.Ordinal) { Ended, Replaced, Disposed, Archived, Final };
 }
 
 /// <summary>Ein Wechsel im Lebenszyklus, den eine Person auslöst: Zustand, Datum (etwa „gekündigt zum“) und Nachfolger.</summary>
@@ -67,6 +74,15 @@ public static class Lifecycle
             [LifecycleStates.Disposed] = [LifecycleStates.Archived, LifecycleStates.Present],
             [LifecycleStates.Archived] = [LifecycleStates.Disposed],
         }),
+        [LifecyclePattern.TaxReturn] = (LifecycleStates.InProgress, new()
+        {
+            [LifecycleStates.InProgress] = [LifecycleStates.Filed],
+            [LifecycleStates.Filed] = [LifecycleStates.Assessed, LifecycleStates.InProgress],
+            // Nach einem Einspruch oder einer Änderung kommt ein neuer Bescheid: zurück zu „abgegeben“.
+            [LifecycleStates.Assessed] = [LifecycleStates.Final, LifecycleStates.Filed],
+            [LifecycleStates.Final] = [LifecycleStates.Archived, LifecycleStates.Assessed],
+            [LifecycleStates.Archived] = [LifecycleStates.Final],
+        }),
     };
 
     /// <summary>Muster je Typ (objekttypen.md, Abschnitt 3); Typen ohne Eintrag haben keinen Lebenszyklus.</summary>
@@ -91,6 +107,7 @@ public static class Lifecycle
         ["cryptoWallet"] = LifecyclePattern.Asset,
         ["device"] = LifecyclePattern.Asset,
         ["purchase"] = LifecyclePattern.Asset,
+        ["taxYear"] = LifecyclePattern.TaxReturn,
     };
 
     public static LifecyclePattern PatternOf(string typeKey) => ByType.GetValueOrDefault(typeKey, LifecyclePattern.None);

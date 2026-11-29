@@ -36,10 +36,16 @@ public static partial class ReviewRules
     /// <summary>Vorlauf vor dem Ende von Garantie oder Gewährleistung einer Anschaffung (4 Wochen, objekttypen.md Abschnitt 5).</summary>
     public const int WarrantyLeadDays = 28;
 
+    /// <summary>Vorlauf vor der Abgabefrist eines Steuerjahrs (6 Wochen, objekttypen.md Abschnitt 5).</summary>
+    public const int TaxFilingLeadDays = 42;
+
+    /// <summary>Vorlauf vor dem Ende der Einspruchsfrist (2 Wochen).</summary>
+    public const int TaxObjectionLeadDays = 14;
+
     /// <summary>
     /// Frist aus den Feldern, frühestens heute: Versicherung (Hauptfälligkeit minus Kündigungsfrist, 6 Wochen Vorlauf),
     /// Vertrag (Ablaufdatum minus Kündigungsfrist, 4 Wochen), Kredit (Ablaufdatum, 6 Monate), Anschaffung (das nächste
-    /// Ende von Garantie oder Gewährleistung, 4 Wochen). Null, wenn die Felder fehlen oder sich nicht lesen lassen.
+    /// Ende von Garantie oder Gewährleistung, 4 Wochen), Steuerjahr (Abgabefrist, 6 Wochen; Einspruchsfrist, 2 Wochen). Null, wenn die Felder fehlen oder sich nicht lesen lassen.
     /// </summary>
     public static Deadline? DeadlineFor(string typeKey, ObjectData data, DateOnly today)
     {
@@ -55,10 +61,29 @@ public static partial class ReviewRules
                 return new Deadline("loan-end", end, 182);
             case "purchase" when NextWarrantyEnd(data, today) is { } end:
                 return new Deadline("warranty-end", end, WarrantyLeadDays);
+            case "taxYear":
+                return TaxDeadline(data, today);
             default:
                 return null;
         }
     }
+
+    /// <summary>
+    /// Steuerjahr (180): solange nicht abgegeben, die Abgabefrist; danach das Ende der Einspruchsfrist, solange es noch
+    /// kommt. Bestandskräftige Jahre sind nicht mehr aktiv und bekommen keine Frist.
+    /// </summary>
+    private static Deadline? TaxDeadline(ObjectData data, DateOnly today)
+    {
+        if (string.IsNullOrWhiteSpace(data.Get("filedOn")) && Date(data.Get("filingDeadline")) is { } filing && filing >= today)
+        {
+            return new Deadline("tax-filing", filing, TaxFilingLeadDays);
+        }
+
+        return Date(data.Get("objectionDeadline")) is { } objection && objection >= today ? new Deadline("tax-objection", objection, TaxObjectionLeadDays) : null;
+    }
+
+    private static DateOnly? Date(string? value) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
     /// <summary>
     /// Das nächste Ende einer Anschaffung ab heute: Garantie (Ablaufdatum) oder Gewährleistung, je nachdem, was zuerst

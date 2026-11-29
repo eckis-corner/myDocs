@@ -885,6 +885,54 @@ TEXTS: dict[str, tuple[str, str]] = {
     "TaskOpenPage": ("öffnen", "open"),
     "TaskTitle_cleanup": ("Aufräumen", "Clean up"),
     "TaskTitle_mylife-sync": ("myLife abgleichen", "Sync myLife"),
+    # Steuern (180)
+    "TaxesTitle": ("Steuern", "Taxes"),
+    "TaxesIntro": (
+        "Alle steuerlich relevanten Dokumente eines Jahres aus allen Bereichen. Ein Dokument gehört dazu, wenn es ein "
+        "Steuerjahr hat (Angaben ändern → Steuerlich relevant) oder an einer Rechnung oder Arztrechnung hängt, die für das "
+        "Jahr als steuerlich relevant markiert ist.",
+        "All tax-relevant documents of a year from every area. A document belongs here if it has a tax year (Edit → "
+        "Relevant for taxes) or belongs to an invoice or medical bill marked as relevant for taxes in that year.",
+    ),
+    "TaxesOpenPage": ("Alle Steuerdokumente", "All tax documents"),
+    "TaxYearLabel": ("Steuerjahr", "Tax year"),
+    "TaxCategoryLabel": ("Steuerkategorie", "Tax category"),
+    "TaxRelevant": ("Steuerlich relevant", "Relevant for taxes"),
+    "TaxDocumentsTitle": ("Steuerlich relevante Dokumente {0}", "Tax-relevant documents {0}"),
+    "TaxDocumentCount": ("{0} Dokumente", "{0} documents"),
+    "TaxNoDocuments": (
+        "Für {0} ist noch kein Dokument als steuerlich relevant markiert.",
+        "No document has been marked as relevant for taxes in {0} yet.",
+    ),
+    "TaxEntriesTitle": ("Einträge des Jahres", "Entries of the year"),
+    "TaxViaEntry": ("über den Eintrag", "via the entry"),
+    "DocumentTax": ("Steuer {0} · {1}", "Tax {0} · {1}"),
+    "TaxCategory_assessment": ("Erklärung & Bescheid", "Return & assessment"),
+    "TaxCategory_employment": ("Arbeit & Beruf", "Employment"),
+    "TaxCategory_pension": ("Renten", "Pensions"),
+    "TaxCategory_provision": ("Vorsorge & Versicherungen", "Insurance & provision"),
+    "TaxCategory_health": ("Krankheitskosten", "Medical expenses"),
+    "TaxCategory_household": ("Handwerker & haushaltsnahe Dienste", "Tradespeople & household services"),
+    "TaxCategory_donations": ("Spenden & Beiträge", "Donations & membership fees"),
+    "TaxCategory_children": ("Kinder & Betreuung", "Children & childcare"),
+    "TaxCategory_capital": ("Kapitalerträge", "Investment income"),
+    "TaxCategory_rental": ("Vermietung", "Rental income"),
+    "TaxCategory_other": ("Sonstiges", "Other"),
+    "DocumentError_invalid-tax-year": (
+        "Bitte ein Steuerjahr zwischen 1990 und dem nächsten Jahr angeben.",
+        "Please enter a tax year between 1990 and next year.",
+    ),
+    "DocumentError_invalid-tax-category": ("Diese Steuerkategorie gibt es nicht.", "This tax category does not exist."),
+    "SearchFilterArea": ("Bereich", "Area"),
+    "SearchNoHitsFiltered": ("Keine Treffer für diese Filter.", "No results for these filters."),
+    "Lifecycle_inProgress": ("in Arbeit", "in progress"),
+    "Lifecycle_filed": ("abgegeben", "filed"),
+    "Lifecycle_assessed": ("beschieden", "assessed"),
+    "Lifecycle_final": ("bestandskräftig", "final"),
+    "ReviewDeadline_tax-filing": ("Abgabefrist der Steuererklärung", "Tax return filing deadline"),
+    "ReviewDeadline_tax-objection": ("Ende der Einspruchsfrist", "End of the objection period"),
+    "TaskTitle_tax-filing": ("Steuererklärung abgeben", "File the tax return"),
+    "TaskTitle_tax-objection": ("Steuerbescheid prüfen: Einspruchsfrist läuft ab", "Check the tax assessment: objection period ends"),
 }
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

@@ -49,6 +49,12 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
 
     /// <summary>Geht als feste Kopie mit nach myLife (58).</summary>
     public bool ToMyLife { get; init; }
+
+    /// <summary>Steuerjahr (180); gesetzt heißt: steuerlich relevant.</summary>
+    public int? TaxYear { get; init; }
+
+    /// <summary>Steuerkategorie (<see cref="TaxCategories"/>), nur mit Steuerjahr.</summary>
+    public string? TaxCategory { get; init; }
 }
 
 /// <summary>Check-out (17, 156): ausgecheckte Version und wie lange die Sperre hält.</summary>
@@ -70,6 +76,12 @@ public sealed record DocumentUpdateRequest(string Title, DateOnly? DocumentDate,
 {
     /// <summary>Dokumentart; null lässt sie leer.</summary>
     public string? Kind { get; init; }
+
+    /// <summary>Steuerjahr (180); null: nicht steuerlich relevant.</summary>
+    public int? TaxYear { get; init; }
+
+    /// <summary>Steuerkategorie (<see cref="TaxCategories"/>); verlangt ein Steuerjahr.</summary>
+    public string? TaxCategory { get; init; }
 }
 
 /// <summary>Dokumentarten (20); Texte unter <c>DocumentKind_{Schlüssel}</c>. Daran hängen die Aufbewahrungsfristen (28, <see cref="RetentionRules"/>).</summary>
@@ -135,6 +147,8 @@ public static class DocumentErrors
     public const string NeedsObject = "needs-object";
     public const string TitleRequired = "title-required";
     public const string InvalidKind = "invalid-kind";
+    public const string InvalidTaxYear = "invalid-tax-year";
+    public const string InvalidTaxCategory = "invalid-tax-category";
     public const string TaskTitleRequired = "task-title-required";
     public const string InvalidImage = "invalid-image";
     public const string TooManyPages = "too-many-pages";

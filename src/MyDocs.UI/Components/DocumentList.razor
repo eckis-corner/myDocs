@@ -102,6 +102,12 @@
                                             : L["DocumentLockedBy", lockedBy, document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty])
                                     </MudText>
                                 }
+                                @if (document.TaxYear is { } taxYear)
+                                {
+                                    <MudLink Href="@($"taxes?year={taxYear.ToString(CultureInfo.InvariantCulture)}")" Typo="Typo.caption" Color="Color.Primary" data-testid="document-tax">
+                                        @L["DocumentTax", taxYear, L[$"TaxCategory_{document.TaxCategory ?? TaxCategories.Other}"]]
+                                    </MudLink>
+                                }
                                 @if (document.RetainUntil is { } retain)
                                 {
                                     <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="document-retention">

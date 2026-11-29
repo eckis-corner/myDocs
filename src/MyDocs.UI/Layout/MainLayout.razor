@@ -39,6 +39,7 @@
                 <MudNavLink Href="search" Icon="@Icons.Material.Outlined.Search" data-testid="nav-search">@L["SearchTitle"]</MudNavLink>
                 <MudNavLink Href="tasks" Icon="@Icons.Material.Outlined.TaskAlt" data-testid="nav-tasks">@L["TasksTitle"]</MudNavLink>
                 <MudNavLink Href="payments" Icon="@Icons.Material.Outlined.Payments" data-testid="nav-payments">@L["PaymentsTitle"]</MudNavLink>
+                <MudNavLink Href="taxes" Icon="@Icons.Material.Outlined.RequestQuote" data-testid="nav-taxes">@L["TaxesTitle"]</MudNavLink>
                 @if (ServiceProvider.GetService<MyDocs.UI.Services.IDesktopPlatform>() is not null)
                 {
                     <MudNavLink Href="desktop/checkouts" Icon="@Icons.Material.Outlined.EditNote" data-testid="nav-checkouts">@L["CheckoutsTitle"]</MudNavLink>

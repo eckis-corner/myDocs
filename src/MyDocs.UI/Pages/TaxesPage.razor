@@ -1,0 +1,102 @@
+@page "/taxes"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@* Steuern (180): alle steuerlich relevanten Dokumente eines Jahres aus allen Bereichen, dazu die Einträge des Jahres. *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject TaxClient Taxes
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["AppName"] – @L["TaxesTitle"]</PageTitle>
+
+<MudStack Spacing="3">
+    <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.h4" HtmlTag="h1">@L["TaxesTitle"]</MudText>
+        <MudSpacer />
+        @if (_overview is not null)
+        {
+            <MudSelect T="int" Value="_overview.Year" ValueChanged="YearChanged" Label="@L["TaxYearLabel"]" Variant="Variant.Outlined" Dense
+                       Style="max-width: 160px" data-testid="tax-year-select">
+                @foreach (var year in _overview.Years)
+                {
+                    <MudSelectItem T="int" Value="year">@year</MudSelectItem>
+                }
+            </MudSelect>
+        }
+    </MudStack>
+    <MudText Typo="Typo.body2" Class="mydocs-muted">@L["TaxesIntro"]</MudText>
+
+    @if (_overview is null)
+    {
+        <MudProgressLinear Indeterminate Color="Color.Primary" />
+    }
+    else
+    {
+        <MudPaper Class="pa-4" Elevation="1" data-testid="tax-documents">
+            <MudStack Row AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["TaxDocumentsTitle", _overview.Year]</b></MudText>
+                <MudSpacer />
+                <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="tax-document-count">@L["TaxDocumentCount", _overview.Documents.Count]</MudText>
+            </MudStack>
+            <TaxDocumentTable Documents="_overview.Documents" Year="_overview.Year" />
+        </MudPaper>
+
+        @if (_overview.Entries.Count > 0)
+        {
+            <MudPaper Class="pa-4" Elevation="1" data-testid="tax-entries">
+                <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="mb-2"><b>@L["TaxEntriesTitle"]</b></MudText>
+                <MudList T="TaxEntryDto" Dense>
+                    @foreach (var entry in _overview.Entries)
+                    {
+                        <MudListItem T="TaxEntryDto" Href="@($"object/{entry.Id}")" Icon="@(MyDocsCatalog.Lookup(entry.TypeKey) is { } type ? AreaIcons.For(type.Area) : Icons.Material.Outlined.Folder)">
+                            <MudText>
+                                <b>@entry.Title</b>
+                                <span class="mydocs-muted">· @Catalog.Type(entry.TypeKey) · @L[$"TaxCategory_{entry.Category}"]</span>
+                                @if (entry.Amount is { } amount)
+                                {
+                                    <span class="mydocs-muted"> · @amount.ToString("N2", CultureInfo.CurrentCulture) €</span>
+                                }
+                            </MudText>
+                        </MudListItem>
+                    }
+                </MudList>
+            </MudPaper>
+        }
+    }
+</MudStack>
+
+@code {
+    private TaxOverviewDto? _overview;
+
+    [SupplyParameterFromQuery(Name = "year")] public int? Year { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_overview is null || (Year is { } year && year != _overview.Year))
+        {
+            await LoadAsync(Year);
+        }
+    }
+
+    private async Task YearChanged(int year)
+    {
+        Navigation.NavigateTo($"taxes?year={year.ToString(CultureInfo.InvariantCulture)}", replace: true);
+        await LoadAsync(year);
+    }
+
+    private async Task LoadAsync(int? year)
+    {
+        try
+        {
+            _overview = await Taxes.OverviewAsync(year);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"DocumentError_{exception.Code}"], Severity.Error);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(L["DesktopOffline"], Severity.Warning);
+        }
+    }
+}

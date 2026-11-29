@@ -76,6 +76,12 @@ public sealed class Document
 
     /// <summary>Geht als feste Kopie der aktuellen Version mit nach myLife (58).</summary>
     public bool ToMyLife { get; set; }
+
+    /// <summary>Steuerjahr (180); gesetzt heißt steuerlich relevant. Die Seite „Steuern“ listet danach.</summary>
+    public int? TaxYear { get; set; }
+
+    /// <summary>Steuerkategorie (<see cref="MyDocs.Shared.Documents.TaxCategories"/>), nur mit Steuerjahr.</summary>
+    public string? TaxCategory { get; set; }
 }
 
 /// <summary>Übernommene Mail (148), damit sie nach einem Abbruch nicht zweimal in den Posteingang kommt.</summary>

@@ -57,6 +57,10 @@ stateDiagram-v2
 | → abgelaufen | „Ersatz anlegen“ |
 | → ersetzt | Wiedervorlage geht auf den Nachfolger über |
 
+### Steuererklärung (182)
+
+in Arbeit → abgegeben → beschieden → bestandskräftig → archiviert. Nach einem Einspruch oder geänderten Bescheid geht es von „beschieden“ zurück zu „abgegeben“. Bestandskräftige Jahre sind nicht mehr aktiv.
+
 ### Bestand
 
 *vorhanden → abgegeben/verkauft → archiviert.* Wird ein Objekt abgegeben, entsteht der Vorgang „Zugehörige Verträge prüfen“ (z. B. die Kfz-Versicherung beim Verkauf des Autos), mit den verknüpften Objekten als Liste.
@@ -80,7 +84,7 @@ stateDiagram-v2
 | Ablageort | – | ja (63) |
 | Bestattung, Organspende, Haustier, Brief, Sonstiger Wunsch, Aufgabe der Checkliste, Passwortmanager | **nur in myLife** (64) | – |
 
-## 4. Zusatztypen nur in myDocs (7, 176–179)
+## 4. Zusatztypen nur in myDocs (7, 176–179, 182)
 
 `MyLifeRelevant = false`. Sie stehen in `ObjectCatalog.MyDocsAreas` und `ObjectCatalog.MyDocsTypes` (my-common), nicht in den Listen, die myLife nutzt, und gehen nie nach myLife (176).
 
@@ -88,6 +92,7 @@ stateDiagram-v2
 
 | Bereich | Typ | Muster | Felder |
 | --- | --- | --- | --- |
+| 13 Einkommen, Rente & Steuern | Steuerjahr (`taxYear`, 182) | Steuererklärung | Jahr, Steuern (Verweis), Steuerberater, Abgabefrist, abgegeben am, Bescheid vom, Einspruchsfrist bis, Erstattung / Nachzahlung; zeigt die steuerlich relevanten Dokumente des Jahres (180, 181) |
 | 15 Anschaffungen & Rechnungen | Anschaffung (`purchase`) | Bestand | *Art* (Haushaltsgerät, Möbel, Elektronik, Werkzeug & Garten, Fahrrad, Sonstiges), Marke/Modell, Seriennummer, Händler, Kaufdatum, Kaufpreis, Gewährleistung bis, Zahlungskonto; Ablaufdatum = **Garantie bis** |
 | 15 Anschaffungen & Rechnungen | Rechnung / Beleg (`invoice`) | – | *Art* (Handwerker, haushaltsnahe Dienstleistung, sonstige Dienstleistung, Kauf, Sonstiges), Aussteller, Rechnungsdatum, Betrag, davon Arbeitskosten (§ 35a EStG), bezahlt am, Zahlungskonto, steuerlich relevant, Steuerjahr |
 | 16 Gesundheit | Arzt / Behandlung (`healthProvider`) | – | Person, *Fachrichtung*, Arzt/Praxis (Kontakt), Krankenversicherung, Anlass / Behandlung; Befunde, Rezepte und Rechnungen als Dokumente |
@@ -97,7 +102,6 @@ stateDiagram-v2
 
 | Typ | Muster | Felder (Vorschlag) |
 | --- | --- | --- |
-| Steuerjahr | Vertrag (offen → abgegeben → beschieden → bestandskräftig) | Jahr, Finanzamt, Steuerberater (Kontakt), Abgabefrist, Bescheid vom, Einspruchsfrist |
 | Korrespondenz | – | Absender/Empfänger (Kontakt), Datum, Betreff, Bezug (Verweise) |
 | Schule / Ausbildung | – | Person, Einrichtung, *Art* (Zeugnis, Bescheinigung, Vertrag), Datum |
 
@@ -114,7 +118,7 @@ Arbeitsstand für die Standardwerte. Jedes Objekt kann sie überschreiben.
 | Ausweisdokument, Karte | – | 3 Monate vor dem Ablauf |
 | Urkunde (Vollmachten, Verfügungen) | 24 Monate | – |
 | Anschaffung | – | 4 Wochen vor dem nächsten Ende von Garantie oder Gewährleistung (177) |
-| Steuerjahr | – | 6 Wochen vor der Abgabefrist, 2 Wochen vor dem Ende der Einspruchsfrist |
+| Steuerjahr | – | 6 Wochen vor der Abgabefrist (solange nicht abgegeben), dann 2 Wochen vor dem Ende der Einspruchsfrist (182) |
 
 ## 6. Dokumentarten und Aufbewahrung (28)
 

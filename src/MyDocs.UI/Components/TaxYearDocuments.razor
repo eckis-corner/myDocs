@@ -1,0 +1,42 @@
+@* Beim Eintrag „Steuerjahr“ (180): die steuerlich relevanten Dokumente des Jahres aus allen Bereichen, ohne sie zu verknüpfen. *@
+@inject IStringLocalizer<SharedResource> L
+@inject TaxClient Taxes
+
+<MudPaper Class="pa-4" Elevation="1" data-testid="tax-year-documents">
+    <MudStack Row AlignItems="AlignItems.Center">
+        <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["TaxDocumentsTitle", Year]</b></MudText>
+        <MudSpacer />
+        <MudButton Href="@($"taxes?year={Year.ToString(CultureInfo.InvariantCulture)}")" Size="Size.Small" EndIcon="@Icons.Material.Outlined.OpenInNew">@L["TaxesOpenPage"]</MudButton>
+    </MudStack>
+    @if (_overview is null)
+    {
+        <MudProgressLinear Indeterminate Color="Color.Primary" />
+    }
+    else
+    {
+        <TaxDocumentTable Documents="_overview.Documents" Year="Year" />
+    }
+</MudPaper>
+
+@code {
+    private TaxOverviewDto? _overview;
+    private int _loaded;
+
+    [Parameter, EditorRequired] public int Year { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_overview is null || _loaded != Year)
+        {
+            _loaded = Year;
+            try
+            {
+                _overview = await Taxes.OverviewAsync(Year);
+            }
+            catch (Exception exception) when (exception is ApiException or HttpRequestException)
+            {
+                _overview = new TaxOverviewDto(Year, [], [], []);
+            }
+        }
+    }
+}

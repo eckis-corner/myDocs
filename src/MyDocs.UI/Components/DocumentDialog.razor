@@ -1,4 +1,4 @@
-@* Angaben eines Dokuments: Titel, Dokumentart, Datum, Notiz. *@
+@* Angaben eines Dokuments: Titel, Dokumentart, Datum, Steuerjahr und Steuerkategorie (180), Notiz. *@
 @inject IStringLocalizer<SharedResource> L
 
 <MudDialog>
@@ -13,12 +13,26 @@
                 }
             </MudSelect>
             <MudDatePicker Label="@L["DocumentDate"]" @bind-Date="_date" Variant="Variant.Outlined" Editable Clearable />
+            <MudSwitch T="bool" Value="_taxRelevant" ValueChanged="TaxRelevantChanged" Color="Color.Primary" Label="@L["TaxRelevant"]" data-testid="document-tax-relevant" />
+            @if (_taxRelevant)
+            {
+                <MudStack Row Spacing="2">
+                    <MudNumericField T="int?" @bind-Value="_taxYear" Label="@L["TaxYearLabel"]" Variant="Variant.Outlined" Min="TaxYears.Min" Max="_today.Year + 1"
+                                     Required Style="max-width: 140px" HideSpinButtons UserAttributes="@(new() { ["data-testid"] = "document-tax-year" })" />
+                    <MudSelect T="string" @bind-Value="_taxCategory" Label="@L["TaxCategoryLabel"]" Variant="Variant.Outlined" Clearable data-testid="document-tax-category">
+                        @foreach (var category in TaxCategories.All)
+                        {
+                            <MudSelectItem T="string" Value="@category">@L[$"TaxCategory_{category}"]</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudStack>
+            }
             <MudTextField T="string" @bind-Value="_note" Label="@L["Note"]" Variant="Variant.Outlined" Lines="2" MaxLength="2000" />
         </MudStack>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" data-testid="document-save">@L["Save"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" Disabled="!Valid" data-testid="document-save">@L["Save"]</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -27,6 +41,10 @@
     private DateTime? _date;
     private string? _note;
     private string? _kind;
+    private bool _taxRelevant;
+    private int? _taxYear;
+    private string? _taxCategory;
+    private readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
 
@@ -38,7 +56,27 @@
         _date = Document.DocumentDate?.ToDateTime(TimeOnly.MinValue);
         _note = Document.Note;
         _kind = Document.Kind;
+        _taxRelevant = Document.TaxYear is not null;
+        _taxYear = Document.TaxYear;
+        _taxCategory = Document.TaxCategory;
     }
 
-    private void Save() => Dialog.Close(DialogResult.Ok(new DocumentUpdateRequest(_title ?? string.Empty, _date is { } d ? DateOnly.FromDateTime(d) : null, _note) { Kind = _kind }));
+    /// <summary>Beim Einschalten das Jahr des Dokumentdatums vorschlagen, sonst das Vorjahr.</summary>
+    private void TaxRelevantChanged(bool value)
+    {
+        _taxRelevant = value;
+        if (value && _taxYear is null)
+        {
+            _taxYear = TaxYears.Suggest(_date is { } d ? DateOnly.FromDateTime(d) : null, _today);
+        }
+    }
+
+    private bool Valid => !_taxRelevant || (_taxYear is { } year && TaxYears.IsValid(year, _today));
+
+    private void Save() => Dialog.Close(DialogResult.Ok(new DocumentUpdateRequest(_title ?? string.Empty, _date is { } d ? DateOnly.FromDateTime(d) : null, _note)
+    {
+        Kind = _kind,
+        TaxYear = _taxRelevant ? _taxYear : null,
+        TaxCategory = _taxRelevant ? _taxCategory : null,
+    }));
 }

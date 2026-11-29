@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ObjectClient>();
         services.AddScoped<DocumentClient>();
         services.AddScoped<SearchClient>();
+        services.AddScoped<TaxClient>();
         services.AddScoped<AuditClient>();
         services.AddScoped<TaskClient>();
         services.AddScoped<DashboardClient>();

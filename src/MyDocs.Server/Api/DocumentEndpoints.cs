@@ -257,8 +257,20 @@ internal static class DocumentEndpoints
             return ApiProblems.Of(DocumentErrors.InvalidKind);
         }
 
+        if (!TaxYears.IsValid(request.TaxYear, access.Today) || (request.TaxCategory is not null && request.TaxYear is null))
+        {
+            return ApiProblems.Of(DocumentErrors.InvalidTaxYear);
+        }
+
+        if (!TaxCategories.IsValid(request.TaxCategory))
+        {
+            return ApiProblems.Of(DocumentErrors.InvalidTaxCategory);
+        }
+
         document.Title = request.Title.Trim();
         document.Kind = request.Kind;
+        document.TaxYear = request.TaxYear;
+        document.TaxCategory = request.TaxCategory;
         document.DocumentDate = request.DocumentDate;
         document.Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim()[..Math.Min(request.Note.Trim().Length, 2000)];
         document.UpdatedAt = time.GetUtcNow();
@@ -486,6 +498,8 @@ internal static class DocumentEndpoints
             ToMyLife = document.ToMyLife,
             RetainUntil = retainUntil,
             RetentionManual = document.RetainUntil is not null,
+            TaxYear = document.TaxYear,
+            TaxCategory = document.TaxCategory,
         };
     }
 

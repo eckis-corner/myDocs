@@ -136,6 +136,8 @@ Stand: 27.11.2026. Nach jedem Meilenstein wird angehalten und abgenommen. Die Nu
 
 **Zusatztypen ✅ (29.11.2026):** Bereich 15 „Anschaffungen & Rechnungen“ mit Anschaffung (je Gegenstand, Garantie und Gewährleistung, Erinnerung 4 Wochen vorher) und Rechnung / Beleg, Bereich 16 „Gesundheit“ mit Arzt / Behandlung und Arztrechnung (Einreichung und Erstattung); neue Dokumentarten Garantieschein, Bedienungsanleitung, Befund; Kaufbelege bleiben, solange man den Gegenstand hat (176–179). Nie nach myLife; myLife bleibt unverändert. Braucht my-common 0.3.0. 242 Tests grün, 4 übersprungen (Worker, nur in der CI); my-common 25, myLife 286 grün.
 
+**Steuern ✅ (29.11.2026):** Steuerjahr und Steuerkategorie am Dokument, Seite „Steuern“ mit allen steuerlich relevanten Dokumenten eines Jahres aus allen Bereichen, Typ „Steuerjahr“ mit Lebenszyklus und Fristen, Filter in der Suche (180–183). Braucht MyCommon 0.4.0.
+
 1. Übersicht „Zahlungen“ mit Haushaltssicht und Filter „gekündigt zum …“
 2. Aufbewahrungsfristen je Dokumentart, Vorgang „Aufräumen“
 3. Zuordnungsvorschläge aus der OCR

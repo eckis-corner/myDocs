@@ -208,6 +208,8 @@
   <data name="DocumentError_http-413" xml:space="preserve"><value>The file is too large.</value></data>
   <data name="DocumentError_invalid-image" xml:space="preserve"><value>A page is not a readable image.</value></data>
   <data name="DocumentError_invalid-kind" xml:space="preserve"><value>This document type does not exist.</value></data>
+  <data name="DocumentError_invalid-tax-category" xml:space="preserve"><value>This tax category does not exist.</value></data>
+  <data name="DocumentError_invalid-tax-year" xml:space="preserve"><value>Please enter a tax year between 1990 and next year.</value></data>
   <data name="DocumentError_locked" xml:space="preserve"><value>Someone else is editing the document right now.</value></data>
   <data name="DocumentError_needs-object" xml:space="preserve"><value>A document belongs to at least one entry.</value></data>
   <data name="DocumentError_no-file" xml:space="preserve"><value>No file received.</value></data>
@@ -245,6 +247,7 @@
   <data name="DocumentSource_mail" xml:space="preserve"><value>Email</value></data>
   <data name="DocumentSource_scan" xml:space="preserve"><value>Scanner</value></data>
   <data name="DocumentSource_upload" xml:space="preserve"><value>Uploaded</value></data>
+  <data name="DocumentTax" xml:space="preserve"><value>Tax {0} · {1}</value></data>
   <data name="DocumentTitle" xml:space="preserve"><value>Title</value></data>
   <data name="DocumentToMyLife" xml:space="preserve"><value>Copied to myLife</value></data>
   <data name="DocumentToMyLifeOff" xml:space="preserve"><value>Stop copying to myLife</value></data>
@@ -339,12 +342,16 @@
   <data name="LifecycleReplacedByLink" xml:space="preserve"><value>Replaced by {0}</value></data>
   <data name="Lifecycle_active" xml:space="preserve"><value>active</value></data>
   <data name="Lifecycle_archived" xml:space="preserve"><value>archived</value></data>
+  <data name="Lifecycle_assessed" xml:space="preserve"><value>assessed</value></data>
   <data name="Lifecycle_cancelled" xml:space="preserve"><value>cancelled</value></data>
   <data name="Lifecycle_disposed" xml:space="preserve"><value>disposed of</value></data>
   <data name="Lifecycle_draft" xml:space="preserve"><value>being concluded</value></data>
   <data name="Lifecycle_ended" xml:space="preserve"><value>ended</value></data>
   <data name="Lifecycle_expired" xml:space="preserve"><value>expired</value></data>
   <data name="Lifecycle_expiring" xml:space="preserve"><value>expiring</value></data>
+  <data name="Lifecycle_filed" xml:space="preserve"><value>filed</value></data>
+  <data name="Lifecycle_final" xml:space="preserve"><value>final</value></data>
+  <data name="Lifecycle_inProgress" xml:space="preserve"><value>in progress</value></data>
   <data name="Lifecycle_present" xml:space="preserve"><value>present</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>replaced</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>valid</value></data>
@@ -560,6 +567,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ReviewCreated" xml:space="preserve"><value>The review task is listed under tasks.</value></data>
   <data name="ReviewDeadline_cancellation-deadline" xml:space="preserve"><value>Last cancellation date</value></data>
   <data name="ReviewDeadline_loan-end" xml:space="preserve"><value>Loan ends</value></data>
+  <data name="ReviewDeadline_tax-filing" xml:space="preserve"><value>Tax return filing deadline</value></data>
+  <data name="ReviewDeadline_tax-objection" xml:space="preserve"><value>End of the objection period</value></data>
   <data name="ReviewDeadline_warranty-end" xml:space="preserve"><value>Warranty ends</value></data>
   <data name="ReviewEvery" xml:space="preserve"><value>every {0} months</value></data>
   <data name="ReviewFixedDate" xml:space="preserve"><value>Next review fixed on</value></data>
@@ -582,9 +591,11 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ScopeHousehold" xml:space="preserve"><value>Household</value></data>
   <data name="ScopeMine" xml:space="preserve"><value>Mine</value></data>
   <data name="SearchDocumentIn" xml:space="preserve"><value>Document of {0}</value></data>
+  <data name="SearchFilterArea" xml:space="preserve"><value>Area</value></data>
   <data name="SearchHelp" xml:space="preserve"><value>Searches titles, all fields, notes and document names, also for parts of numbers or with typos.</value></data>
   <data name="SearchHits" xml:space="preserve"><value>{0} results</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>No results for “{0}”.</value></data>
+  <data name="SearchNoHitsFiltered" xml:space="preserve"><value>No results for these filters.</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search …</value></data>
   <data name="SearchTitle" xml:space="preserve"><value>Search</value></data>
   <data name="SecurityTitle" xml:space="preserve"><value>Security</value></data>
@@ -722,6 +733,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TaskTitle_mylife-sync" xml:space="preserve"><value>Sync myLife</value></data>
   <data name="TaskTitle_renew-or-replace" xml:space="preserve"><value>Renew or replace?</value></data>
   <data name="TaskTitle_review" xml:space="preserve"><value>Check whether everything is still correct</value></data>
+  <data name="TaskTitle_tax-filing" xml:space="preserve"><value>File the tax return</value></data>
+  <data name="TaskTitle_tax-objection" xml:space="preserve"><value>Check the tax assessment: objection period ends</value></data>
   <data name="TaskTitle_warranty-end" xml:space="preserve"><value>Warranty ends soon: check the item and report defects</value></data>
   <data name="TaskWait" xml:space="preserve"><value>Waiting for others</value></data>
   <data name="TaskWaitUntil" xml:space="preserve"><value>Follow up on</value></data>
@@ -730,6 +743,28 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TasksIntro" xml:space="preserve"><value>What needs doing in the household: reviews, deadlines and tasks, created by rules or by hand.</value></data>
   <data name="TasksShowClosed" xml:space="preserve"><value>Show closed</value></data>
   <data name="TasksTitle" xml:space="preserve"><value>Tasks</value></data>
+  <data name="TaxCategoryLabel" xml:space="preserve"><value>Tax category</value></data>
+  <data name="TaxCategory_assessment" xml:space="preserve"><value>Return &amp; assessment</value></data>
+  <data name="TaxCategory_capital" xml:space="preserve"><value>Investment income</value></data>
+  <data name="TaxCategory_children" xml:space="preserve"><value>Children &amp; childcare</value></data>
+  <data name="TaxCategory_donations" xml:space="preserve"><value>Donations &amp; membership fees</value></data>
+  <data name="TaxCategory_employment" xml:space="preserve"><value>Employment</value></data>
+  <data name="TaxCategory_health" xml:space="preserve"><value>Medical expenses</value></data>
+  <data name="TaxCategory_household" xml:space="preserve"><value>Tradespeople &amp; household services</value></data>
+  <data name="TaxCategory_other" xml:space="preserve"><value>Other</value></data>
+  <data name="TaxCategory_pension" xml:space="preserve"><value>Pensions</value></data>
+  <data name="TaxCategory_provision" xml:space="preserve"><value>Insurance &amp; provision</value></data>
+  <data name="TaxCategory_rental" xml:space="preserve"><value>Rental income</value></data>
+  <data name="TaxDocumentCount" xml:space="preserve"><value>{0} documents</value></data>
+  <data name="TaxDocumentsTitle" xml:space="preserve"><value>Tax-relevant documents {0}</value></data>
+  <data name="TaxEntriesTitle" xml:space="preserve"><value>Entries of the year</value></data>
+  <data name="TaxNoDocuments" xml:space="preserve"><value>No document has been marked as relevant for taxes in {0} yet.</value></data>
+  <data name="TaxRelevant" xml:space="preserve"><value>Relevant for taxes</value></data>
+  <data name="TaxViaEntry" xml:space="preserve"><value>via the entry</value></data>
+  <data name="TaxYearLabel" xml:space="preserve"><value>Tax year</value></data>
+  <data name="TaxesIntro" xml:space="preserve"><value>All tax-relevant documents of a year from every area. A document belongs here if it has a tax year (Edit → Relevant for taxes) or belongs to an invoice or medical bill marked as relevant for taxes in that year.</value></data>
+  <data name="TaxesOpenPage" xml:space="preserve"><value>All tax documents</value></data>
+  <data name="TaxesTitle" xml:space="preserve"><value>Taxes</value></data>
   <data name="ToggleDarkMode" xml:space="preserve"><value>Toggle light/dark mode</value></data>
   <data name="TotpCode" xml:space="preserve"><value>Code from the authenticator app</value></data>
   <data name="TrashEmpty" xml:space="preserve"><value>The trash is empty.</value></data>

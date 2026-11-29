@@ -878,6 +878,15 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("source_detail");
 
+                    b.Property<string>("TaxCategory")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("tax_category");
+
+                    b.Property<int?>("TaxYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("tax_year");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -919,6 +928,10 @@ namespace MyDocs.Server.Data.Migrations
                         .HasDatabaseName("ix_documents_search_vector");
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector"), "gin");
+
+                    b.HasIndex("TaxYear")
+                        .HasDatabaseName("ix_documents_tax_year")
+                        .HasFilter("tax_year IS NOT NULL");
 
                     b.HasIndex("InInbox", "InboxPersonId")
                         .HasDatabaseName("ix_documents_in_inbox_inbox_person_id")

@@ -13,6 +13,47 @@
                   Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Immediate DebounceInterval="300" Clearable
                   HelperText="@L["SearchHelp"]" UserAttributes="@(new() { ["data-testid"] = "search-input", ["type"] = "search" })" />
 
+    @* Filter (180): Dokumentart, Bereich, Steuerjahr, Steuerkategorie; mit Filter geht es auch ohne Suchbegriff. *@
+    <MudGrid Spacing="2" data-testid="search-filters">
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="string" Value="_filter.Kind" ValueChanged="v => FilterChanged(_filter with { Kind = v })" Label="@L["DocumentKind"]" Variant="Variant.Outlined" Dense Clearable
+                       data-testid="search-filter-kind">
+                @foreach (var kind in DocumentKinds.All)
+                {
+                    <MudSelectItem T="string" Value="@kind">@L[$"DocumentKind_{kind}"]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudSelect T="int?" Value="_filter.Area" ValueChanged="v => FilterChanged(_filter with { Area = v })" Label="@L["SearchFilterArea"]" Variant="Variant.Outlined" Dense Clearable
+                       data-testid="search-filter-area">
+                @foreach (var area in MyDocsCatalog.Areas)
+                {
+                    <MudSelectItem T="int?" Value="area.Number">@Catalog.Area(area.Number)</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="6" sm="6" md="3">
+            <MudSelect T="int?" Value="_filter.TaxYear" ValueChanged="v => FilterChanged(_filter with { TaxYear = v })" Label="@L["TaxYearLabel"]" Variant="Variant.Outlined" Dense Clearable
+                       data-testid="search-filter-tax-year">
+                @for (var year = DateTime.Today.Year + 1; year >= DateTime.Today.Year - 10; year--)
+                {
+                    var value = year;
+                    <MudSelectItem T="int?" Value="value">@value</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="6" sm="6" md="3">
+            <MudSelect T="string" Value="_filter.TaxCategory" ValueChanged="v => FilterChanged(_filter with { TaxCategory = v })" Label="@L["TaxCategoryLabel"]" Variant="Variant.Outlined" Dense Clearable
+                       data-testid="search-filter-tax-category">
+                @foreach (var category in TaxCategories.All)
+                {
+                    <MudSelectItem T="string" Value="@category">@L[$"TaxCategory_{category}"]</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
     @if (_busy)
     {
         <MudProgressLinear Indeterminate Color="Color.Primary" />
@@ -21,7 +62,7 @@
     {
         @if (_hits.Count == 0)
         {
-            <MudText data-testid="search-empty">@L["SearchNoHits", _query ?? string.Empty]</MudText>
+            <MudText data-testid="search-empty">@(string.IsNullOrWhiteSpace(_query) ? L["SearchNoHitsFiltered"] : L["SearchNoHits", _query])</MudText>
         }
         else
         {
@@ -44,16 +85,27 @@
 
 @code {
     private string? _query;
+    private SearchFilter _filter = new(null);
     private List<SearchHitDto>? _hits;
     private bool _busy;
 
     [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
 
+    [SupplyParameterFromQuery(Name = "kind")] public string? KindFilter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "area")] public int? AreaFilter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "taxYear")] public int? TaxYearFilter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "taxCategory")] public string? TaxCategoryFilter { get; set; }
+
     protected override async Task OnParametersSetAsync()
     {
-        if (Q != _query)
+        var filter = new SearchFilter(Q, KindFilter, AreaFilter, TaxYearFilter, TaxCategoryFilter);
+        if (Q != _query || filter with { Query = null } != _filter with { Query = null })
         {
             _query = Q;
+            _filter = filter;
             await RunAsync();
         }
     }
@@ -61,13 +113,54 @@
     private async Task QueryChanged(string? value)
     {
         _query = value;
-        Navigation.NavigateTo(string.IsNullOrWhiteSpace(value) ? "search" : $"search?q={Uri.EscapeDataString(value.Trim())}", replace: true);
+        _filter = _filter with { Query = value };
+        Navigate();
         await RunAsync();
+    }
+
+    private async Task FilterChanged(SearchFilter filter)
+    {
+        _filter = filter with { Query = _query };
+        Navigate();
+        await RunAsync();
+    }
+
+    /// <summary>Begriff und Filter stehen in der Adresse, damit man eine Suche teilen oder als Lesezeichen ablegen kann.</summary>
+    private void Navigate()
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(_query))
+        {
+            parts.Add($"q={Uri.EscapeDataString(_query.Trim())}");
+        }
+
+        if (_filter.Kind is { } kind)
+        {
+            parts.Add($"kind={Uri.EscapeDataString(kind)}");
+        }
+
+        if (_filter.Area is { } area)
+        {
+            parts.Add($"area={area.ToString(CultureInfo.InvariantCulture)}");
+        }
+
+        if (_filter.TaxYear is { } year)
+        {
+            parts.Add($"taxYear={year.ToString(CultureInfo.InvariantCulture)}");
+        }
+
+        if (_filter.TaxCategory is { } category)
+        {
+            parts.Add($"taxCategory={Uri.EscapeDataString(category)}");
+        }
+
+        Navigation.NavigateTo(parts.Count == 0 ? "search" : $"search?{string.Join('&', parts)}", replace: true);
     }
 
     private async Task RunAsync()
     {
-        if (string.IsNullOrWhiteSpace(_query) || _query.Trim().Length < 2)
+        var query = _query?.Trim() ?? string.Empty;
+        if (query.Length < 2 && !_filter.HasFilter)
         {
             _hits = null;
             return;
@@ -76,7 +169,7 @@
         _busy = true;
         try
         {
-            _hits = await Search.SearchAsync(_query.Trim());
+            _hits = await Search.SearchAsync(_filter with { Query = query.Length >= 2 ? query : null });
         }
         catch (ApiException)
         {

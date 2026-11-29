@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Search;
+using MyDocs.Shared.Documents;
+using MyDocs.Shared.Objects;
 using MyDocs.Shared.Search;
 
 namespace MyDocs.Server.Api;
@@ -22,19 +24,26 @@ internal static class SearchEndpoints
         return app;
     }
 
-    private static async Task<IResult> SearchAsync(string? q, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
+    private static async Task<IResult> SearchAsync(string? q, string? kind, int? area, int? taxYear, string? taxCategory, ClaimsPrincipal principal,
+        ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
     {
         var query = (q ?? string.Empty).Trim();
-        if (query.Length < 2)
+        query = query[..Math.Min(query.Length, 200)];
+        var hasQuery = query.Length >= 2;
+        // Filter nur für Dokumente (180): Dokumentart, Steuerjahr, Steuerkategorie. Mit Filter darf der Suchbegriff fehlen.
+        var documentFilter = kind is not null || taxYear is not null || taxCategory is not null;
+        if (!hasQuery && !documentFilter && area is null)
         {
             return TypedResults.Ok(new List<SearchHitDto>());
         }
 
-        query = query[..Math.Min(query.Length, 200)];
         var pattern = "%" + query.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
         var caller = await access.CallerAsync(principal, ct);
+        List<string>? areaTypes = area is { } number ? [.. MyDocsCatalog.TypesIn(number).Select(t => t.Key)] : null;
 
-        var objects = await access.Visible(caller)
+        // Einträge nur mit Suchbegriff und ohne Dokumentfilter; ohne Begriff zeigt die Seite des Bereichs sie schon.
+        List<Found> objects = !hasQuery || documentFilter ? [] : [.. (await access.Visible(caller)
+            .Where(o => areaTypes == null || areaTypes.Contains(o.TypeKey))
             .Where(o => o.SearchText != null && (EF.Property<NpgsqlTypes.NpgsqlTsVector>(o, "SearchVector").Matches(EF.Functions.WebSearchToTsQuery("german", query))
                 || EF.Functions.ILike(o.SearchText, pattern)
                 || SearchFunctions.WordSimilarity(query, o.SearchText) > Similarity))
@@ -46,46 +55,62 @@ internal static class SearchEndpoints
                 o.SearchText,
                 Rank = EF.Property<NpgsqlTypes.NpgsqlTsVector>(o, "SearchVector").Rank(EF.Functions.WebSearchToTsQuery("german", query)) + SearchFunctions.WordSimilarity(query, o.SearchText!),
             })
-            .OrderByDescending(o => o.Rank).ThenBy(o => o.Title).Take(Limit).ToListAsync(ct);
+            .OrderByDescending(o => o.Rank).ThenBy(o => o.Title).Take(Limit).ToListAsync(ct))
+            .Select(o => new Found(o.Id, o.Title, o.TypeKey, o.SearchText, o.Rank))];
 
         var visibleObjects = access.Visible(caller).Select(o => o.Id);
+        var areaObjects = access.Visible(caller).Where(o => areaTypes != null && areaTypes.Contains(o.TypeKey)).Select(o => o.Id);
         // Dokumente: Angaben wie bei Einträgen, dazu der erkannte Text der aktuellen Version (M3.2). Für den langen Text
         // gelten Wortstämme und Teilwörter, aber keine Tippfehler-Ähnlichkeit (sie müsste jeden Text ganz durchgehen).
-        // Auch der eigene Posteingang und der des Haushalts (142).
+        // Auch der eigene Posteingang und der des Haushalts (142), außer mit Filter nach Bereich.
         var person = caller.PersonId;
         var member = caller.IsMember;
-        var documents = await db.Documents
-            .Where(d => !d.IsDeleted && (d.SearchText != null || d.ContentText != null)
+        var candidates = db.Documents
+            .Where(d => !d.IsDeleted
                 && (db.DocumentObjects.Any(l => l.DocumentId == d.Id && visibleObjects.Contains(l.ObjectId))
                     || (d.InInbox && member && (d.InboxPersonId == null || (person != null && d.InboxPersonId == person))))
+                && (kind == null || d.Kind == kind)
+                && (taxYear == null || d.TaxYear == taxYear)
+                && (taxCategory == null || (d.TaxYear != null && (d.TaxCategory ?? TaxCategories.Other) == taxCategory))
+                && (areaTypes == null || db.DocumentObjects.Any(l => l.DocumentId == d.Id && areaObjects.Contains(l.ObjectId))));
+        if (hasQuery)
+        {
+            candidates = candidates.Where(d => (d.SearchText != null || d.ContentText != null)
                 && (EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "SearchVector").Matches(EF.Functions.WebSearchToTsQuery("german", query))
                     || EF.Functions.ILike(d.SearchText!, pattern)
                     || SearchFunctions.WordSimilarity(query, d.SearchText!) > Similarity
                     || EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "ContentVector").Matches(EF.Functions.WebSearchToTsQuery("german", query))
-                    || EF.Functions.ILike(d.ContentText!, pattern)))
-            .Select(d => new
-            {
-                d.Id,
-                d.Title,
-                d.SearchText,
-                ObjectId = (from l in db.DocumentObjects
-                            join o in db.Objects on l.ObjectId equals o.Id
-                            where l.DocumentId == d.Id && visibleObjects.Contains(o.Id)
-                            orderby o.Title
-                            select (Guid?)o.Id).FirstOrDefault(),
-                ObjectTitle = (from l in db.DocumentObjects
-                               join o in db.Objects on l.ObjectId equals o.Id
-                               where l.DocumentId == d.Id && visibleObjects.Contains(o.Id)
-                               orderby o.Title
-                               select o.Title).FirstOrDefault(),
-                Rank = EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "SearchVector").Rank(EF.Functions.WebSearchToTsQuery("german", query))
+                    || EF.Functions.ILike(d.ContentText!, pattern)));
+        }
+
+        var shaped = candidates.Select(d => new
+        {
+            d.Id,
+            d.Title,
+            d.SearchText,
+            d.DocumentDate,
+            ObjectId = (from l in db.DocumentObjects
+                        join o in db.Objects on l.ObjectId equals o.Id
+                        where l.DocumentId == d.Id && visibleObjects.Contains(o.Id)
+                        orderby o.Title
+                        select (Guid?)o.Id).FirstOrDefault(),
+            ObjectTitle = (from l in db.DocumentObjects
+                           join o in db.Objects on l.ObjectId equals o.Id
+                           where l.DocumentId == d.Id && visibleObjects.Contains(o.Id)
+                           orderby o.Title
+                           select o.Title).FirstOrDefault(),
+            Rank = hasQuery
+                ? EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "SearchVector").Rank(EF.Functions.WebSearchToTsQuery("german", query))
                     + SearchFunctions.WordSimilarity(query, d.SearchText ?? string.Empty)
-                    + (EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "ContentVector").Rank(EF.Functions.WebSearchToTsQuery("german", query)) / 2),
-            })
-            .OrderByDescending(d => d.Rank).ThenBy(d => d.Title).Take(Limit).ToListAsync(ct);
+                    + (EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "ContentVector").Rank(EF.Functions.WebSearchToTsQuery("german", query)) / 2)
+                : 0,
+        });
+        // Ohne Suchbegriff die neuesten zuerst.
+        var documents = await (hasQuery ? shaped.OrderByDescending(d => d.Rank).ThenBy(d => d.Title) : shaped.OrderByDescending(d => d.DocumentDate).ThenBy(d => d.Title))
+            .Take(Limit).ToListAsync(ct);
 
         // Fundstelle im erkannten Text nur für die Treffer, nicht für alle Dokumente laden.
-        var ids = documents.Where(d => Snippet(d.SearchText, query) is null).Select(d => d.Id).ToList();
+        List<Guid> ids = hasQuery ? documents.Where(d => Snippet(d.SearchText, query) is null).Select(d => d.Id).ToList() : [];
         var contents = await db.Documents.Where(d => ids.Contains(d.Id)).Select(d => new { d.Id, d.ContentText }).ToDictionaryAsync(d => d.Id, d => d.ContentText, ct);
 
         if (caller.AdminView)
@@ -94,12 +119,14 @@ internal static class SearchEndpoints
             await access.RecordForeignAccessAsync(caller, await db.Objects.Where(o => touched.Contains(o.Id)).ToListAsync(ct), "search", ct);
         }
 
-        var hits = objects.Select(o => (o.Rank, Hit: new SearchHitDto(SearchKinds.Entry, o.Id, o.Title, o.TypeKey, null, null, Snippet(o.SearchText, query))))
+        var hits = objects.Select(o => (o.Rank, Hit: new SearchHitDto(SearchKinds.Entry, o.Id, o.Title, o.TypeKey, null, null, hasQuery ? Snippet(o.SearchText, query) : null)))
             .Concat(documents.Select(d => (d.Rank, Hit: new SearchHitDto(SearchKinds.Document, d.Id, d.Title, null, d.ObjectId, d.ObjectTitle,
-                Snippet(d.SearchText, query) ?? ContentSnippet(contents.GetValueOrDefault(d.Id), query)))))
+                hasQuery ? Snippet(d.SearchText, query) ?? ContentSnippet(contents.GetValueOrDefault(d.Id), query) : null))))
             .OrderByDescending(h => h.Rank).Take(Limit).Select(h => h.Hit).ToList();
         return TypedResults.Ok(hits);
     }
+
+    private sealed record Found(Guid Id, string Title, string TypeKey, string? SearchText, double Rank);
 
     /// <summary>Die Zeile des Suchtexts, in der der Begriff vorkommt (ohne Titel), sonst nichts.</summary>
     private static string? Snippet(string? text, string query)

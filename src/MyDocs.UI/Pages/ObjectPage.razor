@@ -105,6 +105,11 @@ else
 
             <DocumentList ObjectId="_item.Id" CanEdit="_item.CanEdit" MyLifeAvailable="MyDocsCatalog.GoesToMyLife(_item.TypeKey)" />
 
+            @if (_item.TypeKey == "taxYear" && TaxYears.Parse(_item.Data.Get("year")) is { } taxYear)
+            {
+                <TaxYearDocuments Year="taxYear" />
+            }
+
             <MudPaper Class="pa-4" Elevation="1" data-testid="object-tasks">
                 <MudStack Row AlignItems="AlignItems.Center" Class="mb-2">
                     <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["TasksTitle"]</b></MudText>

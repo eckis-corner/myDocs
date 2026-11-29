@@ -1,0 +1,86 @@
+@* Steuerlich relevante Dokumente eines Jahres (180), nach Steuerkategorie gegliedert; auf der Seite „Steuern“ und beim Eintrag „Steuerjahr“. *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject DocumentLinks Links
+@inject IDialogService Dialogs
+
+@if (Documents.Count == 0)
+{
+    <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="tax-documents-empty">@L["TaxNoDocuments", Year]</MudText>
+}
+else
+{
+    @foreach (var group in Documents.GroupBy(d => d.Category))
+    {
+        <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="mt-3" data-testid="tax-category">@L[$"TaxCategory_{group.Key}"] <span class="mydocs-muted">(@group.Count())</span></MudText>
+        <MudSimpleTable Dense Elevation="0" Hover Class="mydocs-document-table">
+            <tbody>
+                @foreach (var document in group)
+                {
+                    var kind = FileTypeIcons.KindOf(document.FileName, document.ContentType);
+                    var color = FileTypeIcons.Color(kind);
+                    <tr data-testid="tax-document">
+                        <td style="width: 40px">
+                            <MudIcon Icon="@FileTypeIcons.Icon(kind)" Title="@L[$"FileType_{kind}"]" Class="@(color is null ? "mydocs-muted" : null)" Style="@(color is null ? null : $"color: {color}")" />
+                        </td>
+                        <td>
+                            <MudStack Spacing="0">
+                                @if (document.PreviewType is not null)
+                                {
+                                    <MudLink OnClick="() => PreviewAsync(document)">@document.Title</MudLink>
+                                }
+                                else
+                                {
+                                    <MudLink Href="@Links.Download(document.Id)" OnClick="() => Links.IsDesktop ? Links.OpenAsync(document.Id, null, document.FileName) : Task.CompletedTask">@document.Title</MudLink>
+                                }
+                                <MudText Typo="Typo.caption" Class="mydocs-muted">
+                                    @(document.Kind is { } documentKind ? L[$"DocumentKind_{documentKind}"].Value : string.Empty)@(document.Kind is not null && document.DocumentDate is not null ? " · " : string.Empty)@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture))
+                                    @if (document.ViaEntry)
+                                    {
+                                        <span data-testid="tax-via-entry"> · @L["TaxViaEntry"]</span>
+                                    }
+                                </MudText>
+                            </MudStack>
+                        </td>
+                        <td style="text-align: right">
+                            @if (document.ObjectId is { } objectId)
+                            {
+                                <MudLink Href="@($"object/{objectId}")" Typo="Typo.body2" data-testid="tax-document-object">
+                                    @if (MyDocsCatalog.Lookup(document.ObjectTypeKey) is { } type)
+                                    {
+                                        <MudIcon Icon="@AreaIcons.For(type.Area)" Size="Size.Small" Class="mr-1" Style="vertical-align: middle" Title="@Catalog.Area(type.Area)" />
+                                    }
+                                    @document.ObjectTitle
+                                </MudLink>
+                            }
+                            else
+                            {
+                                <MudLink Href="@($"inbox?document={document.Id}")" Typo="Typo.body2">@L["InboxTitle"]</MudLink>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TaxDocumentDto> Documents { get; set; } = [];
+
+    [Parameter] public int Year { get; set; }
+
+    private async Task PreviewAsync(TaxDocumentDto document)
+    {
+        var parameters = new DialogParameters<DocumentPreviewDialog>
+        {
+            { d => d.Url, Links.Preview(document.Id) },
+            { d => d.DownloadUrl, Links.Download(document.Id) },
+            { d => d.DocumentId, document.Id },
+            { d => d.FileName, document.FileName },
+            { d => d.Title, document.Title },
+            { d => d.ContentType, document.PreviewType ?? document.ContentType },
+        };
+        await Dialogs.ShowAsync<DocumentPreviewDialog>(document.Title, parameters, new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
+    }
+}

@@ -184,6 +184,7 @@ public static partial class ChapterMarkdown
         }
 
         Normalize(chapters);
+        MoveFootnotes(chapters);
         var front = own ? Front(yaml!) : new ChapterFrontDto();
         if (yaml is not null && !own)
         {
@@ -293,6 +294,127 @@ public static partial class ChapterMarkdown
             warnings.Add("html");
             return string.Empty;
         });
+    }
+
+    [GeneratedRegex(@"^ {0,3}\[\^([^\]\s]+)\]:")]
+    private static partial Regex FootnoteDefinition();
+
+    [GeneratedRegex(@"\[\^([^\]\s]+)\](?!:)")]
+    private static partial Regex FootnoteReference();
+
+    /// <summary>
+    /// Fußnoten gehören zum Kapitel (Markdig je Kapitel): Eine fremde .md hat ihre Fußnotentexte meist am Ende, also im
+    /// letzten Kapitel. Ein Text, auf den sein Kapitel nicht verweist, wandert in jedes Kapitel, das ihn braucht und
+    /// keinen eigenen hat; sonst stünde dort „[^name]“ und der Text fiele weg.
+    /// </summary>
+    private static void MoveFootnotes(List<ChapterDto> chapters)
+    {
+        var parsed = chapters.Select(c => SplitFootnotes(c.Body)).ToList();
+        var orphans = new List<(int Chapter, string Label, string Text)>();
+        for (var i = 0; i < parsed.Count; i++)
+        {
+            orphans.AddRange(parsed[i].Definitions.Where(d => !parsed[i].References.Contains(d.Label)).Select(d => (i, d.Label, d.Text)));
+        }
+
+        if (orphans.Count == 0)
+        {
+            return;
+        }
+
+        var moved = new HashSet<(int, string)>();
+        var added = parsed.Select(_ => new List<string>()).ToList();
+        for (var i = 0; i < parsed.Count; i++)
+        {
+            foreach (var label in parsed[i].References.Where(l => parsed[i].Definitions.All(d => d.Label != l)))
+            {
+                if (orphans.FirstOrDefault(o => o.Label == label && o.Chapter != i) is { Text: not null } orphan)
+                {
+                    added[i].Add(orphan.Text);
+                    moved.Add((orphan.Chapter, label));
+                }
+            }
+        }
+
+        for (var i = 0; i < parsed.Count; i++)
+        {
+            if (added[i].Count == 0 && parsed[i].Definitions.All(d => !moved.Contains((i, d.Label))))
+            {
+                continue;
+            }
+
+            var keep = parsed[i].Definitions.Where(d => !moved.Contains((i, d.Label))).Select(d => d.Text);
+            var parts = new[] { parsed[i].Text }.Concat(keep).Concat(added[i]).Where(p => p.Length > 0);
+            chapters[i] = chapters[i] with { Body = string.Join("\n\n", parts) };
+        }
+    }
+
+    /// <summary>Text ohne Fußnotentexte, die Fußnotentexte (samt eingerückter Fortsetzung) und die Verweise im Text.</summary>
+    private static (string Text, List<(string Label, string Text)> Definitions, HashSet<string> References) SplitFootnotes(string body)
+    {
+        var lines = body.Split('\n');
+        var text = new List<string>();
+        var definitions = new List<(string Label, string Text)>();
+        var references = new HashSet<string>(StringComparer.Ordinal);
+        var inFence = false;
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (Fence().IsMatch(lines[i]))
+            {
+                inFence = !inFence;
+            }
+
+            var match = inFence ? Match.Empty : FootnoteDefinition().Match(lines[i]);
+            if (!match.Success)
+            {
+                text.Add(lines[i]);
+                if (!inFence)
+                {
+                    references.UnionWith(FootnoteReference().Matches(lines[i]).Select(m => m.Groups[1].Value));
+                }
+
+                continue;
+            }
+
+            // Fortsetzung: direkt folgende Zeilen (auch ohne Einrückung) und nach Leerzeilen eingerückte Absätze.
+            var block = new List<string> { lines[i] };
+            var j = i + 1;
+            while (j < lines.Length && !FootnoteDefinition().IsMatch(lines[j]))
+            {
+                if (lines[j].Trim().Length > 0)
+                {
+                    block.Add(lines[j]);
+                    j++;
+                    continue;
+                }
+
+                var next = j;
+                while (next < lines.Length && lines[next].Trim().Length == 0)
+                {
+                    next++;
+                }
+
+                if (next < lines.Length && (lines[next].StartsWith("    ", StringComparison.Ordinal) || lines[next].StartsWith('\t')))
+                {
+                    block.AddRange(lines[j..(next + 1)]);
+                    j = next + 1;
+                    continue;
+                }
+
+                break;
+            }
+
+            // Keine doppelte Leerzeile dort, wo der Fußnotentext stand.
+            if (j < lines.Length && lines[j].Trim().Length == 0 && (text.Count == 0 || text[^1].Trim().Length == 0))
+            {
+                j++;
+            }
+
+            definitions.Add((match.Groups[1].Value, string.Join('\n', block)));
+            references.UnionWith(block.Skip(1).Concat([lines[i][match.Length..]]).SelectMany(l => FootnoteReference().Matches(l).Select(m => m.Groups[1].Value)));
+            i = j - 1;
+        }
+
+        return (string.Join('\n', text).Trim('\n'), definitions, references);
     }
 
     /// <summary>Die erste Ebene ist 1, und keine springt mehr als eine Ebene tiefer.</summary>

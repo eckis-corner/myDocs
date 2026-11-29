@@ -67,6 +67,61 @@ public sealed class ChapterFormatTests
     }
 
     [Fact]
+    public void ForeignMarkdownMovesFootnoteTextsFromTheEndIntoTheChapterThatReferencesThem()
+    {
+        const string markdown = """
+            # Haus
+
+            ## Heizung
+
+            Wartung im Herbst[^wartung], Pumpe neu[^pumpe].
+
+            ## Elektrik
+
+            Zähler im Keller[^wartung].
+
+            ## Wasser
+
+            Hahn hinter der Tür[^eigene].
+
+            [^eigene]: Bleibt hier.
+            [^wartung]: Vertrag mit dem Installateur,
+            Kündigung bis 30.09.
+
+                Zweiter Absatz der Fußnote.
+            [^pumpe]: Seit 2019.
+
+            ```
+            [^code]: kein Fußnotentext
+            ```
+            """;
+        var file = ChapterMarkdown.Read(markdown, "Datei");
+
+        Assert.Equal(["Heizung", "Elektrik", "Wasser"], file.Chapters.Select(c => c.Title));
+        const string wartung = "[^wartung]: Vertrag mit dem Installateur,\nKündigung bis 30.09.\n\n    Zweiter Absatz der Fußnote.";
+        Assert.Equal("Wartung im Herbst[^wartung], Pumpe neu[^pumpe].\n\n" + wartung + "\n\n[^pumpe]: Seit 2019.", file.Chapters[0].Body);
+        Assert.Equal("Zähler im Keller[^wartung].\n\n" + wartung, file.Chapters[1].Body);
+        Assert.Equal("Hahn hinter der Tür[^eigene].\n\n```\n[^code]: kein Fußnotentext\n```\n\n[^eigene]: Bleibt hier.", file.Chapters[2].Body);
+
+        // Im PDF und im Editor: keine offene Marke mehr.
+        var service = new MarkdownService();
+        Assert.Empty(service.ValidateSections(file.Chapters.Select(c => (c.Title, c.Body))));
+    }
+
+    [Fact]
+    public void FootnotesThatAlreadySitInTheirChapterStayUntouched()
+    {
+        ChapterDto[] chapters =
+        [
+            new("eins", "Eins", 1, "Text[^1].\n\n[^1]: Erste."),
+            new("zwei", "Zwei", 1, "Text[^1].\n\n[^1]: Zweite, gleiche Marke."),
+        ];
+        var file = ChapterMarkdown.Read(ChapterMarkdown.Write("Doku", new ChapterFrontDto(), chapters), "Datei");
+
+        Assert.Equal(chapters, file.Chapters);
+    }
+
+    [Fact]
     public void LinksAndPlaceholdersGoIntoTheEditorAndComeBackUnchanged()
     {
         var id = Guid.NewGuid();

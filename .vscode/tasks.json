@@ -22,7 +22,7 @@
     {
       "label": "worker: start",
       "type": "shell",
-      "command": "docker container inspect -f '{{.State.Running}}' mydocs-worker 2>/dev/null | grep -q true || { docker build -f Dockerfile.worker -t mydocs-worker:dev . && docker run --rm -d --name mydocs-worker --read-only --tmpfs /tmp:size=768m -p 127.0.0.1:18080:8080 mydocs-worker:dev; }",
+      "command": "docker build -q --provenance=false -f Dockerfile.worker -t mydocs-worker:dev . >/dev/null && { [ \"$(docker container inspect -f '{{.State.Running}} {{.Image}}' mydocs-worker 2>/dev/null)\" = \"true $(docker image inspect -f '{{.Id}}' mydocs-worker:dev)\" ] || { docker rm -f mydocs-worker >/dev/null 2>&1; docker run --rm -d --name mydocs-worker --read-only --tmpfs /tmp:size=768m -p 127.0.0.1:18080:8080 mydocs-worker:dev; }; }",
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
       "presentation": { "reveal": "silent", "panel": "shared" }

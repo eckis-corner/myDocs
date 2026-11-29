@@ -1,6 +1,6 @@
-# Abnahme von M1 bis M4 auf der Synology
+# Abnahme von M1 bis M7 auf der Synology
 
-Checkliste für die Meilensteine M1 (Teil 1–8), M2 (Teil 9–12), M3 (Teil 13–17), M4 (Teil 18), M5 (Teil 19) und M6 (Teil 20) auf der DS1520+ ([meilensteine.md](../meilensteine.md)). Erst danach kommen echte Daten (67). Zum Abhaken: `[ ]` durch `[x]` ersetzen. Wenn etwas nicht wie beschrieben funktioniert: notieren, was du getan hast und was passiert ist, dann weiter mit dem nächsten Punkt.
+Checkliste für die Meilensteine M1 (Teil 1–8), M2 (Teil 9–12), M3 (Teil 13–17), M4 (Teil 18), M5 (Teil 19), M6 (Teil 20) und M7 (Teil 21) auf der DS1520+ ([meilensteine.md](../meilensteine.md)). Erst danach kommen echte Daten (67). Zum Abhaken: `[ ]` durch `[x]` ersetzen. Wenn etwas nicht wie beschrieben funktioniert: notieren, was du getan hast und was passiert ist, dann weiter mit dem nächsten Punkt.
 
 Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), **B** (Mitglied) und **C** (Gast). Für Teil 1–8 müssen die Adressen nicht echt sein; für die Abnahme von M2 (Teil 9–12) brauchen A und B echte Postfächer.
 
@@ -204,6 +204,80 @@ Vorher: `MYDOCS_MYLIFE_URL` und `MYLIFE_MYDOCS_URL` gesetzt (installation.md, Ab
 - [ ] Einen Brief mit Policennummer oder IBAN eines Eintrags scannen → im Posteingang steht beim Zuordnen **Vorschläge:** mit dem Eintrag; ein Klick übernimmt ihn
 
 **Abnahme M6:** Zahlungen, Aufräumen und Vorschläge funktionieren mit echten Unterlagen, und nichts wird ohne Klick gelöscht.
+
+## 21. Vorlagen, Editor und PDF aus Markdown (M7, als A)
+
+**Testdateien** auf dem Mac erzeugen: `python3 tools/abnahme/m7-testdaten.py` legt unter `TestResults/abnahme-m7` vier Dateien an:
+
+| Datei | Wofür |
+| --- | --- |
+| `Kündigung (Abnahme).dotx` | Dateivorlage (Word) mit Platzhaltern für Absender, Empfänger, Versicherer und Policennummer |
+| `Abnahme-Layout v1.dotx` | Layoutvorlage mit **blauem** Logo (drei weiße Balken) auf dem Deckblatt und in der Kopfzeile, deutsche Formatvorlagen wie aus einem deutschen Word |
+| `Abnahme-Layout v2.dotx` | dieselbe Vorlage mit **orangem** Logo (weißer Kreis), später als neue Version |
+| `Heizung und Haustechnik.md` | fremde Markdown-Datei mit Vorspann, HTML, tiefer Überschrift, fremden und eingebetteten Bildern, Tabelle und Fußnote |
+
+Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vorlage (etwa QuACX.dotx).
+
+**Vorbereitung**
+
+- [ ] Haushalt: A hat eine Anschrift (sie wird zum Absender)
+- [ ] Ein Kontakt „Muster Versicherung AG“ mit mehrzeiliger Anschrift
+- [ ] Eine Versicherung „Privathaftpflicht“ mit Versicherer „Muster Versicherung AG“ und Versicherungsnummer „PHV-55443“
+- [ ] Verwaltung → Einstellungen → Verarbeitung: „Der Worker ist bereit.“
+
+**Punkt 1: Word-Brief aus einer Dateivorlage**
+
+- [ ] Vorlagen → Dateivorlagen → **Vorlage hochladen**: `Kündigung (Abnahme).dotx`, Name „Kündigung“, Dokumentart „Kündigung“, für den ganzen Haushalt
+- [ ] Desktop-Client: Eintrag „Privathaftpflicht“ → **Neues Dokument** → Vorlage „Kündigung“; der Dialog fragt nach Absender und Empfänger; Empfänger aus den Kontakten „Muster Versicherung AG“ → **Anlegen**
+- [ ] Das Dokument steht am Eintrag mit Dokumentart „Kündigung“ und öffnet sich sofort in Word (Check-out)
+- [ ] Im Brief: Absender mit Anschrift oben rechts, Anschrift der Versicherung mehrzeilig, Datum von heute, Betreff „Kündigung meiner Privathaftpflicht, Versicherungsnummer PHV-55443“, im Text Policennummer und Versicherer; **nirgends ein `{{…}}`**
+- [ ] Einen Satz ändern, speichern, **Fertig** → am Eintrag „2 Versionen“
+
+**Punkt 2: Kapiteldokument „Dokumentation“ im Browser**
+
+- [ ] Im Browser am Eintrag des Hauses (oder im Posteingang) **Neues Dokument** → Kapitelvorlage „Dokumentation“ → der Editor öffnet sich mit der Gliederung der Vorlage
+- [ ] Text schreiben, ein Kapitel hinzufügen und einrücken, eine Tabelle, ein Bild (PNG oder JPEG) mit Beschriftung und eine Fußnote einfügen
+- [ ] Neu laden: Der Arbeitsstand ist da („Ungespeicherte Änderungen seit …“)
+- [ ] **Fassung speichern** mit Änderungsnotiz → „Fassung gespeichert.“, am Dokument Version 2
+
+**Punkt 3: Markdown-Datei wird Kapiteldokument**
+
+- [ ] `Heizung und Haustechnik.md` in den Posteingang hochladen und dem Eintrag des Hauses zuordnen
+- [ ] Öffnen: Titel „Heizung und Haustechnik“, Kapitel Einleitung, Heizung (mit Unterkapitel Sommerbetrieb), Elektrik, Wasser
+- [ ] Der Editor zeigt „Beim Übernehmen der Markdown-Datei ging etwas verloren:“ mit fünf Hinweisen: Vorspann, HTML, Bilder von fremden Servern, Bilder neben der .md, Überschriften tiefer als Ebene 4
+- [ ] Das eingebettete Bild (rot und grün) ist im Kapitel „Elektrik“ zu sehen; die beiden anderen Bilder sind nur noch als Text da
+- [ ] Die Tabelle steht im Kapitel „Heizung“, die Spalte „Baujahr“ rechtsbündig
+- [ ] Die Fußnote steht im Kapitel „Heizung“ als Fußnote, nicht als `[^wartung]` im Text, obwohl ihr Text in der .md ganz am Ende steht
+- [ ] Version 1 ist die Originaldatei (Download liefert die .md unverändert); erst **Fassung speichern** macht Version 2 im eigenen Format
+
+**Punkt 4: PDF im Design einer eigenen Layoutvorlage**
+
+- [ ] Vorlagen → Layoutvorlagen → **Vorlage hochladen**: `Abnahme-Layout v1.dotx`, Name „Abnahme-Layout“
+- [ ] Die Prüfung meldet nur „Formatvorlage fehlt, myDocs ergänzt sie: mydocs code“; keine Warnung zu Schriften (Arial wird maßgleich ersetzt)
+- [ ] **Probe-PDF ansehen**: blaues Logo auf dem Deckblatt und klein in der Kopfzeile, Überschriften blau
+- [ ] In der „Dokumentation“: **Verweis auf ein Dokument …** auf „Heizung und Haustechnik“ und auf den Kündigungsbrief aus Punkt 1
+- [ ] In beiden Kapiteldokumenten **PDF-Einstellungen** → Layoutvorlage „Abnahme-Layout“; **Vorschau (PDF)** zeigt das Design mit Wasserzeichen „Entwurf“, auch in Safari
+- [ ] In beiden **Fassung speichern**, dann **Als PDF herunterladen**. Im PDF:
+  - Deckblatt mit blauem Logo, Titel, Autor, Datum und Fassung
+  - Inhaltsverzeichnis mit Seitenzahlen, die stimmen
+  - jedes Kapitel der Ebene 1 auf einer neuen Seite, nummeriert
+  - Kopfzeile mit Logo und Titel, Fußzeile „Fassung … · Datum“ und „Seite x von y“
+  - Tabelle, Bild mit Beschriftung, Fußnote unten auf der Seite
+  - in der „Dokumentation“ am Ende „Mitgeltende Dokumente“ mit „Heizung und Haustechnik“ und dem Kündigungsbrief, jeweils mit Datum
+  - Änderungsverzeichnis mit den Änderungsnotizen
+- [ ] **Als Word herunterladen** öffnet sich in Word ohne Reparaturmeldung
+- [ ] **PDF als eigenes Dokument ablegen** → ein PDF-Dokument am selben Eintrag
+- [ ] Zeit für das PDF der „Dokumentation“ auf der DS1520+ notieren (Klick bis Download): ______ s
+
+**Punkt 5: Neues Logo ändert erst die nächste Fassung**
+
+- [ ] Layoutvorlage „Abnahme-Layout“ → **Neue Version hochladen**: `Abnahme-Layout v2.dotx` → „2 Versionen“, Probe-PDF mit orangem Logo
+- [ ] „Dokumentation“ → **Als PDF herunterladen**: weiterhin **blaues** Logo (die Fassung merkt sich Version 1 der Vorlage)
+- [ ] Eine Kleinigkeit ändern, **Fassung speichern**, **Als PDF herunterladen**: jetzt **orangenes** Logo
+- [ ] „Heizung und Haustechnik“ (ohne neue Fassung) zeigt noch blau; im Menü des Dokuments **PDF mit aktueller Vorlage neu erzeugen** → nach kurzer Zeit orange, ohne neue Version des Dokuments
+- [ ] Das abgelegte PDF aus Punkt 4 bleibt blau
+
+**Abnahme M7:** Brief aus Word-Vorlage, Kapiteldokument aus dem Browser und aus einer .md, PDF im eigenen Design mit Verzeichnis und Mitgeltenden, und eine neue Vorlage ändert erst die nächste Fassung.
 
 ## Ergebnis
 

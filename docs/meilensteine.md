@@ -1,6 +1,6 @@
 # myDocs – Umsetzungsplan
 
-Stand: 27.11.2026. Nach jedem Meilenstein wird angehalten und abgenommen. Die Nummern verweisen auf das [Entscheidungsprotokoll](entscheidungen.md).
+Stand: 29.11.2026. Nach jedem Meilenstein wird angehalten und abgenommen. Die Nummern verweisen auf das [Entscheidungsprotokoll](entscheidungen.md).
 
 ## M0 – my-common herauslösen (51–55, 69–73)
 
@@ -179,7 +179,7 @@ Ursprünglicher Auftrag M7.2 (191–195, 205):
 - Texteditor für .txt
 - Suche über die letzte Fassung
 
-**M7.3 PDF mit Layoutvorlage ✅ (29.11.2026):** DOCX aus Fassung und Layoutvorlage in der App (Formatvorlagen über interne Namen, Deckblatt oder Briefkopf vor `{{Inhalt}}`, Einstellungen ausdrücklich am Absatz, Word-Felder eingefroren), Worker-Schritt DOCX → PDF über UNO mit `python3-uno` und Schritt „Schriften im PDF“; PDF als Ableitung der Fassung, die sich Layoutvorlage und Version merkt, „PDF mit aktueller Vorlage neu erzeugen“, „Als PDF“ und „Als Word herunterladen“, „PDF als eigenes Dokument ablegen“, Vorschau des Arbeitsstands mit Wasserzeichen „Entwurf“; Einstellungen global (Karte „PDF“) → Layoutvorlage → Dokument (Dialog im Editor); Deckblatt und Änderungsverzeichnis aus allen Versionen; Prüfung beim Hochladen einer Layoutvorlage mit Probe-PDF, Schriftvergleich, fehlenden Formatvorlagen, `{{Inhalt}}` und Rahmen; mitgelieferte Layouts „myDocs Standard“ und „Brief DIN 5008“; myLife bekommt das PDF. Mit dem echten Worker-Image durchgespielt (Verzeichnis gefüllt, Wasserzeichen sichtbar). 328 Tests, 324 grün, 4 übersprungen. Offen bis zum Merge: Vorschau im Rahmen braucht die Freigabe für die eigene Seite (Änderung im Hauptzweig).
+**M7.3 PDF mit Layoutvorlage ✅ (29.11.2026):** DOCX aus Fassung und Layoutvorlage in der App (Formatvorlagen über interne Namen, Deckblatt oder Briefkopf vor `{{Inhalt}}`, Einstellungen ausdrücklich am Absatz, Word-Felder eingefroren), Worker-Schritt DOCX → PDF über UNO mit `python3-uno` und Schritt „Schriften im PDF“; PDF als Ableitung der Fassung, die sich Layoutvorlage und Version merkt, „PDF mit aktueller Vorlage neu erzeugen“, „Als PDF“ und „Als Word herunterladen“, „PDF als eigenes Dokument ablegen“, Vorschau des Arbeitsstands mit Wasserzeichen „Entwurf“; Einstellungen global (Karte „PDF“) → Layoutvorlage → Dokument (Dialog im Editor); Deckblatt und Änderungsverzeichnis aus allen Versionen; Prüfung beim Hochladen einer Layoutvorlage mit Probe-PDF, Schriftvergleich, fehlenden Formatvorlagen, `{{Inhalt}}` und Rahmen; mitgelieferte Layouts „myDocs Standard“ und „Brief DIN 5008“; myLife bekommt das PDF. Mit dem echten Worker-Image durchgespielt (Verzeichnis gefüllt, Wasserzeichen sichtbar). 328 Tests, 324 grün, 4 übersprungen. Nachgezogen: Die eigene Seite darf Vorschau, Entwurfs- und Probe-PDF im Rahmen zeigen (sonst blieb der Dialog leer); das Entwurfs-PDF kommt über eine eigene Adresse statt als Blob, damit es auch Safari zeigt.
 
 Ursprünglicher Auftrag M7.3 (197–200, 203, 206):
 - DOCX aus Fassung und Layoutvorlage in der App, neuer Worker-Schritt DOCX → PDF mit aktualisiertem Verzeichnis
@@ -209,6 +209,16 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 3. Eine hochgeladene .md wird zum Kapiteldokument.
 4. Beide Kapiteldokumente ergeben ein PDF im Design einer selbst hochgeladenen .dotx, mit Verzeichnis, Seitenumbruch je Kapitel und Mitgeltenden am Ende.
 5. Nach einem neuen Logo in der Vorlage ändert sich erst die nächste Fassung.
+
+**Abnahme vorbereitet (29.11.2026):** Checkliste in [abnahme.md](betrieb/abnahme.md), Teil 21; Testdateien (Word-Vorlage „Kündigung“, Layoutvorlage in zwei Versionen mit verschiedenem Logo, fremde .md) erzeugt `tools/abnahme/m7-testdaten.py`. Die Dateien sind mit DocxBuilder und dem echten Worker geprüft: Platzhalter im Brief alle gefüllt, Formatvorlagen über die internen Namen gefunden, Deckblatt, Verzeichnis, Kopf- und Fußzeile mit Logo stimmen.
+
+**Gefunden bei der Vorbereitung und behoben (29.11.2026):** Stand der Text einer Fußnote wie üblich am Ende einer fremden .md, landete er im letzten Kapitel und fiel dort ohne Hinweis weg; im Kapitel mit dem Verweis blieb `[^name]` als Text stehen. Jetzt wandert ein Fußnotentext, auf den sein Kapitel nicht verweist, in jedes Kapitel, das ihn braucht und keinen eigenen hat. Fußnoten, die schon in ihrem Kapitel stehen, bleiben unverändert.
+
+## Als Nächstes
+
+1. Abnahme M7 nach [abnahme.md](betrieb/abnahme.md), Teil 21: erst lokal, dann auf der DS1520+.
+2. Was noch niemand geprüft hat: Zeiten des PDF-Wegs auf der DS1520+ (amd64), der Kapitel-Editor im Desktop-Client auf Windows und Linux, Zuordnungsvorschläge mit echtem OCR-Text eines Scans (M6).
+3. Danach entscheiden, ob aus „Später“ ein M8 wird.
 
 ## Später
 

@@ -6,7 +6,7 @@ myDocs verwaltet Versicherungen, Konten, Verträge, Abos, Urkunden und alles and
 
 myDocs ist der Alltag, [myLife](https://github.com/eckis-corner/myLife) der Notfall. Was im Ernstfall gebraucht wird, übernimmt myLife per Abgleich aus myDocs, verschlüsselt im Browser.
 
-> **Status:** Meilenstein M1 (Grundgerüst) fertig, Abnahme auf der Synology steht aus ([Checkliste](docs/betrieb/abnahme.md)). Echte Daten erst ab M2.
+> **Status:** Meilensteine M1 bis M7 umgesetzt, die Abnahme auf der Synology steht aus ([Checkliste](docs/betrieb/abnahme.md)). Echte Daten erst danach.
 
 ## Merkmale (geplant)
 
@@ -30,7 +30,7 @@ myDocs ist der Alltag, [myLife](https://github.com/eckis-corner/myLife) der Notf
 | [docs/meilensteine.md](docs/meilensteine.md) | Umsetzungsplan |
 | [docs/brueckenformat.md](docs/brueckenformat.md) | Was myLife beim Abgleich abholt (Brückenformat Version 1) |
 | [docs/betrieb/installation.md](docs/betrieb/installation.md) | Installation auf der Synology, Sicherung, Rücksicherung, Hauptschlüssel, Updates |
-| [docs/betrieb/abnahme.md](docs/betrieb/abnahme.md) | Checkliste für die Abnahme von M1 bis M6 |
+| [docs/betrieb/abnahme.md](docs/betrieb/abnahme.md) | Checkliste für die Abnahme von M1 bis M7 |
 | [PROMPT.md](PROMPT.md) | Ursprüngliche Idee |
 
 ## Entwickeln

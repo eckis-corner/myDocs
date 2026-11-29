@@ -175,6 +175,8 @@ sequenceDiagram
 - Wurde die Sperre in der Zwischenzeit aufgehoben und gibt es eine neuere Version, entsteht **keine** stille Überschreibung, sondern eine Konfliktversion mit Hinweis.
 - In Browser und Smartphone gibt es Download und PDF-Vorschau, keine Bearbeitung (18).
 
+> Mit M7 sind Kapitel- und Textdokumente auch im Browser bearbeitbar (185), siehe 6.7.
+
 ### 6.4 Posteingang und Mail (19, 20, 49)
 
 - Der Scan-Ordner auf der Synology gehört zum Haushalt. Desktop-Eingangsordner, Kamera und IMAP landen privat bei der Person, von der der Eingang stammt.
@@ -189,6 +191,36 @@ sequenceDiagram
 ### 6.6 Zahlungen (62, 173)
 
 - Seite **Zahlungen**: alle laufenden regelmäßigen Zahlungen nach dem Katalog (`PaymentDefinition`), „Meins“ oder „Haushalt“, gruppiert nach Bereich, Konto oder zuständiger Person, mit Summen je Monat und Jahr. Gekündigte Einträge laufen bis zu ihrem Datum mit; der Filter „gekündigt zum …“ zeigt, was bis dahin wegfällt.
+
+### 6.7 Vorlagen, Editor und PDF aus Markdown (184–206, geplant)
+
+| Was | Wo bearbeitet | Woraus | PDF |
+| --- | --- | --- | --- |
+| Office, LibreOffice, Apple | Desktop per Check-out (17) | Dateivorlage (Kopie, docx/odt mit Platzhaltern) | Worker wie bisher (138) |
+| Kapiteldokument | Editor in `MyDocs.UI` (Browser und Desktop) | Kapitelvorlage oder .md aus einem Eingang (204) | Layoutvorlage → DOCX → Worker (197) |
+| Text (.txt) | Texteditor in `MyDocs.UI` | leere Datei | Worker wie bisher |
+
+```mermaid
+flowchart LR
+    ED["Editor (Tiptap)<br/>Kapitel als Arbeitsstand"] -->|Fassung speichern| MD["Version: .md<br/>YAML-Vorspann + Kapitel"]
+    MD --> IDX["Suche (Text aus .md)"]
+    MD --> B["App: DOCX bauen (OpenXML)"]
+    LV["Layoutvorlage .dotx<br/>(Version)"] --> B
+    ST["Einstellungen<br/>global → Layout → Dokument"] --> B
+    B -->|"DOCX, Klartext je Auftrag"| W["Worker: LibreOffice<br/>Verzeichnis und Felder aktualisieren → PDF"]
+    W --> R["Ableitung „rendition“<br/>Vorschau · Download · myLife"]
+    R -.->|„PDF als eigenes Dokument ablegen“| FIX["festes PDF-Dokument"]
+```
+
+- **DOCX in der App, nicht im Worker:** Nur die App kennt Kapitel, Rechte, Adressen und Platzhalter. Der Worker bleibt zustandslos und ohne Schlüssel (136). Er bekommt ein fertiges DOCX und liefert das PDF.
+- **Vorlage als Design-Quelle:**
+  - Formatvorlagen werden über ihre internen Namen gefunden (`heading 1` statt „Überschrift 1“).
+  - Alles vor `{{Inhalt}}` ist Deckblatt, Kopf- und Fußzeilen bleiben aus der Vorlage.
+  - Platzhalter `{{…}}` werden nach dem Zusammenfügen der Textläufe ersetzt.
+  - Fehlende Formatvorlagen ergänzt myDocs mit eigenen Definitionen.
+- **Ableitung je Fassung:** Schlüssel aus Inhalt, Version der Layoutvorlage und Hash der Einstellungen. Eine neue Version der Vorlage gilt erst für die nächste Fassung oder nach „PDF mit aktueller Vorlage neu erzeugen“ (189).
+- **Editor im WebAssembly-Client:** Tiptap-Bündel aus `MyDocs.UI/wwwroot/lib/editor` (CSP `script-src 'self'` genügt). Markdig, `EditorMarkdown` und `MarkdownNormalizer` laufen im Client; der Server prüft beim Speichern der Fassung die .md noch einmal.
+- **Sperre:** dieselbe Tabelle `checkouts` wie der Check-out, mit Art „Editor“ (193).
 
 ## 7. Suche (25, 26)
 
@@ -225,7 +257,7 @@ sequenceDiagram
 | Tabelle | Wichtige Felder |
 | --- | --- |
 | `users` | Identity-Felder, PersonId, IsAdmin, Status, Sprache, Zeit für die Zusammenfassung |
-| `persons` | Id, Name, Vorname, Geburtsdatum, UserId (optional) |
+| `persons` | Id, Name, Vorname, Geburtsdatum, UserId (optional), Anschrift (M7, 202) |
 | `devices` | Id, UserId, Name, Plattform, RefreshTokenHash, LastSeenAt, RevokedAt |
 | `mylife_links` | UserId, TokenHash (SHA-256), CreatedAt, LastUsedAt, LastSyncedAt, SyncedFingerprint, PendingSince (162, 165) |
 | `objects` | Id, TypeKey, Title, Owner (Haushalt oder PersonId), ResponsibleId, LifecycleState, Fields (`jsonb`), SchemaVersion, ExpiryDate, NextReviewOn, LastReviewedAt, OverdueSince, MyLifeSync, ReplacedById, ArchivedAt, IsDeleted, DeletedAt, `xmin` |
@@ -238,9 +270,15 @@ sequenceDiagram
 | `documents` | Id, Owner, DocumentKind, DocumentDate, Title, CurrentVersionId, InboxState, Source, RetentionUntil, ToMyLife, IsDeleted |
 | `document_versions` | Id, DocumentId, Nummer, BlobHash, Size, MimeType, FileName, CreatedBy, CreatedAt, HasMacros |
 | `document_objects` | DocumentId, ObjectId |
-| `derivatives` | VersionId, Art (ocrPdf, preview, thumbnail, text), BlobHash, Engine und Version |
+| `derivatives` | VersionId, Art (ocrPdf, preview, thumbnail, text, rendition), BlobHash, Engine und Version; bei `rendition` zusätzlich TemplateVersionId und Hash der Einstellungen (198) |
 | `blobs` | Hash, WrappedKey, Size, RefCount |
-| `checkouts` | DocumentId, UserId, DeviceId, Since, ExpiresAt |
+| `checkouts` | DocumentId, UserId, DeviceId, Since, ExpiresAt, Art (Check-out oder Editor, 193) |
+| `formats` (M7) | Endung, Name, MIME-Typ, Gruppe, Bearbeitung, Sichtbar, Eigen (186; Grundbestand im Code, hier nur Abweichungen und eigene) |
+| `templates` (M7) | Id, Art (Datei, Kapitel, Layout), Name, Beschreibung, Format, DocumentKind, Owner (Haushalt oder PersonId), LayoutTemplateId, PdfSettings (`jsonb`), Mitgeliefert, Ausgeblendet, IsDeleted (187–190) |
+| `template_versions` (M7) | Id, TemplateId, Nummer, BlobHash, CreatedBy, CreatedAt, Prüfergebnis (Schriften, unbekannte Platzhalter, 203) |
+| `document_chapters` (M7) | Id, DocumentId, Kennung, Titel, Ebene, Reihenfolge, Body (Markdown); Arbeitsstand (191, 192) |
+| `document_drafts` (M7) | DocumentId, Vorspann (`jsonb`: Layoutvorlage, Einstellungen, Absender, Empfänger), ChangedAt, ChangedBy |
+| `document_attachments` (M7) | Id, DocumentId, BlobHash, Name, Breite, Maße (Bilder im Editor, 194) |
 | `search_index` | Ressource, tsvector, Owner, Rechte-Kontext |
 | `jobs` | Id, Art, Ressource, State, Versuche, NextAttemptAt, Fehler |
 | `mail_senders` | PersonId, Adresse |

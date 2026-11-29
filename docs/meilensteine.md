@@ -142,6 +142,62 @@ Stand: 27.11.2026. Nach jedem Meilenstein wird angehalten und abgenommen. Die Nu
 2. Aufbewahrungsfristen je Dokumentart, Vorgang „Aufräumen“
 3. Zuordnungsvorschläge aus der OCR
 
+## M7 – Vorlagen, Editor und PDF aus Markdown (184–206)
+
+Geplant und freigegeben am 29.11.2026. Vorbild ist cleverDocs. Jeder Schritt wird einzeln abgenommen.
+
+**M7.0 Spike PDF-Weg (197, 203):** Wegwerf-Prototyp ohne UI. Er schreibt Kapitel per OpenXML in eine deutsche und eine englische .dotx und lässt den Worker mit LibreOffice das PDF machen. Zu belegen:
+- Formatvorlagen über die internen Namen
+- Deckblatt vor `{{Inhalt}}`, Kopf- und Fußzeilen
+- Inhaltsverzeichnis mit Seitenzahlen, ohne Oberfläche aktualisiert
+- Seitenumbruch je Kapitel, Tabellen, Fußnoten, Bilder
+- eingebettete Schriften
+- Briefbogen DIN 5008 mit Anschriftfeld
+- Zeit und Speicher im Rahmen des Workers (1,5 GB, 5 Minuten)
+
+Vergleich mit dem PDF aus Word. **Ergebnis:** Weg bestätigt, oder Rückfall auf QuestPDF.
+
+**M7.1 Formate, Dateivorlagen, Neu anlegen (184–190, 201 für Dateien, 202):**
+- Formatkatalog mit der Seite „Formate“ und Haushalts- und private Vorlagen mit Versionen und Makroprüfung
+- mitgelieferte leere Dateien
+- Dialog **Neues Dokument** am Eintrag und global (Posteingang)
+- Platzhalter in docx und odt beim Anlegen
+- Anschrift an Personen und Empfänger aus Kontakten
+- im Desktop sofort Check-out
+
+**M7.2 Kapiteldokumente und Editor (191–195, 205):**
+- Kapitel als Arbeitsstand, Fassung als .md mit Vorspann, Wiederherstellen
+- Sperre im Editor
+- Tiptap-Editor aus cleverDocs mit Verlustprüfung, Bilder als Anlagen
+- Links und Textmarken, Kapitelvorlagen
+- Texteditor für .txt
+- Suche über die letzte Fassung
+
+**M7.3 PDF mit Layoutvorlage (197–200, 203, 206):**
+- DOCX aus Fassung und Layoutvorlage in der App, neuer Worker-Schritt DOCX → PDF mit aktualisiertem Verzeichnis
+- Ableitung je Fassung und Vorlagenversion, „Als PDF“ und „Als Word herunterladen“, PDF als eigenes Dokument
+- Einstellungen global → Layout → Dokument
+- Deckblatt und Änderungsverzeichnis
+- Prüfung beim Hochladen von Layoutvorlagen mit Probe-PDF
+- mitgelieferte Layouts „myDocs Standard“ und „Brief DIN 5008“
+- myLife bekommt das PDF
+
+**M7.4 Briefe (199 Brief-Modus, 201, 202):**
+- Brief-Modus
+- Platzhalter für Absender, Empfänger, Betreff und Eintragsfelder in Kapiteldokumenten
+- Kapitelvorlagen „Kündigung“ und „Vollmacht“
+
+**M7.5 Markdown-Eingang und Mitgeltende (196, 204):**
+- jede .md aus allen Kanälen als Kapiteldokument mit Original als Version 1 und Hinweisen zu Verlusten
+- Kapitel „Mitgeltende Dokumente“
+
+**Abnahme:**
+1. Am Eintrag einer Haftpflicht entsteht aus der Vorlage „Kündigung“ ein Word-Brief mit Empfänger und Policennummer und öffnet sich im Desktop in Word.
+2. Ein Kapiteldokument „Dokumentation“ entsteht im Browser.
+3. Eine hochgeladene .md wird zum Kapiteldokument.
+4. Beide Kapiteldokumente ergeben ein PDF im Design einer selbst hochgeladenen .dotx, mit Verzeichnis, Seitenumbruch je Kapitel und Mitgeltenden am Ende.
+5. Nach einem neuen Logo in der Vorlage ändert sich erst die nächste Fassung.
+
 ## Später
 
 - WebDAV als zweiter Weg für Office (17)

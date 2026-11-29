@@ -56,6 +56,34 @@ public sealed class WorkerIntegrationTests
         Assert.StartsWith("%PDF-", Encoding.ASCII.GetString(scan, 0, 5), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Kapiteldokument mit Layoutvorlage (197, 207): LibreOffice über UNO füllt das Inhaltsverzeichnis mit Seitenzahlen;
+    /// <c>--convert-to</c> ließe den Platzhaltertext stehen (Spike M7.0).
+    /// </summary>
+    [Fact]
+    public async Task ChapterDocumentsGetAPdfWithAFilledTableOfContents()
+    {
+        var worker = Worker();
+        var values = new MyDocs.Server.Infrastructure.Templates.PlaceholderValues { ["Titel"] = "Haus-Doku", ["Datum"] = "29.11.2026", ["Autor"] = "Anna", ["Fassung"] = "1" };
+        MyDocs.Shared.Documents.ChapterDto[] chapters =
+        [
+            new("heizung", "Heizung", 1, "Die Gastherme.\n\n| Zähler | Stand |\n|---|---:|\n| Gas | 31.877 |"),
+            new("druck", "Druck prüfen", 2, "1,5 bis 2,0 bar[^1].\n\n[^1]: Am Display ablesen."),
+            new("wasser", "Wasser", 1, "Siehe [[kapitel:heizung]]."),
+        ];
+        var docx = MyDocs.Server.Infrastructure.Pdf.DocxBuilder.Build(MyDocs.Server.Infrastructure.Pdf.BuiltInLayouts.Standard(),
+            new MyDocs.Server.Infrastructure.Pdf.RenditionInput("Haus-Doku", new MyDocs.Shared.Documents.ChapterFrontDto(), chapters,
+                MyDocs.Shared.Documents.PdfSettingsDto.Defaults, values.Resolve, _ => null)).Docx;
+
+        var pdf = await worker.DocxToPdfAsync(Input(docx), Bytes, Ct);
+        Assert.StartsWith("%PDF-", Encoding.ASCII.GetString(pdf, 0, 5), StringComparison.Ordinal);
+        var text = await worker.TextAsync(Input(pdf), Ct);
+        Assert.DoesNotContain("Das Verzeichnis wird beim Erzeugen des PDF aktualisiert.", text, StringComparison.Ordinal);
+        Assert.Matches(@"1\s+Heizung\s*\.{5,}\s*\d", text);
+        Assert.Contains("Am Display ablesen.", text, StringComparison.Ordinal);
+        Assert.NotEmpty(await worker.FontsAsync(Input(pdf), Ct));
+    }
+
     [Fact]
     public async Task WordDocumentsBecomeAPdfPreview()
     {

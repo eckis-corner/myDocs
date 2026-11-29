@@ -197,7 +197,9 @@ Ursprünglicher Auftrag M7.4 (199 Brief-Modus, 201, 202):
 - Platzhalter für Absender, Empfänger, Betreff und Eintragsfelder in Kapiteldokumenten
 - Kapitelvorlagen „Kündigung“ und „Vollmacht“
 
-**M7.5 Markdown-Eingang und Mitgeltende (196, 204):**
+**M7.5 Markdown-Eingang und Mitgeltende ✅ (29.11.2026):** Jede .md aus allen Kanälen (auch als Mail-Anhang) ist ein Kapiteldokument mit dem Original als Version 1 und PDF über die Standard-Layoutvorlage; fremder Vorspann, tiefe Überschriften, relative und externe Bilder sowie HTML fallen mit Hinweis im Editor weg, eingebettete Bilder (`data:`) werden Anlagen; erst „Fassung speichern“ schreibt das eigene Format. Kapitel „Mitgeltende Dokumente“ aus den Dokument-Links, Titel und Datum beim Speichern der Fassung festgehalten. 332 Tests, 328 grün, 4 übersprungen. **Damit ist M7 fertig.** Nicht geprüft: Zeiten auf der DS1520+ und der Kapitel-Editor auf Windows und Linux im Desktop-Client.
+
+Ursprünglicher Auftrag M7.5 (196, 204):
 - jede .md aus allen Kanälen als Kapiteldokument mit Original als Version 1 und Hinweisen zu Verlusten
 - Kapitel „Mitgeltende Dokumente“
 

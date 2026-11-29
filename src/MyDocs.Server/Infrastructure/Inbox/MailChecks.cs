@@ -106,7 +106,7 @@ public static class MailAttachments
 
     private static readonly HashSet<string> Office = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".doc", ".docx", ".docm", ".xls", ".xlsx", ".xlsm", ".ppt", ".pptx", ".pptm", ".odt", ".ods", ".odp", ".rtf", ".txt", ".csv",
+        ".doc", ".docx", ".docm", ".xls", ".xlsx", ".xlsm", ".ppt", ".pptx", ".pptm", ".odt", ".ods", ".odp", ".rtf", ".txt", ".csv", ".md",
     };
 
     public static IEnumerable<MimePart> Candidates(MimeMessage message)
@@ -140,7 +140,7 @@ public static class MailAttachments
                 || (header.Length >= 12 && header[4..8].SequenceEqual("ftyp"u8));
         }
 
-        return Office.Contains(extension) && kind is FileKind.Office or FileKind.Text;
+        return Office.Contains(extension) && kind is FileKind.Office or FileKind.Text or FileKind.Chapters;
     }
 
     public static string ContentType(string fileName, string? declared)

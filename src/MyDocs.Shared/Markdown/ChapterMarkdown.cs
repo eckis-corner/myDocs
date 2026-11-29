@@ -32,6 +32,12 @@ public static partial class ChapterMarkdown
     [GeneratedRegex(@"^\s*(```|~~~)")]
     private static partial Regex Fence();
 
+    [GeneratedRegex(@"!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+""[^""]*"")?\s*\)")]
+    private static partial Regex Image();
+
+    [GeneratedRegex(@"</?[A-Za-z][A-Za-z0-9-]*(\s[^<>]*)?/?>")]
+    private static partial Regex HtmlTag();
+
     // ----- Schreiben -----
 
     public static string Write(string title, ChapterFrontDto front, IReadOnlyList<ChapterDto> chapters)
@@ -184,7 +190,7 @@ public static partial class ChapterMarkdown
             warnings.Add("front-matter");
         }
 
-        return new ChapterFile(title.Length > 200 ? title[..200] : title, front, chapters) { Warnings = warnings, OwnFrontMatter = own };
+        return new ChapterFile(title.Length > 200 ? title[..200] : title, front, chapters) { Warnings = [.. warnings.Distinct(StringComparer.Ordinal)], OwnFrontMatter = own };
     }
 
     private static (List<ChapterDto> Chapters, string Intro, int H1Count, ChapterDto? FirstH1) Split(List<string> lines, List<string> warnings)
@@ -247,11 +253,46 @@ public static partial class ChapterMarkdown
                 continue;
             }
 
-            body.Append(line).Append('\n');
+            body.Append(inFence ? line : Clean(line, warnings)).Append('\n');
         }
 
         Flush();
         return (chapters, intro, h1, firstH1);
+    }
+
+    /// <summary>
+    /// Fremde Inhalte (204): Bilder nur aus den Anlagen (<c>anlage:</c>) oder eingebettet (<c>data:</c>, wird beim
+    /// Bearbeiten eine Anlage); relative und externe Bilder fallen weg, ebenso HTML-Tags. Jedes mit Hinweis.
+    /// </summary>
+    private static string Clean(string line, List<string> warnings)
+    {
+        var cleaned = Image().Replace(line, m =>
+        {
+            var url = m.Groups[2].Value;
+            if (url.StartsWith("anlage:", StringComparison.OrdinalIgnoreCase) || url.StartsWith("data:image/png;base64,", StringComparison.OrdinalIgnoreCase)
+                || url.StartsWith("data:image/jpeg;base64,", StringComparison.OrdinalIgnoreCase))
+            {
+                return m.Value;
+            }
+
+            warnings.Add(url.Contains("://", StringComparison.Ordinal) ? "image-external" : "image-relative");
+            return m.Groups[1].Value;
+        });
+        return HtmlTag().Replace(cleaned, m =>
+        {
+            if (m.Value.Contains("://", StringComparison.Ordinal) || m.Value.Contains('@', StringComparison.Ordinal))
+            {
+                return m.Value;
+            }
+
+            if (m.Value.Equals("<br>", StringComparison.OrdinalIgnoreCase) || m.Value.Equals("<br/>", StringComparison.OrdinalIgnoreCase))
+            {
+                return m.Value;
+            }
+
+            warnings.Add("html");
+            return string.Empty;
+        });
     }
 
     /// <summary>Die erste Ebene ist 1, und keine springt mehr als eine Ebene tiefer.</summary>
@@ -326,6 +367,26 @@ public static partial class ChapterMarkdown
             Related = related,
             History = history,
         };
+    }
+
+    [GeneratedRegex(@"\[\[dokument:([0-9a-fA-F-]{36})(?:\|([^\]]*))?\]\]")]
+    private static partial Regex DocumentLink();
+
+    /// <summary>Verlinkte Dokumente (196) in der Reihenfolge ihres ersten Auftretens, mit dem Text des Links.</summary>
+    public static IReadOnlyList<(Guid Id, string? Text)> DocumentLinks(IEnumerable<ChapterDto> chapters)
+    {
+        ArgumentNullException.ThrowIfNull(chapters);
+        var result = new List<(Guid, string?)>();
+        foreach (Match m in chapters.SelectMany(c => DocumentLink().Matches(c.Body)))
+        {
+            var id = Guid.Parse(m.Groups[1].Value);
+            if (result.All(r => r.Item1 != id))
+            {
+                result.Add((id, m.Groups[2].Success ? m.Groups[2].Value.Trim() : null));
+            }
+        }
+
+        return result;
     }
 
     /// <summary>Text für die Suche (206): Titel und Kapitel ohne Auszeichnung.</summary>

@@ -428,6 +428,20 @@ Bericht: [spikes/m7-pdf.md](spikes/m7-pdf.md). 197 gilt: Das Design kommt zur La
 | 210 | Einstellungen gegen die Vorlage | Schalter wirken ausdrücklich am Absatz, damit sie Vorgaben der Vorlage überstimmen: „Kapitel auf neuer Seite = aus“ setzt `pageBreakBefore=false`, „Nummerierung = aus“ setzt `numId=0`. Ist „Überschrift 1“ in der Vorlage mit einer Liste verbunden, nummeriert die Vorlage, sonst myDocs. |
 | 211 | Prüfung der Layoutvorlage | Zu 203, konkret: Probe-PDF im Worker; die Schriften im PDF (`pdffonts`) werden mit denen der Vorlage verglichen, Ersatz wird als Warnung gezeigt. Dazu Hinweise auf fehlende Formatvorlagen (myDocs ergänzt sie), unbekannte Platzhalter, ein fehlendes `{{Inhalt}}` und Rahmen am Ende einer Kopfzeile (LibreOffice braucht danach einen Absatz). |
 
+## Runde 33 (29.11.2026, Umsetzung M7.1–M7.5)
+
+Festlegungen, die bei der Umsetzung nötig wurden.
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 212 | Briefe ohne Überschriften | Zu 199: Der Brief-Modus druckt keine Kapiteltitel; Kapitel sind dort nur Abschnitte im Text. |
+| 213 | Kennung beim Umbenennen | Ein Kapitel behält seine Kennung, wenn sich der Titel ändert; so bleiben Verweise darauf gültig (195). |
+| 214 | Platzhalter ohne Wert | Zu 201: Bekannte Platzhalter ohne Wert (etwa `{{Untertitel}}`) werden im PDF leer, unbekannte bleiben stehen. Kapiteldokumente füllen Platzhalter nur im PDF, die .md behält sie. |
+| 215 | Layout der Fassung | Zu 189: „Fassung speichern“ hält die tatsächlich benutzte Layoutvorlage samt Version im Vorspann fest, auch wenn das Dokument die Standardvorlage nutzt. „PDF mit aktueller Vorlage neu erzeugen“ nimmt danach die neueste Version, bis zur nächsten Fassung. |
+| 216 | Übernommener Code | Editor (Tiptap-Bündel) und Markdown-Logik aus cleverDocs behalten ihre Bezeichner (`MarkdownErweiterung`, `VerweisKontext` …); Quellen und Lizenzliste des Bündels liegen unter `tools/editor`. Neu ist nur die Syntax aus 195 und 201. |
+| 217 | Verarbeitung von .md | Zu 138: .md ist eine eigene Art „Kapitel“: PDF über die Layoutvorlage statt LibreOffice auf den Rohtext, Text für die Suche aus der .md. Die Verarbeitung je Inhalt (137) nimmt das neueste Dokument mit diesem Inhalt für Eintrag und Bilder. |
+| 218 | Sperre im Editor | Zu 193: Den Editor schließen oder die Seite verlassen hebt die Sperre auf; der Arbeitsstand bleibt. Die Sperre hat die Art „Editor“; der Check-out bleibt „Check-out“. |
+
 ## Offen
 
 | Thema | Was fehlt |

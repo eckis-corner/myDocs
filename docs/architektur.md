@@ -192,7 +192,7 @@ sequenceDiagram
 
 - Seite **Zahlungen**: alle laufenden regelmäßigen Zahlungen nach dem Katalog (`PaymentDefinition`), „Meins“ oder „Haushalt“, gruppiert nach Bereich, Konto oder zuständiger Person, mit Summen je Monat und Jahr. Gekündigte Einträge laufen bis zu ihrem Datum mit; der Filter „gekündigt zum …“ zeigt, was bis dahin wegfällt.
 
-### 6.7 Vorlagen, Editor und PDF aus Markdown (184–206, geplant)
+### 6.7 Vorlagen, Editor und PDF aus Markdown (184–218, M7)
 
 | Was | Wo bearbeitet | Woraus | PDF |
 | --- | --- | --- | --- |
@@ -220,7 +220,8 @@ flowchart LR
   - Fehlende Formatvorlagen ergänzt myDocs mit eigenen Definitionen.
 - **Ableitung je Fassung:** Schlüssel aus Inhalt, Version der Layoutvorlage und Hash der Einstellungen. Eine neue Version der Vorlage gilt erst für die nächste Fassung oder nach „PDF mit aktueller Vorlage neu erzeugen“ (189).
 - **Editor im WebAssembly-Client:** Tiptap-Bündel aus `MyDocs.UI/wwwroot/lib/editor` (CSP `script-src 'self'` genügt). Markdig, `EditorMarkdown` und `MarkdownNormalizer` laufen im Client; der Server prüft beim Speichern der Fassung die .md noch einmal.
-- **Sperre:** dieselbe Tabelle `checkouts` wie der Check-out, mit Art „Editor“ (193).
+- **Sperre:** dieselben Sperrfelder am Dokument wie der Check-out, mit der Art „Editor“ (193, 218).
+- **Worker:** neuer Schritt `/v1/docx-pdf` (Python-UNO, Verzeichnisse und Felder aktualisiert, 207) und `/v1/fonts` (Schriften im PDF für die Prüfung, 211).
 
 ## 7. Suche (25, 26)
 
@@ -272,12 +273,12 @@ sequenceDiagram
 | `document_objects` | DocumentId, ObjectId |
 | `derivatives` | VersionId, Art (ocrPdf, preview, thumbnail, text, rendition), BlobHash, Engine und Version; bei `rendition` zusätzlich TemplateVersionId und Hash der Einstellungen (198) |
 | `blobs` | Hash, WrappedKey, Size, RefCount |
-| `checkouts` | DocumentId, UserId, DeviceId, Since, ExpiresAt, Art (Check-out oder Editor, 193) |
+| `checkouts` | (Sperrfelder am Dokument) LockedBy, LockedAt, LockExpiresAt, LockKind (Check-out oder Editor, 193) |
 | `formats` (M7) | Endung, Name, MIME-Typ, Gruppe, Bearbeitung, Sichtbar, Eigen (186; Grundbestand im Code, hier nur Abweichungen und eigene) |
 | `templates` (M7) | Id, Art (Datei, Kapitel, Layout), Name, Beschreibung, Format, DocumentKind, Owner (Haushalt oder PersonId), LayoutTemplateId, PdfSettings (`jsonb`), Mitgeliefert, Ausgeblendet, IsDeleted (187–190) |
 | `template_versions` (M7) | Id, TemplateId, Nummer, BlobHash, CreatedBy, CreatedAt, Prüfergebnis (Schriften, unbekannte Platzhalter, 203) |
 | `document_chapters` (M7) | Id, DocumentId, Kennung, Titel, Ebene, Reihenfolge, Body (Markdown); Arbeitsstand (191, 192) |
-| `document_drafts` (M7) | DocumentId, Vorspann (`jsonb`: Layoutvorlage, Einstellungen, Absender, Empfänger), ChangedAt, ChangedBy |
+| `document_drafts` (M7) | DocumentId, BaseVersion, Title, Front (`jsonb`: Layoutvorlage, Einstellungen, Brief, Mitgeltende, Fassungen), ChangedSince, UpdatedAt, UpdatedBy |
 | `document_attachments` (M7) | Id, DocumentId, BlobHash, Name, Breite, Maße (Bilder im Editor, 194) |
 | `search_index` | Ressource, tsvector, Owner, Rechte-Kontext |
 | `jobs` | Id, Art, Ressource, State, Versuche, NextAttemptAt, Fehler |

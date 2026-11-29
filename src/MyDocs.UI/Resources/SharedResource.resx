@@ -177,6 +177,12 @@
   <data name="ChapterUnsavedSince" xml:space="preserve"><value>Ungespeicherte Änderungen seit {0}</value></data>
   <data name="ChapterUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="ChapterUpToDate" xml:space="preserve"><value>Entspricht der letzten Fassung</value></data>
+  <data name="ChapterWarning_deep-heading" xml:space="preserve"><value>Überschriften tiefer als Ebene 4 sind fetter Text geworden.</value></data>
+  <data name="ChapterWarning_front-matter" xml:space="preserve"><value>Ein fremder Vorspann (YAML) wurde entfernt.</value></data>
+  <data name="ChapterWarning_html" xml:space="preserve"><value>HTML wurde entfernt.</value></data>
+  <data name="ChapterWarning_image-external" xml:space="preserve"><value>Bilder von fremden Servern wurden entfernt; die Beschriftung blieb.</value></data>
+  <data name="ChapterWarning_image-relative" xml:space="preserve"><value>Bilder aus Dateien neben der .md wurden entfernt; bitte im Editor einfügen.</value></data>
+  <data name="ChapterWarnings" xml:space="preserve"><value>Beim Übernehmen der Markdown-Datei ging etwas verloren:</value></data>
   <data name="CheckInBlocked" xml:space="preserve"><value>Noch nicht alles hochgeladen. Bitte warten, bis myDocs erreichbar ist.</value></data>
   <data name="CheckoutConflict" xml:space="preserve"><value>Konfliktdokument</value></data>
   <data name="CheckoutOpen" xml:space="preserve"><value>Öffnen</value></data>

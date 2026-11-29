@@ -22,7 +22,7 @@ namespace MyDocs.Server.Api;
 /// Kapiteldokumente (191–195) und Textdateien (205). Den Editor öffnen heißt sperren wie beim Check-out (193). Der
 /// Arbeitsstand liegt in der Datenbank; „Fassung speichern“ schreibt ihn als .md in eine neue, unveränderliche Version.
 /// </summary>
-internal static class ChapterEndpoints
+internal static partial class ChapterEndpoints
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -115,8 +115,10 @@ internal static class ChapterEndpoints
 
         if (Holds(document, caller, access.Now))
         {
-            await EnsureDraftAsync(document, version, caller, db, blobs, access.Now, ct);
-            return TypedResults.Ok(await DraftDtoAsync(document, db, ct));
+            var draft = await EnsureDraftAsync(document, version, caller, db, blobs, access.Now, ct);
+            var dto = await DraftDtoAsync(document, db, ct);
+            // Hinweise des Imports (204), solange niemand geändert hat
+            return TypedResults.Ok(draft.ChangedSince is null ? dto with { Warnings = (await ReadAsync(blobs, version, document.Title, ct)).Warnings } : dto);
         }
 
         var file = await ReadAsync(blobs, version, document.Title, ct);
@@ -216,6 +218,23 @@ internal static class ChapterEndpoints
             History = [.. earlier.Select(v => new ChangeLogEntryDto(v.Number, DateOnly.FromDateTime(v.CreatedAt.UtcDateTime), v.Name, v.Note)),
                 new ChangeLogEntryDto(number, DateOnly.FromDateTime(now.UtcDateTime), name, note)],
         };
+        // Mitgeltende Dokumente (196): Titel und Datum mit den Rechten dessen, der speichert, festgehalten.
+        var related = new List<RelatedDocumentDto>();
+        foreach (var (linkedId, text) in ChapterMarkdown.DocumentLinks(chapters))
+        {
+            var linked = linkedId == id ? null : await DocumentEndpoints.FindVisibleAsync(linkedId, caller, access, db, ct);
+            if (linked is { IsDeleted: false })
+            {
+                related.Add(new RelatedDocumentDto(linkedId, linked.Title, linked.DocumentDate));
+            }
+            else if (!string.IsNullOrWhiteSpace(text))
+            {
+                related.Add(new RelatedDocumentDto(linkedId, text, null));
+            }
+        }
+
+        front = front with { Related = related };
+
         // Die Fassung merkt sich Layoutvorlage und deren Version (189).
         var (layout, layoutVersion) = await renditions.LayoutAsync(front.LayoutTemplateId, null, ct);
         front = front with { LayoutTemplateId = layout.Id, LayoutVersion = layoutVersion.Number };
@@ -497,11 +516,64 @@ internal static class ChapterEndpoints
         }
 
         var file = await ReadAsync(blobs, version, document.Title, ct);
+        var chapters = new List<ChapterDto>();
+        foreach (var chapter in file.Chapters)
+        {
+            chapters.Add(chapter with { Body = await EmbeddedImagesAsync(chapter.Body, document.Id, caller, db, blobs, now, ct) });
+        }
+
         var draft = new DocumentDraft { DocumentId = document.Id, BaseVersion = version.Number, UpdatedAt = now, UpdatedBy = caller.UserId };
         db.DocumentDrafts.Add(draft);
-        await ReplaceAsync(db, draft, file.Title, file.Front, file.Chapters, caller.UserId, now, ct, changed: false);
+        await ReplaceAsync(db, draft, file.Title, file.Front, chapters, caller.UserId, now, ct, changed: false);
         await db.SaveChangesAsync(ct);
         return draft;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"!\[([^\]]*)\]\(data:image/(?:png|jpeg);base64,([A-Za-z0-9+/=]+)\)")]
+    private static partial System.Text.RegularExpressions.Regex DataImage();
+
+    /// <summary>Eingebettete Bilder einer importierten .md werden Anlagen (204); zu große oder kaputte fallen weg.</summary>
+    private static async Task<string> EmbeddedImagesAsync(string body, Guid documentId, Caller caller, MyDocsDbContext db, BlobStore blobs, DateTimeOffset now, CancellationToken ct)
+    {
+        var matches = DataImage().Matches(body);
+        if (matches.Count == 0)
+        {
+            return body;
+        }
+
+        var result = new StringBuilder();
+        var last = 0;
+        foreach (System.Text.RegularExpressions.Match match in matches)
+        {
+            result.Append(body, last, match.Index - last);
+            last = match.Index + match.Length;
+            byte[] bytes;
+            try
+            {
+                bytes = Convert.FromBase64String(match.Groups[2].Value);
+            }
+            catch (FormatException)
+            {
+                continue;
+            }
+
+            if (bytes.Length > ChapterRules.MaxImageBytes || ImageInfo.ContentType(bytes) is not { } type || ImageInfo.Size(bytes) is not { } size)
+            {
+                continue;
+            }
+
+            var (hash, length) = await blobs.StoreAsync(new MemoryStream(bytes), long.MaxValue, ct);
+            var attachment = new DocumentAttachment
+            {
+                Id = Guid.CreateVersion7(), DocumentId = documentId, BlobHash = hash, Name = "Bild" + (type == "image/png" ? ".png" : ".jpg"), ContentType = type,
+                Size = length, Width = size.Width, Height = size.Height, CreatedAt = now, CreatedBy = caller.UserId,
+            };
+            db.DocumentAttachments.Add(attachment);
+            result.Append(new BildVerweis(attachment.Id, BildVerweis.VolleBreite).Markdown(match.Groups[1].Value));
+        }
+
+        result.Append(body, last, body.Length - last);
+        return result.ToString();
     }
 
     private static async Task ReplaceAsync(MyDocsDbContext db, DocumentDraft draft, string title, ChapterFrontDto front, IReadOnlyList<ChapterDto> chapters,

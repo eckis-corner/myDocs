@@ -54,6 +54,18 @@ else
         {
             <MudAlert Severity="Severity.Info" Dense data-testid="chapter-readonly">@_readOnlyReason</MudAlert>
         }
+        @if (_warnings.Count > 0)
+        {
+            <MudAlert Severity="Severity.Warning" Dense ShowCloseIcon CloseIconClicked="() => _warnings = []" data-testid="chapter-warnings">
+                @L["ChapterWarnings"]
+                <ul class="mb-0">
+                    @foreach (var warning in _warnings)
+                    {
+                        <li>@L[$"ChapterWarning_{warning}"]</li>
+                    }
+                </ul>
+            </MudAlert>
+        }
         @* Auf schmalen Bildschirmen nur ansehen (185). *@
         <MudHidden Breakpoint="Breakpoint.SmAndDown" HiddenChanged="NarrowChanged" />
         @if (_editing && _narrow)
@@ -120,6 +132,7 @@ else
     private ChapterBodyEditor? _editor;
     private List<ChapterDto>? _chapters;
     private List<AttachmentDto> _attachments = [];
+    private IReadOnlyList<string> _warnings = [];
     private List<DocumentVersionDto> _versions = [];
     private IReadOnlyList<string> _entryFields = [];
     private ChapterFrontDto _front = new();
@@ -220,6 +233,7 @@ else
         _title = dto.Title;
         _subtitle = dto.Front.Subtitle;
         _attachments = [.. dto.Attachments];
+        _warnings = dto.Warnings;
         _changedSince = dto.ChangedSince;
         _editing = dto.Editing;
         _selected = Math.Clamp(_selected, 0, _chapters.Count - 1);

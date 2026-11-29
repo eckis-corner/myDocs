@@ -1195,6 +1195,13 @@ TEXTS: dict[str, tuple[str, str]] = {
     "TemplateError_worker-unavailable": ("Der Worker für PDF ist gerade nicht erreichbar.", "The PDF worker cannot be reached right now."),
     "BuiltInTemplate_layout-standard": ("myDocs Standard", "myDocs standard"),
     "BuiltInTemplate_layout-letter": ("Brief DIN 5008", "Letter DIN 5008"),
+    # Markdown-Eingang (M7.5, 204)
+    "ChapterWarnings": ("Beim Übernehmen der Markdown-Datei ging etwas verloren:", "Something was lost when taking over the Markdown file:"),
+    "ChapterWarning_front-matter": ("Ein fremder Vorspann (YAML) wurde entfernt.", "A foreign front matter (YAML) was removed."),
+    "ChapterWarning_deep-heading": ("Überschriften tiefer als Ebene 4 sind fetter Text geworden.", "Headings deeper than level 4 became bold text."),
+    "ChapterWarning_image-external": ("Bilder von fremden Servern wurden entfernt; die Beschriftung blieb.", "Images from other servers were removed; the caption stayed."),
+    "ChapterWarning_image-relative": ("Bilder aus Dateien neben der .md wurden entfernt; bitte im Editor einfügen.", "Images from files next to the .md were removed; please insert them in the editor."),
+    "ChapterWarning_html": ("HTML wurde entfernt.", "HTML was removed."),
 }
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

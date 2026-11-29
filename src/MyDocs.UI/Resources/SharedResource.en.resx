@@ -177,6 +177,12 @@
   <data name="ChapterUnsavedSince" xml:space="preserve"><value>Unsaved changes since {0}</value></data>
   <data name="ChapterUp" xml:space="preserve"><value>Move up</value></data>
   <data name="ChapterUpToDate" xml:space="preserve"><value>Matches the last saved version</value></data>
+  <data name="ChapterWarning_deep-heading" xml:space="preserve"><value>Headings deeper than level 4 became bold text.</value></data>
+  <data name="ChapterWarning_front-matter" xml:space="preserve"><value>A foreign front matter (YAML) was removed.</value></data>
+  <data name="ChapterWarning_html" xml:space="preserve"><value>HTML was removed.</value></data>
+  <data name="ChapterWarning_image-external" xml:space="preserve"><value>Images from other servers were removed; the caption stayed.</value></data>
+  <data name="ChapterWarning_image-relative" xml:space="preserve"><value>Images from files next to the .md were removed; please insert them in the editor.</value></data>
+  <data name="ChapterWarnings" xml:space="preserve"><value>Something was lost when taking over the Markdown file:</value></data>
   <data name="CheckInBlocked" xml:space="preserve"><value>Not everything is uploaded yet. Please wait until myDocs is reachable.</value></data>
   <data name="CheckoutConflict" xml:space="preserve"><value>Conflict document</value></data>
   <data name="CheckoutOpen" xml:space="preserve"><value>Open</value></data>

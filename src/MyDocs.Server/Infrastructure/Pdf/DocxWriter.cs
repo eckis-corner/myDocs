@@ -411,7 +411,20 @@ public sealed partial class DocxWriter(MainDocumentPart main, StyleIds styles, b
 
     private IEnumerable<OpenXmlElement> Figure(LinkInline picture)
     {
-        if (!BildVerweis.TryParse(picture.Url, out var reference) || image(reference.FileId) is not { } data)
+        ImageData? data = null;
+        var width = 100;
+        if (BildVerweis.TryParse(picture.Url, out var reference))
+        {
+            data = image(reference.FileId);
+            width = reference.Breite;
+        }
+        else if (Embedded(picture.Url) is { } embedded)
+        {
+            // Eingebettetes Bild einer importierten .md (204), bevor es jemand im Editor zur Anlage macht
+            data = embedded;
+        }
+
+        if (data is null)
         {
             Warnings.Add("image-missing");
             yield break;
@@ -423,7 +436,7 @@ public sealed partial class DocxWriter(MainDocumentPart main, StyleIds styles, b
             part.FeedData(s);
         }
 
-        var cx = textWidthEmu * reference.Breite / 100;
+        var cx = textWidthEmu * width / 100;
         var cy = cx * Math.Max(1, data.Height) / Math.Max(1, data.Width);
         var id = _drawingId++;
         var drawing = new Drawing(new DW.Inline(
@@ -450,6 +463,25 @@ public sealed partial class DocxWriter(MainDocumentPart main, StyleIds styles, b
         var caption = BildVerweis.Beschriftung(picture);
         yield return Para(styles.Caption, [TextRun(caption.Length > 0 ? $"Abbildung {_figure}: {caption}" : $"Abbildung {_figure}")],
             ppr => ppr.Justification = new Justification { Val = JustificationValues.Center });
+    }
+
+    private static ImageData? Embedded(string? url)
+    {
+        var comma = url?.IndexOf(',', StringComparison.Ordinal) ?? -1;
+        if (url is null || comma < 0 || !url.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        try
+        {
+            var bytes = Convert.FromBase64String(url[(comma + 1)..]);
+            return Api.ImageInfo.ContentType(bytes) is { } type && Api.ImageInfo.Size(bytes) is { } size ? new ImageData(bytes, type == "image/png", size.Width, size.Height) : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 
     // ----- Fußnoten -----

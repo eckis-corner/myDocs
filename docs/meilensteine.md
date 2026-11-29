@@ -146,7 +146,9 @@ Stand: 27.11.2026. Nach jedem Meilenstein wird angehalten und abgenommen. Die Nu
 
 Geplant und freigegeben am 29.11.2026. Vorbild ist cleverDocs. Jeder Schritt wird einzeln abgenommen.
 
-**M7.0 Spike PDF-Weg (197, 203):** Wegwerf-Prototyp ohne UI. Er schreibt Kapitel per OpenXML in eine deutsche und eine englische .dotx und lässt den Worker mit LibreOffice das PDF machen. Zu belegen:
+**M7.0 Spike PDF-Weg ✅ (29.11.2026, lokal):** Weg bestätigt, kein Rückfall auf QuestPDF. Getestet mit der echten Word-Vorlage QuACX.dotx (deutsch), einer englischen Vorlage und einem Brief nach DIN 5008. Das Inhaltsverzeichnis füllt sich nur über UNO (`python3-uno` im Worker). Eingebettete Schriften funktionieren; ohne Einbettung weicht LibreOffice still auf eine andere Schrift aus. Die Seiten stimmen mit Word überein. 91 Seiten brauchen rund 2,5 s bei höchstens 370 MB (arm64). Folgen: 207–211, Bericht [spikes/m7-pdf.md](spikes/m7-pdf.md). Nicht geprüft: Zeiten auf der DS1520+.
+
+Ursprünglicher Auftrag (197, 203): Wegwerf-Prototyp ohne UI. Er schreibt Kapitel per OpenXML in eine deutsche und eine englische .dotx und lässt den Worker mit LibreOffice das PDF machen. Zu belegen:
 - Formatvorlagen über die internen Namen
 - Deckblatt vor `{{Inhalt}}`, Kopf- und Fußzeilen
 - Inhaltsverzeichnis mit Seitenzahlen, ohne Oberfläche aktualisiert

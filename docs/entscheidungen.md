@@ -416,6 +416,18 @@ Zu 180–183.
 | 207 | Vorschläge „steuerlich relevant?“ | Aus Titel, Dateinamen und den ersten 20 000 Zeichen des erkannten Texts, ohne Worker und ohne KI: Stichwörter je Kategorie (Lohnsteuerbescheinigung, Rentenbezugsmitteilung, Jahressteuerbescheinigung, Zuwendungsbestätigung, Beitragsbescheinigung, § 35a, Nebenkostenabrechnung, GOÄ/GOZ, Kita-Beitrag, Einkommensteuerbescheid …), das erste entscheidet. Das Jahr aus dem Text („für 2025“, „Kalenderjahr 2025“, „01.01.–31.12.2025“), sonst bei Bescheinigungen aus dem ersten Halbjahr das Vorjahr, bei Bescheiden immer das Vorjahr, sonst das Jahr des Dokuments. Berechnet mit dem Suchtext und am Dokument gespeichert, damit die Seite „Steuern“ nicht alle Texte lesen muss. Angezeigt in der Dokumentliste (übernehmen / „Nicht steuerlich“), im Posteingang (vorausgefüllt; bleibt das Steuerjahr beim Zuordnen leer, gilt er als abgelehnt) und auf der Seite „Steuern“ unter „Vorschläge“. Abgelehnt kommt er nicht wieder. Nur Vorschläge: markiert wird von Hand. |
 | 208 | ZIP-Export | Auf der Seite „Steuern“: alle Dokumente des Jahres (ohne Vorschläge) als ZIP, je Kategorie ein nummerierter Ordner, Dateien als „Datum Titel.endung“ (das Original der aktuellen Version), dazu „Übersicht.csv“ (UTF-8 mit BOM, Semikolon) mit Kategorie, Titel, Datum, Art, Eintrag, Datei und den Einträgen des Jahres mit Betrag. Ordner und Übersicht in der Sprache der Oberfläche. Jedes Dokument steht wie ein Download im Protokoll. Die Dateien gehen entschlüsselt direkt in die Antwort, nie auf die Platte. Im Desktop-Client ohne Export (dort öffnen sich Dokumente einzeln). |
 
+## Runde 32 (29.11.2026, Ergebnis Spike M7.0)
+
+Bericht: [spikes/m7-pdf.md](spikes/m7-pdf.md). 197 gilt: Das Design kommt zur Laufzeit aus der Word-Vorlage.
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 207 | Verzeichnis über UNO | `soffice --convert-to` füllt kein Inhaltsverzeichnis, auch nicht mit `w:updateFields`. Der Worker bekommt **`python3-uno`** (+15 MB) und einen eigenen Schritt **DOCX → PDF**: laden, alle Verzeichnisse und Felder zweimal aktualisieren, als PDF speichern. Der Schritt `--convert-to` bleibt für Office-Vorschauen (138). |
+| 208 | Word-Felder einfrieren | Beim Bauen ersetzt myDocs die Felder `FILENAME`, `TITLE`, `AUTHOR` und `SAVEDATE` der Vorlage durch Titel, Autor und Datum der Fassung; sonst stünde dort der Name der Arbeitsdatei. `PAGE` und `NUMPAGES` bleiben Felder. |
+| 209 | Deckblatt oder Briefkopf | Zu 200: Der Teil vor `{{Inhalt}}` gilt nur als **Deckblatt**, wenn er mit einem Seiten- oder Abschnittsumbruch endet; nur dann blendet die Einstellung „Deckblatt“ ihn aus. Sonst ist er Briefkopf, Anschriftfeld oder Einleitung und bleibt immer stehen, auch im Brief-Modus. Ohne `{{Inhalt}}` setzt myDocs ein einfaches Deckblatt mit `Title` und `Subtitle` der Vorlage. |
+| 210 | Einstellungen gegen die Vorlage | Schalter wirken ausdrücklich am Absatz, damit sie Vorgaben der Vorlage überstimmen: „Kapitel auf neuer Seite = aus“ setzt `pageBreakBefore=false`, „Nummerierung = aus“ setzt `numId=0`. Ist „Überschrift 1“ in der Vorlage mit einer Liste verbunden, nummeriert die Vorlage, sonst myDocs. |
+| 211 | Prüfung der Layoutvorlage | Zu 203, konkret: Probe-PDF im Worker; die Schriften im PDF (`pdffonts`) werden mit denen der Vorlage verglichen, Ersatz wird als Warnung gezeigt. Dazu Hinweise auf fehlende Formatvorlagen (myDocs ergänzt sie), unbekannte Platzhalter, ein fehlendes `{{Inhalt}}` und Rahmen am Ende einer Kopfzeile (LibreOffice braucht danach einen Absatz). |
+
 ## Offen
 
 | Thema | Was fehlt |

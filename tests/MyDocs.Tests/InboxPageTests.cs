@@ -32,6 +32,19 @@ public sealed class InboxPageTests : BunitContext
             null);
 
     [Fact]
+    public void ATaxSuggestionIsPrefilled()
+    {
+        var item = Item("Scan 0007", household: false, null) with { TaxSuggestion = new(2025, TaxCategories.Employment, "Lohnsteuerbescheinigung") };
+        _api.OnJson("GET /api/inbox", new List<InboxItemDto> { item });
+
+        var page = Render<InboxPage>();
+
+        page.WaitForAssertion(() => Assert.Equal("2025", page.Find("input[data-testid=inbox-tax-year]").GetAttribute("value")));
+        Assert.Contains("Arbeit &amp; Beruf", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("erkannt: Lohnsteuerbescheinigung", page.Find("[data-testid=inbox-tax-hint]").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ItemsAreListedAndTheFirstIsShownWithItsPreview()
     {
         var scan = Item("Scan vom Montag", household: false, "application/pdf");

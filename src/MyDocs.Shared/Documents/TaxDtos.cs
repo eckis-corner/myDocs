@@ -81,14 +81,34 @@ public static class TaxYears
 /// Seite „Steuern“ (180): alle steuerlich relevanten Dokumente eines Jahres aus allen Bereichen, dazu die Einträge des
 /// Jahres. <see cref="Years"/> sind die Jahre, für die es etwas gibt, neueste zuerst.
 /// </summary>
-public sealed record TaxOverviewDto(int Year, IReadOnlyList<int> Years, IReadOnlyList<TaxDocumentDto> Documents, IReadOnlyList<TaxEntryDto> Entries);
+public sealed record TaxOverviewDto(int Year, IReadOnlyList<int> Years, IReadOnlyList<TaxDocumentDto> Documents, IReadOnlyList<TaxEntryDto> Entries)
+{
+    /// <summary>Dokumente, die nach Art und Text für dieses Jahr steuerlich relevant aussehen, aber noch nicht markiert sind (207).</summary>
+    public IReadOnlyList<TaxDocumentDto> Suggestions { get; init; } = [];
+}
 
 /// <summary>
 /// Ein Dokument auf der Seite „Steuern“. <see cref="ViaEntry"/>: Es hat selbst kein Steuerjahr, gehört aber zu einem
 /// Eintrag, der für dieses Jahr steuerlich relevant ist; die Kategorie kommt dann vom Eintrag.
 /// </summary>
 public sealed record TaxDocumentDto(Guid Id, string Title, string? Kind, DateOnly? DocumentDate, string Category, Guid? ObjectId, string? ObjectTitle,
-    string? ObjectTypeKey, string FileName, string ContentType, string? PreviewType, bool ViaEntry);
+    string? ObjectTypeKey, string FileName, string ContentType, string? PreviewType, bool ViaEntry)
+{
+    /// <summary>Bei Vorschlägen: das Stichwort, an dem er erkannt wurde, etwa „Lohnsteuerbescheinigung“.</summary>
+    public string? Hint { get; init; }
+
+    /// <summary>Bei Vorschlägen: Darf der Aufrufer ihn übernehmen oder ablehnen?</summary>
+    public bool CanEdit { get; init; }
+}
+
+/// <summary>
+/// Vorschlag (207): Nach Titel, Dateiname und erkanntem Text sieht das Dokument steuerlich relevant aus. <see cref="Hint"/>
+/// ist das Stichwort, an dem es erkannt wurde. Nur ein Vorschlag: übernommen wird von Hand.
+/// </summary>
+public sealed record TaxSuggestionDto(int Year, string Category, string Hint);
+
+/// <summary>Vorschlag übernehmen (Steuerjahr und Kategorie wie vorgeschlagen) oder ablehnen (kommt nicht wieder).</summary>
+public sealed record TaxSuggestionDecision(bool Accept);
 
 /// <summary>Steuerlich relevanter Eintrag des Jahres: Rechnung, Arztrechnung oder der Eintrag „Steuerjahr“ selbst.</summary>
 public sealed record TaxEntryDto(Guid Id, string Title, string TypeKey, string Category, decimal? Amount);

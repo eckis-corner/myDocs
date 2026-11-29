@@ -82,6 +82,17 @@ public sealed class Document
 
     /// <summary>Steuerkategorie (<see cref="MyDocs.Shared.Documents.TaxCategories"/>), nur mit Steuerjahr.</summary>
     public string? TaxCategory { get; set; }
+
+    /// <summary>Vorschlag (207) aus Titel, Dateinamen und erkanntem Text, mit dem Suchtext berechnet; null ohne Vorschlag.</summary>
+    public int? SuggestedTaxYear { get; set; }
+
+    public string? SuggestedTaxCategory { get; set; }
+
+    /// <summary>Stichwort des Vorschlags, etwa „Lohnsteuerbescheinigung“.</summary>
+    public string? SuggestedTaxHint { get; set; }
+
+    /// <summary>Jemand hat den Vorschlag abgelehnt; er kommt nicht wieder.</summary>
+    public bool TaxSuggestionDismissed { get; set; }
 }
 
 /// <summary>Übernommene Mail (148), damit sie nach einem Abbruch nicht zweimal in den Posteingang kommt.</summary>

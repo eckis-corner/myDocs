@@ -4,6 +4,8 @@
 @inject IStringLocalizer<SharedResource> L
 @inject CatalogText Catalog
 @inject TaxClient Taxes
+@inject DocumentClient Documents
+@inject DocumentLinks Links
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 
@@ -33,13 +35,54 @@
     else
     {
         <MudPaper Class="pa-4" Elevation="1" data-testid="tax-documents">
-            <MudStack Row AlignItems="AlignItems.Center">
+            <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
                 <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["TaxDocumentsTitle", _overview.Year]</b></MudText>
                 <MudSpacer />
                 <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="tax-document-count">@L["TaxDocumentCount", _overview.Documents.Count]</MudText>
+                @* ZIP für die Steuerberatung (208); im Desktop-Client öffnen sich Dokumente einzeln mit ihrer App. *@
+                @if (!Links.IsDesktop && _overview.Documents.Count > 0)
+                {
+                    <MudButton Href="@TaxClient.ExportUrl(_overview.Year, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)" Variant="Variant.Outlined" Size="Size.Small"
+                               StartIcon="@Icons.Material.Outlined.FolderZip" data-testid="tax-export">@L["TaxExport"]</MudButton>
+                }
             </MudStack>
             <TaxDocumentTable Documents="_overview.Documents" Year="_overview.Year" />
         </MudPaper>
+
+        @if (_overview.Suggestions.Count > 0)
+        {
+            @* Vorschläge (207): sieht nach Art und Text steuerlich relevant aus, ist aber noch nicht markiert. *@
+            <MudPaper Class="pa-4" Elevation="1" data-testid="tax-suggestions">
+                <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["TaxSuggestionsTitle", _overview.Suggestions.Count]</b></MudText>
+                <MudText Typo="Typo.body2" Class="mydocs-muted mb-2">@L["TaxSuggestionsIntro"]</MudText>
+                <MudSimpleTable Dense Elevation="0" Hover>
+                    <tbody>
+                        @foreach (var suggestion in _overview.Suggestions)
+                        {
+                            <tr data-testid="tax-suggestion">
+                                <td>
+                                    <MudText Typo="Typo.body2"><b>@suggestion.Title</b></MudText>
+                                    <MudText Typo="Typo.caption" Class="mydocs-muted">
+                                        @L[$"TaxCategory_{suggestion.Category}"] · @L["TaxSuggestionFound", suggestion.Hint ?? string.Empty]
+                                        @if (suggestion.ObjectTitle is { } objectTitle)
+                                        {
+                                            <text> · </text><MudLink Href="@($"object/{suggestion.ObjectId}")" Typo="Typo.caption">@objectTitle</MudLink>
+                                        }
+                                    </MudText>
+                                </td>
+                                <td style="text-align: right; white-space: nowrap">
+                                    @if (suggestion.CanEdit)
+                                    {
+                                        <MudButton Size="Size.Small" Color="Color.Primary" Disabled="_busy" OnClick="() => DecideAsync(suggestion, true)" data-testid="tax-suggestion-accept">@L["TaxSuggestionAccept"]</MudButton>
+                                        <MudButton Size="Size.Small" Disabled="_busy" OnClick="() => DecideAsync(suggestion, false)" data-testid="tax-suggestion-reject">@L["TaxSuggestionReject"]</MudButton>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+        }
 
         @if (_overview.Entries.Count > 0)
         {
@@ -67,6 +110,7 @@
 
 @code {
     private TaxOverviewDto? _overview;
+    private bool _busy;
 
     [SupplyParameterFromQuery(Name = "year")] public int? Year { get; set; }
 
@@ -82,6 +126,24 @@
     {
         Navigation.NavigateTo($"taxes?year={year.ToString(CultureInfo.InvariantCulture)}", replace: true);
         await LoadAsync(year);
+    }
+
+    private async Task DecideAsync(TaxDocumentDto suggestion, bool accept)
+    {
+        _busy = true;
+        try
+        {
+            await Documents.DecideTaxSuggestionAsync(suggestion.Id, accept);
+            await LoadAsync(_overview?.Year);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"DocumentError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private async Task LoadAsync(int? year)

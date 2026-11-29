@@ -55,6 +55,9 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
 
     /// <summary>Steuerkategorie (<see cref="TaxCategories"/>), nur mit Steuerjahr.</summary>
     public string? TaxCategory { get; init; }
+
+    /// <summary>Vorschlag (207), solange das Dokument kein Steuerjahr hat und niemand ihn abgelehnt hat.</summary>
+    public TaxSuggestionDto? TaxSuggestion { get; init; }
 }
 
 /// <summary>Check-out (17, 156): ausgecheckte Version und wie lange die Sperre hält.</summary>
@@ -120,6 +123,9 @@ public sealed record InboxItemDto(Guid Id, string Title, string? Kind, DateOnly?
 
     /// <summary>Zuordnungsvorschläge aus dem erkannten Text (20, 175), der beste zuerst; nur in der Liste des Posteingangs.</summary>
     public IReadOnlyList<InboxSuggestionDto> Suggestions { get; init; } = [];
+
+    /// <summary>Steuerlich relevant? (207) Füllt beim Zuordnen Steuerjahr und Kategorie vor.</summary>
+    public TaxSuggestionDto? TaxSuggestion { get; init; }
 }
 
 /// <summary>Ein Eintrag, dessen Nummern oder IBAN im Text des Dokuments stehen, mit den Feldern, die passen.</summary>
@@ -129,7 +135,13 @@ public sealed record InboxSuggestionDto(Guid ObjectId, string Title, string Type
 /// Zuordnen aus dem Posteingang: Angaben, mindestens ein Eintrag und auf Wunsch ein Vorgang dazu (zuständig ist,
 /// wer zuordnet).
 /// </summary>
-public sealed record InboxAssignRequest(string Title, string? Kind, DateOnly? DocumentDate, IReadOnlyList<Guid> ObjectIds, string? TaskTitle, DateOnly? TaskDueOn);
+public sealed record InboxAssignRequest(string Title, string? Kind, DateOnly? DocumentDate, IReadOnlyList<Guid> ObjectIds, string? TaskTitle, DateOnly? TaskDueOn)
+{
+    /// <summary>Steuerjahr (180); null: nicht steuerlich relevant. Lag ein Vorschlag vor, gilt er damit als abgelehnt (207).</summary>
+    public int? TaxYear { get; init; }
+
+    public string? TaxCategory { get; init; }
+}
 
 /// <summary>In den Posteingang des Haushalts geben oder ihn selbst übernehmen.</summary>
 public sealed record InboxOwnerRequest(bool Household);

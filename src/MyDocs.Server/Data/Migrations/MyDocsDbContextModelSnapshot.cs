@@ -878,10 +878,28 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("source_detail");
 
+                    b.Property<string>("SuggestedTaxCategory")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("suggested_tax_category");
+
+                    b.Property<string>("SuggestedTaxHint")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("suggested_tax_hint");
+
+                    b.Property<int?>("SuggestedTaxYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("suggested_tax_year");
+
                     b.Property<string>("TaxCategory")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
                         .HasColumnName("tax_category");
+
+                    b.Property<bool>("TaxSuggestionDismissed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("tax_suggestion_dismissed");
 
                     b.Property<int?>("TaxYear")
                         .HasColumnType("integer")
@@ -928,6 +946,10 @@ namespace MyDocs.Server.Data.Migrations
                         .HasDatabaseName("ix_documents_search_vector");
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector"), "gin");
+
+                    b.HasIndex("SuggestedTaxYear")
+                        .HasDatabaseName("ix_documents_suggested_tax_year")
+                        .HasFilter("suggested_tax_year IS NOT NULL AND tax_year IS NULL AND NOT tax_suggestion_dismissed");
 
                     b.HasIndex("TaxYear")
                         .HasDatabaseName("ix_documents_tax_year")

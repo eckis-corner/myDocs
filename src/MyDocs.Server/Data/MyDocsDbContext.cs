@@ -148,6 +148,9 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.Property(x => x.Kind).HasMaxLength(30);
             entity.Property(x => x.TaxCategory).HasMaxLength(30);
             entity.HasIndex(x => x.TaxYear).HasFilter("tax_year IS NOT NULL");
+            entity.Property(x => x.SuggestedTaxCategory).HasMaxLength(30);
+            entity.Property(x => x.SuggestedTaxHint).HasMaxLength(80);
+            entity.HasIndex(x => x.SuggestedTaxYear).HasFilter("suggested_tax_year IS NOT NULL AND tax_year IS NULL AND NOT tax_suggestion_dismissed");
             entity.Property(x => x.Source).HasMaxLength(20);
             entity.Property(x => x.SourceDetail).HasMaxLength(300);
             entity.HasIndex(x => new { x.InInbox, x.InboxPersonId }).HasFilter("in_inbox");

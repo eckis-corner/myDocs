@@ -102,6 +102,18 @@
                                             : L["DocumentLockedBy", lockedBy, document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty])
                                     </MudText>
                                 }
+                                @if (document.TaxSuggestion is { } suggestion && CanEdit && document.CanEdit)
+                                {
+                                    @* Vorschlag aus Art und Text (207): ein Klick übernimmt oder lehnt ab. *@
+                                    <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" data-testid="document-tax-suggestion">
+                                        <MudIcon Icon="@Icons.Material.Outlined.AutoAwesome" Size="Size.Small" Color="Color.Info" />
+                                        <MudText Typo="Typo.caption" Color="Color.Info">@L["TaxSuggestion", suggestion.Year, L[$"TaxCategory_{suggestion.Category}"], suggestion.Hint]</MudText>
+                                        <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Disabled="_busy"
+                                                   OnClick="() => RunAsync(() => Documents.DecideTaxSuggestionAsync(document.Id, true))" data-testid="document-tax-accept">@L["TaxSuggestionAccept"]</MudButton>
+                                        <MudButton Size="Size.Small" Variant="Variant.Text" Disabled="_busy"
+                                                   OnClick="() => RunAsync(() => Documents.DecideTaxSuggestionAsync(document.Id, false))" data-testid="document-tax-reject">@L["TaxSuggestionReject"]</MudButton>
+                                    </MudStack>
+                                }
                                 @if (document.TaxYear is { } taxYear)
                                 {
                                     <MudLink Href="@($"taxes?year={taxYear.ToString(CultureInfo.InvariantCulture)}")" Typo="Typo.caption" Color="Color.Primary" data-testid="document-tax">

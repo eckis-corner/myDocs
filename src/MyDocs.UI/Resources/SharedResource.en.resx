@@ -758,8 +758,17 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TaxDocumentCount" xml:space="preserve"><value>{0} documents</value></data>
   <data name="TaxDocumentsTitle" xml:space="preserve"><value>Tax-relevant documents {0}</value></data>
   <data name="TaxEntriesTitle" xml:space="preserve"><value>Entries of the year</value></data>
+  <data name="TaxExport" xml:space="preserve"><value>Download as ZIP</value></data>
+  <data name="TaxExportColumns" xml:space="preserve"><value>Category|Title|Date|Type|Entry|File|Amount</value></data>
+  <data name="TaxExportIndex" xml:space="preserve"><value>Overview</value></data>
   <data name="TaxNoDocuments" xml:space="preserve"><value>No document has been marked as relevant for taxes in {0} yet.</value></data>
   <data name="TaxRelevant" xml:space="preserve"><value>Relevant for taxes</value></data>
+  <data name="TaxSuggestion" xml:space="preserve"><value>Relevant for taxes in {0}? {1} (found: {2})</value></data>
+  <data name="TaxSuggestionAccept" xml:space="preserve"><value>Accept</value></data>
+  <data name="TaxSuggestionFound" xml:space="preserve"><value>found: {0}</value></data>
+  <data name="TaxSuggestionReject" xml:space="preserve"><value>Not for taxes</value></data>
+  <data name="TaxSuggestionsIntro" xml:space="preserve"><value>These documents look relevant for taxes by their type and text but are not marked yet.</value></data>
+  <data name="TaxSuggestionsTitle" xml:space="preserve"><value>Suggestions ({0})</value></data>
   <data name="TaxViaEntry" xml:space="preserve"><value>via the entry</value></data>
   <data name="TaxYearLabel" xml:space="preserve"><value>Tax year</value></data>
   <data name="TaxesIntro" xml:space="preserve"><value>All tax-relevant documents of a year from every area. A document belongs here if it has a tax year (Edit → Relevant for taxes) or belongs to an invoice or medical bill marked as relevant for taxes in that year.</value></data>

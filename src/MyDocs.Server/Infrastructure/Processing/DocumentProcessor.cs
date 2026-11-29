@@ -112,6 +112,7 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
         foreach (var document in await db.Documents.Where(d => documentIds.Contains(d.Id)).ToListAsync(ct))
         {
             document.ContentText = clean.Length > 0 ? clean : null;
+            await Search.SearchIndex.UpdateAsync(db, document, ct);
         }
 
         job.State = ProcessingStates.Done;

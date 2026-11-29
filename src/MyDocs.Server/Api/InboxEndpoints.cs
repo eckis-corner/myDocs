@@ -169,6 +169,16 @@ internal static class InboxEndpoints
             return ApiProblems.Of(DocumentErrors.InvalidKind);
         }
 
+        if (!TaxYears.IsValid(request.TaxYear, access.Today) || (request.TaxCategory is not null && request.TaxYear is null))
+        {
+            return ApiProblems.Of(DocumentErrors.InvalidTaxYear);
+        }
+
+        if (!TaxCategories.IsValid(request.TaxCategory))
+        {
+            return ApiProblems.Of(DocumentErrors.InvalidTaxCategory);
+        }
+
         var wanted = request.ObjectIds.Distinct().ToList();
         if (wanted.Count == 0)
         {
@@ -199,6 +209,10 @@ internal static class InboxEndpoints
         document.Title = request.Title.Trim();
         document.Kind = request.Kind;
         document.DocumentDate = request.DocumentDate;
+        // Lag ein Vorschlag vor und bleibt das Steuerjahr leer, gilt er als abgelehnt (207): Er stand vorausgefüllt da.
+        document.TaxSuggestionDismissed |= request.TaxYear is null && Infrastructure.Documents.TaxSuggestions.Visible(document) is not null;
+        document.TaxYear = request.TaxYear;
+        document.TaxCategory = request.TaxCategory;
         document.InInbox = false;
         document.InboxPersonId = null;
         document.UpdatedAt = now;
@@ -259,6 +273,7 @@ internal static class InboxEndpoints
             document.InboxPersonId is null, document.CreatedAt, dto.Current, document.DeletedAt)
         {
             HasMacros = document.HasMacros,
+            TaxSuggestion = dto.TaxSuggestion,
         };
     }
 }

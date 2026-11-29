@@ -156,6 +156,28 @@
                                         <MudDatePicker Label="@L["DocumentDate"]" @bind-Date="_date" Variant="Variant.Outlined" Editable Clearable />
                                     </MudItem>
                                 </MudGrid>
+                                @* Steuerlich relevant (180, 207): mit Vorschlag aus dem Text vorausgefüllt. *@
+                                <MudStack Row Spacing="2" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                                    <MudSwitch T="bool" Value="_taxRelevant" ValueChanged="TaxRelevantChanged" Color="Color.Primary" Label="@L["TaxRelevant"]" data-testid="inbox-tax-relevant" />
+                                    @if (_taxRelevant)
+                                    {
+                                        <MudNumericField T="int?" @bind-Value="_taxYear" Label="@L["TaxYearLabel"]" Variant="Variant.Outlined" Min="TaxYears.Min" Max="DateTime.Today.Year + 1"
+                                                         Style="max-width: 140px" HideSpinButtons UserAttributes="@(new() { ["data-testid"] = "inbox-tax-year" })" />
+                                        <MudSelect T="string" @bind-Value="_taxCategory" Label="@L["TaxCategoryLabel"]" Variant="Variant.Outlined" Clearable Style="min-width: 220px"
+                                                   data-testid="inbox-tax-category">
+                                            @foreach (var category in TaxCategories.All)
+                                            {
+                                                <MudSelectItem T="string" Value="@category">@L[$"TaxCategory_{category}"]</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    }
+                                    @if (_selected?.TaxSuggestion is { } taxSuggestion)
+                                    {
+                                        <MudText Typo="Typo.caption" Color="Color.Info" data-testid="inbox-tax-hint">
+                                            <MudIcon Icon="@Icons.Material.Outlined.AutoAwesome" Size="Size.Small" Style="vertical-align: middle" /> @L["TaxSuggestionFound", taxSuggestion.Hint]
+                                        </MudText>
+                                    }
+                                </MudStack>
                                 <MudAutocomplete T="ObjectSummaryDto" Value="_pick" ValueChanged="AddObject" SearchFunc="SearchObjectsAsync" ToStringFunc="Describe"
                                                  Label="@L["InboxEntries"]" HelperText="@L["InboxEntriesHelp"]" Variant="Variant.Outlined" ResetValueOnEmptyText CoerceText="false"
                                                  MaxItems="20" data-testid="inbox-objects" />
@@ -196,7 +218,7 @@
                                 }
                                 <MudStack Row Wrap="Wrap.Wrap" Spacing="2">
                                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AssignmentTurnedIn" OnClick="AssignAsync"
-                                               Disabled="@(_busy || _chosen.Count == 0)" data-testid="inbox-assign">@L["InboxAssign"]</MudButton>
+                                               Disabled="@(_busy || _chosen.Count == 0 || (_taxRelevant && _taxYear is null))" data-testid="inbox-assign">@L["InboxAssign"]</MudButton>
                                     @if (selected.Household)
                                     {
                                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Person" OnClick="() => SetHouseholdAsync(false)" Disabled="_busy">@L["InboxTakeOver"]</MudButton>
@@ -224,7 +246,9 @@
     private List<ObjectSummaryDto>? _objects;
     private InboxItemDto? _selected;
     private bool _busy, _discarded, _household, _withTask;
-    private string? _title, _kind, _taskTitle;
+    private string? _title, _kind, _taskTitle, _taxCategory;
+    private bool _taxRelevant;
+    private int? _taxYear;
     private DateTime? _date, _taskDue;
     private ObjectSummaryDto? _pick;
     private readonly List<ObjectSummaryDto> _chosen = [];
@@ -280,12 +304,25 @@
         }
     }
 
+    /// <summary>Beim Einschalten das Jahr des Dokumentdatums vorschlagen, sonst das Vorjahr (180).</summary>
+    private void TaxRelevantChanged(bool value)
+    {
+        _taxRelevant = value;
+        if (value && _taxYear is null)
+        {
+            _taxYear = TaxYears.Suggest(_date is { } d ? DateOnly.FromDateTime(d) : null, DateOnly.FromDateTime(DateTime.Today));
+        }
+    }
+
     private void Select(InboxItemDto? item)
     {
         _selected = item;
         _title = item?.Title;
         _kind = item?.Kind;
         _date = item?.DocumentDate?.ToDateTime(TimeOnly.MinValue);
+        _taxRelevant = item?.TaxSuggestion is not null;
+        _taxYear = item?.TaxSuggestion?.Year;
+        _taxCategory = item?.TaxSuggestion?.Category;
         _chosen.Clear();
         _pick = null;
         _withTask = false;
@@ -363,7 +400,11 @@
         }
 
         var request = new InboxAssignRequest(_title ?? string.Empty, _kind, _date is { } d ? DateOnly.FromDateTime(d) : null, [.. _chosen.Select(c => c.Id)],
-            _withTask ? _taskTitle ?? string.Empty : null, _withTask && _taskDue is { } due ? DateOnly.FromDateTime(due) : null);
+            _withTask ? _taskTitle ?? string.Empty : null, _withTask && _taskDue is { } due ? DateOnly.FromDateTime(due) : null)
+        {
+            TaxYear = _taxRelevant ? _taxYear : null,
+            TaxCategory = _taxRelevant ? _taxCategory : null,
+        };
         await RunAsync(async () =>
         {
             var document = await Inbox.AssignAsync(selected.Id, request);

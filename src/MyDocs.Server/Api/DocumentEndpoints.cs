@@ -37,6 +37,7 @@ internal static class DocumentEndpoints
         group.MapGet("/{id:guid}/preview", PreviewAsync);
         group.MapGet("/{id:guid}/thumbnail", ThumbnailAsync);
         group.MapPut("/{id:guid}/objects", LinkAsync);
+        group.MapPut("/{id:guid}/tax-suggestion", TaxSuggestionAsync);
         group.MapDelete("/{id:guid}", DeleteAsync);
         group.MapPost("/{id:guid}/restore", RestoreAsync);
         return app;
@@ -279,6 +280,37 @@ internal static class DocumentEndpoints
         return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
     }
 
+    /// <summary>Vorschlag „steuerlich relevant?“ (207) übernehmen oder ablehnen; abgelehnt kommt er nicht wieder.</summary>
+    private static async Task<IResult> TaxSuggestionAsync(Guid id, TaxSuggestionDecision request, ClaimsPrincipal principal, ObjectAccess access,
+        MyDocsDbContext db, TimeProvider time, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        if (await FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document || Infrastructure.Documents.TaxSuggestions.Visible(document) is not { } suggestion)
+        {
+            return NotFound();
+        }
+
+        if (!await CanEditAsync(id, caller, access, db, ct))
+        {
+            return Forbidden();
+        }
+
+        if (request.Accept)
+        {
+            document.TaxYear = suggestion.Year;
+            document.TaxCategory = suggestion.Category;
+        }
+        else
+        {
+            document.TaxSuggestionDismissed = true;
+        }
+
+        document.UpdatedAt = time.GetUtcNow();
+        await SearchIndex.UpdateAsync(db, document, ct);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
+    }
+
     /// <summary>
     /// Neue Zuordnung (21). Objekte, die der Aufrufer nicht sieht, bleiben unverändert zugeordnet; hinzufügen und
     /// entfernen darf er nur bei Objekten, die er bearbeiten kann.
@@ -500,6 +532,7 @@ internal static class DocumentEndpoints
             RetentionManual = document.RetainUntil is not null,
             TaxYear = document.TaxYear,
             TaxCategory = document.TaxCategory,
+            TaxSuggestion = Infrastructure.Documents.TaxSuggestions.Visible(document),
         };
     }
 

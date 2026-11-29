@@ -124,6 +124,64 @@ public sealed class TaxPageTests : BunitContext
         Assert.Equal((2024, null), (request.TaxYear, request.TaxCategory));
     }
 
+    [Fact]
+    public void SuggestionsCanBeAcceptedOnTheTaxPageAndTheExportLinksToTheZip()
+    {
+        var suggested = Guid.NewGuid();
+        _api.OnJson("GET /api/taxes", Overview(2025) with
+        {
+            Suggestions = [new(suggested, "Scan 0042", null, null, TaxCategories.Donations, ObjectId, "Tierheim", "contact", "scan.pdf", "application/pdf", null, false)
+                { Hint = "Zuwendungsbestätigung", CanEdit = true }],
+        });
+        _api.OnJson($"PUT /api/documents/{suggested}/tax-suggestion", new DocumentDto(suggested, "Scan 0042", null, null,
+            [new(1, "scan.pdf", "application/pdf", 3, DateTimeOffset.UtcNow, "Anna")], [ObjectId], true, DateTimeOffset.UtcNow, null));
+        Services.GetRequiredService<NavigationManager>().NavigateTo("taxes?year=2025");
+
+        var page = Render<TaxesPage>();
+
+        var row = page.WaitForElement("[data-testid=tax-suggestion]");
+        Assert.Contains("Spenden & Beiträge · erkannt: Zuwendungsbestätigung", row.TextContent, StringComparison.Ordinal);
+        Assert.Equal("api/taxes/2025/export?lang=de", page.Find("[data-testid=tax-export]").GetAttribute("href"));
+
+        page.Find("[data-testid=tax-suggestion-accept]").Click();
+        page.WaitForAssertion(() => Assert.Contains($"PUT /api/documents/{suggested}/tax-suggestion", _api.Calls));
+    }
+
+    [Fact]
+    public void TheDocumentListOffersTheSuggestion()
+    {
+        var id = Guid.NewGuid();
+        _api.OnJson($"GET /api/objects/{ObjectId}/documents", new List<DocumentDto>
+        {
+            new(id, "Scan", null, null, [new(1, "scan.pdf", "application/pdf", 3, DateTimeOffset.UtcNow, "Anna") { Processing = ProcessingStates.Done }],
+                [ObjectId], true, DateTimeOffset.UtcNow, null) { TaxSuggestion = new(2025, TaxCategories.Employment, "Lohnsteuerbescheinigung") },
+        });
+        _api.OnJson($"PUT /api/documents/{id}/tax-suggestion", new DocumentDto(id, "Scan", null, null,
+            [new(1, "scan.pdf", "application/pdf", 3, DateTimeOffset.UtcNow, "Anna")], [ObjectId], true, DateTimeOffset.UtcNow, null));
+
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
+
+        var suggestion = list.WaitForElement("[data-testid=document-tax-suggestion]");
+        Assert.Contains("Steuerlich relevant für 2025? Arbeit & Beruf (erkannt: Lohnsteuerbescheinigung)", suggestion.TextContent, StringComparison.Ordinal);
+        list.Find("[data-testid=document-tax-reject]").Click();
+        list.WaitForAssertion(() => Assert.Contains($"PUT /api/documents/{id}/tax-suggestion", _api.Calls));
+    }
+
+    [Fact]
+    public void ReadersSeeNoSuggestion()
+    {
+        _api.OnJson($"GET /api/objects/{ObjectId}/documents", new List<DocumentDto>
+        {
+            new(Guid.NewGuid(), "Scan", null, null, [new(1, "scan.pdf", "application/pdf", 3, DateTimeOffset.UtcNow, "Anna") { Processing = ProcessingStates.Done }],
+                [ObjectId], false, DateTimeOffset.UtcNow, null) { TaxSuggestion = new(2025, TaxCategories.Employment, "Lohnsteuerbescheinigung") },
+        });
+
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId));
+
+        list.WaitForElement("[data-testid=document-row]");
+        Assert.Empty(list.FindAll("[data-testid=document-tax-suggestion]"));
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)

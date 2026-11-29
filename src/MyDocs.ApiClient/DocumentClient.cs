@@ -19,6 +19,10 @@ public sealed class DocumentClient(HttpClient http)
     public Task<DocumentDto> UpdateAsync(Guid id, DocumentUpdateRequest request, CancellationToken ct = default) =>
         http.SendAsync<DocumentUpdateRequest, DocumentDto>(HttpMethod.Put, $"api/documents/{id}", request, ct);
 
+    /// <summary>Vorschlag „steuerlich relevant?“ übernehmen oder ablehnen (207).</summary>
+    public Task<DocumentDto> DecideTaxSuggestionAsync(Guid id, bool accept, CancellationToken ct = default) =>
+        http.SendAsync<TaxSuggestionDecision, DocumentDto>(HttpMethod.Put, $"api/documents/{id}/tax-suggestion", new TaxSuggestionDecision(accept), ct);
+
     public Task<DocumentDto> SetObjectsAsync(Guid id, IReadOnlyList<Guid> objectIds, CancellationToken ct = default) =>
         http.SendAsync<DocumentObjectsRequest, DocumentDto>(HttpMethod.Put, $"api/documents/{id}/objects", new DocumentObjectsRequest(objectIds), ct);
 

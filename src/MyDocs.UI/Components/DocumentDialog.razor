@@ -61,13 +61,14 @@
         _taxCategory = Document.TaxCategory;
     }
 
-    /// <summary>Beim Einschalten das Jahr des Dokumentdatums vorschlagen, sonst das Vorjahr.</summary>
+    /// <summary>Beim Einschalten den Vorschlag aus dem Text (207) übernehmen, sonst das Jahr des Dokumentdatums oder das Vorjahr.</summary>
     private void TaxRelevantChanged(bool value)
     {
         _taxRelevant = value;
         if (value && _taxYear is null)
         {
-            _taxYear = TaxYears.Suggest(_date is { } d ? DateOnly.FromDateTime(d) : null, _today);
+            _taxYear = Document.TaxSuggestion?.Year ?? TaxYears.Suggest(_date is { } d ? DateOnly.FromDateTime(d) : null, _today);
+            _taxCategory ??= Document.TaxSuggestion?.Category;
         }
     }
 

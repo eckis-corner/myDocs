@@ -758,8 +758,17 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TaxDocumentCount" xml:space="preserve"><value>{0} Dokumente</value></data>
   <data name="TaxDocumentsTitle" xml:space="preserve"><value>Steuerlich relevante Dokumente {0}</value></data>
   <data name="TaxEntriesTitle" xml:space="preserve"><value>Einträge des Jahres</value></data>
+  <data name="TaxExport" xml:space="preserve"><value>Als ZIP herunterladen</value></data>
+  <data name="TaxExportColumns" xml:space="preserve"><value>Kategorie|Titel|Datum|Art|Eintrag|Datei|Betrag</value></data>
+  <data name="TaxExportIndex" xml:space="preserve"><value>Übersicht</value></data>
   <data name="TaxNoDocuments" xml:space="preserve"><value>Für {0} ist noch kein Dokument als steuerlich relevant markiert.</value></data>
   <data name="TaxRelevant" xml:space="preserve"><value>Steuerlich relevant</value></data>
+  <data name="TaxSuggestion" xml:space="preserve"><value>Steuerlich relevant für {0}? {1} (erkannt: {2})</value></data>
+  <data name="TaxSuggestionAccept" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="TaxSuggestionFound" xml:space="preserve"><value>erkannt: {0}</value></data>
+  <data name="TaxSuggestionReject" xml:space="preserve"><value>Nicht steuerlich</value></data>
+  <data name="TaxSuggestionsIntro" xml:space="preserve"><value>Diese Dokumente sehen nach Art und Text steuerlich relevant aus, sind aber noch nicht markiert.</value></data>
+  <data name="TaxSuggestionsTitle" xml:space="preserve"><value>Vorschläge ({0})</value></data>
   <data name="TaxViaEntry" xml:space="preserve"><value>über den Eintrag</value></data>
   <data name="TaxYearLabel" xml:space="preserve"><value>Steuerjahr</value></data>
   <data name="TaxesIntro" xml:space="preserve"><value>Alle steuerlich relevanten Dokumente eines Jahres aus allen Bereichen. Ein Dokument gehört dazu, wenn es ein Steuerjahr hat (Angaben ändern → Steuerlich relevant) oder an einer Rechnung oder Arztrechnung hängt, die für das Jahr als steuerlich relevant markiert ist.</value></data>

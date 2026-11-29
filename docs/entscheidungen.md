@@ -377,6 +377,15 @@ Fortlaufend nummeriert. Jede Rückfrage behält ihre Nummer, die Antwort steht d
 | 182 | Typ „Steuerjahr“ | Zusatztyp nur für myDocs, aber im gemeinsamen **Bereich 13** neben „Steuern“ (MyCommon 0.4.0; myLife sieht ihn nie): Jahr (Pflicht), Steuern (Verweis auf Finanzamt und Steuernummer), Steuerberater, Abgabefrist, abgegeben am, Bescheid vom, Einspruchsfrist bis, Erstattung / Nachzahlung. Lebenszyklus **in Arbeit → abgegeben → beschieden → bestandskräftig → archiviert**; bestandskräftig ist nicht mehr aktiv. Fristen: Abgabefrist mit 6 Wochen Vorlauf, solange „abgegeben am“ leer ist, danach Ende der Einspruchsfrist mit 2 Wochen. Der Eintrag zeigt die Dokumente seines Jahres von selbst, ohne dass man sie verknüpft. |
 | 183 | Suche | Filter für Dokumentart, Bereich, Steuerjahr und Steuerkategorie, auch ohne Suchbegriff (dann die neuesten zuerst); Begriff und Filter stehen in der Adresse. Dokumentart, Steuerkategorie und „Steuerjahr 2025“ stehen auf Deutsch und Englisch im Suchtext der Dokumente, Ja/Nein-Felder mit „Ja“ mit ihrer Bezeichnung im Suchtext der Einträge („steuerlich relevant“). Die Migration lässt alle Suchtexte neu berechnen. |
 
+## Runde 32 (29.11.2026, Vorschläge und Export für Steuern)
+
+Zu 180–183.
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 207 | Vorschläge „steuerlich relevant?“ | Aus Titel, Dateinamen und den ersten 20 000 Zeichen des erkannten Texts, ohne Worker und ohne KI: Stichwörter je Kategorie (Lohnsteuerbescheinigung, Rentenbezugsmitteilung, Jahressteuerbescheinigung, Zuwendungsbestätigung, Beitragsbescheinigung, § 35a, Nebenkostenabrechnung, GOÄ/GOZ, Kita-Beitrag, Einkommensteuerbescheid …), das erste entscheidet. Das Jahr aus dem Text („für 2025“, „Kalenderjahr 2025“, „01.01.–31.12.2025“), sonst bei Bescheinigungen aus dem ersten Halbjahr das Vorjahr, bei Bescheiden immer das Vorjahr, sonst das Jahr des Dokuments. Berechnet mit dem Suchtext und am Dokument gespeichert, damit die Seite „Steuern“ nicht alle Texte lesen muss. Angezeigt in der Dokumentliste (übernehmen / „Nicht steuerlich“), im Posteingang (vorausgefüllt; bleibt das Steuerjahr beim Zuordnen leer, gilt er als abgelehnt) und auf der Seite „Steuern“ unter „Vorschläge“. Abgelehnt kommt er nicht wieder. Nur Vorschläge: markiert wird von Hand. |
+| 208 | ZIP-Export | Auf der Seite „Steuern“: alle Dokumente des Jahres (ohne Vorschläge) als ZIP, je Kategorie ein nummerierter Ordner, Dateien als „Datum Titel.endung“ (das Original der aktuellen Version), dazu „Übersicht.csv“ (UTF-8 mit BOM, Semikolon) mit Kategorie, Titel, Datum, Art, Eintrag, Datei und den Einträgen des Jahres mit Betrag. Ordner und Übersicht in der Sprache der Oberfläche. Jedes Dokument steht wie ein Download im Protokoll. Die Dateien gehen entschlüsselt direkt in die Antwort, nie auf die Platte. Im Desktop-Client ohne Export (dort öffnen sich Dokumente einzeln). |
+
 ## Offen
 
 | Thema | Was fehlt |

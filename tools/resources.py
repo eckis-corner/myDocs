@@ -933,6 +933,19 @@ TEXTS: dict[str, tuple[str, str]] = {
     "ReviewDeadline_tax-objection": ("Ende der Einspruchsfrist", "End of the objection period"),
     "TaskTitle_tax-filing": ("Steuererklärung abgeben", "File the tax return"),
     "TaskTitle_tax-objection": ("Steuerbescheid prüfen: Einspruchsfrist läuft ab", "Check the tax assessment: objection period ends"),
+    # Vorschläge und Export (207, 208)
+    "TaxSuggestion": ("Steuerlich relevant für {0}? {1} (erkannt: {2})", "Relevant for taxes in {0}? {1} (found: {2})"),
+    "TaxSuggestionFound": ("erkannt: {0}", "found: {0}"),
+    "TaxSuggestionAccept": ("Übernehmen", "Accept"),
+    "TaxSuggestionReject": ("Nicht steuerlich", "Not for taxes"),
+    "TaxSuggestionsTitle": ("Vorschläge ({0})", "Suggestions ({0})"),
+    "TaxSuggestionsIntro": (
+        "Diese Dokumente sehen nach Art und Text steuerlich relevant aus, sind aber noch nicht markiert.",
+        "These documents look relevant for taxes by their type and text but are not marked yet.",
+    ),
+    "TaxExport": ("Als ZIP herunterladen", "Download as ZIP"),
+    "TaxExportIndex": ("Übersicht", "Overview"),
+    "TaxExportColumns": ("Kategorie|Titel|Datum|Art|Eintrag|Datei|Betrag", "Category|Title|Date|Type|Entry|File|Amount"),
 }
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

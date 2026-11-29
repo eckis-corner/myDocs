@@ -156,6 +156,9 @@ public static partial class OfficeFiles
         }
     }
 
+    /// <summary>Text eines Word-Absatzes über alle Läufe.</summary>
+    public static string TextOf(Paragraph paragraph) => string.Concat(paragraph.Descendants<Text>().Select(t => t.Text));
+
     /// <summary>Platzhalter in einem Text ersetzen (für Werte, die selbst Platzhalter enthalten, und für Markdown).</summary>
     public static string ReplaceInText(string text, Func<string, string?> resolve) => Pattern().Replace(text, m => resolve(m.Groups[1].Value) ?? m.Value);
 

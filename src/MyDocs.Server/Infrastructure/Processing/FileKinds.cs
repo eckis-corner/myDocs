@@ -7,6 +7,9 @@ public static class FileKind
     public const string Image = "image";
     public const string Office = "office";
     public const string Text = "text";
+
+    /// <summary>Kapiteldokument (.md): PDF über die Layoutvorlage (197).</summary>
+    public const string Chapters = "chapters";
     public const string Other = "other";
 }
 
@@ -47,6 +50,11 @@ public static class FileKinds
             || header.StartsWith("{\\rtf"u8))
         {
             return FileKind.Office;
+        }
+
+        if (extension.Equals(".md", StringComparison.OrdinalIgnoreCase) && header.IndexOf((byte)0) < 0)
+        {
+            return FileKind.Chapters;
         }
 
         if (PlainText.Contains(extension) && header.IndexOf((byte)0) < 0)

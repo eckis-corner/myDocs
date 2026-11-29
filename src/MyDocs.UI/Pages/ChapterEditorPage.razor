@@ -11,6 +11,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject DocumentLinks Links
 
 <PageTitle>@(_title ?? L["ChapterEditorTitle"]) – myDocs</PageTitle>
 
@@ -34,6 +35,8 @@ else
             <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="chapter-status">@Status</MudText>
             @if (_editing)
             {
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Preview" Disabled="_busy" OnClick="PreviewAsync" data-testid="chapter-preview-pdf">@L["ChapterPreview"]</MudButton>
+                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" Disabled="_busy || _narrow" OnClick="PdfSettingsAsync" data-testid="chapter-pdf-settings">@L["ChapterPdfSettings"]</MudButton>
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" Disabled="_busy" OnClick="CommitAsync"
                            data-testid="chapter-commit">@L["ChapterCommit"]</MudButton>
                 <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
@@ -425,6 +428,37 @@ else
         finally
         {
             _busy = false;
+        }
+    }
+
+    /// <summary>Vorschau des Arbeitsstands als PDF mit „Entwurf“ (199); vorher speichern.</summary>
+    private async Task PreviewAsync()
+    {
+        if (!await SaveAsync())
+        {
+            return;
+        }
+
+        var parameters = new DialogParameters<DocumentPreviewDialog>
+        {
+            { d => d.Url, Links.DraftPreview(Id) },
+            { d => d.DownloadUrl, null },
+            { d => d.DocumentId, Id },
+            { d => d.FileName, $"{_title}.pdf" },
+            { d => d.Title, _title ?? string.Empty },
+            { d => d.ContentType, "application/pdf" },
+        };
+        await Dialogs.ShowAsync<DocumentPreviewDialog>(L["ChapterPreview"], parameters, new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
+    }
+
+    private async Task PdfSettingsAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<ChapterPdfDialog>(L["ChapterPdfSettings"], new DialogParameters<ChapterPdfDialog> { { d => d.Front, _front } },
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false, Data: ChapterFrontDto front })
+        {
+            _front = front;
+            MarkDirty();
         }
     }
 

@@ -73,11 +73,29 @@
                                     {
                                         <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">@L["TemplatePrivate"]</MudChip>
                                     }
+                                    @if (template.IsDefaultLayout)
+                                    {
+                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" data-testid="template-default">@L["TemplateDefaultLayout"]</MudChip>
+                                    }
                                     @if (template.Hidden)
                                     {
                                         <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" data-testid="template-hidden">@L["TemplateHidden"]</MudChip>
                                     }
                                 </MudStack>
+                                @if (template.Check is { } check)
+                                {
+                                    @foreach (var warning in check.Warnings)
+                                    {
+                                        var parts = warning.Split(':', 2);
+                                        <MudText Typo="Typo.caption" Color="@(parts[0] == "font-substituted" ? Color.Warning : Color.Info)" data-testid="template-check">
+                                            @L[$"TemplateCheck_{parts[0]}", parts.Length > 1 ? parts[1] : string.Empty]
+                                        </MudText>
+                                    }
+                                    @if (check.ProbeHash is not null)
+                                    {
+                                        <MudLink Href="@Links.Probe(template.Id)" Target="_blank" Typo="Typo.caption" data-testid="template-probe">@L["TemplateProbe"]</MudLink>
+                                    }
+                                }
                                 @if (template.UnknownPlaceholders.Count > 0)
                                 {
                                     <MudText Typo="Typo.caption" Color="Color.Warning" data-testid="template-unknown">
@@ -172,9 +190,16 @@
             { d => d.Layouts, (_templates ?? []).Where(t => t.Kind == TemplateKinds.Layout).ToList() },
         };
         var dialog = await Dialogs.ShowAsync<TemplateDialog>(L["Edit"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
-        if (await dialog.Result is { Canceled: false, Data: TemplateUpdateRequest request })
+        if (await dialog.Result is { Canceled: false, Data: TemplateDialog.Result result })
         {
-            await RunAsync(() => Templates.UpdateAsync(template.Id, request));
+            await RunAsync(async () =>
+            {
+                await Templates.UpdateAsync(template.Id, result.Update);
+                if (result.Settings is { } settings)
+                {
+                    await Templates.SetPdfSettingsAsync(template.Id, settings);
+                }
+            });
         }
     }
 

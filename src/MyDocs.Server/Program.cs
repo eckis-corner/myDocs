@@ -139,6 +139,8 @@ builder.Services.AddHostedService<MyDocs.Server.Infrastructure.Notifications.Not
 builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Processing.ProcessingSignal>();
 builder.Services.AddScoped<MyDocs.Server.Infrastructure.Processing.ProcessingScheduler>();
 builder.Services.AddScoped<MyDocs.Server.Infrastructure.Processing.DocumentProcessor>();
+// PDF aus Kapiteldokumenten über die Layoutvorlage (M7.3)
+builder.Services.AddScoped<MyDocs.Server.Infrastructure.Pdf.RenditionService>();
 builder.Services.AddHttpClient(MyDocs.Server.Infrastructure.Processing.HttpDocumentWorker.HttpClientName, client => client.Timeout = TimeSpan.FromMinutes(35));
 builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Processing.IDocumentWorker, MyDocs.Server.Infrastructure.Processing.HttpDocumentWorker>();
 builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Processing.ProcessingService>();
@@ -234,6 +236,7 @@ app.MapCleanupEndpoints();
 app.MapTaxEndpoints();
 app.MapTemplateEndpoints(maxRequestBytes);
 app.MapChapterEndpoints(maxRequestBytes);
+app.MapPdfEndpoints();
 
 app.MapStaticAssets();
 // Die Seiten sind nur die leere Hülle (kein Prerendering); [Authorize] prüft der Client. Geschützt sind die Daten:

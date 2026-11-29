@@ -12,7 +12,8 @@ namespace MyDocs.Server.Infrastructure.Processing;
 /// ist er nicht erreichbar, kommt der Auftrag später wieder. Klartext liegt dabei nie auf der Platte der App: Er geht
 /// verschlüsselt gelesen in die Anfrage und kommt verschlüsselt geschrieben aus der Antwort.
 /// </summary>
-public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blobs, IDocumentWorker worker, TimeProvider time, ILogger<DocumentProcessor> logger)
+public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blobs, IDocumentWorker worker, Pdf.RenditionService renditions, TimeProvider time,
+    ILogger<DocumentProcessor> logger)
 {
     /// <summary>Höchstens so viel erkannter Text je Inhalt (etwa 100 Seiten); reicht für die Suche und bleibt unter der Grenze von tsvector.</summary>
     public const int MaxTextLength = 300_000;
@@ -88,7 +89,16 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
 
                 await StoreThumbnailAsync(job.SourceHash, pdf ?? job.SourceHash, errors, ct);
                 break;
-            case FileKind.Image or FileKind.Office or FileKind.Text:
+            case FileKind.Chapters when await ChaptersAsync(job.SourceHash, errors, ct) is { } chapters:
+                pdf = chapters.Pdf;
+                text = chapters.Text;
+                if (pdf is not null)
+                {
+                    await StoreThumbnailAsync(job.SourceHash, pdf, errors, ct);
+                }
+
+                break;
+            case FileKind.Image or FileKind.Office or FileKind.Text or FileKind.Chapters:
                 pdf = await StorePdfAsync(job.SourceHash, original, kind == FileKind.Image ? "image" : "office", FileKinds.ExtensionFor(kind, job.FileName, header), errors, ct);
                 if (pdf is not null)
                 {
@@ -138,6 +148,42 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
         {
             blobs.Delete(file);
         }
+    }
+
+    /// <summary>
+    /// Kapiteldokument (197): DOCX aus Fassung und Layoutvorlage, PDF im Worker mit aktualisiertem Verzeichnis (207). Der
+    /// Text für die Suche kommt aus der .md selbst (206). Ohne Dokument zu diesem Inhalt wie eine Textdatei.
+    /// </summary>
+    private async Task<(string? Pdf, string Text)?> ChaptersAsync(string hash, List<string> errors, CancellationToken ct)
+    {
+        if (await renditions.ForBlobAsync(hash, ct) is not { } found)
+        {
+            return null;
+        }
+
+        var markdown = System.Text.Encoding.UTF8.GetString(await renditions.ReadAsync(hash, ct));
+        var file = MyDocs.Shared.Markdown.ChapterMarkdown.Read(markdown, found.Document.Title);
+        var text = MyDocs.Shared.Markdown.ChapterMarkdown.PlainText(file.Title, file.Chapters);
+        Pdf.RenditionResult docx;
+        try
+        {
+            docx = await renditions.BuildAsync(found.Document.Id, file, await renditions.VersionInfoAsync(found.Version, ct), watermark: false,
+                currentLayout: found.Document.RenderCurrentLayout, ct);
+        }
+        catch (Exception exception) when (exception is DocumentFormat.OpenXml.Packaging.OpenXmlPackageException or InvalidDataException or System.Xml.XmlException or InvalidOperationException)
+        {
+            errors.Add("docx: " + exception.Message);
+            return (null, text);
+        }
+
+        var stored = await StepAsync(() => renditions.PdfAsync(docx.Docx, stream => blobs.StoreAsync(stream, long.MaxValue, ct), ct), "docx-pdf", errors);
+        if (!stored.Ok)
+        {
+            return (null, text);
+        }
+
+        await AddDerivativeAsync(hash, DerivativeKinds.Pdf, stored.Value.Hash, "application/pdf", stored.Value.Size, ct);
+        return (stored.Value.Hash, text);
     }
 
     private async Task<string?> StorePdfAsync(string sourceHash, WorkerInput input, string source, string extension, List<string> errors, CancellationToken ct)

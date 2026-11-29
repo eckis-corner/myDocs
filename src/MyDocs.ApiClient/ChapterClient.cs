@@ -44,6 +44,23 @@ public sealed class ChapterClient(HttpClient http)
         return (await System.Net.Http.Json.HttpContentJsonExtensions.ReadFromJsonAsync<AttachmentDto>(response.Content, ct))!;
     }
 
+    /// <summary>Vorschau des Arbeitsstands als PDF mit „Entwurf“ (199).</summary>
+    public static string DraftPreviewUrl(Guid id) => $"api/documents/{id}/chapters/preview";
+
+    public static string PdfUrl(Guid id) => $"api/documents/{id}/pdf";
+
+    public static string DocxUrl(Guid id) => $"api/documents/{id}/docx";
+
+    /// <summary>PDF als eigenes, festes Dokument ablegen (198).</summary>
+    public Task<DocumentDto> FreezePdfAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<DocumentDto>($"api/documents/{id}/pdf/freeze", ct);
+
+    /// <summary>PDF mit der aktuellen Version der Layoutvorlage neu erzeugen (189).</summary>
+    public async Task RefreshPdfAsync(Guid id, CancellationToken ct = default)
+    {
+        using var response = await http.PostAsync(new Uri($"api/documents/{id}/pdf/refresh", UriKind.Relative), null, ct);
+        await ApiException.EnsureSuccessAsync(response, ct);
+    }
+
     public static string ImageUrl(Guid documentId, Guid attachmentId) => $"api/documents/{documentId}/attachments/{attachmentId}";
 
     public Task<TextDocumentDto> TextAsync(Guid id, CancellationToken ct = default) => http.GetAsync<TextDocumentDto>($"api/documents/{id}/text", ct);

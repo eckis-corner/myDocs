@@ -36,6 +36,9 @@ public static class BuiltInTemplates
         new("blank-md", TemplateKinds.Chapter, "md", "Leer.md", 2, () => Encoding.UTF8.GetBytes(MyDocs.Shared.Markdown.ChapterMarkdown.Write("Leer",
             new MyDocs.Shared.Documents.ChapterFrontDto(), [new MyDocs.Shared.Documents.ChapterDto("einleitung", "Einleitung", 1, string.Empty)]))),
         new("blank-txt", TemplateKinds.File, "txt", "Leer.txt", 1, () => []),
+        // Layoutvorlagen zuerst: Kapitelvorlagen verweisen darauf (190).
+        new(Pdf.RenditionService.StandardLayoutKey, TemplateKinds.Layout, "docx", "myDocs Standard.dotx", 1, Pdf.BuiltInLayouts.Standard),
+        new(Pdf.RenditionService.LetterLayoutKey, TemplateKinds.Layout, "docx", "Brief DIN 5008.dotx", 1, Pdf.BuiltInLayouts.Letter),
     ];
 
     public static IReadOnlyList<BuiltInTemplate> All => [.. Registered, .. BuiltInChapters.All.Where(c => Registered.All(r => r.Key != c.Key))];

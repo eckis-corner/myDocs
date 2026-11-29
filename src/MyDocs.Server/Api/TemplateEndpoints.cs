@@ -135,7 +135,7 @@ internal static class TemplateEndpoints
 
     /// <summary>Hochladen (Name aus dem Dateinamen). Art und Haushalt/privat kommen aus der Adresse.</summary>
     private static async Task<IResult> CreateAsync(string? kind, bool? household, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access,
-        MyDocsDbContext db, BlobStore blobs, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time, CancellationToken ct)
+        MyDocsDbContext db, BlobStore blobs, IDocumentWorker worker, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         kind ??= TemplateKinds.File;
@@ -172,13 +172,14 @@ internal static class TemplateEndpoints
         };
         db.Templates.Add(template);
         var version = await NewVersionAsync(db, blobs, template.Id, 1, upload, caller.UserId, now, ct);
+        await CheckLayoutAsync(template, version, worker, blobs, now, ct);
         audit.Add(AuditActions.TemplateCreated, caller.UserId, template.OwnerPersonId, title: template.Name, details: upload.FileName);
         await db.SaveChangesAsync(ct);
-        return TypedResults.Ok(TemplateAccess.ToDto(template, version, caller, null));
+        return TypedResults.Ok((await ToDtosAsync([template], caller, db, ct))[0]);
     }
 
     private static async Task<IResult> AddVersionAsync(Guid id, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access,
-        MyDocsDbContext db, BlobStore blobs, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time, CancellationToken ct)
+        MyDocsDbContext db, BlobStore blobs, IDocumentWorker worker, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await TemplateAccess.Visible(db, caller).FirstOrDefaultAsync(t => t.Id == id, ct) is not { } template)
@@ -207,6 +208,7 @@ internal static class TemplateEndpoints
         var now = time.GetUtcNow();
         var number = await db.TemplateVersions.Where(v => v.TemplateId == id).MaxAsync(v => v.Number, ct) + 1;
         var version = await NewVersionAsync(db, blobs, id, number, upload, caller.UserId, now, ct);
+        await CheckLayoutAsync(template, version, worker, blobs, now, ct);
         template.UpdatedAt = now;
         audit.Add(AuditActions.TemplateChanged, caller.UserId, template.OwnerPersonId, title: template.Name, details: $"{number}: {upload.FileName}");
         await db.SaveChangesAsync(ct);
@@ -550,6 +552,19 @@ internal static class TemplateEndpoints
         return version;
     }
 
+    /// <summary>Layoutvorlage prüfen (203, 211): Probe-PDF und Schriften im Worker, fehlende Formatvorlagen, {{Inhalt}}, Rahmen.</summary>
+    private static async Task CheckLayoutAsync(DocTemplate template, DocTemplateVersion version, IDocumentWorker worker, BlobStore blobs, DateTimeOffset now, CancellationToken ct)
+    {
+        if (template.Kind != TemplateKinds.Layout)
+        {
+            return;
+        }
+
+        using var buffer = new MemoryStream();
+        await blobs.CopyToAsync(version.BlobHash, buffer, ct);
+        version.Check = Infrastructure.Pdf.LayoutCheck.Serialize(await Infrastructure.Pdf.LayoutCheck.RunAsync(buffer.ToArray(), worker, blobs, now, ct));
+    }
+
     /// <summary>Abgelehnte Datei: den Verweis auf den eben gespeicherten Blob zurücknehmen.</summary>
     private static async Task DiscardAsync(MyDocsDbContext db, BlobStore blobs, string hash, CancellationToken ct)
     {
@@ -571,8 +586,12 @@ internal static class TemplateEndpoints
             .GroupBy(v => v.TemplateId).ToDictionary(g => g.Key, g => g.MaxBy(v => v.Number)!);
         var owners = templates.Where(t => t.OwnerPersonId is not null).Select(t => t.OwnerPersonId!.Value).Distinct().ToList();
         var names = await db.Persons.Where(p => owners.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.DisplayName, ct);
+        var defaultLayout = (await DocumentSettingsStore.ReadAsync<PdfDefaultsDto>(db, Infrastructure.Pdf.RenditionService.DefaultsKey, ct))?.DefaultLayoutId;
         return [.. templates.Where(t => versions.ContainsKey(t.Id)).Select(t =>
-            TemplateAccess.ToDto(t, versions[t.Id], caller, t.OwnerPersonId is { } owner ? names.GetValueOrDefault(owner) : null))];
+            TemplateAccess.ToDto(t, versions[t.Id], caller, t.OwnerPersonId is { } owner ? names.GetValueOrDefault(owner) : null) with
+            {
+                IsDefaultLayout = t.Kind == TemplateKinds.Layout && (defaultLayout is { } d ? d == t.Id : t.BuiltInKey == Infrastructure.Pdf.RenditionService.StandardLayoutKey),
+            })];
     }
 
     /// <summary>Dateiname aus dem Titel: ohne Zeichen, die Windows, macOS oder Linux nicht mögen.</summary>

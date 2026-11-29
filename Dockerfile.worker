@@ -13,11 +13,11 @@ RUN dotnet publish src/MyDocs.Worker/MyDocs.Worker.csproj -c Release -o /app \
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 # OCRmyPDF mit Tesseract (Deutsch, Englisch), unpaper zum Säubern, img2pdf, Poppler (pdftotext, pdftoppm) und
-# LibreOffice ohne Oberfläche; Schriften mit den Maßen von Arial, Times, Calibri und Cambria für treue Office-PDFs.
+# LibreOffice ohne Oberfläche mit Python-UNO (Verzeichnisse aktualisieren, 207); Schriften mit den Maßen von Arial, Times, Calibri und Cambria für treue Office-PDFs.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ocrmypdf tesseract-ocr-deu tesseract-ocr-eng unpaper img2pdf poppler-utils \
-        libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui \
+        libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui python3-uno \
         fonts-dejavu-core fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea \
     && rm -rf /var/lib/apt/lists/*
 

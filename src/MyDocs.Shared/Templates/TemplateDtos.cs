@@ -34,6 +34,14 @@ public sealed record TemplateDto(Guid Id, string Kind, string Name, string? Desc
 
     /// <summary>Bei Kapitelvorlagen: die Layoutvorlage für das PDF.</summary>
     public Guid? LayoutTemplateId { get; init; }
+
+    /// <summary>Bei Layoutvorlagen: PDF-Einstellungen der Vorlage (199) und das Ergebnis der Prüfung (211).</summary>
+    public MyDocs.Shared.Documents.PdfSettingsDto? PdfSettings { get; init; }
+
+    public TemplateCheckDto? Check { get; init; }
+
+    /// <summary>Standard-Layoutvorlage des Haushalts.</summary>
+    public bool IsDefaultLayout { get; init; }
 }
 
 public sealed record TemplateUpdateRequest(string Name, string? Description, string? DocumentKind, bool Household)
@@ -85,6 +93,7 @@ public static class TemplateErrors
     public const string InvalidLayout = "invalid-layout";
     public const string InvalidExtension = "invalid-extension";
     public const string FormatInUse = "format-in-use";
+    public const string WorkerUnavailable = "worker-unavailable";
 }
 
 /// <summary>Platzhalter <c>{{Name}}</c> (201), die myDocs füllt; dazu <c>{{Eintrag.&lt;Feldschlüssel&gt;}}</c>.</summary>
@@ -101,4 +110,25 @@ public static class PlaceholderNames
 
     public static bool IsKnown(string name) =>
         Known.Contains(name, StringComparer.OrdinalIgnoreCase) || (name.StartsWith(EntryPrefix, StringComparison.OrdinalIgnoreCase) && name.Length > EntryPrefix.Length);
+}
+
+/// <summary>Grundeinstellungen für PDF (Verwaltung, 199): Standard-Layoutvorlage und globale Schalter.</summary>
+public sealed record PdfDefaultsDto
+{
+    /// <summary>Standard-Layoutvorlage; null heißt „myDocs Standard“.</summary>
+    public Guid? DefaultLayoutId { get; init; }
+
+    public MyDocs.Shared.Documents.PdfSettingsDto Settings { get; init; } = new();
+}
+
+/// <summary>Ergebnis der Prüfung einer Layoutvorlage (203, 211).</summary>
+public sealed record TemplateCheckDto
+{
+    /// <summary>Hinweise: <c>missing-style:caption</c>, <c>font-substituted:Titillium Web</c>, <c>no-content-anchor</c>, <c>header-frame-last</c>, <c>worker-unavailable</c>.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
+    /// <summary>Es gibt ein Probe-PDF zum Herunterladen.</summary>
+    public string? ProbeHash { get; init; }
+
+    public DateTimeOffset CheckedAt { get; init; }
 }

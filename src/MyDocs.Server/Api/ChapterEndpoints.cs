@@ -180,7 +180,7 @@ internal static class ChapterEndpoints
 
     /// <summary>Fassung speichern (192): der Arbeitsstand als .md in eine neue Version, mit Änderungsnotiz (200).</summary>
     private static async Task<IResult> CommitAsync(Guid id, ChapterCommitRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
-        BlobStore blobs, ProcessingScheduler processing, AuditLog audit, CancellationToken ct)
+        BlobStore blobs, ProcessingScheduler processing, Infrastructure.Pdf.RenditionService renditions, AuditLog audit, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await EditableAsync(id, caller, access, db, ct) is not { } document)
@@ -216,6 +216,10 @@ internal static class ChapterEndpoints
             History = [.. earlier.Select(v => new ChangeLogEntryDto(v.Number, DateOnly.FromDateTime(v.CreatedAt.UtcDateTime), v.Name, v.Note)),
                 new ChangeLogEntryDto(number, DateOnly.FromDateTime(now.UtcDateTime), name, note)],
         };
+        // Die Fassung merkt sich Layoutvorlage und deren Version (189).
+        var (layout, layoutVersion) = await renditions.LayoutAsync(front.LayoutTemplateId, null, ct);
+        front = front with { LayoutTemplateId = layout.Id, LayoutVersion = layoutVersion.Number };
+        document.RenderCurrentLayout = false;
         var markdown = ChapterMarkdown.Write(draft.Title, front, chapters);
 
         var (hash, size) = await blobs.StoreAsync(new MemoryStream(Encoding.UTF8.GetBytes(markdown)), long.MaxValue, ct);

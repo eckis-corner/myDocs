@@ -1,6 +1,7 @@
 @* Dokumente eines Objekts (M1.5): hochladen, neue Version, Vorschau, Download, Angaben ändern, löschen. *@
 @inject IStringLocalizer<SharedResource> L
 @inject DocumentClient Documents
+@inject ChapterClient Chapters
 @inject MyLifeClient MyLife
 @inject DocumentLinks Links
 @inject AppInfoClient AppInfo
@@ -180,6 +181,23 @@
                                 @if (CanEdit && document.CanEdit)
                                 {
                                     <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(document)">@L["Edit"]</MudMenuItem>
+                                }
+                                @if (document.EditMode == EditModes.Chapters)
+                                {
+                                    @if (Links.Pdf(document.Id) is { } pdfUrl && document.Current.PreviewType is not null)
+                                    {
+                                        <MudMenuItem Icon="@Icons.Custom.FileFormats.FilePdf" Href="@pdfUrl" data-testid="document-pdf">@L["DocumentPdfDownload"]</MudMenuItem>
+                                    }
+                                    @if (Links.Docx(document.Id) is { } docxUrl)
+                                    {
+                                        <MudMenuItem Icon="@Icons.Custom.FileFormats.FileWord" Href="@docxUrl" data-testid="document-docx">@L["DocumentDocxDownload"]</MudMenuItem>
+                                    }
+                                    @if (CanEdit && document.CanEdit)
+                                    {
+                                        <MudMenuItem Icon="@Icons.Material.Outlined.PictureAsPdf" Disabled="@(document.Current.PreviewType is null)" OnClick="() => FreezeAsync(document)"
+                                                     data-testid="document-pdf-freeze">@L["DocumentPdfFreeze"]</MudMenuItem>
+                                        <MudMenuItem Icon="@Icons.Material.Outlined.Refresh" OnClick="() => RefreshPdfAsync(document)" data-testid="document-pdf-refresh">@L["DocumentPdfRefresh"]</MudMenuItem>
+                                    }
                                 }
                                 @foreach (var version in document.Versions.Skip(1))
                                 {
@@ -421,6 +439,18 @@
             await RunAsync(() => Documents.UpdateAsync(document.Id, request));
         }
     }
+
+    private Task FreezeAsync(DocumentDto document) => RunAsync(async () =>
+    {
+        var copy = await Chapters.FreezePdfAsync(document.Id);
+        Snackbar.Add(L["DocumentPdfFrozen", copy.Title], Severity.Success);
+    });
+
+    private Task RefreshPdfAsync(DocumentDto document) => RunAsync(async () =>
+    {
+        await Chapters.RefreshPdfAsync(document.Id);
+        Snackbar.Add(L["DocumentPdfRefreshing"], Severity.Info);
+    });
 
     private async Task DeleteAsync(DocumentDto document)
     {

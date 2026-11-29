@@ -47,6 +47,8 @@ public static class DocumentSettingsStore
 /// <summary>Wer welche Vorlage sieht und ändert (188).</summary>
 public static class TemplateAccess
 {
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
     /// <summary>Haushaltsvorlagen, mitgelieferte und die eigenen privaten; nie gelöschte.</summary>
     public static IQueryable<DocTemplate> Visible(MyDocsDbContext db, Caller caller) =>
         db.Templates.Where(t => !t.IsDeleted && (t.OwnerPersonId == null || t.OwnerPersonId == caller.PersonId));
@@ -70,6 +72,8 @@ public static class TemplateAccess
             Placeholders = placeholders,
             UnknownPlaceholders = [.. placeholders.Where(p => !PlaceholderNames.IsKnown(p))],
             LayoutTemplateId = template.LayoutTemplateId,
+            PdfSettings = template.PdfSettings is { } settings ? JsonSerializer.Deserialize<MyDocs.Shared.Documents.PdfSettingsDto>(settings, Json) : null,
+            Check = Pdf.LayoutCheck.Deserialize(version.Check),
         };
     }
 }

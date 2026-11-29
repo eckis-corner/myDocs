@@ -9,6 +9,12 @@ public static class WorkerPaths
     public const string Pdf = "/v1/pdf";
     public const string Text = "/v1/text";
     public const string Thumbnail = "/v1/thumbnail";
+
+    /// <summary>DOCX einer Fassung → PDF mit aktualisiertem Verzeichnis (207).</summary>
+    public const string DocxPdf = "/v1/docx-pdf";
+
+    /// <summary>Schriften in einem PDF (pdffonts), eine je Zeile (211).</summary>
+    public const string Fonts = "/v1/fonts";
 }
 
 /// <summary>Ein Werkzeug ist mit Fehler beendet worden; die App versucht es mit derselben Datei nicht noch einmal.</summary>
@@ -126,6 +132,26 @@ public sealed partial class Tools(ILogger<Tools> logger) : IDisposable
         }
     }
 
+    /// <summary>
+    /// DOCX → PDF über LibreOffice mit UNO (207): Verzeichnisse und Felder werden vorher aktualisiert. Das Profil liegt
+    /// im Arbeitsordner der Anfrage und verschwindet mit ihm.
+    /// </summary>
+    public Task DocxToPdfAsync(string input, string output, CancellationToken ct)
+    {
+        var directory = Path.GetDirectoryName(input)!;
+        return RunToolAsync("python3", [Path.Combine(AppContext.BaseDirectory, "convert.py"), input, output, Path.Combine(directory, "profile")], directory, OfficeTimeout, ct);
+    }
+
+    /// <summary>Namen der Schriften in einem PDF (ohne Präfix der Teilmenge), je Zeile eine (211).</summary>
+    public async Task FontsAsync(string input, string output, CancellationToken ct)
+    {
+        var list = await RunToolAsync("pdffonts", [input], Path.GetDirectoryName(input)!, ShortTimeout, ct);
+        var names = list.Split('\n').Skip(2).Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault())
+            .Where(n => !string.IsNullOrEmpty(n)).Select(n => n!.Contains('+', StringComparison.Ordinal) ? n[(n.IndexOf('+', StringComparison.Ordinal) + 1)..] : n)
+            .Distinct(StringComparer.Ordinal);
+        await File.WriteAllLinesAsync(output, names, ct);
+    }
+
     /// <summary>Text eines PDF (pdftotext, UTF-8); Seiten sind durch Seitenvorschub (\f) getrennt.</summary>
     public Task TextAsync(string input, string output, CancellationToken ct) =>
         RunToolAsync("pdftotext", ["-enc", "UTF-8", input, output], Path.GetDirectoryName(input)!, ShortTimeout, ct);
@@ -139,11 +165,11 @@ public sealed partial class Tools(ILogger<Tools> logger) : IDisposable
         File.Move(prefix + ".png", output);
     }
 
-    private Task OcrAsync(string input, string output, string directory, CancellationToken ct) =>
-        RunToolAsync("ocrmypdf", ["--language", "deu+eng", "--output-type", "pdfa", "--rotate-pages", "--deskew", "--clean",
+    private async Task OcrAsync(string input, string output, string directory, CancellationToken ct) =>
+        await RunToolAsync("ocrmypdf", ["--language", "deu+eng", "--output-type", "pdfa", "--rotate-pages", "--deskew", "--clean",
             "--skip-text", "--oversample", "300", "--jobs", "1", "--optimize", "1", "--quiet", input, output], directory, OcrTimeout, ct);
 
-    private async Task RunToolAsync(string tool, IReadOnlyList<string> arguments, string directory, TimeSpan timeout, CancellationToken ct)
+    private async Task<string> RunToolAsync(string tool, IReadOnlyList<string> arguments, string directory, TimeSpan timeout, CancellationToken ct)
     {
         var start = new ProcessStartInfo(tool)
         {
@@ -181,7 +207,6 @@ public sealed partial class Tools(ILogger<Tools> logger) : IDisposable
             throw new ToolFailedException($"{tool}: Zeit überschritten");
         }
 
-        await stdout;
         var error = (await stderr).Trim();
         LogTool(logger, tool, process.ExitCode, watch.ElapsedMilliseconds);
         if (process.ExitCode != 0)
@@ -189,6 +214,8 @@ public sealed partial class Tools(ILogger<Tools> logger) : IDisposable
             var tail = error.Length > 300 ? error[^300..] : error;
             throw new ToolFailedException($"{tool} ({process.ExitCode}): {tail}");
         }
+
+        return await stdout;
     }
 
     private static void Cleanup(string directory)

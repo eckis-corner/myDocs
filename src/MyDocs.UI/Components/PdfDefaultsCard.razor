@@ -1,0 +1,73 @@
+@* Verwaltung → Einstellungen → PDF (199): Standard-Layoutvorlage und globale Schalter, die Layoutvorlagen und Dokumente überstimmen können. *@
+@inject IStringLocalizer<SharedResource> L
+@inject TemplateClient Templates
+@inject ISnackbar Snackbar
+
+<MudPaper Class="pa-4" Elevation="1" data-testid="pdf-card">
+    <MudStack Spacing="2">
+        <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["PdfDefaultsTitle"]</b></MudText>
+        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["PdfDefaultsIntro"]</MudText>
+        @if (_failed)
+        {
+            <MudAlert Severity="Severity.Warning" Dense>@L["ErrorUnhandled"]</MudAlert>
+        }
+        else if (_settings is null)
+        {
+            <MudProgressLinear Indeterminate Color="Color.Primary" />
+        }
+        else
+        {
+            <MudSelect T="Guid?" @bind-Value="_layout" Label="@L["PdfDefaultLayout"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable Placeholder="@L["BuiltInTemplate_layout-standard"]">
+                @foreach (var option in _layouts)
+                {
+                    <MudSelectItem T="Guid?" Value="@option.Id">@(option.BuiltInKey is { } key ? L[$"BuiltInTemplate_{key}"].Value : option.Name)</MudSelectItem>
+                }
+            </MudSelect>
+            <PdfSettingsEditor @bind-Value="_settings" Inherit="false" ShowLetterMode="false" />
+            <div>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_busy" data-testid="pdf-save">@L["Save"]</MudButton>
+            </div>
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    private List<TemplateDto> _layouts = [];
+    private Guid? _layout;
+    private PdfSettingsDto? _settings;
+    private bool _busy;
+    private bool _failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var defaults = await Templates.PdfDefaultsAsync();
+            _layout = defaults.DefaultLayoutId;
+            _settings = PdfSettingsDto.Defaults.With(defaults.Settings);
+            _layouts = (await Templates.ListAsync(TemplateKinds.Layout)).Where(t => t.Household).ToList();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _failed = true;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        try
+        {
+            await Templates.SavePdfDefaultsAsync(new PdfDefaultsDto { DefaultLayoutId = _layout, Settings = _settings! });
+            Snackbar.Add(L["Saved"], Severity.Success);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"TemplateError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

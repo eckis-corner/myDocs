@@ -71,6 +71,9 @@ public sealed class Document
 
     public DateTimeOffset? LockExpiresAt { get; set; }
 
+    /// <summary>„PDF mit aktueller Vorlage neu erzeugen“ (189): die Ausgabe nimmt die neueste Version der Layoutvorlage statt der gemerkten.</summary>
+    public bool RenderCurrentLayout { get; set; }
+
     /// <summary>Art der Sperre: Check-out im Desktop-Client oder Editor (193); <see cref="MyDocs.Shared.Documents.LockKinds"/>.</summary>
     public string? LockKind { get; set; }
 

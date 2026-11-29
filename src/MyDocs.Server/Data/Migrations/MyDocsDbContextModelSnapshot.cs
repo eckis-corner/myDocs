@@ -1015,6 +1015,10 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("note");
 
+                    b.Property<bool>("RenderCurrentLayout")
+                        .HasColumnType("boolean")
+                        .HasColumnName("render_current_layout");
+
                     b.Property<DateOnly?>("RetainUntil")
                         .HasColumnType("date")
                         .HasColumnName("retain_until");

@@ -20,7 +20,7 @@ public static class BuiltInChapters
             new("notfall", "Notfall", 1, "| Fall | Nummer |\n|---|---|\n|  |  |"),
             new("offene-punkte", "Offene Punkte", 1, "- "),
         ]))
-        { DocumentKind = "other" },
+        { DocumentKind = "other", LayoutKey = Pdf.RenditionService.StandardLayoutKey },
         new("chapter-protocol", TemplateKinds.Chapter, "md", "Protokoll.md", 1, () => Md("Protokoll",
             new ChapterFrontDto { Settings = new PdfSettingsDto { Cover = false, TocDepth = 0, ChapterOnNewPage = false, ChangeLog = false } },
         [
@@ -31,7 +31,7 @@ public static class BuiltInChapters
             new("beschluesse", "Beschlüsse und Aufgaben", 1, "| Nr. | Beschluss / Aufgabe | Wer | Bis |\n|---|---|---|---|\n| 1 |  |  |  |"),
             new("naechster-termin", "Nächster Termin", 1, string.Empty),
         ]))
-        { DocumentKind = "other" },
+        { DocumentKind = "other", LayoutKey = Pdf.RenditionService.StandardLayoutKey },
     ];
 
     internal static byte[] Md(string title, ChapterFrontDto front, IReadOnlyList<ChapterDto> chapters) => Encoding.UTF8.GetBytes(ChapterMarkdown.Write(title, front, chapters));

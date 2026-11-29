@@ -179,7 +179,9 @@ Ursprünglicher Auftrag M7.2 (191–195, 205):
 - Texteditor für .txt
 - Suche über die letzte Fassung
 
-**M7.3 PDF mit Layoutvorlage (197–200, 203, 206):**
+**M7.3 PDF mit Layoutvorlage ✅ (29.11.2026):** DOCX aus Fassung und Layoutvorlage in der App (Formatvorlagen über interne Namen, Deckblatt oder Briefkopf vor `{{Inhalt}}`, Einstellungen ausdrücklich am Absatz, Word-Felder eingefroren), Worker-Schritt DOCX → PDF über UNO mit `python3-uno` und Schritt „Schriften im PDF“; PDF als Ableitung der Fassung, die sich Layoutvorlage und Version merkt, „PDF mit aktueller Vorlage neu erzeugen“, „Als PDF“ und „Als Word herunterladen“, „PDF als eigenes Dokument ablegen“, Vorschau des Arbeitsstands mit Wasserzeichen „Entwurf“; Einstellungen global (Karte „PDF“) → Layoutvorlage → Dokument (Dialog im Editor); Deckblatt und Änderungsverzeichnis aus allen Versionen; Prüfung beim Hochladen einer Layoutvorlage mit Probe-PDF, Schriftvergleich, fehlenden Formatvorlagen, `{{Inhalt}}` und Rahmen; mitgelieferte Layouts „myDocs Standard“ und „Brief DIN 5008“; myLife bekommt das PDF. Mit dem echten Worker-Image durchgespielt (Verzeichnis gefüllt, Wasserzeichen sichtbar). 328 Tests, 324 grün, 4 übersprungen. Offen bis zum Merge: Vorschau im Rahmen braucht die Freigabe für die eigene Seite (Änderung im Hauptzweig).
+
+Ursprünglicher Auftrag M7.3 (197–200, 203, 206):
 - DOCX aus Fassung und Layoutvorlage in der App, neuer Worker-Schritt DOCX → PDF mit aktualisiertem Verzeichnis
 - Ableitung je Fassung und Vorlagenversion, „Als PDF“ und „Als Word herunterladen“, PDF als eigenes Dokument
 - Einstellungen global → Layout → Dokument

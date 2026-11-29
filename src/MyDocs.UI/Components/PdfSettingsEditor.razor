@@ -1,0 +1,66 @@
+@* PDF-Einstellungen (199): je Schalter „wie übergeordnet“, an oder aus; die Kette ist global → Layoutvorlage → Dokument. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudStack Spacing="1">
+    @if (ShowLetterMode)
+    {
+        @Row("PdfLetterMode", Value.LetterMode, v => Value with { LetterMode = v })
+    }
+    @if (Value.LetterMode != true)
+    {
+        <MudSelect T="int?" Value="Value.TocDepth" ValueChanged="v => SetAsync(Value with { TocDepth = v })" Label="@L["PdfTocDepth"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                   Clearable="Inherit" Placeholder="@(Inherit ? L["PdfInherit"].Value : null)">
+            <MudSelectItem T="int?" Value="0">@L["PdfTocNone"]</MudSelectItem>
+            @for (var depth = 1; depth <= 4; depth++)
+            {
+                <MudSelectItem T="int?" Value="@depth">@L["PdfTocLevels", depth]</MudSelectItem>
+            }
+        </MudSelect>
+        @Row("PdfCover", Value.Cover, v => Value with { Cover = v })
+        @Row("PdfChapterOnNewPage", Value.ChapterOnNewPage, v => Value with { ChapterOnNewPage = v })
+        @Row("PdfNumbering", Value.Numbering, v => Value with { Numbering = v })
+        @Row("PdfChangeLog", Value.ChangeLog, v => Value with { ChangeLog = v })
+        @Row("PdfRelated", Value.RelatedDocuments, v => Value with { RelatedDocuments = v })
+        @Row("PdfHideEmptyRelated", Value.HideEmptyRelated, v => Value with { HideEmptyRelated = v })
+        @Row("PdfHideEmptyChapters", Value.HideEmptyChapters, v => Value with { HideEmptyChapters = v })
+    }
+    @Row("PdfBandedTables", Value.BandedTables, v => Value with { BandedTables = v })
+    @Row("PdfDraftWatermark", Value.DraftWatermark, v => Value with { DraftWatermark = v })
+</MudStack>
+
+@code {
+    [Parameter] public PdfSettingsDto Value { get; set; } = new();
+
+    [Parameter] public EventCallback<PdfSettingsDto> ValueChanged { get; set; }
+
+    /// <summary>Drei Zustände mit „wie übergeordnet“; global nur an oder aus.</summary>
+    [Parameter] public bool Inherit { get; set; } = true;
+
+    [Parameter] public bool ShowLetterMode { get; set; } = true;
+
+    private Task SetAsync(PdfSettingsDto value)
+    {
+        Value = value;
+        return ValueChanged.InvokeAsync(value);
+    }
+
+    private RenderFragment Row(string label, bool? value, Func<bool?, PdfSettingsDto> change) => __builder =>
+    {
+        <MudStack Row AlignItems="AlignItems.Center" Spacing="2" Style="min-height: 36px">
+            <MudText Typo="Typo.body2" Class="flex-grow-1">@L[label]</MudText>
+            <MudToggleGroup T="string" Value="@State(value)" ValueChanged="s => SetAsync(change(Parse(s)))"
+                            SelectionMode="SelectionMode.SingleSelection" Size="Size.Small" Color="Color.Primary" Outlined>
+                @if (Inherit)
+                {
+                    <MudToggleItem T="string" Value="@("inherit")" Text="@L["PdfInheritShort"]" />
+                }
+                <MudToggleItem T="string" Value="@("on")" Text="@L["PdfOn"]" />
+                <MudToggleItem T="string" Value="@("off")" Text="@L["PdfOff"]" />
+            </MudToggleGroup>
+        </MudStack>
+    };
+
+    private static bool? Parse(string? state) => state == "on" ? true : state == "off" ? false : null;
+
+    private string State(bool? value) => value switch { true => "on", false => "off", _ => Inherit ? "inherit" : "on" };
+}

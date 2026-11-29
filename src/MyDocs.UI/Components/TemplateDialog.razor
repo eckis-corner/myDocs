@@ -26,6 +26,11 @@
                 </MudSelect>
             }
             <MudSwitch T="bool" @bind-Value="_household" Color="Color.Primary" Label="@L["TemplateForHousehold"]" data-testid="template-household" />
+            @if (Template.Kind == TemplateKinds.Layout)
+            {
+                <MudText Typo="Typo.subtitle2">@L["ChapterPdfSettings"]</MudText>
+                <PdfSettingsEditor @bind-Value="_settings" />
+            }
         </MudStack>
     </DialogContent>
     <DialogActions>
@@ -40,6 +45,7 @@
     private string? _kind;
     private Guid? _layout;
     private bool _household;
+    private PdfSettingsDto _settings = new();
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
 
@@ -54,7 +60,11 @@
         _kind = Template.DocumentKind;
         _layout = Template.LayoutTemplateId;
         _household = Template.Household;
+        _settings = Template.PdfSettings ?? new PdfSettingsDto();
     }
 
-    private void Save() => Dialog.Close(DialogResult.Ok(new TemplateUpdateRequest(_name!.Trim(), _description, _kind, _household) { LayoutTemplateId = _layout }));
+    private void Save() => Dialog.Close(DialogResult.Ok(new Result(new TemplateUpdateRequest(_name!.Trim(), _description, _kind, _household) { LayoutTemplateId = _layout },
+        Template.Kind == TemplateKinds.Layout ? _settings : null)));
+
+    public sealed record Result(TemplateUpdateRequest Update, PdfSettingsDto? Settings);
 }

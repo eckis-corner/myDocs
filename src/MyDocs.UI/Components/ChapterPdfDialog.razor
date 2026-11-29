@@ -1,0 +1,45 @@
+@* PDF eines Kapiteldokuments (199): Layoutvorlage und Einstellungen am Dokument; leer heißt „wie die Vorlage“. *@
+@inject IStringLocalizer<SharedResource> L
+@inject TemplateClient Templates
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudSelect T="Guid?" @bind-Value="_layout" Label="@L["ChapterLayout"]" Variant="Variant.Outlined" Clearable Placeholder="@L["ChapterLayoutDefault"]" data-testid="chapter-layout">
+                @foreach (var option in _layouts)
+                {
+                    <MudSelectItem T="Guid?" Value="@option.Id">@(option.BuiltInKey is { } key ? L[$"BuiltInTemplate_{key}"].Value : option.Name)@(option.IsDefaultLayout ? $" ({L["TemplateDefaultLayout"]})" : string.Empty)</MudSelectItem>
+                }
+            </MudSelect>
+            <PdfSettingsEditor @bind-Value="_settings" />
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Ok" data-testid="chapter-pdf-ok">@L["Ok"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private List<TemplateDto> _layouts = [];
+    private Guid? _layout;
+    private PdfSettingsDto _settings = new();
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter] public ChapterFrontDto Front { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _layout = Front.LayoutTemplateId;
+        _settings = Front.Settings ?? new PdfSettingsDto();
+        _layouts = (await Templates.ListAsync(TemplateKinds.Layout)).Where(t => !t.Hidden || t.Id == _layout).ToList();
+    }
+
+    private void Ok() => Dialog.Close(DialogResult.Ok(Front with
+    {
+        LayoutTemplateId = _layout,
+        LayoutVersion = _layout == Front.LayoutTemplateId ? Front.LayoutVersion : null,
+        Settings = _settings.IsEmpty ? null : _settings,
+    }));
+}

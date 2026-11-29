@@ -40,6 +40,18 @@ public sealed class TemplateClient(HttpClient http)
     public Task<DocumentDto> CreateDocumentAsync(NewDocumentRequest request, CancellationToken ct = default) =>
         http.SendAsync<NewDocumentRequest, DocumentDto>(HttpMethod.Post, "api/documents/new", request, ct);
 
+    public Task<PdfDefaultsDto> PdfDefaultsAsync(CancellationToken ct = default) => http.GetAsync<PdfDefaultsDto>("api/admin/pdf", ct);
+
+    public Task<PdfDefaultsDto> SavePdfDefaultsAsync(PdfDefaultsDto defaults, CancellationToken ct = default) =>
+        http.SendAsync<PdfDefaultsDto, PdfDefaultsDto>(HttpMethod.Put, "api/admin/pdf", defaults, ct);
+
+    /// <summary>PDF-Einstellungen einer Layoutvorlage (199).</summary>
+    public Task<MyDocs.Shared.Documents.PdfSettingsDto> SetPdfSettingsAsync(Guid id, MyDocs.Shared.Documents.PdfSettingsDto settings, CancellationToken ct = default) =>
+        http.SendAsync<MyDocs.Shared.Documents.PdfSettingsDto, MyDocs.Shared.Documents.PdfSettingsDto>(HttpMethod.Put, $"api/templates/{id}/pdf-settings", settings, ct);
+
+    /// <summary>Probe-PDF der Prüfung einer Layoutvorlage (211).</summary>
+    public static string ProbeUrl(Guid id) => $"api/templates/{id}/probe";
+
     /// <summary>Adresse zum Herunterladen der aktuellen Version (Muster für eigene Vorlagen).</summary>
     public static string ContentUrl(Guid id) => $"api/templates/{id}/content";
 

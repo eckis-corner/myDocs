@@ -23,6 +23,16 @@ public sealed class DocumentLinks(IServiceProvider services)
     /// <summary>Link zum Herunterladen; null im Desktop, dort <see cref="OpenAsync"/>.</summary>
     public string? Download(Guid id, int? version = null) => Desktop is null ? DocumentClient.ContentUrl(id, version, download: true) : null;
 
+    /// <summary>PDF und Word eines Kapiteldokuments zum Herunterladen (nur im Browser).</summary>
+    public string? Pdf(Guid id) => Desktop is null ? MyDocs.ApiClient.ChapterClient.PdfUrl(id) : null;
+
+    public string? Docx(Guid id) => Desktop is null ? MyDocs.ApiClient.ChapterClient.DocxUrl(id) : null;
+
+    /// <summary>Vorschau des Arbeitsstands, im Rahmen anzeigbar.</summary>
+    public string DraftPreview(Guid id) => Wrap(MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id));
+
+    public string Probe(Guid templateId) => Wrap(MyDocs.ApiClient.TemplateClient.ProbeUrl(templateId));
+
     /// <summary>Download einer Vorlage im Browser; im Desktop-Client gibt es ihn nicht (null).</summary>
     public string? Template(Guid id) => Desktop is null ? MyDocs.ApiClient.TemplateClient.ContentUrl(id) : null;
 

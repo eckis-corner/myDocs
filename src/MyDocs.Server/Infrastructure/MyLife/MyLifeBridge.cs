@@ -97,9 +97,30 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
         var scope = Scope(person.Id).Select(o => o.Id);
         var marked = await db.Documents.AnyAsync(d => d.Id == documentId && d.ToMyLife && !d.IsDeleted && !d.InInbox
             && db.DocumentObjects.Any(l => l.DocumentId == d.Id && scope.Contains(l.ObjectId)), ct);
-        return marked
-            ? await db.DocumentVersions.AsNoTracking().Where(v => v.DocumentId == documentId).OrderByDescending(v => v.Number).FirstOrDefaultAsync(ct)
+        return marked && await db.DocumentVersions.AsNoTracking().Where(v => v.DocumentId == documentId).OrderByDescending(v => v.Number).FirstOrDefaultAsync(ct) is { } version
+            ? (await AsPdfAsync([version], ct))[0]
             : null;
+    }
+
+    /// <summary>
+    /// Kapiteldokumente gehen als PDF nach myLife, nicht als .md (206); ohne fertiges PDF bleibt es die Fassung.
+    /// </summary>
+    private async Task<List<DocumentVersion>> AsPdfAsync(List<DocumentVersion> versions, CancellationToken ct)
+    {
+        var chapters = versions.Where(v => Api.DocumentEndpoints.EditModeOf(v.FileName) == MyDocs.Shared.Templates.EditModes.Chapters).Select(v => v.BlobHash).ToList();
+        if (chapters.Count == 0)
+        {
+            return versions;
+        }
+
+        var pdfs = await db.BlobDerivatives.AsNoTracking().Where(d => chapters.Contains(d.SourceHash) && d.Kind == DerivativeKinds.Pdf).ToDictionaryAsync(d => d.SourceHash, ct);
+        return [.. versions.Select(v => pdfs.TryGetValue(v.BlobHash, out var pdf)
+            ? new DocumentVersion
+            {
+                Id = v.Id, DocumentId = v.DocumentId, Number = v.Number, BlobHash = pdf.BlobHash, FileName = Path.ChangeExtension(v.FileName, ".pdf"),
+                ContentType = "application/pdf", Size = pdf.Size, CreatedAt = v.CreatedAt, CreatedBy = v.CreatedBy,
+            }
+            : v)];
     }
 
     /// <summary>
@@ -152,8 +173,8 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
                           where objectIds.Contains(l.ObjectId) && d.ToMyLife && !d.IsDeleted && !d.InInbox
                           select new { l.ObjectId, d.Id, d.Title, d.DocumentDate }).ToListAsync(ct);
         var documentIds = rows.Select(r => r.Id).Distinct().ToList();
-        var versions = (await db.DocumentVersions.AsNoTracking().Where(v => documentIds.Contains(v.DocumentId)).ToListAsync(ct))
-            .GroupBy(v => v.DocumentId).ToDictionary(g => g.Key, g => g.MaxBy(v => v.Number)!);
+        var versions = (await AsPdfAsync((await db.DocumentVersions.AsNoTracking().Where(v => documentIds.Contains(v.DocumentId)).ToListAsync(ct))
+            .GroupBy(v => v.DocumentId).Select(g => g.MaxBy(v => v.Number)!).ToList(), ct)).ToDictionary(v => v.DocumentId);
         return rows.Where(r => versions.ContainsKey(r.Id))
             .GroupBy(r => r.ObjectId)
             .ToDictionary(g => g.Key, g => g.OrderBy(r => r.Id).Select(r =>

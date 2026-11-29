@@ -46,6 +46,38 @@ public sealed class FakeWorker : IDocumentWorker
         return await consume(new MemoryStream([.. PngSignature, .. Encoding.UTF8.GetBytes(text[..Math.Min(text.Length, 40)])]));
     }
 
+    /// <summary>„PDF“ aus einem DOCX: die Kennung und der Text aller Absätze, Kopf- und Fußzeilen; so prüfen Tests den Inhalt.</summary>
+    public async Task<T> DocxToPdfAsync<T>(WorkerInput docx, Func<Stream, Task<T>> consume, CancellationToken ct)
+    {
+        Calls.Enqueue("docx-pdf");
+        if (Unavailable)
+        {
+            throw new WorkerUnavailableException("Worker nicht erreichbar");
+        }
+
+        using var buffer = new MemoryStream();
+        await docx.WriteAsync(buffer, ct);
+        LastDocx = buffer.ToArray();
+        return await consume(new MemoryStream(Encoding.UTF8.GetBytes(OcrMarker + DocxText(LastDocx))));
+    }
+
+    /// <summary>Das zuletzt umgewandelte DOCX.</summary>
+    public byte[]? LastDocx { get; private set; }
+
+    public Task<IReadOnlyList<string>> FontsAsync(WorkerInput pdf, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>(Fonts);
+
+    /// <summary>Was <see cref="FontsAsync"/> meldet.</summary>
+    public List<string> Fonts { get; } = ["Carlito", "Carlito-Bold", "LiberationMono"];
+
+    public static string DocxText(byte[] docx)
+    {
+        using var doc = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(new MemoryStream(docx), false);
+        var main = doc.MainDocumentPart!;
+        IEnumerable<DocumentFormat.OpenXml.OpenXmlElement> roots = [main.Document!, .. main.HeaderParts.Select(h => h.Header!), .. main.FooterParts.Select(f => f.Footer!)];
+        return string.Join("\n", roots.SelectMany(r => r.Descendants<DocumentFormat.OpenXml.Wordprocessing.Paragraph>())
+            .Select(p => string.Concat(p.Descendants<DocumentFormat.OpenXml.Wordprocessing.Text>().Select(t => t.Text))));
+    }
+
     public Task<bool> IsHealthyAsync(CancellationToken ct) => Task.FromResult(IsConfigured && !Unavailable);
 
     private async Task<string> EnterAsync(string call, WorkerInput input, CancellationToken ct)

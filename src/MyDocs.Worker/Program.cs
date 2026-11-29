@@ -22,4 +22,9 @@ app.MapPost(WorkerPaths.Text, (HttpRequest request, Tools tools, CancellationTok
 app.MapPost(WorkerPaths.Thumbnail, (HttpRequest request, Tools tools, CancellationToken ct) =>
     tools.RunAsync(request, "in.pdf", "image/png", tools.ThumbnailAsync, ct));
 
+app.MapPost(WorkerPaths.DocxPdf, (HttpRequest request, Tools tools, CancellationToken ct) =>
+    tools.RunAsync(request, "in.docx", "application/pdf", tools.DocxToPdfAsync, ct));
+app.MapPost(WorkerPaths.Fonts, (HttpRequest request, Tools tools, CancellationToken ct) =>
+    tools.RunAsync(request, "in.pdf", "text/plain; charset=utf-8", tools.FontsAsync, ct));
+
 await app.RunAsync();

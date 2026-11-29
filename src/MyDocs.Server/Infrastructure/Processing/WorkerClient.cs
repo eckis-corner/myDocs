@@ -24,6 +24,12 @@ public interface IDocumentWorker
 
     Task<T> ThumbnailAsync<T>(WorkerInput pdf, Func<Stream, Task<T>> consume, CancellationToken ct);
 
+    /// <summary>DOCX einer Fassung → PDF mit aktualisiertem Verzeichnis (207).</summary>
+    Task<T> DocxToPdfAsync<T>(WorkerInput docx, Func<Stream, Task<T>> consume, CancellationToken ct);
+
+    /// <summary>Schriften, die ein PDF tatsächlich enthält (211).</summary>
+    Task<IReadOnlyList<string>> FontsAsync(WorkerInput pdf, CancellationToken ct);
+
     Task<bool> IsHealthyAsync(CancellationToken ct);
 }
 
@@ -36,6 +42,8 @@ public sealed class HttpDocumentWorker(IHttpClientFactory clients, Microsoft.Ext
     private const string PdfPath = "/v1/pdf";
     private const string TextPath = "/v1/text";
     private const string ThumbnailPath = "/v1/thumbnail";
+    private const string DocxPdfPath = "/v1/docx-pdf";
+    private const string FontsPath = "/v1/fonts";
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(options.Value.WorkerUrl);
 
@@ -50,6 +58,15 @@ public sealed class HttpDocumentWorker(IHttpClientFactory clients, Microsoft.Ext
         }, ct);
 
     public Task<T> ThumbnailAsync<T>(WorkerInput pdf, Func<Stream, Task<T>> consume, CancellationToken ct) => PostAsync(ThumbnailPath, pdf, consume, ct);
+
+    public Task<T> DocxToPdfAsync<T>(WorkerInput docx, Func<Stream, Task<T>> consume, CancellationToken ct) => PostAsync(DocxPdfPath, docx, consume, ct);
+
+    public Task<IReadOnlyList<string>> FontsAsync(WorkerInput pdf, CancellationToken ct) =>
+        PostAsync<IReadOnlyList<string>>(FontsPath, pdf, async stream =>
+        {
+            using var reader = new StreamReader(stream, System.Text.Encoding.UTF8);
+            return (await reader.ReadToEndAsync(ct)).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        }, ct);
 
     public async Task<bool> IsHealthyAsync(CancellationToken ct)
     {

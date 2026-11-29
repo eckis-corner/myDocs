@@ -110,6 +110,8 @@
   <data name="BuiltInTemplate_blank-xlsx" xml:space="preserve"><value>Leere Excel-Tabelle</value></data>
   <data name="BuiltInTemplate_chapter-documentation" xml:space="preserve"><value>Dokumentation</value></data>
   <data name="BuiltInTemplate_chapter-protocol" xml:space="preserve"><value>Protokoll</value></data>
+  <data name="BuiltInTemplate_layout-letter" xml:space="preserve"><value>Brief DIN 5008</value></data>
+  <data name="BuiltInTemplate_layout-standard" xml:space="preserve"><value>myDocs Standard</value></data>
   <data name="CameraCrop" xml:space="preserve"><value>Zuschneiden</value></data>
   <data name="CameraCropBottom" xml:space="preserve"><value>Unten</value></data>
   <data name="CameraCropLeft" xml:space="preserve"><value>Links</value></data>
@@ -157,10 +159,14 @@
   <data name="ChapterError_too-large" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
   <data name="ChapterError_too-long" xml:space="preserve"><value>Der Text ist zu lang.</value></data>
   <data name="ChapterIndent" xml:space="preserve"><value>Einrücken</value></data>
+  <data name="ChapterLayout" xml:space="preserve"><value>Layoutvorlage</value></data>
+  <data name="ChapterLayoutDefault" xml:space="preserve"><value>Standard-Layoutvorlage</value></data>
   <data name="ChapterMobileReadOnly" xml:space="preserve"><value>Auf schmalen Bildschirmen lässt sich nur lesen. Zum Bearbeiten ein Tablet oder einen Computer nehmen.</value></data>
   <data name="ChapterNew" xml:space="preserve"><value>Neues Kapitel</value></data>
   <data name="ChapterOutdent" xml:space="preserve"><value>Ausrücken</value></data>
   <data name="ChapterOutline" xml:space="preserve"><value>Gliederung</value></data>
+  <data name="ChapterPdfSettings" xml:space="preserve"><value>PDF-Einstellungen</value></data>
+  <data name="ChapterPreview" xml:space="preserve"><value>Vorschau (PDF)</value></data>
   <data name="ChapterRestore" xml:space="preserve"><value>Version {0} vom {1} zurückholen</value></data>
   <data name="ChapterRestored" xml:space="preserve"><value>Version {0} ist jetzt der Arbeitsstand. „Fassung speichern“ macht sie zur neuen Version.</value></data>
   <data name="ChapterSaving" xml:space="preserve"><value>Wird gespeichert …</value></data>
@@ -257,6 +263,7 @@
   <data name="DocumentDate" xml:space="preserve"><value>Datum des Dokuments</value></data>
   <data name="DocumentDeleteConfirm" xml:space="preserve"><value>„{0}“ löschen? Alle Versionen kommen in den Papierkorb.</value></data>
   <data name="DocumentDiscardCheckout" xml:space="preserve"><value>Änderungen verwerfen</value></data>
+  <data name="DocumentDocxDownload" xml:space="preserve"><value>Als Word herunterladen</value></data>
   <data name="DocumentEdit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="DocumentEditInApp" xml:space="preserve"><value>Im Editor bearbeiten</value></data>
   <data name="DocumentError_forbidden" xml:space="preserve"><value>Dafür fehlt die Berechtigung.</value></data>
@@ -293,6 +300,11 @@
   <data name="DocumentLockedBy" xml:space="preserve"><value>In Bearbeitung von {0} seit {1}</value></data>
   <data name="DocumentLockedByMe" xml:space="preserve"><value>Von dir ausgecheckt seit {0}</value></data>
   <data name="DocumentNewVersion" xml:space="preserve"><value>Neue Version hochladen</value></data>
+  <data name="DocumentPdfDownload" xml:space="preserve"><value>Als PDF herunterladen</value></data>
+  <data name="DocumentPdfFreeze" xml:space="preserve"><value>PDF als eigenes Dokument ablegen</value></data>
+  <data name="DocumentPdfFrozen" xml:space="preserve"><value>„{0}“ abgelegt.</value></data>
+  <data name="DocumentPdfRefresh" xml:space="preserve"><value>PDF mit aktueller Vorlage neu erzeugen</value></data>
+  <data name="DocumentPdfRefreshing" xml:space="preserve"><value>Das PDF wird neu erzeugt.</value></data>
   <data name="DocumentPreview" xml:space="preserve"><value>Vorschau</value></data>
   <data name="DocumentProcessing" xml:space="preserve"><value>Wird verarbeitet …</value></data>
   <data name="DocumentProcessingFailed" xml:space="preserve"><value>Texterkennung und Vorschau fehlgeschlagen</value></data>
@@ -677,6 +689,26 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PaymentsSum" xml:space="preserve"><value>Summe</value></data>
   <data name="PaymentsSumYear" xml:space="preserve"><value>{0} je Jahr</value></data>
   <data name="PaymentsTitle" xml:space="preserve"><value>Zahlungen</value></data>
+  <data name="PdfBandedTables" xml:space="preserve"><value>Tabellen gebändert</value></data>
+  <data name="PdfChangeLog" xml:space="preserve"><value>Änderungsverzeichnis</value></data>
+  <data name="PdfChapterOnNewPage" xml:space="preserve"><value>Kapitel der Ebene 1 auf neuer Seite</value></data>
+  <data name="PdfCover" xml:space="preserve"><value>Deckblatt</value></data>
+  <data name="PdfDefaultLayout" xml:space="preserve"><value>Standard-Layoutvorlage</value></data>
+  <data name="PdfDefaultsIntro" xml:space="preserve"><value>Grundeinstellungen für das PDF der Kapiteldokumente. Layoutvorlagen und einzelne Dokumente können sie überstimmen.</value></data>
+  <data name="PdfDefaultsTitle" xml:space="preserve"><value>PDF</value></data>
+  <data name="PdfDraftWatermark" xml:space="preserve"><value>Wasserzeichen „Entwurf“ in der Vorschau</value></data>
+  <data name="PdfHideEmptyChapters" xml:space="preserve"><value>Leere Kapitel ausblenden</value></data>
+  <data name="PdfHideEmptyRelated" xml:space="preserve"><value>Mitgeltende ausblenden, wenn keine</value></data>
+  <data name="PdfInherit" xml:space="preserve"><value>wie übergeordnet</value></data>
+  <data name="PdfInheritShort" xml:space="preserve"><value>erben</value></data>
+  <data name="PdfLetterMode" xml:space="preserve"><value>Brief (DIN 5008)</value></data>
+  <data name="PdfNumbering" xml:space="preserve"><value>Kapitel nummerieren</value></data>
+  <data name="PdfOff" xml:space="preserve"><value>aus</value></data>
+  <data name="PdfOn" xml:space="preserve"><value>an</value></data>
+  <data name="PdfRelated" xml:space="preserve"><value>Mitgeltende Dokumente am Ende</value></data>
+  <data name="PdfTocDepth" xml:space="preserve"><value>Inhaltsverzeichnis</value></data>
+  <data name="PdfTocLevels" xml:space="preserve"><value>{0} Ebene(n)</value></data>
+  <data name="PdfTocNone" xml:space="preserve"><value>keins</value></data>
   <data name="PersonAddress" xml:space="preserve"><value>Anschrift</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Mehrzeilig; Absender in Briefen.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Person hinzufügen</value></data>
@@ -925,6 +957,13 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TaxesOpenPage" xml:space="preserve"><value>Alle Steuerdokumente</value></data>
   <data name="TaxesTitle" xml:space="preserve"><value>Steuern</value></data>
   <data name="TemplateBuiltIn" xml:space="preserve"><value>mitgeliefert</value></data>
+  <data name="TemplateCheck_font-substituted" xml:space="preserve"><value>Schrift „{0}“ ist weder eingebettet noch vorhanden und wird ersetzt. In Word „Schriftarten in der Datei einbetten“ wählen.</value></data>
+  <data name="TemplateCheck_header-frame-last" xml:space="preserve"><value>Ein Rahmen steht zuletzt in einer Kopfzeile; LibreOffice braucht danach einen leeren Absatz.</value></data>
+  <data name="TemplateCheck_invalid-file" xml:space="preserve"><value>Die Datei ist kein gültiges Word-Dokument.</value></data>
+  <data name="TemplateCheck_missing-style" xml:space="preserve"><value>Formatvorlage fehlt, myDocs ergänzt sie: {0}</value></data>
+  <data name="TemplateCheck_no-content-anchor" xml:space="preserve"><value>Kein {{Inhalt}}: Der Text kommt hinter den Inhalt der Vorlage.</value></data>
+  <data name="TemplateCheck_worker-unavailable" xml:space="preserve"><value>Die Prüfung mit Probe-PDF war nicht möglich (Worker nicht erreichbar).</value></data>
+  <data name="TemplateDefaultLayout" xml:space="preserve"><value>Standard</value></data>
   <data name="TemplateDeleteConfirm" xml:space="preserve"><value>Vorlage „{0}“ löschen? Vorhandene Dokumente bleiben unverändert.</value></data>
   <data name="TemplateDescription" xml:space="preserve"><value>Beschreibung</value></data>
   <data name="TemplateDocumentKind" xml:space="preserve"><value>Dokumentart beim Anlegen</value></data>
@@ -943,6 +982,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TemplateError_title-required" xml:space="preserve"><value>Bitte einen Titel eingeben (höchstens 200 Zeichen).</value></data>
   <data name="TemplateError_too-large" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
   <data name="TemplateError_unknown-format" xml:space="preserve"><value>Dieses Format kennt myDocs nicht. Eigene Formate legt der Administrator unter Einstellungen an.</value></data>
+  <data name="TemplateError_worker-unavailable" xml:space="preserve"><value>Der Worker für PDF ist gerade nicht erreichbar.</value></data>
   <data name="TemplateError_wrong-format" xml:space="preserve"><value>Das Format passt nicht: Layoutvorlagen sind .dotx/.docx, Kapitelvorlagen .md, neue Versionen im Format der Vorlage.</value></data>
   <data name="TemplateForHousehold" xml:space="preserve"><value>Für den ganzen Haushalt</value></data>
   <data name="TemplateFormat" xml:space="preserve"><value>Format</value></data>
@@ -956,6 +996,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TemplateLayoutHelp" xml:space="preserve"><value>Design für das PDF; leer heißt die Standard-Layoutvorlage.</value></data>
   <data name="TemplateName" xml:space="preserve"><value>Name</value></data>
   <data name="TemplatePrivate" xml:space="preserve"><value>privat</value></data>
+  <data name="TemplateProbe" xml:space="preserve"><value>Probe-PDF ansehen</value></data>
   <data name="TemplateShow" xml:space="preserve"><value>Einblenden</value></data>
   <data name="TemplateUnknownPlaceholders" xml:space="preserve"><value>Unbekannte Platzhalter bleiben stehen: {0}</value></data>
   <data name="TemplateUpload" xml:space="preserve"><value>Vorlage hochladen</value></data>

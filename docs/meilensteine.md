@@ -190,7 +190,9 @@ Ursprünglicher Auftrag M7.3 (197–200, 203, 206):
 - mitgelieferte Layouts „myDocs Standard“ und „Brief DIN 5008“
 - myLife bekommt das PDF
 
-**M7.4 Briefe (199 Brief-Modus, 201, 202):**
+**M7.4 Briefe ✅ (29.11.2026):** Brief-Modus ohne Deckblatt, Verzeichnis, Nummern und Kapitelüberschriften (Briefe haben keine), Absender, Empfänger und Betreff im Vorspann der Fassung (Briefangaben im Dialog „PDF-Einstellungen“), Platzhalter aus dem Eintrag auch im Betreff; Kapitelvorlagen „Kündigung (Brief)“ mit dem Layout „Brief DIN 5008“ und „Vollmacht“; „Neues Dokument“ fragt Absender und Empfänger ab, sobald eine Vorlage sie braucht. Mit dem echten Worker geprüft (Anschriftfeld, Betreff mit Versicherungsnummer). 329 Tests, 325 grün, 4 übersprungen.
+
+Ursprünglicher Auftrag M7.4 (199 Brief-Modus, 201, 202):
 - Brief-Modus
 - Platzhalter für Absender, Empfänger, Betreff und Eintragsfelder in Kapiteldokumenten
 - Kapitelvorlagen „Kündigung“ und „Vollmacht“

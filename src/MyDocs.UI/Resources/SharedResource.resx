@@ -109,7 +109,9 @@
   <data name="BuiltInTemplate_blank-txt" xml:space="preserve"><value>Leere Textdatei</value></data>
   <data name="BuiltInTemplate_blank-xlsx" xml:space="preserve"><value>Leere Excel-Tabelle</value></data>
   <data name="BuiltInTemplate_chapter-documentation" xml:space="preserve"><value>Dokumentation</value></data>
+  <data name="BuiltInTemplate_chapter-power-of-attorney" xml:space="preserve"><value>Vollmacht</value></data>
   <data name="BuiltInTemplate_chapter-protocol" xml:space="preserve"><value>Protokoll</value></data>
+  <data name="BuiltInTemplate_chapter-termination" xml:space="preserve"><value>Kündigung (Brief)</value></data>
   <data name="BuiltInTemplate_layout-letter" xml:space="preserve"><value>Brief DIN 5008</value></data>
   <data name="BuiltInTemplate_layout-standard" xml:space="preserve"><value>myDocs Standard</value></data>
   <data name="CameraCrop" xml:space="preserve"><value>Zuschneiden</value></data>

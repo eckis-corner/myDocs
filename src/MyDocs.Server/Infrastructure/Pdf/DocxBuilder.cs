@@ -149,7 +149,11 @@ public static partial class DocxBuilder
             foreach (var i in visible)
             {
                 var chapter = chapters[i];
-                output.Add(Heading(chapter, numbers[i], ids, map, settings, ref atPageStart, bookmark++));
+                if (Heading(chapter, numbers[i], ids, map, settings, ref atPageStart, bookmark++) is { } heading)
+                {
+                    output.Add(heading);
+                }
+
                 output.AddRange(writer.Blocks(Parse(chapter.Body)));
             }
 
@@ -157,7 +161,7 @@ public static partial class DocxBuilder
             if (settings.RelatedDocuments == true && (input.Front.Related.Count > 0 || settings.HideEmptyRelated != true))
             {
                 var number = (visible.Count(i => chapters[i].Level == 1) + 1).ToString(CultureInfo.InvariantCulture);
-                output.Add(Heading(new ChapterDto("mitgeltende", "Mitgeltende Dokumente", 1, string.Empty), number, ids, map, settings, ref atPageStart, bookmark++));
+                output.Add(Heading(new ChapterDto("mitgeltende", "Mitgeltende Dokumente", 1, string.Empty), number, ids, map, settings, ref atPageStart, bookmark++)!);
                 if (input.Front.Related.Count == 0)
                 {
                     output.Add(DocxWriter.Para(ids.Normal, [DocxWriter.TextRun("Keine mitgeltenden Dokumente vorhanden.")]));
@@ -294,13 +298,16 @@ public static partial class DocxBuilder
         return new StyleIds(normal, headings, caption, footnoteText, footnoteRef, quote, listParagraph, code, hyperlink, table, hasBanding);
     }
 
-    /// <summary>Überschrift eines Kapitels: Einstellungen wirken ausdrücklich am Absatz (210), damit sie die Vorlage überstimmen.</summary>
-    private static Paragraph Heading(ChapterDto chapter, string number, StyleIds ids, StyleMap map, PdfSettingsDto settings, ref bool atPageStart, int bookmarkId)
+    /// <summary>
+    /// Überschrift eines Kapitels: Einstellungen wirken ausdrücklich am Absatz (210), damit sie die Vorlage überstimmen.
+    /// Briefe haben keine Überschriften (199): im Brief-Modus keine.
+    /// </summary>
+    private static Paragraph? Heading(ChapterDto chapter, string number, StyleIds ids, StyleMap map, PdfSettingsDto settings, ref bool atPageStart, int bookmarkId)
     {
         if (settings.LetterMode == true)
         {
             atPageStart = false;
-            return DocxWriter.Para(ids.Normal, [DocxWriter.TextRun(chapter.Title, new RunProperties(new Bold()))], p => p.KeepNext = new KeepNext());
+            return null;
         }
 
         var level = Math.Clamp(chapter.Level, 1, 4);

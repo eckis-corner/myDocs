@@ -996,6 +996,8 @@ TEXTS: dict[str, tuple[str, str]] = {
     "BuiltInTemplate_blank-txt": ("Leere Textdatei", "Blank text file"),
     "BuiltInTemplate_chapter-documentation": ("Dokumentation", "Documentation"),
     "BuiltInTemplate_chapter-protocol": ("Protokoll", "Minutes"),
+    "BuiltInTemplate_chapter-termination": ("Kündigung (Brief)", "Cancellation (letter)"),
+    "BuiltInTemplate_chapter-power-of-attorney": ("Vollmacht", "Power of attorney"),
     "TemplatesTitle": ("Vorlagen", "Templates"),
     "TemplatesIntro_file": ("Dateivorlagen für Word, Excel und andere Formate. Platzhalter wie {{Empfänger.Adresse}} oder {{Eintrag.policyNumber}} füllt myDocs beim Anlegen in Word- und Writer-Dateien.",
                             "File templates for Word, Excel and other formats. myDocs fills placeholders such as {{Empfänger.Adresse}} or {{Eintrag.policyNumber}} in Word and Writer files when creating a document."),

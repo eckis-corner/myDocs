@@ -32,6 +32,30 @@ public static class BuiltInChapters
             new("naechster-termin", "Nächster Termin", 1, string.Empty),
         ]))
         { DocumentKind = "other", LayoutKey = Pdf.RenditionService.StandardLayoutKey },
+        // Briefe (M7.4): Brief-Modus mit dem Layout „Brief DIN 5008“; Absender, Empfänger und Betreff fragt „Neues Dokument“ ab.
+        new("chapter-termination", TemplateKinds.Chapter, "md", "Kündigung.md", 1, () => Md("Kündigung",
+            new ChapterFrontDto
+            {
+                Settings = new PdfSettingsDto { LetterMode = true },
+                Letter = new LetterDto { Subject = "Kündigung: {{Eintrag.Titel}}" },
+            },
+        [
+            new("anschreiben", "Anschreiben", 1, "Sehr geehrte Damen und Herren,\n\nhiermit kündige ich den Vertrag „{{Eintrag.Titel}}“ fristgerecht zum nächstmöglichen Termin.\n\n"
+                + "Bitte bestätigen Sie mir die Kündigung und das Ende des Vertrags schriftlich. Eine erteilte Einzugsermächtigung widerrufe ich zum Vertragsende.\n\n"
+                + "Mit freundlichen Grüßen\n\n\\\n\\\n{{Absender.Name}}"),
+        ]))
+        { DocumentKind = "cancellation", LayoutKey = Pdf.RenditionService.LetterLayoutKey },
+        new("chapter-power-of-attorney", TemplateKinds.Chapter, "md", "Vollmacht.md", 1, () => Md("Vollmacht",
+            new ChapterFrontDto { Settings = new PdfSettingsDto { Cover = false, TocDepth = 0, ChangeLog = false, Numbering = false, ChapterOnNewPage = false, RelatedDocuments = false } },
+        [
+            new("vollmacht", "Vollmacht", 1, "Ich, **{{Absender.Name}}**, wohnhaft {{Absender.Adresse}},\n\nbevollmächtige hiermit\n\n"
+                + "**{{Empfänger.Name}}**, wohnhaft {{Empfänger.Adresse}},\n\nmich in der folgenden Angelegenheit zu vertreten: **{{Eintrag.Titel}}**.\n\n"
+                + "Die Vollmacht umfasst alle Erklärungen und Handlungen, die dafür nötig sind. Sie gilt bis auf Widerruf."),
+            new("unterschriften", "Unterschriften", 1, "Ort, Datum: ______________________________\n\n\n"
+                + "Unterschrift Vollmachtgeber: ______________________________\n\n\n"
+                + "Unterschrift Bevollmächtigte(r): ______________________________"),
+        ]))
+        { DocumentKind = "other", LayoutKey = Pdf.RenditionService.StandardLayoutKey },
     ];
 
     internal static byte[] Md(string title, ChapterFrontDto front, IReadOnlyList<ChapterDto> chapters) => Encoding.UTF8.GetBytes(ChapterMarkdown.Write(title, front, chapters));

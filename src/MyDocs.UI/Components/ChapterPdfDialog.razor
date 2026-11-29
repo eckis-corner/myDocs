@@ -12,6 +12,17 @@
                 }
             </MudSelect>
             <PdfSettingsEditor @bind-Value="_settings" />
+            @if (_settings.LetterMode == true || Front.Letter is not null)
+            {
+                <MudDivider />
+                <MudText Typo="Typo.subtitle2">@L["NewDocumentLetter"]</MudText>
+                <MudTextField T="string" @bind-Value="_senderName" Label="@L["LetterSender"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudTextField T="string" @bind-Value="_senderAddress" Label="@L["PersonAddress"]" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" />
+                <MudTextField T="string" @bind-Value="_recipientName" Label="@L["LetterRecipientName"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                              UserAttributes="@(new() { ["data-testid"] = "letter-recipient" })" />
+                <MudTextField T="string" @bind-Value="_recipientAddress" Label="@L["LetterRecipientAddress"]" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="3" />
+                <MudTextField T="string" @bind-Value="_subject" Label="@L["LetterSubject"]" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="@L["LetterSubjectHelp"]" />
+            }
         </MudStack>
     </DialogContent>
     <DialogActions>
@@ -24,6 +35,11 @@
     private List<TemplateDto> _layouts = [];
     private Guid? _layout;
     private PdfSettingsDto _settings = new();
+    private string? _senderName;
+    private string? _senderAddress;
+    private string? _recipientName;
+    private string? _recipientAddress;
+    private string? _subject;
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
 
@@ -33,6 +49,11 @@
     {
         _layout = Front.LayoutTemplateId;
         _settings = Front.Settings ?? new PdfSettingsDto();
+        _senderName = Front.Letter?.SenderName;
+        _senderAddress = Front.Letter?.SenderAddress;
+        _recipientName = Front.Letter?.RecipientName;
+        _recipientAddress = Front.Letter?.RecipientAddress;
+        _subject = Front.Letter?.Subject;
         _layouts = (await Templates.ListAsync(TemplateKinds.Layout)).Where(t => !t.Hidden || t.Id == _layout).ToList();
     }
 
@@ -41,5 +62,10 @@
         LayoutTemplateId = _layout,
         LayoutVersion = _layout == Front.LayoutTemplateId ? Front.LayoutVersion : null,
         Settings = _settings.IsEmpty ? null : _settings,
+        Letter = _settings.LetterMode == true || Front.Letter is not null
+            ? new LetterDto { SenderName = Clean(_senderName), SenderAddress = Clean(_senderAddress), RecipientName = Clean(_recipientName), RecipientAddress = Clean(_recipientAddress), Subject = Clean(_subject) }
+            : null,
     }));
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

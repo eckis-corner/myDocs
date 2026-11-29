@@ -472,9 +472,11 @@ internal static class TemplateEndpoints
     /// </summary>
     private static string ChapterDocument(byte[] template, string title, DocTemplate source, NewDocumentRequest request, PlaceholderValues values)
     {
-        var file = ChapterMarkdown.Read(Encoding.UTF8.GetString(template), title);
+        var text = Encoding.UTF8.GetString(template);
+        var file = ChapterMarkdown.Read(text, title);
         var letter = file.Front.Letter;
-        if (file.Front.Settings?.LetterMode == true || request.RecipientObjectId is not null || !string.IsNullOrWhiteSpace(request.RecipientName) || !string.IsNullOrWhiteSpace(request.Subject))
+        if (file.Front.Settings?.LetterMode == true || letter is not null || text.Contains("{{Absender", StringComparison.Ordinal) || text.Contains("{{Empfänger", StringComparison.Ordinal)
+            || request.RecipientObjectId is not null || !string.IsNullOrWhiteSpace(request.RecipientName) || !string.IsNullOrWhiteSpace(request.Subject))
         {
             letter = new LetterDto
             {

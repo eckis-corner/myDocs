@@ -188,6 +188,38 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
     }
 
     [Fact]
+    public async Task ATerminationLetterGetsAddressSubjectAndEntryFromTheLetterLayout()
+    {
+        var broker = await _member.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("contact", new ObjectData
+        { Title = "Makler", Fields = new() { ["name"] = "Hans Huber", ["company"] = "Maklerbüro Huber", ["address"] = "Hauptstraße 1\n80331 München" } }, null, _memberPerson), Ct);
+        var brokerId = (await broker.Content.ReadFromJsonAsync<ObjectDto>(Ct))!.Id;
+        var policy = await _member.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("insurance", new ObjectData
+        { Title = "Privathaftpflicht", Fields = new() { ["insuranceKind"] = "liability", ["insurer"] = "HUK", ["broker"] = brokerId.ToString() } }, null, _memberPerson), Ct);
+        var policyId = (await policy.Content.ReadFromJsonAsync<ObjectDto>(Ct))!.Id;
+        var templates = (await _member.GetFromJsonAsync<List<TemplateDto>>("/api/templates?kind=chapter", Ct))!;
+        var termination = templates.Single(t => t.BuiltInKey == "chapter-termination");
+        Assert.Contains("Absender.Name", termination.Placeholders);
+
+        var created = await _member.PostAsJsonAsync("/api/documents/new", new NewDocumentRequest(termination.Id, "Kündigung Haftpflicht")
+        { ObjectId = policyId, RecipientObjectId = brokerId }, Ct);
+        var document = (await created.Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
+        Assert.Equal("cancellation", document.Kind);
+        var chapters = (await _member.GetFromJsonAsync<ChapterDocumentDto>($"/api/documents/{document.Id}/chapters", Ct))!;
+        Assert.Equal("Maklerbüro Huber, Hans Huber", chapters.Front.Letter?.RecipientName);
+        Assert.Equal(true, chapters.Front.Settings?.LetterMode);
+
+        await ProcessAsync();
+        var pdf = await _member.GetStringAsync($"/api/documents/{document.Id}/preview", Ct);
+        Assert.Contains("Maklerbüro Huber, Hans Huber", pdf, StringComparison.Ordinal);
+        Assert.Contains("Hauptstraße 1", pdf, StringComparison.Ordinal);
+        Assert.Contains("Kündigung: Privathaftpflicht", pdf, StringComparison.Ordinal);
+        Assert.Contains("hiermit kündige ich den Vertrag „Privathaftpflicht“", pdf, StringComparison.Ordinal);
+        // Briefe ohne Überschriften, Verzeichnis und Deckblatt
+        Assert.DoesNotContain("Anschreiben", pdf, StringComparison.Ordinal);
+        Assert.DoesNotContain("Inhalt\n", pdf, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task LayoutTemplatesAreCheckedWhenUploaded()
     {
         server.Worker.Fonts.Clear();

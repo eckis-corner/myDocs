@@ -48,15 +48,15 @@ public sealed class ChapterClient(HttpClient http)
     public static string DraftPreviewUrl(Guid id) => $"api/documents/{id}/chapters/preview";
 
     /// <summary>
-    /// Das PDF der Vorschau selbst laden, damit ein Fehler (Worker nicht erreichbar, Sperre abgelaufen) als Meldung
-    /// erscheint statt als leerer Rahmen.
+    /// Entwurfs-PDF erzeugen lassen; ein Fehler (Worker nicht erreichbar, Sperre abgelaufen) kommt als
+    /// <see cref="ApiException"/>, das PDF danach unter <see cref="DraftPreviewUrl(Guid, Guid, bool)"/>.
     /// </summary>
-    public async Task<byte[]> DraftPreviewAsync(Guid id, CancellationToken ct = default)
-    {
-        using var response = await http.GetAsync(new Uri(DraftPreviewUrl(id), UriKind.Relative), ct);
-        await ApiException.EnsureSuccessAsync(response, ct);
-        return await response.Content.ReadAsByteArrayAsync(ct);
-    }
+    public async Task<Guid> CreateDraftPreviewAsync(Guid id, CancellationToken ct = default) =>
+        (await http.PostForAsync<DraftPreviewDto>(DraftPreviewUrl(id), ct)).Token;
+
+    /// <summary>Abgelegtes Entwurfs-PDF: im Rahmen oder mit <paramref name="download"/> als Datei.</summary>
+    public static string DraftPreviewUrl(Guid id, Guid token, bool download = false) =>
+        $"{DraftPreviewUrl(id)}/{token}{(download ? "?download=true" : string.Empty)}";
 
     public static string PdfUrl(Guid id) => $"api/documents/{id}/pdf";
 

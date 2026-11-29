@@ -128,6 +128,9 @@ public sealed record ChapterSaveRequest(string Title, ChapterFrontDto Front, IRe
 /// <summary>Fassung speichern mit Änderungsnotiz (192, 200).</summary>
 public sealed record ChapterCommitRequest(string? Note);
 
+/// <summary>Erzeugtes Entwurfs-PDF (199), abrufbar unter <c>api/documents/{id}/chapters/preview/{Token}</c>.</summary>
+public sealed record DraftPreviewDto(Guid Token);
+
 /// <summary>Bild im Editor (194): Anlage des Dokuments.</summary>
 public sealed record AttachmentDto(Guid Id, string Name, int Width, int Height);
 

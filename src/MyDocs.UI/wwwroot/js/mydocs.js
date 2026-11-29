@@ -15,9 +15,6 @@ window.myDocs = {
             return false;
         }
     },
-    // Vorschau aus geladenen Bytes (Kapiteleditor): Blob-URL für den Rahmen, nach dem Schließen wieder freigeben.
-    createObjectUrl: (bytes, type) => URL.createObjectURL(new Blob([bytes], { type })),
-    revokeObjectUrl: (url) => URL.revokeObjectURL(url),
     // Aktivierungslink: Das Token steht hinter #, damit es in keinem Server-Protokoll landet.
     getFragment: () => window.location.hash.length > 1 ? window.location.hash.substring(1) : null
 };

@@ -141,6 +141,7 @@ builder.Services.AddScoped<MyDocs.Server.Infrastructure.Processing.ProcessingSch
 builder.Services.AddScoped<MyDocs.Server.Infrastructure.Processing.DocumentProcessor>();
 // PDF aus Kapiteldokumenten über die Layoutvorlage (M7.3)
 builder.Services.AddScoped<MyDocs.Server.Infrastructure.Pdf.RenditionService>();
+builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Pdf.DraftPreviews>();
 builder.Services.AddHttpClient(MyDocs.Server.Infrastructure.Processing.HttpDocumentWorker.HttpClientName, client => client.Timeout = TimeSpan.FromMinutes(35));
 builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Processing.IDocumentWorker, MyDocs.Server.Infrastructure.Processing.HttpDocumentWorker>();
 builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Processing.ProcessingService>();

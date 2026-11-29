@@ -194,17 +194,42 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
     }
 
     [Fact]
+    public async Task TheDraftPreviewIsCreatedFirstAndThenShownFromItsOwnAddress()
+    {
+        var document = await ChapterDocumentAsync("Vorschau mit Adresse", "Arbeitsstand.", commit: false);
+        var chapters = new ChapterClient(_member);
+        var token = await chapters.CreateDraftPreviewAsync(document, Ct);
+
+        // Im Rahmen der eigenen Seite, wie die übrige Vorschau (Safari zeigt kein Blob-PDF unter der CSP der App).
+        using var inline = await _member.GetAsync(ChapterClient.DraftPreviewUrl(document, token), Ct);
+        Assert.Equal(HttpStatusCode.OK, inline.StatusCode);
+        Assert.Equal("application/pdf", inline.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("inline", inline.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.Equal("SAMEORIGIN", Assert.Single(inline.Headers.GetValues("X-Frame-Options")));
+
+        using var download = await _member.GetAsync(ChapterClient.DraftPreviewUrl(document, token, download: true), Ct);
+        Assert.Equal("attachment", download.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.Equal("Vorschau mit Adresse (Entwurf).pdf", download.Content.Headers.ContentDisposition?.FileNameStar);
+        Assert.Equal("DENY", Assert.Single(download.Headers.GetValues("X-Frame-Options")));
+
+        // Nur für die Person, die den Entwurf erzeugt hat; ein neuer Entwurf ersetzt den alten.
+        Assert.Equal(HttpStatusCode.NotFound, (await _admin.GetAsync(ChapterClient.DraftPreviewUrl(document, token), Ct)).StatusCode);
+        var next = await chapters.CreateDraftPreviewAsync(document, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, (await _member.GetAsync(ChapterClient.DraftPreviewUrl(document, token), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _member.GetAsync(ChapterClient.DraftPreviewUrl(document, next), Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task TheDraftPreviewReportsAnUnreachableWorkerAsAnError()
     {
         var document = await ChapterDocumentAsync("Vorschau ohne Worker", "Arbeitsstand.", commit: false);
         var chapters = new ChapterClient(_member);
-        Assert.NotEmpty(await chapters.DraftPreviewAsync(document, Ct));
 
         server.Worker.Unavailable = true;
         try
         {
             // Der Editor zeigt dazu eine Meldung statt eines leeren Dialogs.
-            var error = await Assert.ThrowsAsync<ApiException>(() => chapters.DraftPreviewAsync(document, Ct));
+            var error = await Assert.ThrowsAsync<ApiException>(() => chapters.CreateDraftPreviewAsync(document, Ct));
             Assert.Equal(TemplateErrors.WorkerUnavailable, error.Code);
         }
         finally

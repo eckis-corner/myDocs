@@ -31,6 +31,8 @@ internal static class PdfEndpoints
     {
         var group = app.MapGroup("/api/documents/{id:guid}").RequireAuthorization();
         group.MapGet("/chapters/preview", DraftPreviewAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
+        group.MapPost("/chapters/preview", CreateDraftPreviewAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
+        group.MapGet("/chapters/preview/{token:guid}", StoredDraftPreviewAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
         group.MapGet("/pdf", PdfAsync);
         group.MapGet("/docx", DocxAsync);
         group.MapPost("/pdf/refresh", RefreshAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
@@ -49,15 +51,61 @@ internal static class PdfEndpoints
         HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
-        if (await DocumentEndpoints.FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document)
+        var (error, pdf, fileName) = await RenderDraftAsync(id, caller, access, db, renditions, ct);
+        if (error is not null)
+        {
+            return error;
+        }
+
+        // Im Vorschaudialog der eigenen Seite anzeigbar, wie die Vorschau der Dokumente.
+        SecurityHeadersMiddleware.AllowSameOriginFraming(response.HttpContext);
+        return File(response, pdf!, "application/pdf", fileName, inline: true);
+    }
+
+    /// <summary>
+    /// Entwurfs-PDF erzeugen und kurz ablegen (<see cref="DraftPreviews"/>): Fehler kommen als Problem zurück, das PDF
+    /// lädt der Vorschaudialog danach über <see cref="StoredDraftPreviewAsync"/>.
+    /// </summary>
+    private static async Task<IResult> CreateDraftPreviewAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, RenditionService renditions,
+        DraftPreviews previews, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        var (error, pdf, fileName) = await RenderDraftAsync(id, caller, access, db, renditions, ct);
+        return error ?? TypedResults.Ok(new DraftPreviewDto(previews.Add(id, caller.UserId, pdf!, fileName)));
+    }
+
+    /// <summary>Abgelegtes Entwurfs-PDF: im Rahmen der eigenen Seite oder mit <c>download=true</c> als Datei.</summary>
+    private static async Task<IResult> StoredDraftPreviewAsync(Guid id, Guid token, bool? download, ClaimsPrincipal principal, ObjectAccess access,
+        DraftPreviews previews, HttpResponse response, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        if (previews.Find(token, id, caller.UserId) is not { } preview)
         {
             return NotFound();
+        }
+
+        var inline = download != true;
+        if (inline)
+        {
+            SecurityHeadersMiddleware.AllowSameOriginFraming(response.HttpContext);
+        }
+
+        return File(response, preview.Pdf, inline ? "application/pdf" : "application/octet-stream", preview.FileName, inline);
+    }
+
+    /// <summary>Arbeitsstand als PDF mit „Entwurf“; nur für den, der das Dokument im Editor gesperrt hat.</summary>
+    private static async Task<(IResult? Error, byte[]? Pdf, string FileName)> RenderDraftAsync(Guid id, Caller caller, ObjectAccess access, MyDocsDbContext db,
+        RenditionService renditions, CancellationToken ct)
+    {
+        if (await DocumentEndpoints.FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document)
+        {
+            return (NotFound(), null, string.Empty);
         }
 
         if (document.LockedBy != caller.UserId || document.LockKind != LockKinds.Editor || !DocumentEndpoints.IsLocked(document, access.Now)
             || await db.DocumentDrafts.AsNoTracking().FirstOrDefaultAsync(d => d.DocumentId == id, ct) is not { } draft)
         {
-            return ApiProblems.Of(ChapterErrors.NotLocked, StatusCodes.Status409Conflict);
+            return (ApiProblems.Of(ChapterErrors.NotLocked, StatusCodes.Status409Conflict), null, string.Empty);
         }
 
         var chapters = await db.DocumentChapters.AsNoTracking().Where(c => c.DocumentId == id).OrderBy(c => c.SortOrder)
@@ -75,13 +123,11 @@ internal static class PdfEndpoints
                 await stream.CopyToAsync(buffer, ct);
                 return buffer.ToArray();
             }, ct);
-            // Im Vorschaudialog der eigenen Seite anzeigbar, wie die Vorschau der Dokumente.
-            SecurityHeadersMiddleware.AllowSameOriginFraming(response.HttpContext);
-            return File(response, pdf, "application/pdf", $"{TemplateEndpoints.SafeFileName(draft.Title)} (Entwurf).pdf", inline: true);
+            return (null, pdf, $"{TemplateEndpoints.SafeFileName(draft.Title)} (Entwurf).pdf");
         }
         catch (Exception exception) when (exception is WorkerUnavailableException or WorkerRejectedException)
         {
-            return ApiProblems.Of(TemplateErrors.WorkerUnavailable, StatusCodes.Status503ServiceUnavailable);
+            return (ApiProblems.Of(TemplateErrors.WorkerUnavailable, StatusCodes.Status503ServiceUnavailable), null, string.Empty);
         }
     }
 

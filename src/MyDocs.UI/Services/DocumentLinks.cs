@@ -29,7 +29,10 @@ public sealed class DocumentLinks(IServiceProvider services)
     public string? Docx(Guid id) => Desktop is null ? MyDocs.ApiClient.ChapterClient.DocxUrl(id) : null;
 
     /// <summary>Vorschau des Arbeitsstands, im Rahmen anzeigbar.</summary>
-    public string DraftPreview(Guid id) => Wrap(MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id));
+    public string DraftPreview(Guid id, Guid token) => Wrap(MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id, token));
+
+    /// <summary>Link zum Herunterladen des Entwurfs-PDF; null im Desktop, dort <see cref="OpenDraftPreviewAsync"/>.</summary>
+    public string? DraftDownload(Guid id, Guid token) => Desktop is null ? MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id, token, download: true) : null;
 
     public string Probe(Guid templateId) => Wrap(MyDocs.ApiClient.TemplateClient.ProbeUrl(templateId));
 
@@ -39,8 +42,8 @@ public sealed class DocumentLinks(IServiceProvider services)
     public Task OpenAsync(Guid id, int? version, string fileName) => Desktop?.OpenAsync(id, version, fileName) ?? Task.CompletedTask;
 
     /// <summary>Entwurfs-PDF eines Kapiteldokuments im Desktop mit der Standard-App öffnen.</summary>
-    public Task OpenDraftPreviewAsync(Guid id, string fileName) =>
-        Desktop?.OpenResourceAsync(MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id), fileName) ?? Task.CompletedTask;
+    public Task OpenDraftPreviewAsync(Guid id, Guid token, string fileName) =>
+        Desktop?.OpenResourceAsync(MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id, token, download: true), fileName) ?? Task.CompletedTask;
 
     private string Wrap(string path) => Desktop?.ResourceUrl(path) ?? path;
 }

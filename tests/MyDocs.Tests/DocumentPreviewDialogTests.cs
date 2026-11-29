@@ -8,7 +8,7 @@ using MyDocs.UI.Components;
 
 namespace MyDocs.Tests;
 
-/// <summary>Download im Vorschaudialog: Dokumente über die API, das Entwurfs-PDF des Kapiteleditors als Blob oder im Desktop.</summary>
+/// <summary>Download im Vorschaudialog: über den Link der API oder, im Desktop, über die Aktion des Aufrufers.</summary>
 public sealed class DocumentPreviewDialogTests : BunitContext
 {
     public DocumentPreviewDialogTests()
@@ -24,35 +24,26 @@ public sealed class DocumentPreviewDialogTests : BunitContext
     {
         var provider = Render<MudDialogProvider>();
         var dialogs = Services.GetRequiredService<IDialogService>();
-        parameters.Add(d => d.Url, "blob:http://localhost/vorschau");
+        parameters.Add(d => d.Url, "api/documents/1/chapters/preview/2");
         parameters.Add(d => d.ContentType, "application/pdf");
         await provider.InvokeAsync(() => dialogs.ShowAsync<DocumentPreviewDialog>("Vorschau", parameters));
         return provider;
     }
 
     [Fact]
-    public async Task TheDraftPdfIsSavedFromTheBlobUnderItsName()
+    public async Task WithALinkTheDownloadFollowsIt()
     {
+        var opened = false;
         var provider = await ShowAsync(new DialogParameters<DocumentPreviewDialog>
         {
-            { d => d.DownloadUrl, "blob:http://localhost/vorschau" },
-            { d => d.DownloadName, "Gartenhaus (Entwurf).pdf" },
+            { d => d.DownloadUrl, "api/documents/1/chapters/preview/2?download=true" },
+            { d => d.Open, () => { opened = true; return Task.CompletedTask; } },
         });
 
         var download = provider.WaitForElement("[data-testid=preview-download]");
-        Assert.Equal("blob:http://localhost/vorschau", download.GetAttribute("href"));
-        Assert.Equal("Gartenhaus (Entwurf).pdf", download.GetAttribute("download"));
-    }
-
-    [Fact]
-    public async Task ADocumentDownloadKeepsTheNameFromTheServer()
-    {
-        var provider = await ShowAsync(new DialogParameters<DocumentPreviewDialog>
-        {
-            { d => d.DownloadUrl, "api/documents/1/content?download=true" },
-        });
-
-        Assert.False(provider.WaitForElement("[data-testid=preview-download]").HasAttribute("download"));
+        Assert.Equal("api/documents/1/chapters/preview/2?download=true", download.GetAttribute("href"));
+        download.Click();
+        Assert.False(opened);
     }
 
     [Fact]

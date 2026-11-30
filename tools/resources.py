@@ -1230,6 +1230,43 @@ TEXTS: dict[str, tuple[str, str]] = {
     "ChapterWarning_image-external": ("Bilder von fremden Servern wurden entfernt; die Beschriftung blieb.", "Images from other servers were removed; the caption stayed."),
     "ChapterWarning_image-relative": ("Bilder aus Dateien neben der .md wurden entfernt; bitte im Editor einfügen.", "Images from files next to the .md were removed; please insert them in the editor."),
     "ChapterWarning_html": ("HTML wurde entfernt.", "HTML was removed."),
+    # Ein Dokument an mehreren Einträgen, verschieben (228–231)
+    "Audit_document-unassigned": ("Dokument vom Eintrag gelöst", "Document removed from entry"),
+    "DocumentAlsoAt": ("Auch bei:", "Also at:"),
+    "DocumentAssign": ("Einträge zuordnen …", "Assign to entries …"),
+    "DocumentAssignTitle": ("Einträge von „{0}“", "Entries of \"{0}\""),
+    "DocumentAssignHelp": (
+        "Alle Einträge sind gleichrangig: Es ist ein und dasselbe Dokument, das bei jedem von ihnen erscheint. "
+        "Neue Versionen und Änderungen gelten überall.",
+        "All entries are equal: it is one and the same document that appears with each of them. "
+        "New versions and changes apply everywhere.",
+    ),
+    "DocumentAssignAdd": ("Eintrag hinzufügen", "Add entry"),
+    "DocumentAssignSaved": ("Zuordnung von „{0}“ gespeichert.", "Entries of \"{0}\" saved."),
+    "DocumentMove": ("Verschieben …", "Move …"),
+    "DocumentMoveTitle": ("„{0}“ verschieben", "Move \"{0}\""),
+    "DocumentMoveFrom": ("Von", "From"),
+    "DocumentMoveTo": ("Nach", "To"),
+    "DocumentMoveHelp": (
+        "Das Dokument wird von diesem Eintrag gelöst und dem gewählten zugeordnet, mit allen Versionen und Angaben. "
+        "Weitere Zuordnungen bleiben.",
+        "The document is removed from this entry and assigned to the chosen one, with all versions and details. "
+        "Other entries stay.",
+    ),
+    "DocumentMoved": ("„{0}“ liegt jetzt bei {1}.", "\"{0}\" now belongs to {1}."),
+    "DocumentDeleteShared": (
+        "„{0}“ gehört auch zu: {1}. Es ist dasselbe Dokument; „Überall löschen“ nimmt es bei allen Einträgen weg, "
+        "alle Versionen kommen in den Papierkorb. „Nur hier entfernen“ löst es nur von diesem Eintrag.",
+        "\"{0}\" also belongs to: {1}. It is the same document; \"Delete everywhere\" removes it from all entries and "
+        "all versions go to the trash. \"Remove here only\" just detaches it from this entry.",
+    ),
+    "DocumentDeleteSharedAll": (
+        "„{0}“ gehört zu mehreren Einträgen: {1}. Löschen nimmt es bei allen weg; alle Versionen kommen in den Papierkorb.",
+        "\"{0}\" belongs to several entries: {1}. Deleting removes it from all of them; all versions go to the trash.",
+    ),
+    "DocumentDeleteEverywhere": ("Überall löschen", "Delete everywhere"),
+    "DocumentUnlinkHere": ("Nur hier entfernen", "Remove here only"),
+    "DocumentUnlinked": ("„{0}“ gehört nicht mehr zu diesem Eintrag.", "\"{0}\" no longer belongs to this entry."),
 }
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

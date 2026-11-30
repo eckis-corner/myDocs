@@ -1,5 +1,6 @@
-@* Dokumente eines Objekts (M1.5): hochladen, neue Version, Vorschau, Download, Angaben ändern, löschen. *@
+@* Dokumente eines Objekts (M1.5): hochladen, neue Version, Vorschau, Download, Angaben ändern, zuordnen, verschieben, löschen (228–231). *@
 @inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
 @inject DocumentClient Documents
 @inject ChapterClient Chapters
 @inject MyLifeClient MyLife
@@ -90,6 +91,18 @@
                                     <MudLink Href="@Links.Download(document.Id)" OnClick="() => OpenAsync(document, null)">@document.Title</MudLink>
                                 }
                                 <MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere">@document.Current.FileName</MudText>
+                                @if (OtherObjects(document) is { Count: > 0 } others)
+                                {
+                                    @* Dasselbe Dokument steht auch bei diesen Einträgen (228); keiner ist der Haupteintrag. *@
+                                    <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="document-also">
+                                        <MudIcon Icon="@Icons.Material.Outlined.Link" Size="Size.Small" Style="vertical-align: middle" /> @L["DocumentAlsoAt"]
+                                        @for (var i = 0; i < others.Count; i++)
+                                        {
+                                            var other = others[i];
+                                            <MudLink Href="@($"object/{other.Id}")" Typo="Typo.caption" Color="Color.Primary" data-testid="document-also-link">@Describe(other)</MudLink>@(i < others.Count - 1 ? ", " : string.Empty)
+                                        }
+                                    </MudText>
+                                }
                                 @* Auf schmalen Bildschirmen fehlen die Spalten; die Angaben stehen dann hier. *@
                                 <MudText Typo="Typo.caption" Class="mydocs-muted d-sm-none">
                                     @(document.Kind is { } shortKind ? $"{L[$"DocumentKind_{shortKind}"]} · " : string.Empty)@FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
@@ -181,6 +194,8 @@
                                 @if (CanEdit && document.CanEdit)
                                 {
                                     <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(document)">@L["Edit"]</MudMenuItem>
+                                    <MudMenuItem Icon="@Icons.Material.Outlined.Link" OnClick="() => AssignAsync(document)" data-testid="document-assign">@L["DocumentAssign"]</MudMenuItem>
+                                    <MudMenuItem Icon="@Icons.Material.Outlined.DriveFileMove" OnClick="() => MoveAsync(document)" data-testid="document-move">@L["DocumentMove"]</MudMenuItem>
                                 }
                                 @if (document.EditMode == EditModes.Chapters)
                                 {
@@ -232,7 +247,7 @@
                                         <MudMenuItem Icon="@Icons.Material.Outlined.AllInclusive" OnClick="() => RunAsync(() => Documents.SetRetentionAsync(document.Id, null, true))"
                                                      data-testid="document-retention-forever">@L["CleanupKeepForever"]</MudMenuItem>
                                     }
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(document)">@L["Delete"]</MudMenuItem>
+                                    <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(document)" data-testid="document-delete">@L["Delete"]</MudMenuItem>
                                 }
                             </MudMenu>
                         </td>
@@ -452,13 +467,80 @@
         Snackbar.Add(L["DocumentPdfRefreshing"], Severity.Info);
     });
 
+    /// <summary>
+    /// Löschen (231): Gehört das Dokument auch zu anderen Einträgen, sagt die Abfrage das und bietet an, es nur von
+    /// diesem Eintrag zu lösen. Löschen selbst nimmt es überall weg, denn es ist dasselbe Dokument.
+    /// </summary>
     private async Task DeleteAsync(DocumentDto document)
     {
-        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["DocumentDeleteConfirm", document.Title].Value, L["Delete"], L["Cancel"]) == true)
+        var others = OtherObjects(document);
+        if (others.Count == 0)
         {
-            await RunAsync(() => Documents.DeleteAsync(document.Id));
+            if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["DocumentDeleteConfirm", document.Title].Value, L["Delete"], L["Cancel"]) == true)
+            {
+                await RunAsync(() => Documents.DeleteAsync(document.Id));
+            }
+
+            return;
+        }
+
+        var text = L["DocumentDeleteShared", document.Title, string.Join(", ", others.Select(Describe))].Value;
+        switch (await Dialogs.ShowMessageBoxAsync(L["Delete"], text, L["DocumentDeleteEverywhere"], L["DocumentUnlinkHere"], L["Cancel"]))
+        {
+            case true:
+                await RunAsync(() => Documents.DeleteAsync(document.Id));
+                break;
+            case false:
+                await RunAsync(async () =>
+                {
+                    await Documents.SetObjectsAsync(document.Id, [.. document.ObjectIds.Where(id => id != ObjectId)]);
+                    Snackbar.Add(L["DocumentUnlinked", document.Title], Severity.Success);
+                });
+                break;
         }
     }
+
+    /// <summary>Weitere Einträge zuordnen oder lösen (228).</summary>
+    private async Task AssignAsync(DocumentDto document)
+    {
+        if (await ShowObjectsDialogAsync(document, move: false, L["DocumentAssignTitle", document.Title]) is { } result)
+        {
+            await RunAsync(async () =>
+            {
+                await Documents.SetObjectsAsync(document.Id, result.ObjectIds);
+                Snackbar.Add(L["DocumentAssignSaved", document.Title], Severity.Success);
+            });
+        }
+    }
+
+    /// <summary>Von diesem Eintrag zu einem anderen verschieben (230); danach verschwindet es aus dieser Liste.</summary>
+    private async Task MoveAsync(DocumentDto document)
+    {
+        if (await ShowObjectsDialogAsync(document, move: true, L["DocumentMoveTitle", document.Title]) is { } result)
+        {
+            await RunAsync(async () =>
+            {
+                await Documents.SetObjectsAsync(document.Id, result.ObjectIds);
+                Snackbar.Add(L["DocumentMoved", document.Title, result.TargetTitle ?? string.Empty], Severity.Success);
+            });
+        }
+    }
+
+    private async Task<DocumentObjectsDialog.Result?> ShowObjectsDialogAsync(DocumentDto document, bool move, string title)
+    {
+        var parameters = new DialogParameters<DocumentObjectsDialog>
+        {
+            { d => d.Document, document },
+            { d => d.CurrentObjectId, ObjectId },
+            { d => d.Move, move },
+        };
+        var dialog = await Dialogs.ShowAsync<DocumentObjectsDialog>(title, parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        return await dialog.Result is { Canceled: false, Data: DocumentObjectsDialog.Result result } ? result : null;
+    }
+
+    private List<DocumentObjectRefDto> OtherObjects(DocumentDto document) => [.. document.Objects.Where(o => o.Id != ObjectId)];
+
+    private string Describe(DocumentObjectRefDto item) => $"{item.Title} ({Catalog.Type(item.TypeKey)})";
 
     private Task ToggleMyLifeAsync(DocumentDto document) => RunAsync(async () =>
     {

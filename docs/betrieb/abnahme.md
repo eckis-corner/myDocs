@@ -52,6 +52,9 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] Neue Version derselben Datei hochgeladen: „2 Versionen“, die alte lässt sich herunterladen
 - [ ] Eine Datei mit 50–100 MB hochgeladen (prüft die Grenze im Nginx Proxy Manager)
 - [ ] Per SSH: `ls /volume1/docker/mydocs/data/app/files/*/` zeigt nur Dateien mit langen Hex-Namen; `strings` auf eine Datei zeigt keinen lesbaren Inhalt
+- [ ] Mehrere Einträge (228): Die Police an „Hausrat“ hochladen, im Menü **Einträge zuordnen …** die Wohnung dazu → an beiden Einträgen dasselbe Dokument, darunter „Auch bei: …“ mit Link zum anderen; eine neue Version an einem Eintrag erscheint auch am anderen
+- [ ] Löschen eines solchen Dokuments: Die Abfrage nennt den anderen Eintrag; **Nur hier entfernen** → nur noch beim anderen Eintrag, nichts im Papierkorb; **Überall löschen** → bei keinem mehr, im Papierkorb
+- [ ] Verschieben (230): Ein Dokument am falschen Eintrag → **Verschieben …** → einen Eintrag aus einem anderen Bereich wählen → hier weg, dort mit allen Versionen; im Protokoll „Dokument vom Eintrag gelöst“ und „Dokument zugeordnet“
 
 ## 6. Suche
 

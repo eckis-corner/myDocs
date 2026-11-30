@@ -317,11 +317,13 @@ internal static class DocumentEndpoints
     }
 
     /// <summary>
-    /// Neue Zuordnung (21). Objekte, die der Aufrufer nicht sieht, bleiben unverändert zugeordnet; hinzufügen und
-    /// entfernen darf er nur bei Objekten, die er bearbeiten kann.
+    /// Neue Zuordnung (21, 228): weitere Einträge, lösen, verschieben. Objekte, die der Aufrufer nicht sieht, bleiben
+    /// unverändert zugeordnet; hinzufügen und entfernen darf er nur bei Objekten, die er bearbeiten kann. Hinzufügen
+    /// geht nur zu Einträgen außerhalb des Papierkorbs, lösen auch von einem gelöschten. Jede Änderung kommt ins
+    /// Protokoll des Eigentümers (229).
     /// </summary>
     private static async Task<IResult> LinkAsync(Guid id, DocumentObjectsRequest request, ClaimsPrincipal principal, ObjectAccess access,
-        MyDocsDbContext db, CancellationToken ct)
+        MyDocsDbContext db, AuditLog audit, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document)
@@ -330,28 +332,52 @@ internal static class DocumentEndpoints
         }
 
         var current = await db.DocumentObjects.Where(l => l.DocumentId == id).ToListAsync(ct);
+        var currentIds = current.Select(l => l.ObjectId).ToList();
+        var visibleIds = await VisibleObjects(access, caller).Where(o => currentIds.Contains(o.Id)).Select(o => o.Id).ToListAsync(ct);
         var wanted = request.ObjectIds.Distinct().ToHashSet();
-        var changed = current.Select(l => l.ObjectId).ToHashSet();
-        changed.SymmetricExceptWith(wanted);
-        foreach (var objectId in changed)
+        wanted.UnionWith(currentIds.Except(visibleIds));
+        if (wanted.Count == 0)
+        {
+            return ApiProblems.Of(DocumentErrors.NeedsObject);
+        }
+
+        var added = new List<DocObject>();
+        foreach (var objectId in wanted.Except(currentIds))
         {
             if (await access.Visible(caller).FirstOrDefaultAsync(o => o.Id == objectId, ct) is not { } item || !await access.CanEditAsync(caller, item, ct))
             {
                 return Forbidden();
             }
+
+            added.Add(item);
         }
 
-        var remaining = current.Count(l => wanted.Contains(l.ObjectId)) + wanted.Count(w => current.All(l => l.ObjectId != w));
-        if (remaining == 0)
+        var removed = new List<DocObject>();
+        foreach (var objectId in currentIds.Except(wanted))
         {
-            return ApiProblems.Of(DocumentErrors.NeedsObject);
+            if (await VisibleObjects(access, caller).FirstOrDefaultAsync(o => o.Id == objectId, ct) is not { } item || !await access.CanEditAsync(caller, item, ct))
+            {
+                return Forbidden();
+            }
+
+            removed.Add(item);
         }
 
         // Zugeordnet heißt: nicht mehr im Posteingang.
         document.InInbox = false;
         document.InboxPersonId = null;
         db.DocumentObjects.RemoveRange(current.Where(l => !wanted.Contains(l.ObjectId)));
-        db.DocumentObjects.AddRange(wanted.Where(w => current.All(l => l.ObjectId != w)).Select(w => new DocumentObject { DocumentId = id, ObjectId = w }));
+        db.DocumentObjects.AddRange(added.Select(o => new DocumentObject { DocumentId = id, ObjectId = o.Id }));
+        foreach (var item in removed)
+        {
+            audit.Add(AuditActions.DocumentUnassigned, caller.UserId, item.OwnerPersonId, item.Id, id, document.Title, item.Title);
+        }
+
+        foreach (var item in added)
+        {
+            audit.Add(AuditActions.DocumentAssigned, caller.UserId, item.OwnerPersonId, item.Id, id, document.Title, item.Title);
+        }
+
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
     }
@@ -541,6 +567,8 @@ internal static class DocumentEndpoints
             TaxYear = document.TaxYear,
             TaxCategory = document.TaxCategory,
             TaxSuggestion = Infrastructure.Documents.TaxSuggestions.Visible(document),
+            Objects = [.. linked.Where(o => objects.Contains(o.Id)).OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase)
+                .Select(o => new DocumentObjectRefDto(o.Id, o.Title, o.TypeKey))],
         };
     }
 

@@ -67,7 +67,16 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
 
     /// <summary>Vorschlag (207), solange das Dokument kein Steuerjahr hat und niemand ihn abgelehnt hat.</summary>
     public TaxSuggestionDto? TaxSuggestion { get; init; }
+
+    /// <summary>
+    /// Die Einträge aus <see cref="DocumentDto.ObjectIds"/> mit Titel und Typ (228), nach Titel sortiert. Alle sind
+    /// gleichrangig: Es gibt keinen Haupteintrag, nur ein Dokument an mehreren Stellen.
+    /// </summary>
+    public IReadOnlyList<DocumentObjectRefDto> Objects { get; init; } = [];
 }
+
+/// <summary>Ein Eintrag, zu dem ein Dokument gehört (228).</summary>
+public sealed record DocumentObjectRefDto(Guid Id, string Title, string TypeKey);
 
 /// <summary>Check-out (17, 156): ausgecheckte Version und wie lange die Sperre hält.</summary>
 public sealed record CheckoutDto(DocumentDto Document, int BaseVersion, DateTimeOffset ExpiresAt);

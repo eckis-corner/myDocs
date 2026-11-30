@@ -25,6 +25,9 @@ public static class AuditActions
     public const string DocumentDeleted = "document-deleted";
     public const string DocumentRestored = "document-restored";
     public const string DocumentAssigned = "document-assigned";
+
+    /// <summary>Dokument von einem Eintrag gelöst (229); beim Verschieben zusammen mit „zugeordnet“ am Ziel.</summary>
+    public const string DocumentUnassigned = "document-unassigned";
     public const string MailRejected = "mail-rejected";
     public const string DeviceAdded = "device-added";
     public const string DocumentCheckedOut = "document-checked-out";

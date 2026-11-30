@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
@@ -125,6 +126,119 @@ public sealed class DocumentPageTests : BunitContext
         list.WaitForAssertion(() => Assert.NotEmpty(list.FindAll("[data-testid=document-processing]")));
         list.WaitForAssertion(() => Assert.Empty(list.FindAll("[data-testid=document-processing]")));
         Assert.Equal(2, loads);
+    }
+
+    private static readonly Guid FlatId = Guid.NewGuid();
+    private static readonly Guid RightId = Guid.NewGuid();
+
+    /// <summary>Ein Dokument, das bei der Police (<see cref="ObjectId"/>) und bei der Wohnung liegt (228).</summary>
+    private DocumentDto SharedDocument()
+    {
+        var document = new DocumentDto(Guid.NewGuid(), "Hausrat-Police", null, null, [new(1, "hausrat.pdf", "application/pdf", 3, DateTimeOffset.UtcNow, "Anna")],
+            [ObjectId, FlatId], CanEdit: true, DateTimeOffset.UtcNow, null)
+        {
+            Objects = [new(ObjectId, "Hausrat", "insurance"), new(FlatId, "Wohnung", "property")],
+        };
+        _api.OnJson($"GET /api/objects/{ObjectId}/documents", new List<DocumentDto> { document });
+        return document;
+    }
+
+    /// <summary>Merkt sich die Zuordnung, die die Liste schickt.</summary>
+    private List<IReadOnlyList<Guid>> CaptureObjects(DocumentDto document)
+    {
+        var sent = new List<IReadOnlyList<Guid>>();
+        _api.On($"PUT /api/documents/{document.Id}/objects", request =>
+        {
+            var body = request.Content!.ReadFromJsonAsync<DocumentObjectsRequest>().GetAwaiter().GetResult()!;
+            sent.Add(body.ObjectIds);
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = System.Net.Http.Json.JsonContent.Create(document) };
+        });
+        return sent;
+    }
+
+    /// <summary>Liste mit den Anbietern für Menüs, Auswahllisten und Dialoge.</summary>
+    private (IRenderedComponent<DocumentList> List, IRenderedComponent<MudBlazor.MudPopoverProvider> Popover, IRenderedComponent<MudBlazor.MudDialogProvider> Dialogs) RenderWithProviders(int rows)
+    {
+        var popover = Render<MudBlazor.MudPopoverProvider>();
+        var dialogs = Render<MudBlazor.MudDialogProvider>();
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
+        list.WaitForAssertion(() => Assert.Equal(rows, list.FindAll("[data-testid=document-row]").Count));
+        return (list, popover, dialogs);
+    }
+
+    private static void OpenMenuItem(IRenderedComponent<DocumentList> list, IRenderedComponent<MudBlazor.MudPopoverProvider> popover, string testId)
+    {
+        list.Find("[data-testid=document-row] .mud-menu button").Click();
+        popover.WaitForElement($"[data-testid={testId}]").Click();
+    }
+
+    [Fact]
+    public void ASharedDocumentNamesTheOtherEntriesButNotThisOne()
+    {
+        SharedDocument();
+        var (list, _, _) = RenderWithProviders(1);
+
+        var also = list.Find("[data-testid=document-also]");
+        Assert.Contains("Wohnung", also.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("Hausrat (", also.TextContent, StringComparison.Ordinal);
+        Assert.Equal($"object/{FlatId}", list.Find("[data-testid=document-also-link]").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void DeletingASharedDocumentSaysSoAndCanRemoveItHereOnly()
+    {
+        var document = SharedDocument();
+        var sent = CaptureObjects(document);
+        var (list, popover, dialogs) = RenderWithProviders(1);
+
+        OpenMenuItem(list, popover, "document-delete");
+
+        dialogs.WaitForAssertion(() => Assert.Contains("gehört auch zu: Wohnung", dialogs.Markup, StringComparison.Ordinal));
+        dialogs.FindAll("button").Single(b => b.TextContent.Contains("Nur hier entfernen", StringComparison.Ordinal)).Click();
+
+        list.WaitForAssertion(() => Assert.Single(sent));
+        Assert.Equal([FlatId], sent[0]);
+        Assert.DoesNotContain($"DELETE /api/documents/{document.Id}", _api.Calls);
+    }
+
+    [Fact]
+    public void DeletingADocumentOfOneEntryAsksAsBefore()
+    {
+        var (list, popover, dialogs) = RenderWithProviders(2);
+
+        OpenMenuItem(list, popover, "document-delete");
+
+        dialogs.WaitForAssertion(() => Assert.Contains("Alle Versionen kommen in den Papierkorb", dialogs.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain("Nur hier entfernen", dialogs.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MovingADocumentReplacesOnlyThisEntry()
+    {
+        var document = SharedDocument();
+        var sent = CaptureObjects(document);
+        _api.OnJson("GET /api/objects", new List<MyDocs.Shared.Objects.ObjectSummaryDto>
+        {
+            new(ObjectId, "insurance", "Hausrat", null, null, null, DateTimeOffset.UtcNow, []),
+            new(FlatId, "property", "Wohnung", null, null, null, DateTimeOffset.UtcNow, []),
+            new(RightId, "insurance", "Richtige Police", null, null, null, DateTimeOffset.UtcNow, []),
+        });
+        var (list, popover, dialogs) = RenderWithProviders(1);
+
+        OpenMenuItem(list, popover, "document-move");
+
+        dialogs.WaitForAssertion(() => Assert.Contains("Hausrat", dialogs.Find("input[data-testid=document-move-from]").GetAttribute("value"), StringComparison.Ordinal));
+        Assert.True(dialogs.Find("[data-testid=document-objects-save]").HasAttribute("disabled"));
+        dialogs.Find(".mud-autocomplete input").Input("Richtig");
+        popover.WaitForAssertion(() => Assert.Contains("Richtige Police", popover.Markup, StringComparison.Ordinal));
+        // Eigene Einträge des Dokuments stehen nicht zur Wahl.
+        Assert.DoesNotContain("Wohnung (", popover.Markup, StringComparison.Ordinal);
+        popover.FindAll(".mud-list-item").Single(e => e.TextContent.Contains("Richtige Police", StringComparison.Ordinal)).Click();
+        dialogs.WaitForAssertion(() => Assert.False(dialogs.Find("[data-testid=document-objects-save]").HasAttribute("disabled")));
+        dialogs.Find("[data-testid=document-objects-save]").Click();
+
+        list.WaitForAssertion(() => Assert.Single(sent));
+        Assert.Equal([FlatId, RightId], sent[0]);
     }
 
     protected override void Dispose(bool disposing)

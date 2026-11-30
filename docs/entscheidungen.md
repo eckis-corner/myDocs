@@ -458,6 +458,15 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 227 | Zurücksetzen | Zurücksetzen löscht **auch alle Passkeys** (bisher blieben sie in der Web-App erhalten) und beim Befehl auf der Kommandozeile zusätzlich alle Geräte. Für den Fall, dass der einzige Administrator ausgesperrt ist, gibt es `user reset <E-Mail> --confirm` im Container und das Skript `tools/reset-user.sh` mit Rückfrage: Passwort, Authenticator-App, Wiederherstellungscodes und Passkeys weg, Sitzungen und Geräte abgemeldet, Sperre nach Fehlversuchen aufgehoben, Aktivierungslink auf der Konsole (keine Mail). Wer per SSH an die Synology kommt, kann damit jedes Konto übernehmen; das ist dieselbe Grenze wie bei `restore` und steht im Protokoll. In myLife gibt es so etwas nicht: Dort entsteht der Tresorschlüssel aus dem Passwort, wiederherstellen geht nur mit den 24 Wörtern des Recovery-Kits. |
 
+## Runde 37 (30.11.2026, ein Dokument an mehreren Einträgen, verschieben)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 228 | Mehrere Einträge | Zu 21: Die n:m-Zuordnung wird in der Oberfläche bedienbar. Im Menü am Dokument **Einträge zuordnen …** fügt Einträge hinzu oder löst sie (mindestens einer bleibt). Alle Zuordnungen sind **gleichrangig**, es gibt keinen Haupteintrag: Es ist ein Dokument, das an jedem Eintrag erscheint; Versionen, Angaben, Steuerjahr und Aufbewahrung gelten überall. Die Liste zeigt unter dem Dateinamen „Auch bei: …“ mit Links zu den anderen Einträgen. |
+| 229 | Protokoll der Zuordnung | Hinzufügen schreibt „Dokument zugeordnet“, Lösen „Dokument vom Eintrag gelöst“, je Eintrag mit dessen Eigentümer (35). Einträge, die der Aufrufer nicht sieht, bleiben unverändert zugeordnet, auch wenn er die Liste neu setzt; vorher lehnte der Server das mit 403 ab. Hinzufügen geht nur zu Einträgen außerhalb des Papierkorbs, lösen auch von einem gelöschten. |
+| 230 | Verschieben | **Verschieben …** am Dokument löst es von dem Eintrag, an dem man es gerade sieht, und ordnet es einem anderen zu, über Typen und Bereiche hinweg. Weitere Zuordnungen bleiben; Einträge, zu denen es schon gehört, stehen nicht zur Wahl. Nötig sind Bearbeitungsrechte an Quelle und Ziel. Kein eigener Endpunkt: Verschieben ist eine neue Zuordnung (`PUT /api/documents/{id}/objects`) und steht als Lösen und Zuordnen im Protokoll. |
+| 231 | Löschen bei mehreren Einträgen | Gehört das Dokument auch zu anderen (sichtbaren) Einträgen, nennt die Abfrage sie und bietet **Überall löschen** (wie bisher: Papierkorb, bei allen Einträgen weg) und **Nur hier entfernen** (nur lösen, nichts im Papierkorb). „Aufräumen“ nennt die Einträge ebenfalls. Einträge, die der Aufrufer nicht sieht, werden nicht genannt. |
+
 ## Offen
 
 | Thema | Was fehlt |

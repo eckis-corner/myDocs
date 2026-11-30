@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Files;
+using MyDocs.Shared.Audit;
 using MyDocs.Shared.Documents;
 using MyDocs.Shared.Household;
 using MyDocs.Shared.Objects;
@@ -184,6 +185,76 @@ public sealed class DocumentTests(ServerFixture server) : IClassFixture<ServerFi
         var foreign = await ObjectAsync(_member, _memberPerson, null, "Privat");
         var push = await _admin.PutAsJsonAsync($"/api/documents/{letter.Id}/objects", new DocumentObjectsRequest([account, foreign]), Ct);
         Assert.Equal(HttpStatusCode.Forbidden, push.StatusCode);
+    }
+
+    [Fact]
+    public async Task ADocumentAtSeveralEntriesNamesThemAllAndLogsTheChange()
+    {
+        var policy = await ObjectAsync(_admin, null, _adminPerson, "Hausrat");
+        var flat = await ObjectAsync(_admin, null, _adminPerson, "Wohnung");
+        var document = await UploadOkAsync(_admin, policy, Encoding.UTF8.GetBytes("Hausrat-Police"), "hausrat.pdf", "application/pdf");
+
+        var both = await (await _admin.PutAsJsonAsync($"/api/documents/{document.Id}/objects", new DocumentObjectsRequest([policy, flat]), Ct))
+            .Content.ReadFromJsonAsync<DocumentDto>(Ct);
+        Assert.Equal(["Hausrat", "Wohnung"], both!.Objects.Select(o => o.Title));
+        Assert.All(both.Objects, o => Assert.Equal("insurance", o.TypeKey));
+
+        // Bei beiden Einträgen ist es dasselbe Dokument, ohne Haupteintrag.
+        var atPolicy = Assert.Single(await _admin.GetFromJsonAsync<List<DocumentDto>>($"/api/objects/{policy}/documents", Ct) ?? []);
+        var atFlat = Assert.Single(await _admin.GetFromJsonAsync<List<DocumentDto>>($"/api/objects/{flat}/documents", Ct) ?? []);
+        Assert.Equal(atPolicy.Id, atFlat.Id);
+        Assert.Equal(atPolicy.Objects, atFlat.Objects);
+
+        var audit = (await _admin.GetFromJsonAsync<List<AuditEntryDto>>("/api/audit", Ct))!;
+        Assert.Contains(audit, a => a.Action == AuditActions.DocumentAssigned && a.DocumentId == document.Id && a.ObjectId == flat);
+    }
+
+    [Fact]
+    public async Task MovingADocumentDetachesItFromTheSourceAndKeepsEverythingElse()
+    {
+        var wrong = await ObjectAsync(_admin, null, _adminPerson, "Falscher Eintrag");
+        var right = await ObjectAsync(_admin, null, _adminPerson, "Richtiger Eintrag");
+        var document = await UploadOkAsync(_admin, wrong, Encoding.UTF8.GetBytes("falsch abgelegt"), "brief.pdf", "application/pdf");
+        await UploadAsync(_admin, $"/api/documents/{document.Id}/versions", Encoding.UTF8.GetBytes("zweite Fassung"), "brief.pdf", "application/pdf");
+        document = (await _admin.GetFromJsonAsync<DocumentDto>($"/api/documents/{document.Id}", Ct))!;
+        Assert.Equal(2, document.Versions.Count);
+
+        var moved = await _admin.PutAsJsonAsync($"/api/documents/{document.Id}/objects", new DocumentObjectsRequest([right]), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        Assert.Empty(await _admin.GetFromJsonAsync<List<DocumentDto>>($"/api/objects/{wrong}/documents", Ct) ?? []);
+        var there = Assert.Single(await _admin.GetFromJsonAsync<List<DocumentDto>>($"/api/objects/{right}/documents", Ct) ?? []);
+        Assert.Equal((document.Id, document.Title, document.Versions.Count), (there.Id, there.Title, there.Versions.Count));
+        var audit = (await _admin.GetFromJsonAsync<List<AuditEntryDto>>("/api/audit", Ct))!;
+        Assert.Contains(audit, a => a.Action == AuditActions.DocumentUnassigned && a.DocumentId == document.Id && a.ObjectId == wrong);
+        Assert.Contains(audit, a => a.Action == AuditActions.DocumentAssigned && a.DocumentId == document.Id && a.ObjectId == right);
+    }
+
+    [Fact]
+    public async Task EntriesTheCallerCannotSeeStayAssigned()
+    {
+        // Bea legt ihr Dokument an ihre private BU und an den Haushaltseintrag; der Admin sieht nur den Haushaltseintrag.
+        var household = await ObjectAsync(_admin, null, _adminPerson, "Haushalt");
+        var other = await ObjectAsync(_admin, null, _adminPerson, "Anderer Haushaltseintrag");
+        var mine = await ObjectAsync(_member, _memberPerson, null, "BU privat");
+        var document = await UploadOkAsync(_member, mine, Encoding.UTF8.GetBytes("BU und Haushalt"), "bu.pdf", "application/pdf");
+        Assert.Equal(HttpStatusCode.OK, (await _member.PutAsJsonAsync($"/api/documents/{document.Id}/objects", new DocumentObjectsRequest([mine, household]), Ct)).StatusCode);
+
+        var seen = (await _admin.GetFromJsonAsync<DocumentDto>($"/api/documents/{document.Id}", Ct))!;
+        Assert.Equal([household], seen.ObjectIds);
+        Assert.Equal(["Haushalt"], seen.Objects.Select(o => o.Title));
+
+        // Der Admin verschiebt vom Haushaltseintrag weg; die private Zuordnung bleibt, ohne dass er sie kennt.
+        var moved = await _admin.PutAsJsonAsync($"/api/documents/{document.Id}/objects", new DocumentObjectsRequest([other]), Ct);
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        Assert.Equal([other], (await moved.Content.ReadFromJsonAsync<DocumentDto>(Ct))!.ObjectIds);
+        var forBea = (await _member.GetFromJsonAsync<DocumentDto>($"/api/documents/{document.Id}", Ct))!;
+        Assert.Equal(new[] { mine, other }.Order(), forBea.ObjectIds.Order());
+
+        // Auch ohne sichtbaren Eintrag fehlt dem Dokument kein Eintrag; leer bleibt verboten, wo nichts übrig bliebe.
+        var hidden = await _admin.PutAsJsonAsync($"/api/documents/{document.Id}/objects", new DocumentObjectsRequest([]), Ct);
+        Assert.Equal(HttpStatusCode.OK, hidden.StatusCode);
+        Assert.Equal([mine], (await _member.GetFromJsonAsync<DocumentDto>($"/api/documents/{document.Id}", Ct))!.ObjectIds);
     }
 
     [Fact]

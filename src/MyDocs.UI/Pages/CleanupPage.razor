@@ -72,7 +72,11 @@
 
     private async Task TrashAsync(CleanupItemDto item)
     {
-        if (await Dialogs.ShowMessageBoxAsync(L["CleanupTrash"], L["DocumentDeleteConfirm", item.Title].Value, L["CleanupTrash"], L["Cancel"]) == true)
+        // Gehört das Dokument zu mehreren Einträgen, sagt die Abfrage, dass es bei allen verschwindet (231).
+        var text = item.ObjectIds.Count > 1
+            ? L["DocumentDeleteSharedAll", item.Title, string.Join(", ", item.ObjectIds.Select(id => Directory.TitleOf(id) ?? "?"))].Value
+            : L["DocumentDeleteConfirm", item.Title].Value;
+        if (await Dialogs.ShowMessageBoxAsync(L["CleanupTrash"], text, L["CleanupTrash"], L["Cancel"]) == true)
         {
             await RunAsync(() => Documents.DeleteAsync(item.Id));
         }

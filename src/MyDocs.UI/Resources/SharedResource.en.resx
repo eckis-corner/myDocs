@@ -40,6 +40,7 @@
   <data name="Audit_document-deleted" xml:space="preserve"><value>Document deleted</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Document opened</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Document restored</value></data>
+  <data name="Audit_document-unassigned" xml:space="preserve"><value>Document removed from entry</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Document uploaded</value></data>
   <data name="Audit_document-version-added" xml:space="preserve"><value>New version uploaded</value></data>
   <data name="Audit_login" xml:space="preserve"><value>Logged in</value></data>
@@ -262,6 +263,12 @@
   <data name="DevicesIntro" xml:space="preserve"><value>These are the desktop clients you signed in. A revoked device loses access immediately; files checked out on it stay but are no longer uploaded.</value></data>
   <data name="DevicesTitle" xml:space="preserve"><value>Devices</value></data>
   <data name="DisplayName" xml:space="preserve"><value>Name</value></data>
+  <data name="DocumentAlsoAt" xml:space="preserve"><value>Also at:</value></data>
+  <data name="DocumentAssign" xml:space="preserve"><value>Assign to entries …</value></data>
+  <data name="DocumentAssignAdd" xml:space="preserve"><value>Add entry</value></data>
+  <data name="DocumentAssignHelp" xml:space="preserve"><value>All entries are equal: it is one and the same document that appears with each of them. New versions and changes apply everywhere.</value></data>
+  <data name="DocumentAssignSaved" xml:space="preserve"><value>Entries of “{0}” saved.</value></data>
+  <data name="DocumentAssignTitle" xml:space="preserve"><value>Entries of “{0}”</value></data>
   <data name="DocumentCheckIn" xml:space="preserve"><value>Done: check in</value></data>
   <data name="DocumentCheckedIn" xml:space="preserve"><value>“{0}” has been checked in.</value></data>
   <data name="DocumentColumnDate" xml:space="preserve"><value>Date</value></data>
@@ -270,6 +277,9 @@
   <data name="DocumentColumnVersions" xml:space="preserve"><value>Versions</value></data>
   <data name="DocumentDate" xml:space="preserve"><value>Document date</value></data>
   <data name="DocumentDeleteConfirm" xml:space="preserve"><value>Delete “{0}”? All versions go to the trash.</value></data>
+  <data name="DocumentDeleteEverywhere" xml:space="preserve"><value>Delete everywhere</value></data>
+  <data name="DocumentDeleteShared" xml:space="preserve"><value>“{0}” also belongs to: {1}. It is the same document; “Delete everywhere” removes it from all entries and all versions go to the trash. “Remove here only” just detaches it from this entry.</value></data>
+  <data name="DocumentDeleteSharedAll" xml:space="preserve"><value>“{0}” belongs to several entries: {1}. Deleting removes it from all of them; all versions go to the trash.</value></data>
   <data name="DocumentDiscardCheckout" xml:space="preserve"><value>Discard changes</value></data>
   <data name="DocumentDocxDownload" xml:space="preserve"><value>Download as Word</value></data>
   <data name="DocumentEdit" xml:space="preserve"><value>Edit</value></data>
@@ -307,6 +317,12 @@
   <data name="DocumentKind_warranty" xml:space="preserve"><value>Warranty certificate</value></data>
   <data name="DocumentLockedBy" xml:space="preserve"><value>Being edited by {0} since {1}</value></data>
   <data name="DocumentLockedByMe" xml:space="preserve"><value>Checked out by you since {0}</value></data>
+  <data name="DocumentMove" xml:space="preserve"><value>Move …</value></data>
+  <data name="DocumentMoveFrom" xml:space="preserve"><value>From</value></data>
+  <data name="DocumentMoveHelp" xml:space="preserve"><value>The document is removed from this entry and assigned to the chosen one, with all versions and details. Other entries stay.</value></data>
+  <data name="DocumentMoveTitle" xml:space="preserve"><value>Move “{0}”</value></data>
+  <data name="DocumentMoveTo" xml:space="preserve"><value>To</value></data>
+  <data name="DocumentMoved" xml:space="preserve"><value>“{0}” now belongs to {1}.</value></data>
   <data name="DocumentNewVersion" xml:space="preserve"><value>Upload new version</value></data>
   <data name="DocumentPdfDownload" xml:space="preserve"><value>Download as PDF</value></data>
   <data name="DocumentPdfFreeze" xml:space="preserve"><value>File the PDF as a document of its own</value></data>
@@ -328,6 +344,8 @@
   <data name="DocumentToMyLife" xml:space="preserve"><value>Copied to myLife</value></data>
   <data name="DocumentToMyLifeOff" xml:space="preserve"><value>Stop copying to myLife</value></data>
   <data name="DocumentToMyLifeOn" xml:space="preserve"><value>Copy to myLife</value></data>
+  <data name="DocumentUnlinkHere" xml:space="preserve"><value>Remove here only</value></data>
+  <data name="DocumentUnlinked" xml:space="preserve"><value>“{0}” no longer belongs to this entry.</value></data>
   <data name="DocumentUpload" xml:space="preserve"><value>Upload</value></data>
   <data name="DocumentVersionAdded" xml:space="preserve"><value>New version saved.</value></data>
   <data name="DocumentVersionDownload" xml:space="preserve"><value>Version {0} of {1} ({2})</value></data>

@@ -139,8 +139,10 @@ public static partial class HelpContent
             - **Urkunden & Dokumente**: Ausweise mit Ablaufdatum, Urkunden, Vollmachten.
 
             > Neue Versionen ersetzen nichts: Lädst du dieselbe Datei neu hoch, bleiben die alten Versionen erhalten und lassen sich herunterladen.
+
+            > Gehört ein Dokument zu mehreren Einträgen, etwa die Hausrat-Police zur Versicherung und zur Wohnung, legst du es nur einmal ab und wählst im Menü am Dokument **Einträge zuordnen …**. Was am falschen Eintrag liegt, holst du mit **Verschieben …** an die richtige Stelle.
             """,
-            ["eintrag-anlegen", "bearbeiten", "dokumente", "ablageorte", "zustand"]),
+            ["eintrag-anlegen", "bearbeiten", "dokumente", "dokument-eintraege", "ablageorte", "zustand"]),
 
         new("posteingang", "Der Posteingang", Icons.Material.Outlined.Inbox,
             """
@@ -536,8 +538,23 @@ public static partial class HelpContent
                 [
                     "Office-Dateien haben als Vorschau ein PDF, die Originaldatei bleibt unverändert.",
                     "Excel- und Word-Dateien mit Makros tragen den Hinweis „Enthält Makros“.",
-                    "Ein Dokument kann an mehreren Einträgen hängen, etwa eine Rechnung an Anschaffung und Versicherung.",
+                    "Ein Dokument kann an mehreren Einträgen hängen, etwa eine Rechnung an Anschaffung und Versicherung; siehe „Ein Dokument an mehreren Einträgen und verschieben“.",
                     "Gelöschte Dokumente kommen mit allen Versionen in den Papierkorb.",
+                ]),
+
+            new("dokument-eintraege", "Ein Dokument an mehreren Einträgen und verschieben", Icons.Material.Outlined.Link,
+                "Mitglieder",
+                "Ein Dokument kann zu mehreren Einträgen gehören, etwa die Hausrat-Police zur Versicherung und zur Wohnung. Es ist dann **ein und dasselbe Dokument**, keiner der Einträge ist der Haupteintrag: Neue Versionen und geänderte Angaben gelten überall. Liegt ein Dokument am falschen Eintrag, verschiebst du es, auch in einen anderen Bereich.",
+                [
+                    "Den Eintrag öffnen, bei dem das Dokument liegt.",
+                    "Im Menü am Dokument (⋮) **Einträge zuordnen …** wählen, unter **Eintrag hinzufügen** weitere Einträge suchen und **Speichern**. Mit dem Kreuz an einem Eintrag löst du das Dokument von ihm; einer muss bleiben.",
+                    "Zum Verschieben im Menü (⋮) **Verschieben …** wählen, unter **Nach** den richtigen Eintrag suchen und bestätigen. Das Dokument verschwindet hier und liegt mit allen Versionen dort.",
+                    "Beim **Löschen** eines Dokuments, das auch zu anderen Einträgen gehört, nennt die Abfrage diese Einträge. **Überall löschen** nimmt es bei allen weg, **Nur hier entfernen** löst es nur von diesem Eintrag.",
+                ],
+                [
+                    "In der Liste steht unter dem Dateinamen **Auch bei:** mit den anderen Einträgen; ein Klick öffnet sie.",
+                    "Zuordnen, lösen und verschieben stehen im **Protokoll** („Dokument zugeordnet“, „Dokument vom Eintrag gelöst“).",
+                    "Du brauchst Bearbeitungsrechte am Eintrag, von dem du löst, und an dem, dem du zuordnest. Private Einträge anderer, die du nicht siehst, bleiben unberührt.",
                 ]),
 
             new("dokument-angaben", "Angaben eines Dokuments ändern", Icons.Material.Outlined.Description,

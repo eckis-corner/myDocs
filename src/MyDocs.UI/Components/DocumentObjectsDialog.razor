@@ -1,0 +1,114 @@
+@* Einträge eines Dokuments (228): weitere zuordnen, lösen oder von einem Eintrag zu einem anderen verschieben (230). *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject ObjectClient Objects
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            @if (Move)
+            {
+                <MudText Typo="Typo.body2" Class="mydocs-muted">@L["DocumentMoveHelp"]</MudText>
+                <MudTextField T="string" Value="@Describe(_from)" Label="@L["DocumentMoveFrom"]" Variant="Variant.Outlined" ReadOnly
+                              UserAttributes="@(new() { ["data-testid"] = "document-move-from" })" />
+                <MudAutocomplete T="ObjectSummaryDto" @bind-Value="_target" SearchFunc="SearchAsync" ToStringFunc="Describe"
+                                 Label="@L["DocumentMoveTo"]" Variant="Variant.Outlined" CoerceText="false" ResetValueOnEmptyText MaxItems="20" Required
+                                 data-testid="document-move-to" />
+            }
+            else
+            {
+                <MudText Typo="Typo.body2" Class="mydocs-muted">@L["DocumentAssignHelp"]</MudText>
+                @if (_chosen.Count > 0)
+                {
+                    <MudChipSet T="Guid" AllClosable OnClose="Remove">
+                        @foreach (var item in _chosen)
+                        {
+                            <MudChip T="Guid" Value="item.Id" Color="Color.Primary" Variant="Variant.Outlined" data-testid="document-assign-chosen">@Describe(item)</MudChip>
+                        }
+                    </MudChipSet>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Warning" Dense data-testid="document-assign-empty">@L["DocumentError_needs-object"]</MudAlert>
+                }
+                <MudAutocomplete T="ObjectSummaryDto" Value="_pick" ValueChanged="Add" SearchFunc="SearchAsync" ToStringFunc="Describe"
+                                 Label="@L["DocumentAssignAdd"]" Variant="Variant.Outlined" CoerceText="false" ResetValueOnEmptyText MaxItems="20"
+                                 data-testid="document-assign-add" />
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" Disabled="!Valid" data-testid="document-objects-save">
+            @(Move ? L["DocumentMoveTo"] : L["Save"])
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    /// <summary>Ergebnis: die neue Zuordnung und beim Verschieben der Titel des Ziels für die Meldung.</summary>
+    public sealed record Result(IReadOnlyList<Guid> ObjectIds, string? TargetTitle);
+
+    private List<ObjectSummaryDto>? _objects;
+    private readonly List<ObjectSummaryDto> _chosen = [];
+    private ObjectSummaryDto? _pick;
+    private ObjectSummaryDto? _target;
+    private ObjectSummaryDto? _from;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public DocumentDto Document { get; set; } = default!;
+
+    /// <summary>Der Eintrag, bei dem das Dokument gerade angezeigt wird; beim Verschieben die Quelle.</summary>
+    [Parameter, EditorRequired] public Guid CurrentObjectId { get; set; }
+
+    /// <summary>Verschieben statt Zuordnen: ein Ziel statt der ganzen Liste.</summary>
+    [Parameter] public bool Move { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _chosen.AddRange(Document.Objects.Select(Summary));
+        _from = Document.Objects.FirstOrDefault(o => o.Id == CurrentObjectId) is { } from ? Summary(from) : null;
+    }
+
+    private static ObjectSummaryDto Summary(DocumentObjectRefDto item) => new(item.Id, item.TypeKey, item.Title, null, null, null, default, []);
+
+    /// <summary>Alle sichtbaren Einträge ohne die, zu denen das Dokument schon gehört; jedes Wort muss im Titel oder Typ stehen.</summary>
+    private async Task<IEnumerable<ObjectSummaryDto>> SearchAsync(string? text, CancellationToken ct)
+    {
+        _objects ??= await Objects.ListAsync(ct: ct);
+        var taken = Move ? Document.Objects.Select(o => o.Id).ToHashSet() : _chosen.Select(o => o.Id).ToHashSet();
+        var words = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return _objects.Where(o => !taken.Contains(o.Id) && words.All(w => Describe(o).Contains(w, StringComparison.CurrentCultureIgnoreCase)))
+            .OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase);
+    }
+
+    private string Describe(ObjectSummaryDto? item) => item is null ? string.Empty : $"{item.Title} ({Catalog.Type(item.TypeKey)})";
+
+    private void Add(ObjectSummaryDto? item)
+    {
+        if (item is not null && _chosen.All(c => c.Id != item.Id))
+        {
+            _chosen.Add(item);
+        }
+
+        _pick = null;
+    }
+
+    private void Remove(MudChip<Guid> chip) => _chosen.RemoveAll(c => c.Id == chip.Value);
+
+    private bool Valid => Move ? _target is not null : _chosen.Count > 0;
+
+    private void Save()
+    {
+        if (!Valid)
+        {
+            return;
+        }
+
+        var result = Move
+            ? new Result([.. Document.ObjectIds.Where(id => id != CurrentObjectId), _target!.Id], _target.Title)
+            : new Result([.. _chosen.Select(c => c.Id)], null);
+        Dialog.Close(DialogResult.Ok(result));
+    }
+}

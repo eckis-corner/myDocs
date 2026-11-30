@@ -139,8 +139,10 @@ public static partial class HelpContent
             - **Certificates & legal documents**: identity documents with expiry dates, certificates, powers of attorney.
 
             > New versions replace nothing: if you upload the same file again, the old versions are kept and can be downloaded.
+
+            > If a document belongs to several entries, such as the household contents policy to both the insurance and the flat, file it only once and choose **Assign to entries …** in the document menu. Anything filed on the wrong entry you bring to the right place with **Move …**.
             """,
-            ["eintrag-anlegen", "bearbeiten", "dokumente", "ablageorte", "zustand"]),
+            ["eintrag-anlegen", "bearbeiten", "dokumente", "dokument-eintraege", "ablageorte", "zustand"]),
 
         new("posteingang", "The inbox", Icons.Material.Outlined.Inbox,
             """
@@ -536,8 +538,23 @@ public static partial class HelpContent
                 [
                     "Office files get a PDF as preview; the original file stays unchanged.",
                     "Excel and Word files with macros carry a warning that they contain macros.",
-                    "A document can sit on several entries, such as an invoice on both a purchase and an insurance policy.",
+                    "A document can sit on several entries, such as an invoice on both a purchase and an insurance policy; see \"One document on several entries, and moving it\".",
                     "Deleted documents go to the trash with all their versions.",
+                ]),
+
+            new("dokument-eintraege", "One document on several entries, and moving it", Icons.Material.Outlined.Link,
+                "Members",
+                "A document can belong to several entries, such as the household contents policy to both the insurance and the flat. It is then **one and the same document**, and none of the entries is the main one: new versions and changed details apply everywhere. If a document sits on the wrong entry, you move it, even to another area.",
+                [
+                    "Open the entry the document sits on.",
+                    "In the document menu (⋮), choose **Assign to entries …**, look up more entries under **Add entry** and **Save**. The cross on an entry detaches the document from it; one has to stay.",
+                    "To move it, choose **Move …** in the menu (⋮), look up the right entry under **To** and confirm. The document disappears here and sits there with all its versions.",
+                    "When you **Delete** a document that also belongs to other entries, the prompt names them. **Delete everywhere** removes it from all of them, **Remove here only** just detaches it from this entry.",
+                ],
+                [
+                    "In the list, **Also at:** below the file name shows the other entries; a click opens them.",
+                    "Assigning, detaching and moving show up in the **Log** (\"Document assigned\", \"Document removed from entry\").",
+                    "You need edit rights on the entry you detach it from and on the one you assign it to. Other people's private entries that you cannot see stay untouched.",
                 ]),
 
             new("dokument-angaben", "Changing the details of a document", Icons.Material.Outlined.Description,

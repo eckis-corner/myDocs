@@ -444,6 +444,14 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 217 | Verarbeitung von .md | Zu 138: .md ist eine eigene Art „Kapitel“: PDF über die Layoutvorlage statt LibreOffice auf den Rohtext, Text für die Suche aus der .md. Die Verarbeitung je Inhalt (137) nimmt das neueste Dokument mit diesem Inhalt für Eintrag und Bilder. |
 | 218 | Sperre im Editor | Zu 193: Den Editor schließen oder die Seite verlassen hebt die Sperre auf; der Arbeitsstand bleibt. Die Sperre hat die Art „Editor“; der Check-out bleibt „Check-out“. |
 
+## Runde 35 (30.11.2026, Tutorial, Anleitung und Menü wie myLife)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 224 | Hilfe in der App | Wie in myLife (dort 139) zwei Seiten: **Tutorial** (`/tutorial`, ein durchgehender Weg in zwölf Kapiteln von der Einrichtung über Posteingang, Vorgänge, Schreiben, Desktop-Client und myLife bis zur Verwaltung, mit Verweisen in die Anleitung) und **Anleitung** (`/guide`, zwölf Teile mit aufklappbaren Themen: wer, Schritte, Hinweise, Sprung zur Seite; mit Suche). Die Verwaltung steht jeweils am Ende. Beide sind ohne Anmeldung erreichbar. Seiten, Modelle und das kodierende Markdown (`HelpMarkdown`) sind aus myLife übernommen, nicht nach my-common verschoben (wie 75: Layout bleibt in den Apps). Die Inhalte liegen je Sprache in `src/MyDocs.UI/Help/HelpContent.De.cs` und `.En.cs` statt in `tools/resources.py`. Tests prüfen gleiche Gliederung in beiden Sprachen, erlaubtes Markdown, gültige Verweise und Seiten sowie die Position im Menü. |
+| 225 | Menü | Die Seitenleiste folgt myLife (dort 137, 140, 141): Das Hauptmenü scrollt; unten, immer sichtbar, stehen **Verwaltung** (Protokoll und Papierkorb für alle; für Administratoren dazu Einstellungen, Benutzer, Gesamtes Protokoll, Sicherung), darunter **Tutorial** und **Anleitung** und zuletzt **Konto** (Benachrichtigungen, Sicherheit, Geräte, myLife, Abmelden). Das Konto-Menü oben rechts ist kurz: Sicherheit, für Administratoren die Admin-Einsicht (108), Abmelden. Der Papierkorb verlässt das Hauptmenü; Protokoll, Benachrichtigungen, Geräte und myLife verlassen das Konto-Menü oben. Ohne Anmeldung bleibt die Seitenleiste leer. Abmelden geht über einen gemeinsamen Weg (`SignOut`), im Desktop-Client wie bisher mit Widerruf des Geräts. Die Dokumentation schreibt „Konto → …“ statt „Benutzermenü → …“. |
+| 226 | Pflege der Hilfe | Wer einen Ablauf oder eine Bezeichnung in der Oberfläche ändert, ändert Tutorial und Anleitung mit, in beiden Sprachen. Bezeichnungen in der Hilfe sind die der Oberfläche (`tools/resources.py`, Katalog in my-common). Platzhalter wie `{{Empfänger.Adresse}}` bleiben auch im Englischen so, wie sie heißen. |
+
 ## Offen
 
 | Thema | Was fehlt |

@@ -84,7 +84,7 @@ myDocs ist noch nicht eingerichtet. Einrichtungscode für den Assistenten: ABCD-
 
 Nach jedem Neustart des Containers gilt ein neuer Code. Sobald das erste Konto mit Authenticator-App angelegt ist, gibt es keinen Code mehr.
 
-Der Assistent führt durch Konto, Passwort (mindestens 12 Zeichen), Authenticator-App (QR-Code) und **10 Wiederherstellungscodes** (ausdrucken oder im Passwortmanager speichern). Unter **Benutzermenü → Sicherheit** lässt sich danach ein **Passkey** hinzufügen; er ersetzt bei der Anmeldung den Code der App. Danach legt der Administrator unter **Verwaltung → Benutzer** weitere Konten an und gibt jedem den angezeigten **Aktivierungslink** weiter (einmal gültig, 7 Tage). Ist der Mailversand eingerichtet (Abschnitt 6a), geht der Link zusätzlich per Mail an das Konto.
+Der Assistent führt durch Konto, Passwort (mindestens 12 Zeichen), Authenticator-App (QR-Code) und **10 Wiederherstellungscodes** (ausdrucken oder im Passwortmanager speichern). Unter **Konto → Sicherheit** lässt sich danach ein **Passkey** hinzufügen; er ersetzt bei der Anmeldung den Code der App. Danach legt der Administrator unter **Verwaltung → Benutzer** weitere Konten an und gibt jedem den angezeigten **Aktivierungslink** weiter (einmal gültig, 7 Tage). Ist der Mailversand eingerichtet (Abschnitt 6a), geht der Link zusätzlich per Mail an das Konto.
 
 ## 6a. Mailversand und Push-Nachrichten
 
@@ -96,7 +96,7 @@ Unter **Verwaltung → Einstellungen**:
 
 Passwort und Token liegen verschlüsselt in der Datenbank und erscheinen nie wieder im Browser. Leer lassen behält sie.
 
-Jede Person stellt unter **Benutzermenü → Benachrichtigungen** ein, wann ihre **tägliche Zusammenfassung** kommt (voreingestellt 7 Uhr, abschaltbar), in welcher Sprache und an welches eigene ntfy-Thema. Ist ein Vorgang 14 Tage überfällig, geht sofort eine Mail an alle Mitglieder, die ihn sehen dürfen.
+Jede Person stellt unter **Konto → Benachrichtigungen** ein, wann ihre **tägliche Zusammenfassung** kommt (voreingestellt 7 Uhr, abschaltbar), in welcher Sprache und an welches eigene ntfy-Thema. Ist ein Vorgang 14 Tage überfällig, geht sofort eine Mail an alle Mitglieder, die ihn sehen dürfen.
 
 Auf derselben Seite stehen die **größte Datei** (höchstens der Wert der Installation, 100 MB) und **Uhrzeit und Generationen der Sicherung**. Sie ersetzen die Umgebungsvariablen aus Abschnitt 7, sobald einmal gespeichert ist.
 
@@ -130,14 +130,14 @@ Mitglieder leiten Rechnungen und Briefe an ein **eigenes Postfach** weiter; myDo
 3. **Prüfender Mailserver (authserv-id):** In einer an dieses Postfach geschickten Mail den Quelltext ansehen; die Zeile `Authentication-Results:` beginnt mit dem Namen des Mailservers, etwa `mx.example.org;`. Diesen Namen eintragen. Dann zählen nur Prüfergebnisse dieses Servers, nicht solche, die ein Absender in seine Mail geschrieben hat.
 4. **Speichern und Postfach testen** zeigt, wie viele Mails warten.
 
-Angenommen werden nur Mails von Mitgliedern: von ihrer Anmeldeadresse oder einer der weiteren Absenderadressen, die jede Person unter **Benutzermenü → Benachrichtigungen** einträgt, und nur mit bestandener Prüfung (SPF, DKIM oder DMARC). Anhänge (PDF, Bilder, Office) landen im privaten Posteingang des Absenders. Verarbeitete und abgelehnte Mails verschiebt myDocs in die Ordner `myDocs-verarbeitet` und `myDocs-abgelehnt`; dort kann man sie nach einiger Zeit löschen. Warum eine Mail abgelehnt wurde, steht im Protokoll der Person.
+Angenommen werden nur Mails von Mitgliedern: von ihrer Anmeldeadresse oder einer der weiteren Absenderadressen, die jede Person unter **Konto → Benachrichtigungen** einträgt, und nur mit bestandener Prüfung (SPF, DKIM oder DMARC). Anhänge (PDF, Bilder, Office) landen im privaten Posteingang des Absenders. Verarbeitete und abgelehnte Mails verschiebt myDocs in die Ordner `myDocs-verarbeitet` und `myDocs-abgelehnt`; dort kann man sie nach einiger Zeit löschen. Warum eine Mail abgelehnt wurde, steht im Protokoll der Person.
 
 ## 6d. Abgleich mit myLife
 
 myLife holt sich im Browser, was im Ernstfall gebraucht wird, und verschlüsselt es dort; myDocs liefert nur. Dafür müssen beide Apps einander kennen:
 
 1. In der `.env` von myDocs `MYDOCS_MYLIFE_URL=https://mylife.eckis-corner.de` eintragen, in der `.env` von myLife `MYLIFE_MYDOCS_URL=https://mydocs.eckis-corner.de`. Beide Projekte im Container Manager neu erstellen (myLife ab dem Stand mit „Abgleich mit myDocs“).
-2. Jede Person in myDocs: **Benutzermenü → myLife → Mit myLife verbinden** und dann **In myLife öffnen**. myLife fragt nach dem Entsperren, ob es sich mit myDocs verbinden soll; danach zeigt **Abgleich mit myDocs** die Änderungen, **Verschlüsselt übernehmen** speichert sie.
+2. Jede Person in myDocs: **Konto → myLife → Mit myLife verbinden** und dann **In myLife öffnen**. myLife fragt nach dem Entsperren, ob es sich mit myDocs verbinden soll; danach zeigt **Abgleich mit myDocs** die Änderungen, **Verschlüsselt übernehmen** speichert sie.
 3. Was übertragen wird, steht auf der Seite **myLife** in myDocs: die eigenen Einträge und die Haushaltseinträge, für die die Person zuständig ist, solange am Eintrag **In myLife führen** an ist. Dokumente gehen nur mit, wenn sie über das Menü am Dokument **Nach myLife übernehmen** markiert sind (höchstens 25 MB).
 
 Nach 30 Tagen mit offenen Änderungen bekommt die Person den Vorgang „myLife abgleichen“; das Öffnen von myLife und Übernehmen schließt ihn. Das Token gilt nur für den Abgleich und ist auf der Seite **myLife** jederzeit zu trennen; ein neues Token ersetzt das alte. Das Format beschreibt [brueckenformat.md](../brueckenformat.md).

@@ -824,3 +824,26 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .chapter-outline .chapter-item:hover { background-color: var(--mud-palette-action-default-hover); }
 .chapter-outline .chapter-item.selected { background-color: var(--mud-palette-primary-hover); }
 .text-editor textarea { font-family: "JetBrains Mono NL", "Cascadia Mono", Consolas, "Courier New", monospace; font-size: .9rem; line-height: 1.5; }
+
+/* Tutorial und Anleitung (224): Texte aus HelpMarkdown, wie in myLife. */
+.mydocs-help-text p { margin: 0 0 0.75rem; }
+.mydocs-help-text p:last-child { margin-bottom: 0; }
+.mydocs-help-text ul,
+.mydocs-help-text ol { margin: 0 0 0.75rem; padding-left: 1.5rem; }
+.mydocs-help-text li { margin-bottom: 0.25rem; }
+.mydocs-help-text blockquote {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 1rem;
+    border-left: 3px solid var(--mydocs-primary-ink, var(--mud-palette-primary));
+    background: var(--mud-palette-background-gray);
+}
+.mydocs-help-text table { border-collapse: collapse; margin: 0 0 0.75rem; width: 100%; }
+.mydocs-help-text th,
+.mydocs-help-text td { border: 1px solid var(--mud-palette-lines-default); padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; }
+.mydocs-help-text th { background: var(--mud-palette-background-gray); }
+.mydocs-help-text code { font-size: 0.9em; padding: 0 0.2em; background: var(--mud-palette-background-gray); border-radius: 3px; }
+.mydocs-help-intro { font-size: 1.05rem; }
+.mydocs-help-current { font-weight: 600; }
+.mydocs-help-part,
+.mydocs-help-topics { border: 1px solid var(--mud-palette-lines-default); }
+.mydocs-help-search { max-width: 480px; }

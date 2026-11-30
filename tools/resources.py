@@ -116,6 +116,34 @@ TEXTS: dict[str, tuple[str, str]] = {
     "Copied": ("In die Zwischenablage kopiert.", "Copied to the clipboard."),
     "CopyLink": ("Link kopieren", "Copy link"),
     "NavAdmin": ("Verwaltung", "Administration"),
+    # Menü unten: Verwaltung, Tutorial, Anleitung, Konto (wie myLife, Entscheidungen 224–226)
+    "NavAccount": ("Konto", "Account"),
+    "NavTutorial": ("Tutorial", "Tutorial"),
+    "NavGuide": ("Anleitung", "Guide"),
+    # Tutorial und Anleitung (224); die Inhalte stehen in src/MyDocs.UI/Help
+    "HelpTutorialText": (
+        "Die wichtigsten Funktionen von myDocs Schritt für Schritt, zum Lesen von vorn nach hinten. Jeden Ablauf im Einzelnen beschreibt die Anleitung.",
+        "The main features of myDocs step by step, to read from start to finish. The guide describes every procedure in detail.",
+    ),
+    "HelpGuideText": (
+        "Alle Abläufe in myDocs Schritt für Schritt. Je Thema steht dabei, wer den Ablauf ausführt.",
+        "Every procedure in myDocs step by step. Each topic says who carries it out.",
+    ),
+    "HelpToGuide": ("Zur Anleitung", "Open the guide"),
+    "HelpToTutorial": ("Zum Tutorial", "Open the tutorial"),
+    "HelpChapters": ("Kapitel", "Chapters"),
+    "HelpChapterOf": ("Kapitel {0} von {1}", "Chapter {0} of {1}"),
+    "HelpMoreInGuide": ("Mehr dazu in der Anleitung", "More in the guide"),
+    "HelpFinish": ("Fertig – zur Übersicht", "Done – to the overview"),
+    "HelpExpandAll": ("Alles aufklappen", "Expand all"),
+    "HelpCollapseAll": ("Alles zuklappen", "Collapse all"),
+    "HelpSearchLabel": ("Anleitung durchsuchen", "Search the guide"),
+    "HelpSearchPlaceholder": ("Etwa „Posteingang“ oder „Kündigung“", 'For example "inbox" or "cancellation"'),
+    "HelpNoHits": ("Zu „{0}“ steht nichts in der Anleitung.", 'The guide has nothing on "{0}".'),
+    "HelpTopicCount": ("{0} Themen", "{0} topics"),
+    "HelpTopicCountOne": ("1 Thema", "1 topic"),
+    "HelpHowTo": ("So geht's", "How it works"),
+    "HelpGoTo": ("Zu „{0}“", 'Go to "{0}"'),
     # Aktivierung (M1.3)
     "ActivateTitle": ("Konto aktivieren", "Activate account"),
     "ActivateIntro": (
@@ -782,7 +810,7 @@ TEXTS: dict[str, tuple[str, str]] = {
     "Audit_settings-changed": ("Einstellungen geändert", "Settings changed"),
     "Audit_mail-failed": ("Mail nicht zustellbar", "Email could not be delivered"),
     # Mails (Platzhalter in geschweiften Klammern, Absätze durch Leerzeilen)
-    "Mail_footer": ("Diese Mail kommt von myDocs. Benachrichtigungen lassen sich unter Benutzermenü → Benachrichtigungen ändern.", "This email comes from myDocs. Notifications can be changed under user menu → Notifications."),
+    "Mail_footer": ("Diese Mail kommt von myDocs. Benachrichtigungen lassen sich unter Konto → Benachrichtigungen ändern.", "This email comes from myDocs. Notifications can be changed under Account → Notifications."),
     "Mail_test_subject": ("myDocs: Testmail", "myDocs: test email"),
     "Mail_test_body": ("Hallo {name},\n\nder Mailversand von myDocs funktioniert.", "Hello {name},\n\nsending email from myDocs works."),
     "Mail_activation_subject": ("Dein Konto bei myDocs", "Your myDocs account"),

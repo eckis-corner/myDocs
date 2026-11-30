@@ -169,7 +169,6 @@
   <data name="ChapterOutline" xml:space="preserve"><value>Gliederung</value></data>
   <data name="ChapterPdfSettings" xml:space="preserve"><value>PDF-Einstellungen</value></data>
   <data name="ChapterPreview" xml:space="preserve"><value>Vorschau (PDF)</value></data>
-  <data name="ChapterPreviewFailed" xml:space="preserve"><value>Die Vorschau ließ sich nicht erzeugen.</value></data>
   <data name="ChapterRestore" xml:space="preserve"><value>Version {0} vom {1} zurückholen</value></data>
   <data name="ChapterRestored" xml:space="preserve"><value>Version {0} ist jetzt der Arbeitsstand. „Fassung speichern“ macht sie zur neuen Version.</value></data>
   <data name="ChapterSaving" xml:space="preserve"><value>Wird gespeichert …</value></data>
@@ -426,6 +425,23 @@
   <data name="Format_xlsx" xml:space="preserve"><value>Excel</value></data>
   <data name="FormatsIntro" xml:space="preserve"><value>Welche Formate bei „Neues Dokument“ erscheinen. Eigene Formate bearbeitet man per Check-out im Desktop-Client; eine Vorschau gibt es nur, wenn der Worker das Format kennt.</value></data>
   <data name="FormatsTitle" xml:space="preserve"><value>Formate</value></data>
+  <data name="HelpChapterOf" xml:space="preserve"><value>Kapitel {0} von {1}</value></data>
+  <data name="HelpChapters" xml:space="preserve"><value>Kapitel</value></data>
+  <data name="HelpCollapseAll" xml:space="preserve"><value>Alles zuklappen</value></data>
+  <data name="HelpExpandAll" xml:space="preserve"><value>Alles aufklappen</value></data>
+  <data name="HelpFinish" xml:space="preserve"><value>Fertig – zur Übersicht</value></data>
+  <data name="HelpGoTo" xml:space="preserve"><value>Zu „{0}“</value></data>
+  <data name="HelpGuideText" xml:space="preserve"><value>Alle Abläufe in myDocs Schritt für Schritt. Je Thema steht dabei, wer den Ablauf ausführt.</value></data>
+  <data name="HelpHowTo" xml:space="preserve"><value>So geht's</value></data>
+  <data name="HelpMoreInGuide" xml:space="preserve"><value>Mehr dazu in der Anleitung</value></data>
+  <data name="HelpNoHits" xml:space="preserve"><value>Zu „{0}“ steht nichts in der Anleitung.</value></data>
+  <data name="HelpSearchLabel" xml:space="preserve"><value>Anleitung durchsuchen</value></data>
+  <data name="HelpSearchPlaceholder" xml:space="preserve"><value>Etwa „Posteingang“ oder „Kündigung“</value></data>
+  <data name="HelpToGuide" xml:space="preserve"><value>Zur Anleitung</value></data>
+  <data name="HelpToTutorial" xml:space="preserve"><value>Zum Tutorial</value></data>
+  <data name="HelpTopicCount" xml:space="preserve"><value>{0} Themen</value></data>
+  <data name="HelpTopicCountOne" xml:space="preserve"><value>1 Thema</value></data>
+  <data name="HelpTutorialText" xml:space="preserve"><value>Die wichtigsten Funktionen von myDocs Schritt für Schritt, zum Lesen von vorn nach hinten. Jeden Ablauf im Einzelnen beschreibt die Anleitung.</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Änderungen</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Bereiche</value></data>
   <data name="HomeIntro" xml:space="preserve"><value>myDocs verwaltet die Unterlagen eures Haushalts: Versicherungen, Konten, Verträge und Abos als eigene Einträge mit ihren Dokumenten, mit Wiedervorlage und Zuständigkeit. Was im Ernstfall gebraucht wird, übernimmt myLife.</value></data>
@@ -544,7 +560,7 @@ hier ist, was in myDocs ansteht:
   <data name="Mail_digest_overdue" xml:space="preserve"><value>Überfällig:</value></data>
   <data name="Mail_digest_subject" xml:space="preserve"><value>myDocs: {count} Vorgänge stehen an</value></data>
   <data name="Mail_digest_upcoming" xml:space="preserve"><value>In den nächsten 7 Tagen:</value></data>
-  <data name="Mail_footer" xml:space="preserve"><value>Diese Mail kommt von myDocs. Benachrichtigungen lassen sich unter Benutzermenü → Benachrichtigungen ändern.</value></data>
+  <data name="Mail_footer" xml:space="preserve"><value>Diese Mail kommt von myDocs. Benachrichtigungen lassen sich unter Konto → Benachrichtigungen ändern.</value></data>
   <data name="Mail_reset_body" xml:space="preserve"><value>Hallo {name},
 
 der Administrator hat deinen Zugang zu myDocs zurückgesetzt. Über diesen Link legst du Passwort und zweiten Faktor neu fest. Er gilt einmal und 7 Tage lang:
@@ -600,9 +616,12 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="MyLifeTitle" xml:space="preserve"><value>myLife</value></data>
   <data name="MyLifeToken" xml:space="preserve"><value>Token für myLife</value></data>
   <data name="MyLifeTokenOnce" xml:space="preserve"><value>Das Token erscheint nur jetzt. Es erlaubt nur das Lesen der Einträge oben; wer es hat, kann sie lesen.</value></data>
+  <data name="NavAccount" xml:space="preserve"><value>Konto</value></data>
   <data name="NavAdmin" xml:space="preserve"><value>Verwaltung</value></data>
   <data name="NavAreas" xml:space="preserve"><value>Bereiche</value></data>
+  <data name="NavGuide" xml:space="preserve"><value>Anleitung</value></data>
   <data name="NavHome" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="NavTutorial" xml:space="preserve"><value>Tutorial</value></data>
   <data name="New" xml:space="preserve"><value>Neu</value></data>
   <data name="NewDocument" xml:space="preserve"><value>Neues Dokument</value></data>
   <data name="NewDocumentAt" xml:space="preserve"><value>Das Dokument entsteht am Eintrag „{0}“.</value></data>

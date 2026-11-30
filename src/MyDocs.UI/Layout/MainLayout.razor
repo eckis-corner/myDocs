@@ -33,46 +33,63 @@
     </MudAppBar>
 
     <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="0" Variant="DrawerVariant.Responsive" Class="mydocs-drawer">
-        <div class="mydocs-drawer-body">
-            <MudNavMenu Class="mydocs-nav mydocs-nav-main">
-                <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">@L["NavHome"]</MudNavLink>
-                <MudNavLink Href="search" Icon="@Icons.Material.Outlined.Search" data-testid="nav-search">@L["SearchTitle"]</MudNavLink>
-                <MudNavLink Href="tasks" Icon="@Icons.Material.Outlined.TaskAlt" data-testid="nav-tasks">@L["TasksTitle"]</MudNavLink>
-                <MudNavLink Href="payments" Icon="@Icons.Material.Outlined.Payments" data-testid="nav-payments">@L["PaymentsTitle"]</MudNavLink>
-                <MudNavLink Href="taxes" Icon="@Icons.Material.Outlined.RequestQuote" data-testid="nav-taxes">@L["TaxesTitle"]</MudNavLink>
-                @if (ServiceProvider.GetService<MyDocs.UI.Services.IDesktopPlatform>() is not null)
-                {
-                    <MudNavLink Href="desktop/checkouts" Icon="@Icons.Material.Outlined.EditNote" data-testid="nav-checkouts">@L["CheckoutsTitle"]</MudNavLink>
-                }
-                <AuthorizeView Roles="@HouseholdRoles.Member">
-                    <MudNavLink Href="inbox" Icon="@Icons.Material.Outlined.Inbox" data-testid="nav-inbox">@L["InboxTitle"]</MudNavLink>
-                </AuthorizeView>
-                <MudNavGroup Title="@L["NavAreas"]" Icon="@Icons.Material.Outlined.FolderOpen" Expanded>
-                    @foreach (var area in Areas.Visible)
+        <AuthorizeView>
+            <Authorized>
+                @* Wie in myLife (225): Das Hauptmenü scrollt; Verwaltung, Hilfe und Konto stehen immer sichtbar am unteren Rand. *@
+                <div class="mydocs-drawer-body">
+                <MudNavMenu Class="mydocs-nav mydocs-nav-main">
+                    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Dashboard">@L["NavHome"]</MudNavLink>
+                    <MudNavLink Href="search" Icon="@Icons.Material.Outlined.Search" data-testid="nav-search">@L["SearchTitle"]</MudNavLink>
+                    <MudNavLink Href="tasks" Icon="@Icons.Material.Outlined.TaskAlt" data-testid="nav-tasks">@L["TasksTitle"]</MudNavLink>
+                    <MudNavLink Href="payments" Icon="@Icons.Material.Outlined.Payments" data-testid="nav-payments">@L["PaymentsTitle"]</MudNavLink>
+                    <MudNavLink Href="taxes" Icon="@Icons.Material.Outlined.RequestQuote" data-testid="nav-taxes">@L["TaxesTitle"]</MudNavLink>
+                    @if (ServiceProvider.GetService<IDesktopPlatform>() is not null)
                     {
-                        <MudNavLink Href="@($"area/{area.Number}")" Icon="@AreaIcons.For(area.Number)">@Catalog.Area(area.Number)</MudNavLink>
+                        <MudNavLink Href="desktop/checkouts" Icon="@Icons.Material.Outlined.EditNote" data-testid="nav-checkouts">@L["CheckoutsTitle"]</MudNavLink>
                     }
-                </MudNavGroup>
-                <AuthorizeView Roles="@HouseholdRoles.Member">
-                    <MudNavLink Href="templates" Icon="@Icons.Material.Outlined.FileCopy" data-testid="nav-templates">@L["TemplatesTitle"]</MudNavLink>
-                </AuthorizeView>
-                <MudNavLink Href="household" Icon="@Icons.Material.Outlined.Diversity3" data-testid="nav-household">@L["HouseholdTitle"]</MudNavLink>
-                <MudNavLink Href="cleanup" Icon="@Icons.Material.Outlined.CleaningServices" data-testid="nav-cleanup">@L["CleanupTitle"]</MudNavLink>
-                <MudNavLink Href="trash" Icon="@Icons.Material.Outlined.Delete" data-testid="nav-trash">@L["TrashTitle"]</MudNavLink>
-            </MudNavMenu>
-            <AuthorizeView Roles="@HouseholdRoles.Admin">
-                <Authorized>
-                    <MudNavMenu Class="mydocs-nav mydocs-nav-account">
-                        <MudNavGroup Title="@L["NavAdmin"]" Icon="@Icons.Material.Outlined.AdminPanelSettings" Expanded="false" data-testid="nav-admin">
-                            <MudNavLink Href="admin/users" Icon="@Icons.Material.Outlined.People">@L["UsersTitle"]</MudNavLink>
-                            <MudNavLink Href="admin/audit" Icon="@Icons.Material.Outlined.ReceiptLong">@L["AdminAuditTitle"]</MudNavLink>
-                            <MudNavLink Href="admin/backup" Icon="@Icons.Material.Outlined.Backup">@L["BackupTitle"]</MudNavLink>
-                            <MudNavLink Href="admin/settings" Icon="@Icons.Material.Outlined.Settings">@L["SettingsTitle"]</MudNavLink>
-                        </MudNavGroup>
-                    </MudNavMenu>
-                </Authorized>
-            </AuthorizeView>
-        </div>
+                    @if (context.User.IsInRole(HouseholdRoles.Member))
+                    {
+                        <MudNavLink Href="inbox" Icon="@Icons.Material.Outlined.Inbox" data-testid="nav-inbox">@L["InboxTitle"]</MudNavLink>
+                    }
+                    <MudNavGroup Title="@L["NavAreas"]" Icon="@Icons.Material.Outlined.FolderOpen" Expanded>
+                        @foreach (var area in Areas.Visible)
+                        {
+                            <MudNavLink Href="@($"area/{area.Number}")" Icon="@AreaIcons.For(area.Number)">@Catalog.Area(area.Number)</MudNavLink>
+                        }
+                    </MudNavGroup>
+                    @if (context.User.IsInRole(HouseholdRoles.Member))
+                    {
+                        <MudNavLink Href="templates" Icon="@Icons.Material.Outlined.FileCopy" data-testid="nav-templates">@L["TemplatesTitle"]</MudNavLink>
+                    }
+                    <MudNavLink Href="household" Icon="@Icons.Material.Outlined.Diversity3" data-testid="nav-household">@L["HouseholdTitle"]</MudNavLink>
+                    <MudNavLink Href="cleanup" Icon="@Icons.Material.Outlined.CleaningServices" data-testid="nav-cleanup">@L["CleanupTitle"]</MudNavLink>
+                </MudNavMenu>
+                @* Unten immer sichtbar: Verwaltung, darunter Tutorial und Anleitung direkt über „Konto“ (224, 225). *@
+                <MudNavMenu Class="mydocs-nav mydocs-nav-account">
+                    <MudNavGroup Title="@L["NavAdmin"]" Icon="@Icons.Material.Outlined.AdminPanelSettings" Expanded="false" data-testid="nav-admin">
+                        <MudNavLink Href="account/audit" Icon="@Icons.Material.Outlined.History" data-testid="nav-audit">@L["AuditTitle"]</MudNavLink>
+                        <MudNavLink Href="trash" Icon="@Icons.Material.Outlined.Delete" data-testid="nav-trash">@L["TrashTitle"]</MudNavLink>
+                        @if (context.User.IsInRole(HouseholdRoles.Admin))
+                        {
+                            <MudNavLink Href="admin/settings" Icon="@Icons.Material.Outlined.Settings" data-testid="nav-settings">@L["SettingsTitle"]</MudNavLink>
+                            <MudNavLink Href="admin/users" Icon="@Icons.Material.Outlined.People" data-testid="nav-users">@L["UsersTitle"]</MudNavLink>
+                            <MudNavLink Href="admin/audit" Icon="@Icons.Material.Outlined.ReceiptLong" data-testid="nav-admin-audit">@L["AdminAuditTitle"]</MudNavLink>
+                            <MudNavLink Href="admin/backup" Icon="@Icons.Material.Outlined.Backup" data-testid="nav-backup">@L["BackupTitle"]</MudNavLink>
+                        }
+                    </MudNavGroup>
+                    <MudNavLink Href="tutorial" Icon="@Icons.Material.Outlined.RocketLaunch" data-testid="nav-tutorial">@L["NavTutorial"]</MudNavLink>
+                    <MudNavLink Href="guide" Icon="@Icons.Material.Outlined.HelpOutline" data-testid="nav-guide">@L["NavGuide"]</MudNavLink>
+                    <MudNavGroup Title="@L["NavAccount"]" Icon="@Icons.Material.Outlined.AccountCircle" Expanded="false" data-testid="nav-account">
+                        <MudNavLink Href="account/notifications" Icon="@Icons.Material.Outlined.NotificationsActive" data-testid="nav-notifications">@L["NotificationsTitle"]</MudNavLink>
+                        <MudNavLink Href="account/security" Icon="@Icons.Material.Outlined.Security" data-testid="nav-security">@L["SecurityTitle"]</MudNavLink>
+                        <MudNavLink Href="account/devices" Icon="@Icons.Material.Outlined.Devices" data-testid="nav-devices">@L["DevicesTitle"]</MudNavLink>
+                        <MudNavLink Href="account/mylife" Icon="@Icons.Material.Outlined.Shield" data-testid="nav-mylife">@L["MyLifeTitle"]</MudNavLink>
+                        <MudNavLink OnClick="LogoutAsync" Icon="@Icons.Material.Filled.Logout" data-testid="nav-logout">@L["Logout"]</MudNavLink>
+                    </MudNavGroup>
+                </MudNavMenu>
+                </div>
+            </Authorized>
+        </AuthorizeView>
     </MudDrawer>
 
     <MudMainContent Class="mydocs-main" role="main">
@@ -154,4 +171,7 @@
     }
 
     private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
+
+    /// <summary>Abmelden aus der Seitenleiste (Konto → Abmelden), wie im Menü der Kopfzeile.</summary>
+    private Task LogoutAsync() => SignOut.RunAsync(ServiceProvider);
 }

@@ -31,6 +31,7 @@ myDocs ist der Alltag, [myLife](https://github.com/eckis-corner/myLife) der Notf
 | [docs/brueckenformat.md](docs/brueckenformat.md) | Was myLife beim Abgleich abholt (Brückenformat Version 1) |
 | [docs/betrieb/installation.md](docs/betrieb/installation.md) | Installation auf der Synology, Sicherung, Rücksicherung, Hauptschlüssel, Updates |
 | [docs/betrieb/abnahme.md](docs/betrieb/abnahme.md) | Checkliste für die Abnahme von M1 bis M7 |
+| In der App: **Tutorial** und **Anleitung** | Bedienung für alle Rollen, Inhalte in [src/MyDocs.UI/Help](src/MyDocs.UI/Help) (Entscheidung 224) |
 | [PROMPT.md](PROMPT.md) | Ursprüngliche Idee |
 
 ## Entwickeln

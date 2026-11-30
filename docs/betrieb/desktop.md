@@ -17,9 +17,9 @@ GitHub → `eckis-corner/myDocs` → **Releases** (oder bei einem Testbuild: Act
 
 1. Adresse der Instanz eingeben, etwa `https://mydocs.eckis-corner.de`, und **Im Browser anmelden**.
 2. Im Browser wie gewohnt anmelden (Passwort und zweiter Faktor) und bei „Gerät anmelden“ **Erlauben**.
-3. Zurück im Client erscheint die Übersicht. Das Gerät steht nun unter **Benutzermenü → Geräte** in der Web-App und lässt sich dort widerrufen.
+3. Zurück im Client erscheint die Übersicht. Das Gerät steht nun unter **Konto → Geräte** in der Web-App und lässt sich dort widerrufen.
 
-Der Client merkt sich die Anmeldung im Schlüsselspeicher des Systems (Anmeldeinformationsverwaltung, Schlüsselbund bzw. GNOME-Schlüsselbund/KWallet). **Abmelden** im Benutzermenü widerruft das Gerät.
+Der Client merkt sich die Anmeldung im Schlüsselspeicher des Systems (Anmeldeinformationsverwaltung, Schlüsselbund bzw. GNOME-Schlüsselbund/KWallet). **Abmelden** (Konto-Menü oben rechts oder **Konto → Abmelden**) widerruft das Gerät.
 
 ## 3. Office-Dateien bearbeiten
 

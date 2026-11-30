@@ -4,7 +4,7 @@ Stand: 28.11.2026 (M5, Entscheidungen 162–171). myLife holt damit im Browser a
 
 ## Endpunkte
 
-Alle unter `/api/mylife`, nur mit `Authorization: Bearer mdl_…` (Token aus **Benutzermenü → myLife**), ohne Cookies. Aus dem Browser nur vom Origin in `MYDOCS_MYLIFE_URL` (CORS).
+Alle unter `/api/mylife`, nur mit `Authorization: Bearer mdl_…` (Token aus **Konto → myLife**), ohne Cookies. Aus dem Browser nur vom Origin in `MYDOCS_MYLIFE_URL` (CORS).
 
 | Aufruf | Antwort |
 | --- | --- |

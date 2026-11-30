@@ -214,6 +214,8 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 
 **Gefunden bei der Vorbereitung und behoben (29.11.2026):** Stand der Text einer Fußnote wie üblich am Ende einer fremden .md, landete er im letzten Kapitel und fiel dort ohne Hinweis weg; im Kapitel mit dem Verweis blieb `[^name]` als Text stehen. Jetzt wandert ein Fußnotentext, auf den sein Kapitel nicht verweist, in jedes Kapitel, das ihn braucht und keinen eigenen hat. Fußnoten, die schon in ihrem Kapitel stehen, bleiben unverändert.
 
+**Tutorial, Anleitung und Menü ✅ (30.11.2026):** Seiten **Tutorial** und **Anleitung** wie in myLife, Inhalte für alle Funktionen von M1 bis M7 auf Deutsch und Englisch; Seitenleiste mit Verwaltung, Tutorial, Anleitung und Konto unten, kurzes Konto-Menü oben (224–226). Abnahme-Checkliste Teil 23.
+
 ## Als Nächstes
 
 1. Abnahme auf der DS1520+ nach [abnahme.md](betrieb/abnahme.md): M1 bis M6 (Teil 1–20), Zusatztypen und Steuern (Teil 22), M7 (Teil 21, vorher gern lokal). Erst danach echte Daten (67).

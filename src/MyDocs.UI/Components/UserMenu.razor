@@ -1,5 +1,6 @@
+@* Konto-Menü in der Kopfzeile wie in myLife (225): kurz, mit Sicherheit und Abmelden, für Administratoren dazu die
+   Admin-Einsicht. Alles Weitere zum Konto steht in der Seitenleiste unter „Konto“. *@
 @inject IStringLocalizer<SharedResource> L
-@inject SessionService Session
 @inject NavigationManager Navigation
 @inject AdminViewService AdminView
 
@@ -7,13 +8,9 @@
     <Authorized>
         <MudMenu Icon="@Icons.Material.Filled.AccountCircle" Color="Color.Inherit" AriaLabel="@L["UserMenu"]"
                  AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" data-testid="user-menu">
-            <MudMenuItem Disabled>@context.User.Identity?.Name</MudMenuItem>
+            <MudText Typo="Typo.body2" Class="px-4 py-2"><b>@context.User.Identity?.Name</b></MudText>
             <MudDivider />
             <MudMenuItem Icon="@Icons.Material.Outlined.Security" Href="account/security">@L["SecurityTitle"]</MudMenuItem>
-            <MudMenuItem Icon="@Icons.Material.Outlined.Notifications" Href="account/notifications">@L["NotificationsTitle"]</MudMenuItem>
-            <MudMenuItem Icon="@Icons.Material.Outlined.History" Href="account/audit">@L["AuditTitle"]</MudMenuItem>
-            <MudMenuItem Icon="@Icons.Material.Outlined.Devices" Href="account/devices" data-testid="nav-devices">@L["DevicesTitle"]</MudMenuItem>
-            <MudMenuItem Icon="@Icons.Material.Outlined.Shield" Href="account/mylife" data-testid="nav-mylife">@L["MyLifeTitle"]</MudMenuItem>
             @if (context.User.IsInRole(HouseholdRoles.Admin))
             {
                 <MudMenuItem Icon="@(AdminView.IsOn ? Icons.Material.Filled.VisibilityOff : Icons.Material.Outlined.Visibility)" OnClick="ToggleAdminViewAsync" data-testid="admin-view-toggle">
@@ -28,6 +25,8 @@
 @code {
     [Inject] private IDialogService Dialogs { get; set; } = default!;
 
+    [Inject] private IServiceProvider Services { get; set; } = default!;
+
     private async Task ToggleAdminViewAsync()
     {
         if (!AdminView.IsOn && await Dialogs.ShowMessageBoxAsync(L["AdminViewOn"], L["AdminViewConfirm"].Value, L["AdminViewOn"], L["Cancel"]) != true)
@@ -39,19 +38,5 @@
         Navigation.NavigateTo(Navigation.Uri, forceLoad: false);
     }
 
-    [Inject] private IServiceProvider Services { get; set; } = default!;
-
-    private async Task LogoutAsync()
-    {
-        AdminView.Set(false);
-        // Im Desktop-Client heißt Abmelden: Gerät widerrufen, Token löschen, wieder „Verbinden“.
-        if (Services.GetService<IDesktopPlatform>() is { } desktop)
-        {
-            await desktop.DisconnectAsync();
-            return;
-        }
-
-        await Session.LogoutAsync();
-        Navigation.NavigateTo("login");
-    }
+    private Task LogoutAsync() => SignOut.RunAsync(Services);
 }

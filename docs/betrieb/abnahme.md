@@ -1,6 +1,6 @@
 # Abnahme von M1 bis M7 auf der Synology
 
-Checkliste für die Meilensteine M1 (Teil 1–8), M2 (Teil 9–12), M3 (Teil 13–17), M4 (Teil 18), M5 (Teil 19), M6 (Teil 20, dazu Zusatztypen und Steuern in Teil 22) und M7 (Teil 21) auf der DS1520+ ([meilensteine.md](../meilensteine.md)). Erst danach kommen echte Daten (67). Zum Abhaken: `[ ]` durch `[x]` ersetzen. Wenn etwas nicht wie beschrieben funktioniert: notieren, was du getan hast und was passiert ist, dann weiter mit dem nächsten Punkt.
+Checkliste für die Meilensteine M1 (Teil 1–8), M2 (Teil 9–12), M3 (Teil 13–17), M4 (Teil 18), M5 (Teil 19), M6 (Teil 20, dazu Zusatztypen und Steuern in Teil 22), M7 (Teil 21) und Hilfe und Menü (Teil 23) auf der DS1520+ ([meilensteine.md](../meilensteine.md)). Erst danach kommen echte Daten (67). Zum Abhaken: `[ ]` durch `[x]` ersetzen. Wenn etwas nicht wie beschrieben funktioniert: notieren, was du getan hast und was passiert ist, dann weiter mit dem nächsten Punkt.
 
 Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), **B** (Mitglied) und **C** (Gast). Für Teil 1–8 müssen die Adressen nicht echt sein; für die Abnahme von M2 (Teil 9–12) brauchen A und B echte Postfächer.
 
@@ -21,7 +21,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] Abmelden, neu anmelden: erst Passwort, dann Code. Derselbe Code ein zweites Mal wird abgelehnt
 - [ ] Anmeldung mit einem Wiederherstellungscode klappt; derselbe Code klappt kein zweites Mal
 - [ ] Fünfmal falsches Passwort: Konto für 15 Minuten gesperrt
-- [ ] Benutzermenü → Sicherheit: Passkey hinzugefügt (Laptop oder Smartphone); bei der nächsten Anmeldung nach dem Passwort „Mit Passkey bestätigen“; die Authenticator-App geht weiterhin
+- [ ] Konto → Sicherheit: Passkey hinzugefügt (Laptop oder Smartphone); bei der nächsten Anmeldung nach dem Passwort „Mit Passkey bestätigen“; die Authenticator-App geht weiterhin
 
 ## 3. Benutzer und Haushalt (als A)
 
@@ -61,7 +61,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 7. Protokoll und Admin-Einsicht
 
-- [ ] Benutzermenü → Protokoll (als B): eigene Aktionen und die Freigabe aus Teil 4
+- [ ] Verwaltung → Protokoll (als B): eigene Aktionen und die Freigabe aus Teil 4
 - [ ] Verwaltung → Gesamtes Protokoll (als A): Anmeldungen, Fehlversuche aus Teil 2, Benutzerverwaltung; IPs gekürzt
 - [ ] A schaltet die Admin-Einsicht ein (Rückfrage, gelbes Band): Der private Eintrag von B ist sichtbar, aber nicht änderbar
 - [ ] Im Protokoll von B steht „Admin-Einsicht“ mit dem Namen von A
@@ -99,7 +99,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 12. Benachrichtigungen (M2, als A und B)
 
-- [ ] Benutzermenü → Benachrichtigungen: B stellt die Zusammenfassung auf die nächste volle Stunde, **Speichern und testen** bringt eine Testmail
+- [ ] Konto → Benachrichtigungen: B stellt die Zusammenfassung auf die nächste volle Stunde, **Speichern und testen** bringt eine Testmail
 - [ ] Ein Vorgang von B mit Fälligkeit gestern: Zur gewählten Stunde kommt die Zusammenfassung, am selben Tag kein zweites Mal
 - [ ] Ohne fällige Vorgänge kommt keine Zusammenfassung
 - [ ] Mit ntfy: Die Push-Nachricht nennt nur Zahlen, keine Titel
@@ -146,7 +146,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 ## 17. Mail-Eingang (M3.6, als A und B)
 
 - [ ] A: Einstellungen → Mail-Eingang ausfüllen, authserv-id eintragen; **Speichern und Postfach testen** meldet das Postfach als erreichbar
-- [ ] B: Benutzermenü → Benachrichtigungen zeigt die Adresse des Mail-Eingangs; eine zweite eigene Adresse unter „Weitere Absenderadressen“ eintragen
+- [ ] B: Konto → Benachrichtigungen zeigt die Adresse des Mail-Eingangs; eine zweite eigene Adresse unter „Weitere Absenderadressen“ eintragen
 - [ ] B leitet eine Mail mit einer PDF-Rechnung und einem Bild weiter: Nach spätestens 2 Minuten liegen beide im privaten Posteingang von B, Herkunft „Mail“ mit Absender und Betreff; die Mail liegt im Ordner `myDocs-verarbeitet`
 - [ ] B schickt eine Mail ohne Anhang: Der Mailtext liegt als Dokument im Posteingang, die Vorschau ist ein PDF
 - [ ] B schickt von der zweiten Adresse: kommt ebenfalls an
@@ -162,7 +162,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 Anleitung: [desktop.md](desktop.md). Je System:
 
 - [ ] Paket aus dem Release installieren und starten; **Im Browser anmelden** öffnet den Standardbrowser, nach **Erlauben** zeigt der Client die Übersicht
-- [ ] Web-App → Benutzermenü → **Geräte** zeigt den Rechner als „Dieses Gerät“ nur im Client, im Browser ohne Markierung
+- [ ] Web-App → Konto → **Geräte** zeigt den Rechner als „Dieses Gerät“ nur im Client, im Browser ohne Markierung
 - [ ] Vorschaubilder und PDF-Vorschau erscheinen im Client; **Herunterladen** öffnet die Datei schreibgeschützt in der Standard-App
 - [ ] Eine Excel-Liste: **Bearbeiten**, ändern, speichern → Benachrichtigung, im Browser „2 Versionen“; C bzw. A sieht „In Bearbeitung von B“ und kann keine Version hochladen
 - [ ] WLAN aus, weiter ändern und speichern → Benachrichtigung „keine Verbindung“; Client beenden (Rückfrage), WLAN an, Client starten → die Änderung ist als Version da
@@ -179,7 +179,7 @@ Anleitung: [desktop.md](desktop.md). Je System:
 
 Vorher: `MYDOCS_MYLIFE_URL` und `MYLIFE_MYDOCS_URL` gesetzt (installation.md, Abschnitt 6d).
 
-- [ ] myDocs → Benutzermenü → **myLife**: Die Liste zeigt die eigenen Einträge und die Haushaltseinträge, für die B zuständig ist; ein Eintrag von C fehlt
+- [ ] myDocs → Konto → **myLife**: Die Liste zeigt die eigenen Einträge und die Haushaltseinträge, für die B zuständig ist; ein Eintrag von C fehlt
 - [ ] **Mit myLife verbinden** → das Token erscheint einmal; **In myLife öffnen** → myLife fragt nach dem Entsperren „Mit myDocs unter … verbinden?“, ohne Warnung zur Adresse
 - [ ] Nach **Verbinden** zeigt myLife die Einträge als „neu“; **Verschlüsselt übernehmen** → die Einträge stehen in den Bereichen, das Datenblatt zeigt „gepflegt in myDocs“
 - [ ] In myLife **Bearbeiten**: Titel und Felder sind gesperrt, Wunsch und Notiz lassen sich ändern und speichern
@@ -307,6 +307,18 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Im Desktop-Client gibt es keinen ZIP-Export
 
 **Abnahme Zusatztypen und Steuern:** Belege zu Anschaffungen, Handwerkern und Arzt stehen an ihrem Eintrag, und die Seite „Steuern“ sammelt ein Jahr vollständig für die Steuerberatung.
+
+## 23. Hilfe und Menü (als A und C)
+
+- [ ] Seitenleiste: oben das Hauptmenü bis „Aufräumen“, unten immer sichtbar **Verwaltung**, **Tutorial**, **Anleitung**, **Konto**; mit aufgeklapptem „Verwaltung“ und „Konto“ scrollt die untere Leiste selbst
+- [ ] Als A: unter **Verwaltung** Protokoll, Papierkorb, Einstellungen, Benutzer, Gesamtes Protokoll, Sicherung; als C nur Protokoll und Papierkorb
+- [ ] **Konto**: Benachrichtigungen, Sicherheit, Geräte, myLife, Abmelden; **Konto → Abmelden** führt zur Anmeldung (im Desktop-Client zu „Verbinden“)
+- [ ] Konto-Menü oben rechts: Name, Sicherheit, als A die Admin-Einsicht, Abmelden
+- [ ] **Tutorial**: zwölf Kapitel, Weiter und Zurück blättern, das letzte endet mit „Fertig – zur Übersicht“; ein Verweis „Mehr dazu in der Anleitung“ öffnet das Thema aufgeklappt
+- [ ] **Anleitung**: Suche nach „Posteingang“ klappt die Treffer auf; „Zu …“ führt auf die richtige Seite
+- [ ] Abmelden, dann `https://mydocs.eckis-corner.de/tutorial` und `/guide` aufrufen: Beide sind ohne Anmeldung lesbar, die Seitenleiste ist leer
+- [ ] Sprache auf Englisch: Tutorial und Anleitung sind englisch
+- [ ] Stichproben: Was Tutorial und Anleitung zu Posteingang, Vorgängen und Desktop-Client sagen, stimmt mit der App überein (Abweichungen notieren)
 
 ## Ergebnis
 

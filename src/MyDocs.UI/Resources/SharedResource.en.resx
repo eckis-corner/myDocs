@@ -169,7 +169,6 @@
   <data name="ChapterOutline" xml:space="preserve"><value>Outline</value></data>
   <data name="ChapterPdfSettings" xml:space="preserve"><value>PDF settings</value></data>
   <data name="ChapterPreview" xml:space="preserve"><value>Preview (PDF)</value></data>
-  <data name="ChapterPreviewFailed" xml:space="preserve"><value>The preview could not be created.</value></data>
   <data name="ChapterRestore" xml:space="preserve"><value>Bring back version {0} of {1}</value></data>
   <data name="ChapterRestored" xml:space="preserve"><value>Version {0} is now the working copy. “Save version” makes it the new version.</value></data>
   <data name="ChapterSaving" xml:space="preserve"><value>Saving …</value></data>
@@ -426,6 +425,23 @@
   <data name="Format_xlsx" xml:space="preserve"><value>Excel</value></data>
   <data name="FormatsIntro" xml:space="preserve"><value>Which formats appear under “New document”. Custom formats are edited by checking them out in the desktop client; there is a preview only if the worker knows the format.</value></data>
   <data name="FormatsTitle" xml:space="preserve"><value>Formats</value></data>
+  <data name="HelpChapterOf" xml:space="preserve"><value>Chapter {0} of {1}</value></data>
+  <data name="HelpChapters" xml:space="preserve"><value>Chapters</value></data>
+  <data name="HelpCollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="HelpExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="HelpFinish" xml:space="preserve"><value>Done – to the overview</value></data>
+  <data name="HelpGoTo" xml:space="preserve"><value>Go to “{0}”</value></data>
+  <data name="HelpGuideText" xml:space="preserve"><value>Every procedure in myDocs step by step. Each topic says who carries it out.</value></data>
+  <data name="HelpHowTo" xml:space="preserve"><value>How it works</value></data>
+  <data name="HelpMoreInGuide" xml:space="preserve"><value>More in the guide</value></data>
+  <data name="HelpNoHits" xml:space="preserve"><value>The guide has nothing on “{0}”.</value></data>
+  <data name="HelpSearchLabel" xml:space="preserve"><value>Search the guide</value></data>
+  <data name="HelpSearchPlaceholder" xml:space="preserve"><value>For example “inbox” or “cancellation”</value></data>
+  <data name="HelpToGuide" xml:space="preserve"><value>Open the guide</value></data>
+  <data name="HelpToTutorial" xml:space="preserve"><value>Open the tutorial</value></data>
+  <data name="HelpTopicCount" xml:space="preserve"><value>{0} topics</value></data>
+  <data name="HelpTopicCountOne" xml:space="preserve"><value>1 topic</value></data>
+  <data name="HelpTutorialText" xml:space="preserve"><value>The main features of myDocs step by step, to read from start to finish. The guide describes every procedure in detail.</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Changes</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Areas</value></data>
   <data name="HomeIntro" xml:space="preserve"><value>myDocs manages your household's records: insurance policies, accounts, contracts and subscriptions as entries of their own with their documents, follow-ups and a person in charge. What is needed in an emergency goes to myLife.</value></data>
@@ -544,7 +560,7 @@ here is what needs attention in myDocs:
   <data name="Mail_digest_overdue" xml:space="preserve"><value>Overdue:</value></data>
   <data name="Mail_digest_subject" xml:space="preserve"><value>myDocs: {count} tasks need attention</value></data>
   <data name="Mail_digest_upcoming" xml:space="preserve"><value>In the next 7 days:</value></data>
-  <data name="Mail_footer" xml:space="preserve"><value>This email comes from myDocs. Notifications can be changed under user menu → Notifications.</value></data>
+  <data name="Mail_footer" xml:space="preserve"><value>This email comes from myDocs. Notifications can be changed under Account → Notifications.</value></data>
   <data name="Mail_reset_body" xml:space="preserve"><value>Hello {name},
 
 the administrator has reset your access to myDocs. Use this link to set your password and second factor again. It works once and for 7 days:
@@ -600,9 +616,12 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="MyLifeTitle" xml:space="preserve"><value>myLife</value></data>
   <data name="MyLifeToken" xml:space="preserve"><value>Token for myLife</value></data>
   <data name="MyLifeTokenOnce" xml:space="preserve"><value>The token is shown only now. It only allows reading the entries above; whoever has it can read them.</value></data>
+  <data name="NavAccount" xml:space="preserve"><value>Account</value></data>
   <data name="NavAdmin" xml:space="preserve"><value>Administration</value></data>
   <data name="NavAreas" xml:space="preserve"><value>Areas</value></data>
+  <data name="NavGuide" xml:space="preserve"><value>Guide</value></data>
   <data name="NavHome" xml:space="preserve"><value>Overview</value></data>
+  <data name="NavTutorial" xml:space="preserve"><value>Tutorial</value></data>
   <data name="New" xml:space="preserve"><value>New</value></data>
   <data name="NewDocument" xml:space="preserve"><value>New document</value></data>
   <data name="NewDocumentAt" xml:space="preserve"><value>The document is created on the entry “{0}”.</value></data>

@@ -249,7 +249,7 @@ sequenceDiagram
     B->>D: POST /api/mylife/synced (Fingerabdruck)
 ```
 
-- **myDocs** (`MyLifeBridge`, `MyLifeEndpoints`): Token je Konto (162), Umfang je Person (163), Export im [Brückenformat](brueckenformat.md) (164), Quittung und Vorgang „myLife abgleichen“ nach 30 Tagen (165), CORS nur für myLife (166). Schalter **In myLife führen** am Eintrag, **Nach myLife übernehmen** am Dokument, Seite **Benutzermenü → myLife**.
+- **myDocs** (`MyLifeBridge`, `MyLifeEndpoints`): Token je Konto (162), Umfang je Person (163), Export im [Brückenformat](brueckenformat.md) (164), Quittung und Vorgang „myLife abgleichen“ nach 30 Tagen (165), CORS nur für myLife (166). Schalter **In myLife führen** am Eintrag, **Nach myLife übernehmen** am Dokument, Seite **Konto → myLife**.
 - **myLife** (`MyDocsBridge`, Seite „Abgleich mit myDocs“): Verbindung verschlüsselt am Konto (167), Verknüpfung und Schreibschutz (168), feste Kopien der Dokumente (169), Umgang mit Einträgen, die nicht mehr kommen (170), Hinweis auf der Übersicht (171), Eintrag „myDocs-Wiederherstellung“ (172). `connect-src` enthält den Origin von myDocs.
 - Einbahnstraße (59, 61): Von myLife geht nur die Quittung an myDocs. Nur in myLife bleiben Wünsche, Briefe, Bestattung, Organspende, Checkliste, Passwortmanager-Notfallzugang, Vertrauenspersonen und Notfallzugang (64).
 

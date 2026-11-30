@@ -12,6 +12,15 @@
   <data name="ActivationLinkMailed" xml:space="preserve"><value>Der Link ging zusätzlich per Mail an das Konto.</value></data>
   <data name="ActivationLinkText" xml:space="preserve"><value>Gib diesen Link an {0} weiter. Er gilt einmal und bis {1}. Wer ihn hat, kann das Konto aktivieren, also nur auf sicherem Weg verschicken.</value></data>
   <data name="ActivationLinkTitle" xml:space="preserve"><value>Aktivierungslink</value></data>
+  <data name="AdminAlertOpen" xml:space="preserve"><value>Nachsehen</value></data>
+  <data name="AdminAlertSince" xml:space="preserve"><value>seit {0}</value></data>
+  <data name="AdminAlert_backup" xml:space="preserve"><value>Sicherung fehlgeschlagen</value></data>
+  <data name="AdminAlert_error" xml:space="preserve"><value>Fehler: {0}</value></data>
+  <data name="AdminAlert_mail" xml:space="preserve"><value>Mails nicht zustellbar</value></data>
+  <data name="AdminAlert_mail-intake" xml:space="preserve"><value>Mail-Eingang gestört</value></data>
+  <data name="AdminAlert_processing" xml:space="preserve"><value>Verarbeitung fehlgeschlagen</value></data>
+  <data name="AdminAlert_processing_count" xml:space="preserve"><value>{0} Dateien konnten nicht verarbeitet werden.</value></data>
+  <data name="AdminAlertsLabel" xml:space="preserve"><value>Probleme, die ein Administrator lösen muss</value></data>
   <data name="AdminAuditIntro" xml:space="preserve"><value>Alle Ereignisse der Instanz. IP-Adressen sind gekürzt.</value></data>
   <data name="AdminAuditTitle" xml:space="preserve"><value>Gesamtes Protokoll</value></data>
   <data name="AdminViewBanner" xml:space="preserve"><value>Admin-Einsicht aktiv: Du siehst auch private Einträge anderer. Jeder Zugriff wird den Eigentümern angezeigt.</value></data>
@@ -30,6 +39,8 @@
   <data name="AuditSystem" xml:space="preserve"><value>System</value></data>
   <data name="AuditTitle" xml:space="preserve"><value>Protokoll</value></data>
   <data name="Audit_activated" xml:space="preserve"><value>Konto aktiviert</value></data>
+  <data name="Audit_admin-alert" xml:space="preserve"><value>Meldung an Administratoren</value></data>
+  <data name="Audit_admin-alert-resolved" xml:space="preserve"><value>Problem behoben</value></data>
   <data name="Audit_admin-view" xml:space="preserve"><value>Admin-Einsicht</value></data>
   <data name="Audit_backup-created" xml:space="preserve"><value>Sicherung erstellt</value></data>
   <data name="Audit_backup-failed" xml:space="preserve"><value>Sicherung fehlgeschlagen</value></data>
@@ -573,6 +584,17 @@ für dich ist ein Konto bei myDocs angelegt. Über diesen Link legst du Passwort
 
 {link}</value></data>
   <data name="Mail_activation_subject" xml:space="preserve"><value>Dein Konto bei myDocs</value></data>
+  <data name="Mail_adminAlert_body" xml:space="preserve"><value>Hallo {name},
+
+myDocs meldet ein Problem, das ein Administrator lösen muss: {problem} (seit {since}).
+
+{detail}
+
+Bitte sieh in der Verwaltung nach:
+{link}
+
+Dieselbe Meldung kommt erst wieder, wenn das Problem behoben war, oder frühestens nach 24 Stunden, wenn Neues dazukommt. Solange das Problem besteht, zeigt myDocs Administratoren einen Hinweis.</value></data>
+  <data name="Mail_adminAlert_subject" xml:space="preserve"><value>myDocs: {problem}</value></data>
   <data name="Mail_digest_body" xml:space="preserve"><value>Hallo {name},
 
 hier ist, was in myDocs ansteht:
@@ -791,6 +813,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ProfilePictureRemoved" xml:space="preserve"><value>Bild entfernt.</value></data>
   <data name="ProfilePictureSaved" xml:space="preserve"><value>Bild gespeichert.</value></data>
   <data name="ProfileTitle" xml:space="preserve"><value>Details</value></data>
+  <data name="Push_adminAlert_title" xml:space="preserve"><value>myDocs braucht einen Administrator</value></data>
   <data name="Push_digest_body" xml:space="preserve"><value>{0} überfällig, {1} in den nächsten 7 Tagen</value></data>
   <data name="Push_digest_title" xml:space="preserve"><value>myDocs: {0} Vorgänge</value></data>
   <data name="Push_test_body" xml:space="preserve"><value>Push-Nachrichten von myDocs kommen an.</value></data>

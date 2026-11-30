@@ -44,6 +44,8 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
 
     public DbSet<ProcessedMail> ProcessedMails => Set<ProcessedMail>();
 
+    public DbSet<AdminAlert> AdminAlerts => Set<AdminAlert>();
+
     public DbSet<Device> Devices => Set<Device>();
 
     public DbSet<DeviceAuthorization> DeviceAuthorizations => Set<DeviceAuthorization>();
@@ -318,6 +320,14 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.ToTable("processed_mails");
             entity.HasKey(x => x.Hash);
             entity.Property(x => x.Hash).HasMaxLength(64);
+        });
+
+        builder.Entity<AdminAlert>(entity =>
+        {
+            entity.ToTable("admin_alerts");
+            entity.HasKey(x => x.Kind);
+            entity.Property(x => x.Kind).HasMaxLength(32);
+            entity.Property(x => x.Detail).HasMaxLength(300);
         });
 
         builder.Entity<BlobText>(entity =>

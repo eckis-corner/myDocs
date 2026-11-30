@@ -29,6 +29,9 @@ public sealed partial class BackupService(IServiceScopeFactory scopes, IOptions<
 
     public DateTimeOffset? LastErrorAt { get; private set; }
 
+    /// <summary>Fehlgeschlagene Läufe seit der letzten gelungenen Sicherung (Meldungen an Administratoren, 238).</summary>
+    public int Failures { get; private set; }
+
     public override void Dispose()
     {
         _gate.Dispose();
@@ -80,6 +83,7 @@ public sealed partial class BackupService(IServiceScopeFactory scopes, IOptions<
 
             LastError = null;
             LastErrorAt = null;
+            Failures = 0;
             await audit.WriteAsync(AuditActions.BackupCreated, actorId ?? Guid.Empty,
                 details: string.Create(CultureInfo.InvariantCulture, $"{created}, {result.Size} Byte, {result.Documents} Dateien"), ct: ct);
             LogCreated(logger, created, result.Size, result.Documents);
@@ -89,6 +93,7 @@ public sealed partial class BackupService(IServiceScopeFactory scopes, IOptions<
         {
             LastError = exception.Message;
             LastErrorAt = time.GetUtcNow();
+            Failures++;
             LogFailed(logger, exception);
             db.ChangeTracker.Clear();
             await audit.WriteAsync(AuditActions.BackupFailed, actorId ?? Guid.Empty, details: exception.GetType().Name, ct: ct);

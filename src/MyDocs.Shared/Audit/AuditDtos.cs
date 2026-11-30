@@ -46,6 +46,10 @@ public static class AuditActions
     public const string TaskClosed = "task-closed";
     public const string SettingsChanged = "settings-changed";
     public const string MailFailed = "mail-failed";
+
+    /// <summary>Problem an die Administratoren gemeldet bzw. behoben (238); Details: Art.</summary>
+    public const string AdminAlert = "admin-alert";
+    public const string AdminAlertResolved = "admin-alert-resolved";
     public const string MyLifeConnected = "mylife-connected";
     public const string MyLifeRevoked = "mylife-revoked";
     public const string MyLifeSynced = "mylife-synced";

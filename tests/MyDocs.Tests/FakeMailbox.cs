@@ -13,6 +13,9 @@ public sealed class FakeMailbox : IMailboxConnector
 
     public ImapConfig? LastConfig { get; private set; }
 
+    /// <summary>Gesetzt, scheitert jedes Öffnen des Postfachs damit (Server weg, Passwort falsch).</summary>
+    public Exception? Failure { get; set; }
+
     public string Add(MimeMessage message)
     {
         lock (_lock)
@@ -42,6 +45,11 @@ public sealed class FakeMailbox : IMailboxConnector
     public Task<IMailboxSession> OpenAsync(ImapConfig config, CancellationToken ct)
     {
         LastConfig = config;
+        if (Failure is { } failure)
+        {
+            return Task.FromException<IMailboxSession>(failure);
+        }
+
         return Task.FromResult<IMailboxSession>(new Session(this));
     }
 

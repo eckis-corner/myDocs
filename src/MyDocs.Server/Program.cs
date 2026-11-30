@@ -153,6 +153,8 @@ builder.Services.AddHostedService(services => services.GetRequiredService<MyDocs
 builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Mail.IMailboxConnector, MyDocs.Server.Infrastructure.Mail.ImapMailboxConnector>();
 builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Inbox.MailIntakeService>();
 builder.Services.AddHostedService(services => services.GetRequiredService<MyDocs.Server.Infrastructure.Inbox.MailIntakeService>());
+builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Alerts.AdminAlertService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<MyDocs.Server.Infrastructure.Alerts.AdminAlertService>());
 // Uploads bis zur Grenze aus den Einstellungen (78) plus Platz für den Multipart-Rahmen.
 var maxRequestBytes = (options.MaxFileSizeMegabytes + 1) * 1024L * 1024L;
 builder.Services.AddAuthorizationBuilder()
@@ -240,6 +242,7 @@ app.MapDashboardEndpoints();
 app.MapAdminBackupEndpoints();
 app.MapSettingsEndpoints();
 app.MapAdminProcessingEndpoints();
+app.MapAdminAlertEndpoints();
 app.MapInboxEndpoints(maxRequestBytes);
 app.MapDeviceEndpoints();
 app.MapCheckoutEndpoints(maxRequestBytes);

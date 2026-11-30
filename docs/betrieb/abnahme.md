@@ -355,6 +355,15 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] **Über mich → Neu → Schule / Ausbildung** ohne Art → Fehler; mit Art „Schule“, Person und Einrichtung gespeichert; ein Zeugnis als „Urkunde / Nachweis“ angehängt → „dauerhaft aufbewahren“
 - [ ] Nach dem nächsten Abgleich mit myLife: keiner der beiden Einträge ist dort
 
+## 28. Meldungen an Administratoren (238–240, als A)
+
+- [ ] Unter **Konto → Benachrichtigungen** ein ntfy-Thema eintragen und in der ntfy-App abonnieren
+- [ ] Sobald unter **Einstellungen → Verarbeitung** eine Datei als fehlgeschlagen zählt (eine Verarbeitung gibt erst nach gut einem Tag Wiederholungen auf): Mail „myDocs: Verarbeitung fehlgeschlagen“ und Push kommen **einmal**, oben in der App steht der rote Hinweis mit **Nachsehen** → Einstellungen
+- [ ] **Erneut versuchen** → nach spätestens 5 Minuten ist der Hinweis weg; im gesamten Protokoll stehen „Meldung an Administratoren“ und „Problem behoben“
+- [ ] Unter **Einstellungen → Mail-Eingang** ein falsches Passwort speichern → nach gut 30 Minuten Mail „Mail-Eingang gestört“ mit der Fehlermeldung; richtiges Passwort → der Hinweis verschwindet
+- [ ] Unter **Einstellungen → Mailversand** ein falsches SMTP-Passwort speichern und eine **Testmail** senden → nach gut 20 Minuten kommt „Mails nicht zustellbar“ als **Push** (die Mail selbst geht ja nicht), der Hinweis steht in der App; richtiges Passwort → die Testmail geht raus, der Hinweis verschwindet spätestens nach 24 Stunden
+- [ ] B (kein Administrator) sieht keinen Hinweis und bekommt keine Meldung
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

@@ -33,6 +33,14 @@ public sealed partial class MailIntakeService(IServiceScopeFactory scopes, IMail
     private static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(2);
     private readonly SemaphoreSlim _gate = new(1, 1);
 
+    /// <summary>Seit wann das Postfach nicht erreichbar ist (Verbindung, Anmeldung); null, solange es geht (238).</summary>
+    public DateTimeOffset? FailingSince { get; private set; }
+
+    /// <summary>Gescheiterte Durchläufe in Folge.</summary>
+    public int Failures { get; private set; }
+
+    public string? LastError { get; private set; }
+
     public override void Dispose()
     {
         _gate.Dispose();
@@ -69,6 +77,8 @@ public sealed partial class MailIntakeService(IServiceScopeFactory scopes, IMail
     {
         if (await ImapConfig.FromAsync(settings, ct) is not { } config)
         {
+            FailingSince = null;
+            Failures = 0;
             return 0;
         }
 
@@ -85,7 +95,17 @@ public sealed partial class MailIntakeService(IServiceScopeFactory scopes, IMail
                 accepted += ok ? 1 : 0;
             }
 
+            FailingSince = null;
+            Failures = 0;
+            LastError = null;
             return accepted;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            FailingSince ??= time.GetUtcNow();
+            Failures++;
+            LastError = exception.Message;
+            throw;
         }
         finally
         {

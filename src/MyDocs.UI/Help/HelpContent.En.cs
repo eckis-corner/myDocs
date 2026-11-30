@@ -318,7 +318,7 @@ public static partial class HelpContent
 
             > With the **admin view** in the account menu you also see other people's private entries, read-only. Every access appears in that person's log.
             """,
-            ["installation", "benutzer", "einstellungen", "sicherung", "hauptschluessel", "admin-einsicht", "update"]),
+            ["installation", "benutzer", "einstellungen", "sicherung", "meldungen", "hauptschluessel", "admin-einsicht", "update"]),
     ];
 
     private static GuidePart[] EnglishGuide() =>
@@ -1141,6 +1141,22 @@ public static partial class HelpContent
                     "IP addresses in the log are shortened.",
                 ],
                 "admin/audit", "Full log"),
+
+            new("meldungen", "Alerts to administrators", Icons.Material.Outlined.NotificationImportant,
+                "Administrators",
+                "So that a failed backup does not only come to light when you need it, myDocs checks every 5 minutes: **backup** (failed or none for 2 days), **email sending** (emails cannot be delivered), **mail intake** (mailbox unreachable for 30 minutes) and **processing** (files failed).",
+                [
+                    "Set up email sending and, if you like, ntfy under **Administration → Settings**.",
+                    "Enter your own ntfy topic under **Account → Notifications** so that alerts also arrive when email sending is broken.",
+                    "When an alert comes, click **Look into it** at the top of the app and fix the problem.",
+                ],
+                [
+                    "A new problem is reported right away by email and push to all administrators. The same kind only comes again once it was solved in between, or after 24 hours at the earliest if something new happened.",
+                    "As long as a problem persists, myDocs shows administrators a red notice at the top. It disappears by itself once everything works again.",
+                    "Rejected emails in mail intake (unknown sender) are not a problem and only appear in the log.",
+                    "Alerts name no file names, contents or recipients. Alert and resolution appear in the full log.",
+                ],
+                "admin/settings", "Settings"),
 
             new("sicherung", "Checking and restoring backups", Icons.Material.Outlined.Backup,
                 "Administrators, operators",

@@ -213,6 +213,40 @@ namespace MyDocs.Server.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("MyDocs.Server.Data.AdminAlert", b =>
+                {
+                    b.Property<string>("Kind")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("detail");
+
+                    b.Property<DateTimeOffset>("NotifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("notified_at");
+
+                    b.Property<int>("NotifiedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("notified_count");
+
+                    b.Property<DateTimeOffset>("Since")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("since");
+
+                    b.HasKey("Kind")
+                        .HasName("pk_admin_alerts");
+
+                    b.ToTable("admin_alerts", (string)null);
+                });
+
             modelBuilder.Entity("MyDocs.Server.Data.AppUser", b =>
                 {
                     b.Property<Guid>("Id")

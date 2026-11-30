@@ -99,6 +99,7 @@
             <MudAlert Severity="Severity.Warning" Variant="Variant.Filled" Square Dense Class="mydocs-admin-view" data-testid="admin-view-banner"
                       ShowCloseIcon CloseIconClicked="() => adminView.Set(false)">@L["AdminViewBanner"]</MudAlert>
         }
+        <AdminAlertBanner />
         <MudContainer MaxWidth="MaxWidth.Large" Class="py-6 flex-grow-1" id="main-content" tabindex="-1">
             <ErrorBoundary>
                 <ChildContent>

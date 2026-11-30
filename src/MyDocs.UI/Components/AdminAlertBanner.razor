@@ -1,0 +1,102 @@
+@* Hinweisband für Administratoren, solange ein Problem besteht (238): Sicherung, Mailversand, Mail-Eingang, Verarbeitung.
+   Wird beim Laden und beim Seitenwechsel höchstens einmal je Minute neu abgefragt. *@
+@using MyDocs.Shared.Admin
+@using MyDocs.Shared.Household
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceProvider ServiceProvider
+
+@if (_alerts.Count > 0)
+{
+    <div role="status" aria-label="@L["AdminAlertsLabel"]" data-testid="admin-alerts">
+        @foreach (var alert in _alerts)
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Square Dense Class="mydocs-admin-alert" data-testid="@($"admin-alert-{alert.Kind}")">
+                <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+                    <MudText Typo="Typo.body2">
+                        <b>@L[$"AdminAlert_{alert.Kind}"]</b>
+                        · @L["AdminAlertSince", alert.Since.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]
+                        @if (Describe(alert) is { Length: > 0 } detail)
+                        {
+                            <text> · @detail</text>
+                        }
+                    </MudText>
+                    <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Href="@AdminAlertKinds.Page(alert.Kind)">@L["AdminAlertOpen"]</MudButton>
+                </MudStack>
+            </MudAlert>
+        }
+    </div>
+}
+
+@code {
+    private static readonly TimeSpan Refresh = TimeSpan.FromMinutes(1);
+    private List<AdminAlertDto> _alerts = [];
+    private DateTimeOffset _loadedAt = DateTimeOffset.MinValue;
+    private NavigationManager? _navigation;
+
+    [CascadingParameter] private Task<AuthenticationState>? Authentication { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _navigation = ServiceProvider.GetService<NavigationManager>();
+        if (_navigation is not null)
+        {
+            _navigation.LocationChanged += OnLocationChanged;
+        }
+
+        await LoadAsync();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (DateTimeOffset.UtcNow - _loadedAt >= Refresh)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadAsync();
+                StateHasChanged();
+            });
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        // Ohne Dienste des Browsers (statische Seite „nicht gefunden“) und für Nicht-Administratoren gibt es nichts.
+        if (Authentication is null || ServiceProvider.GetService<AdminClient>() is not { } admin)
+        {
+            return;
+        }
+
+        var state = await Authentication;
+        if (!state.User.IsInRole(HouseholdRoles.Admin))
+        {
+            _alerts = [];
+            return;
+        }
+
+        _loadedAt = DateTimeOffset.UtcNow;
+        try
+        {
+            _alerts = await admin.AlertsAsync();
+        }
+        catch (Exception)
+        {
+            // Server nicht erreichbar oder Sitzung abgelaufen: dann eben kein Hinweis.
+        }
+    }
+
+    private string Describe(AdminAlertDto alert) => alert switch
+    {
+        { Detail: { Length: > 0 } detail } => L["AdminAlert_error", detail],
+        { Kind: AdminAlertKinds.Processing } => L["AdminAlert_processing_count", alert.Count],
+        _ => string.Empty,
+    };
+
+    public void Dispose()
+    {
+        if (_navigation is not null)
+        {
+            _navigation.LocationChanged -= OnLocationChanged;
+        }
+    }
+}

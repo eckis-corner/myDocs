@@ -15,7 +15,10 @@ public static class MailTemplate
     public const string Digest = "digest";
     public const string Urgent = "urgent";
 
-    public static IReadOnlyList<string> All { get; } = [Test, Activation, Reset, Digest, Urgent];
+    /// <summary>Meldung an Administratoren (238).</summary>
+    public const string AdminAlert = "adminAlert";
+
+    public static IReadOnlyList<string> All { get; } = [Test, Activation, Reset, Digest, Urgent, AdminAlert];
 }
 
 /// <summary>Fertig gesetzte Mail: Betreff, Text- und HTML-Fassung.</summary>

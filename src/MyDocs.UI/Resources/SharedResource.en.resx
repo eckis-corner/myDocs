@@ -12,6 +12,15 @@
   <data name="ActivationLinkMailed" xml:space="preserve"><value>The link was also sent to the account by email.</value></data>
   <data name="ActivationLinkText" xml:space="preserve"><value>Pass this link on to {0}. It works once and until {1}. Whoever has it can activate the account, so send it only through a safe channel.</value></data>
   <data name="ActivationLinkTitle" xml:space="preserve"><value>Activation link</value></data>
+  <data name="AdminAlertOpen" xml:space="preserve"><value>Look into it</value></data>
+  <data name="AdminAlertSince" xml:space="preserve"><value>since {0}</value></data>
+  <data name="AdminAlert_backup" xml:space="preserve"><value>Backup failed</value></data>
+  <data name="AdminAlert_error" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="AdminAlert_mail" xml:space="preserve"><value>Emails cannot be delivered</value></data>
+  <data name="AdminAlert_mail-intake" xml:space="preserve"><value>Mail intake disrupted</value></data>
+  <data name="AdminAlert_processing" xml:space="preserve"><value>Processing failed</value></data>
+  <data name="AdminAlert_processing_count" xml:space="preserve"><value>{0} files could not be processed.</value></data>
+  <data name="AdminAlertsLabel" xml:space="preserve"><value>Problems an administrator has to solve</value></data>
   <data name="AdminAuditIntro" xml:space="preserve"><value>All events of this instance. IP addresses are shortened.</value></data>
   <data name="AdminAuditTitle" xml:space="preserve"><value>Full log</value></data>
   <data name="AdminViewBanner" xml:space="preserve"><value>Admin view active: you also see private entries of others. Every access is shown to the owners.</value></data>
@@ -30,6 +39,8 @@
   <data name="AuditSystem" xml:space="preserve"><value>System</value></data>
   <data name="AuditTitle" xml:space="preserve"><value>Log</value></data>
   <data name="Audit_activated" xml:space="preserve"><value>Account activated</value></data>
+  <data name="Audit_admin-alert" xml:space="preserve"><value>Alert sent to administrators</value></data>
+  <data name="Audit_admin-alert-resolved" xml:space="preserve"><value>Problem resolved</value></data>
   <data name="Audit_admin-view" xml:space="preserve"><value>Admin view</value></data>
   <data name="Audit_backup-created" xml:space="preserve"><value>Backup created</value></data>
   <data name="Audit_backup-failed" xml:space="preserve"><value>Backup failed</value></data>
@@ -573,6 +584,17 @@ an account at myDocs has been created for you. Use this link to set your passwor
 
 {link}</value></data>
   <data name="Mail_activation_subject" xml:space="preserve"><value>Your myDocs account</value></data>
+  <data name="Mail_adminAlert_body" xml:space="preserve"><value>Hello {name},
+
+myDocs reports a problem an administrator has to solve: {problem} (since {since}).
+
+{detail}
+
+Please look into it under Administration:
+{link}
+
+The same alert only comes again once the problem was solved, or after 24 hours at the earliest if something new happens. As long as the problem persists, myDocs shows administrators a notice.</value></data>
+  <data name="Mail_adminAlert_subject" xml:space="preserve"><value>myDocs: {problem}</value></data>
   <data name="Mail_digest_body" xml:space="preserve"><value>Hello {name},
 
 here is what needs attention in myDocs:
@@ -791,6 +813,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ProfilePictureRemoved" xml:space="preserve"><value>Picture removed.</value></data>
   <data name="ProfilePictureSaved" xml:space="preserve"><value>Picture saved.</value></data>
   <data name="ProfileTitle" xml:space="preserve"><value>Details</value></data>
+  <data name="Push_adminAlert_title" xml:space="preserve"><value>myDocs needs an administrator</value></data>
   <data name="Push_digest_body" xml:space="preserve"><value>{0} overdue, {1} in the next 7 days</value></data>
   <data name="Push_digest_title" xml:space="preserve"><value>myDocs: {0} tasks</value></data>
   <data name="Push_test_body" xml:space="preserve"><value>Push messages from myDocs arrive.</value></data>

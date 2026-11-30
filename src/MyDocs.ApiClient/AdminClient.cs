@@ -42,4 +42,7 @@ public sealed class AdminClient(HttpClient http)
     public Task<ProcessingStatusDto> ProcessingStatusAsync(CancellationToken ct = default) => http.GetAsync<ProcessingStatusDto>("api/admin/processing", ct);
 
     public Task<int> RetryProcessingAsync(CancellationToken ct = default) => http.PostForAsync<int>("api/admin/processing/retry", ct);
+
+    /// <summary>Bestehende Probleme (Meldungen an Administratoren, 238).</summary>
+    public Task<List<AdminAlertDto>> AlertsAsync(CancellationToken ct = default) => http.GetAsync<List<AdminAlertDto>>("api/admin/alerts", ct);
 }

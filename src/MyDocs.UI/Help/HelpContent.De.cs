@@ -318,7 +318,7 @@ public static partial class HelpContent
 
             > Mit der **Admin-Einsicht** im Konto-Menü siehst du auch private Einträge der anderen, nur zum Lesen. Jeder Zugriff steht im Protokoll der Person.
             """,
-            ["installation", "benutzer", "einstellungen", "sicherung", "hauptschluessel", "admin-einsicht", "update"]),
+            ["installation", "benutzer", "einstellungen", "sicherung", "meldungen", "hauptschluessel", "admin-einsicht", "update"]),
     ];
 
     private static GuidePart[] GermanGuide() =>
@@ -1141,6 +1141,22 @@ public static partial class HelpContent
                     "IP-Adressen im Protokoll sind gekürzt.",
                 ],
                 "admin/audit", "Gesamtes Protokoll"),
+
+            new("meldungen", "Meldungen an Administratoren", Icons.Material.Outlined.NotificationImportant,
+                "Administratoren",
+                "Damit eine gescheiterte Sicherung nicht erst auffällt, wenn man sie braucht, prüft myDocs alle 5 Minuten: **Sicherung** (fehlgeschlagen oder seit 2 Tagen keine), **Mailversand** (Mails nicht zustellbar), **Mail-Eingang** (Postfach seit 30 Minuten nicht erreichbar) und **Verarbeitung** (Dateien fehlgeschlagen).",
+                [
+                    "Unter **Verwaltung → Einstellungen** Mailversand und gegebenenfalls ntfy einrichten.",
+                    "Unter **Konto → Benachrichtigungen** ein eigenes ntfy-Thema eintragen, damit Meldungen auch ankommen, wenn der Mailversand gestört ist.",
+                    "Kommt eine Meldung, oben in der App auf **Nachsehen** klicken und das Problem beheben.",
+                ],
+                [
+                    "Ein neues Problem meldet sich sofort per Mail und Push an alle Administratoren. Dieselbe Art kommt erst wieder, wenn sie zwischendurch behoben war, oder frühestens nach 24 Stunden, wenn Neues dazukam.",
+                    "Solange ein Problem besteht, zeigt myDocs Administratoren oben einen roten Hinweis. Er verschwindet von selbst, sobald alles wieder läuft.",
+                    "Abgelehnte Mails im Mail-Eingang (unbekannter Absender) sind kein Problem und stehen nur im Protokoll.",
+                    "Meldungen nennen keine Dateinamen, Inhalte oder Empfänger. Meldung und Behebung stehen im gesamten Protokoll.",
+                ],
+                "admin/settings", "Einstellungen"),
 
             new("sicherung", "Sicherung prüfen und zurückspielen", Icons.Material.Outlined.Backup,
                 "Administratoren, Betreiber",

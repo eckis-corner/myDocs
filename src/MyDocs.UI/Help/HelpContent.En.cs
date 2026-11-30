@@ -81,7 +81,7 @@ public static partial class HelpContent
 
             - After the password, myDocs asks for the six-digit code. If you have set up a **passkey**, **Confirm with passkey** is enough instead: fingerprint, face or the device PIN.
             - Under **Account → Security** you set up passkeys and see how many recovery codes are left.
-            - Under **Account → Details** you add a picture; it then appears at the top right instead of the account icon.
+            - Under **Account → Details** you change your first and last name and add a picture; it then appears at the top right instead of the account icon.
             - To log out, use the account menu at the top right or **Account → Log out** in the sidebar.
 
             **Lost your phone?**
@@ -414,7 +414,7 @@ public static partial class HelpContent
                 ],
                 [
                     "The picture is stored encrypted on the server, like your documents. A new picture replaces the old one.",
-                    "An administrator changes name and email address under **Administration → Users**.",
+                    "You change your first and last name on the same page and confirm with **Save**; the email address is fixed.",
                 ],
                 "account/profile", "Details"),
         ]),

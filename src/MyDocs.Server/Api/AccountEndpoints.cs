@@ -8,12 +8,14 @@ using MyDocs.Server.Infrastructure.Audit;
 using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Auth;
+using MyDocs.Shared.Household;
+using Microsoft.EntityFrameworkCore;
 
 namespace MyDocs.Server.Api;
 
 /// <summary>
 /// Eigenes Konto: Passkeys verwalten (40, M1.2b), ein Passkey ersetzt bei der Anmeldung den Code der Authenticator-App;
-/// Profilbild (232) wie in myLife, verschlüsselt im BlobStore.
+/// Profilbild (232) wie in myLife, verschlüsselt im BlobStore; Name und Vorname (245) wie unter „Details“ in myLife.
 /// </summary>
 internal static partial class AccountEndpoints
 {
@@ -29,7 +31,33 @@ internal static partial class AccountEndpoints
         picture.MapGet("/", PictureAsync);
         picture.MapPut("/", SetPictureAsync).DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(ProfilePictureRules.MaxBytes + (1024 * 1024)));
         picture.MapDelete("/", RemovePictureAsync);
+
+        app.MapPut("/api/account/profile", UpdateProfileAsync).RequireAuthorization();
         return app;
+    }
+
+    /// <summary>Eigene Details (245): Name und Vorname; die Person des Kontos im Haushalt heißt danach genauso.</summary>
+    private static async Task<IResult> UpdateProfileAsync(UpdateProfileRequest request, ClaimsPrincipal principal, UserManager<AppUser> users,
+        MyDocsDbContext db, AuditLog audit, CancellationToken ct)
+    {
+        var user = await users.GetUserAsync(principal);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (PersonNames.IsInvalid(request.LastName, request.FirstName))
+        {
+            return ApiProblems.Of(HouseholdErrors.NameRequired);
+        }
+
+        var before = user.DisplayName;
+        user.SetName(request.LastName, request.FirstName);
+        await users.UpdateAsync(user);
+        await db.Persons.Where(p => p.UserId == user.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.DisplayName, user.DisplayName), ct);
+        await audit.WriteAsync(AuditActions.ProfileChanged, user.Id, title: user.DisplayName,
+            details: before == user.DisplayName ? null : before, ct: ct);
+        return TypedResults.NoContent();
     }
 
     /// <summary>Kennung des Profilbilds für die Oberfläche: wechselt mit dem Bild, damit der Browser kein altes zeigt.</summary>

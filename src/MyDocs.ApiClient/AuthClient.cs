@@ -60,6 +60,10 @@ public sealed class AuthClient(HttpClient http)
 
     public Task RemovePictureAsync(CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, "api/account/picture", ct);
 
+    /// <summary>Eigene Details speichern (245): Name und Vorname.</summary>
+    public Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct = default) =>
+        http.SendAsync(HttpMethod.Put, "api/account/profile", request, ct);
+
     /// <summary>Adresse des eigenen Profilbilds; die Kennung aus <see cref="MeDto.Picture"/> hält den Browser-Cache aktuell.</summary>
     public static string PictureUrl(string picture) => $"api/account/picture?v={Uri.EscapeDataString(picture)}";
 

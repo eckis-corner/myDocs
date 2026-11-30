@@ -10,8 +10,8 @@
 <PageTitle>@L["AppName"] – @L["ProfileTitle"]</PageTitle>
 
 @*
-    Eigenes Konto wie in myLife: Bild oder Initialen, Name und E-Mail-Adresse (232). Das Bild liegt verschlüsselt im
-    BlobStore wie die Dokumente und erscheint statt des Kontosymbols in der Kopfzeile.
+    Eigenes Konto wie „Details“ in myLife: Bild oder Initialen (232), Name und Vorname zum Ändern (245), E-Mail-Adresse nur zur Ansicht.
+    Das Bild liegt verschlüsselt im BlobStore wie die Dokumente und erscheint statt des Kontosymbols in der Kopfzeile.
 *@
 <MudStack Spacing="4">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["ProfileTitle"]</MudText>
@@ -33,7 +33,7 @@
                     else
                     {
                         <div class="mydocs-profile-picture mydocs-profile-picture--empty" role="img" aria-label="@L["ProfilePictureNone"]" data-testid="profile-picture-empty">
-                            @if (Initials(me.DisplayName) is { Length: > 0 } initials)
+                            @if (Initials is { Length: > 0 } initials)
                             {
                                 <span>@initials</span>
                             }
@@ -57,9 +57,18 @@
 
                 <MudItem xs="12" sm="8">
                     <MudStack Spacing="3">
-                        <MudTextField T="string" Value="me.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" ReadOnly data-testid="profile-name" />
-                        <MudTextField T="string" Value="me.Email" Label="@L["Email"]" Variant="Variant.Outlined" ReadOnly data-testid="profile-email" />
-                        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["ProfileNameHint"]</MudText>
+                        <MudTextField T="string" @bind-Value="_lastName" Label="@L["LastName"]" Variant="Variant.Outlined" MaxLength="PersonNames.MaxLength"
+                                      Error="_lastNameError" ErrorText="@L["HouseholdError_name-required"]" Disabled="_busy"
+                                      UserAttributes="@(new() { ["autocomplete"] = "family-name", ["data-testid"] = "profile-last-name" })" />
+                        <MudTextField T="string" @bind-Value="_firstName" Label="@L["FirstName"]" Variant="Variant.Outlined" MaxLength="PersonNames.MaxLength"
+                                      Disabled="_busy"
+                                      UserAttributes="@(new() { ["autocomplete"] = "given-name", ["data-testid"] = "profile-first-name" })" />
+                        <MudTextField T="string" Value="me.Email" Label="@L["Email"]" Variant="Variant.Outlined" ReadOnly HelperText="@L["ProfileEmailHint"]"
+                                      UserAttributes="@(new() { ["data-testid"] = "profile-email" })" />
+                        <MudStack Row Justify="Justify.FlexEnd" Spacing="2">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" Disabled="_busy" OnClick="SaveAsync"
+                                       data-testid="profile-save">@L["Save"]</MudButton>
+                        </MudStack>
                     </MudStack>
                 </MudItem>
             </MudGrid>
@@ -71,17 +80,55 @@
     private const int MaxMegabytes = ProfilePictureRules.MaxBytes / 1024 / 1024;
 
     private readonly string _inputId = $"profile-picture-{Guid.NewGuid():N}";
+    private string? _lastName;
+    private string? _firstName;
+    private bool _lastNameError;
     private bool _busy;
+
+    /// <summary>Initialen aus dem Formular wie in myLife: erst Vorname, dann Name.</summary>
+    private string Initials => InitialsOf(_firstName, _lastName);
 
     protected override async Task OnInitializedAsync()
     {
         // Me füllt die Anmeldung; nach einem Neuladen der Seite steht es erst mit dem Anmeldestatus fest.
         await Session.GetAuthenticationStateAsync();
+        if (Session.Me is { } me)
+        {
+            (_lastName, _firstName) = (me.LastName, me.FirstName);
+        }
     }
 
-    internal static string Initials(string? name) =>
-        string.Concat((name ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    internal static string InitialsOf(string? firstName, string? lastName) =>
+        string.Concat(new[] { firstName, lastName }.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => char.ToUpperInvariant(n!.Trim()[0])));
+
+    private async Task SaveAsync()
+    {
+        _lastNameError = string.IsNullOrWhiteSpace(_lastName);
+        if (_lastNameError)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await Auth.UpdateProfileAsync(new UpdateProfileRequest(_lastName!.Trim(), string.IsNullOrWhiteSpace(_firstName) ? null : _firstName.Trim()));
+            await Session.RefreshAsync();
+            Snackbar.Add(L["Saved"], Severity.Success);
+        }
+        catch (ApiException exception) when (exception.Code == MyDocs.Shared.Household.HouseholdErrors.NameRequired)
+        {
+            _lastNameError = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["ProfileSaveFailed"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
 
     private async Task UploadAsync(InputFileChangeEventArgs args)
     {

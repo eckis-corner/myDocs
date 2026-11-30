@@ -25,7 +25,60 @@ public sealed class ProfilePageTests : BunitContext
     }
 
     private void Me(string? picture) =>
-        _api.OnJson("GET /api/auth/me", new MeDto(Guid.NewGuid(), "bea@example.test", "Bea Bild", false, HouseholdRoles.Member, Guid.NewGuid(), 10, picture));
+        _api.OnJson("GET /api/auth/me", new MeDto(Guid.NewGuid(), "bea@example.test", "Bea Bild", false, HouseholdRoles.Member, Guid.NewGuid(), 10, picture)
+        {
+            LastName = "Bild",
+            FirstName = "Bea",
+        });
+
+    [Fact]
+    public void NameAndFirstNameAreFilledAndEditable()
+    {
+        Me(null);
+        var page = Render<ProfilePage>();
+
+        page.WaitForElement("[data-testid=profile-save]");
+        Assert.Equal("Bild", page.Find("[data-testid=profile-last-name]").GetAttribute("value"));
+        Assert.Equal("Bea", page.Find("[data-testid=profile-first-name]").GetAttribute("value"));
+        Assert.True(page.Find("[data-testid=profile-email]").HasAttribute("readonly"));
+    }
+
+    [Fact]
+    public void SavingSendsNameAndFirstName()
+    {
+        Me(null);
+        string? body = null;
+        _api.On("PUT /api/account/profile", request =>
+        {
+            body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(System.Net.HttpStatusCode.NoContent);
+        });
+        var page = Render<ProfilePage>();
+        page.WaitForElement("[data-testid=profile-save]");
+
+        page.Find("[data-testid=profile-last-name]").Change("Bildner");
+        page.Find("[data-testid=profile-first-name]").Change("Beate");
+        page.Find("[data-testid=profile-save]").Click();
+
+        page.WaitForAssertion(() => Assert.NotNull(body));
+        var sent = System.Text.Json.JsonSerializer.Deserialize<UpdateProfileRequest>(body!, System.Text.Json.JsonSerializerOptions.Web)!;
+        Assert.Equal(("Bildner", "Beate"), (sent.LastName, sent.FirstName));
+        Assert.Equal("BB", page.Find("[data-testid=profile-picture-empty]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void WithoutNameNothingIsSaved()
+    {
+        Me(null);
+        var page = Render<ProfilePage>();
+        page.WaitForElement("[data-testid=profile-save]");
+
+        page.Find("[data-testid=profile-last-name]").Change(string.Empty);
+        page.Find("[data-testid=profile-save]").Click();
+
+        Assert.DoesNotContain("PUT /api/account/profile", _api.Calls);
+        page.WaitForAssertion(() => Assert.Contains("Bitte einen Namen eingeben.", page.Markup, StringComparison.Ordinal));
+    }
 
     [Fact]
     public void WithoutPictureThePageShowsTheInitials()

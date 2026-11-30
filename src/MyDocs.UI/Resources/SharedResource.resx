@@ -73,6 +73,7 @@
   <data name="Audit_object-viewed" xml:space="preserve"><value>Eintrag angesehen (Freigabe)</value></data>
   <data name="Audit_passkey-added" xml:space="preserve"><value>Passkey hinzugefügt</value></data>
   <data name="Audit_passkey-removed" xml:space="preserve"><value>Passkey entfernt</value></data>
+  <data name="Audit_profile-changed" xml:space="preserve"><value>Details geändert</value></data>
   <data name="Audit_profile-picture-changed" xml:space="preserve"><value>Profilbild geändert</value></data>
   <data name="Audit_profile-picture-removed" xml:space="preserve"><value>Profilbild entfernt</value></data>
   <data name="Audit_settings-changed" xml:space="preserve"><value>Einstellungen geändert</value></data>
@@ -444,6 +445,7 @@
   <data name="FileType_text" xml:space="preserve"><value>Text</value></data>
   <data name="FileType_word" xml:space="preserve"><value>Word</value></data>
   <data name="Filter" xml:space="preserve"><value>Filtern</value></data>
+  <data name="FirstName" xml:space="preserve"><value>Vorname</value></data>
   <data name="FormatAdd" xml:space="preserve"><value>Format hinzufügen</value></data>
   <data name="FormatExtension" xml:space="preserve"><value>Endung</value></data>
   <data name="FormatGroup_apple" xml:space="preserve"><value>Apple</value></data>
@@ -537,6 +539,7 @@
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="LanguageName_de" xml:space="preserve"><value>Deutsch</value></data>
   <data name="LanguageName_en" xml:space="preserve"><value>English</value></data>
+  <data name="LastName" xml:space="preserve"><value>Name</value></data>
   <data name="LetterNoAddress" xml:space="preserve"><value>ohne Anschrift</value></data>
   <data name="LetterRecipient" xml:space="preserve"><value>Empfänger aus den Kontakten</value></data>
   <data name="LetterRecipientAddress" xml:space="preserve"><value>Anschrift des Empfängers</value></data>
@@ -809,8 +812,8 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ProcessingWorkerDown" xml:space="preserve"><value>Der Worker ist nicht erreichbar.</value></data>
   <data name="ProcessingWorkerMissing" xml:space="preserve"><value>Kein Worker eingerichtet (MyDocs__WorkerUrl). Dokumente werden gespeichert, aber nicht verarbeitet.</value></data>
   <data name="ProcessingWorkerOk" xml:space="preserve"><value>Der Worker ist bereit.</value></data>
-  <data name="ProfileIntro" xml:space="preserve"><value>Dein Bild erscheint oben rechts in der Kopfzeile statt des Kontosymbols. Es liegt verschlüsselt auf dem Server, wie deine Dokumente.</value></data>
-  <data name="ProfileNameHint" xml:space="preserve"><value>Name und E-Mail-Adresse ändert ein Administrator unter „Verwaltung“ → „Benutzer“.</value></data>
+  <data name="ProfileEmailHint" xml:space="preserve"><value>Mit dieser Adresse meldest du dich an. Sie steht fest, seit dein Konto angelegt wurde.</value></data>
+  <data name="ProfileIntro" xml:space="preserve"><value>Name und Vorname stehen überall in myDocs, etwa im Haushalt, an Aufgaben und im Protokoll. Dein Bild erscheint oben rechts in der Kopfzeile statt des Kontosymbols; es liegt verschlüsselt auf dem Server, wie deine Dokumente.</value></data>
   <data name="ProfilePicture" xml:space="preserve"><value>Bild</value></data>
   <data name="ProfilePictureChoose" xml:space="preserve"><value>Bild wählen</value></data>
   <data name="ProfilePictureFailed" xml:space="preserve"><value>Das Bild konnte nicht gespeichert werden. Bitte versuche es erneut.</value></data>
@@ -821,6 +824,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ProfilePictureRemoveConfirm" xml:space="preserve"><value>Das Bild wird gelöscht; in der Kopfzeile steht wieder das Kontosymbol.</value></data>
   <data name="ProfilePictureRemoved" xml:space="preserve"><value>Bild entfernt.</value></data>
   <data name="ProfilePictureSaved" xml:space="preserve"><value>Bild gespeichert.</value></data>
+  <data name="ProfileSaveFailed" xml:space="preserve"><value>Die Details konnten nicht gespeichert werden. Bitte versuche es erneut.</value></data>
   <data name="ProfileTitle" xml:space="preserve"><value>Details</value></data>
   <data name="Push_adminAlert_title" xml:space="preserve"><value>myDocs braucht einen Administrator</value></data>
   <data name="Push_digest_body" xml:space="preserve"><value>{0} überfällig, {1} in den nächsten 7 Tagen</value></data>

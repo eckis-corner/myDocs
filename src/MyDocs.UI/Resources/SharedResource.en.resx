@@ -73,6 +73,7 @@
   <data name="Audit_object-viewed" xml:space="preserve"><value>Entry viewed (shared)</value></data>
   <data name="Audit_passkey-added" xml:space="preserve"><value>Passkey added</value></data>
   <data name="Audit_passkey-removed" xml:space="preserve"><value>Passkey removed</value></data>
+  <data name="Audit_profile-changed" xml:space="preserve"><value>Details changed</value></data>
   <data name="Audit_profile-picture-changed" xml:space="preserve"><value>Profile picture changed</value></data>
   <data name="Audit_profile-picture-removed" xml:space="preserve"><value>Profile picture removed</value></data>
   <data name="Audit_settings-changed" xml:space="preserve"><value>Settings changed</value></data>
@@ -444,6 +445,7 @@
   <data name="FileType_text" xml:space="preserve"><value>Text</value></data>
   <data name="FileType_word" xml:space="preserve"><value>Word</value></data>
   <data name="Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="FirstName" xml:space="preserve"><value>First name</value></data>
   <data name="FormatAdd" xml:space="preserve"><value>Add format</value></data>
   <data name="FormatExtension" xml:space="preserve"><value>Extension</value></data>
   <data name="FormatGroup_apple" xml:space="preserve"><value>Apple</value></data>
@@ -537,6 +539,7 @@
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="LanguageName_de" xml:space="preserve"><value>Deutsch</value></data>
   <data name="LanguageName_en" xml:space="preserve"><value>English</value></data>
+  <data name="LastName" xml:space="preserve"><value>Last name</value></data>
   <data name="LetterNoAddress" xml:space="preserve"><value>no address</value></data>
   <data name="LetterRecipient" xml:space="preserve"><value>Recipient from contacts</value></data>
   <data name="LetterRecipientAddress" xml:space="preserve"><value>Recipient's address</value></data>
@@ -809,8 +812,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ProcessingWorkerDown" xml:space="preserve"><value>The worker cannot be reached.</value></data>
   <data name="ProcessingWorkerMissing" xml:space="preserve"><value>No worker configured (MyDocs__WorkerUrl). Documents are stored but not processed.</value></data>
   <data name="ProcessingWorkerOk" xml:space="preserve"><value>The worker is ready.</value></data>
-  <data name="ProfileIntro" xml:space="preserve"><value>Your picture appears at the top right of the header instead of the account icon. It is stored encrypted on the server, like your documents.</value></data>
-  <data name="ProfileNameHint" xml:space="preserve"><value>An administrator changes name and email address under “Administration” → “Users”.</value></data>
+  <data name="ProfileEmailHint" xml:space="preserve"><value>You sign in with this address. It is fixed once your account has been created.</value></data>
+  <data name="ProfileIntro" xml:space="preserve"><value>Your first and last name appear throughout myDocs, for example in the household, on tasks and in the audit log. Your picture appears at the top right of the header instead of the account icon; it is stored encrypted on the server, like your documents.</value></data>
   <data name="ProfilePicture" xml:space="preserve"><value>Picture</value></data>
   <data name="ProfilePictureChoose" xml:space="preserve"><value>Choose picture</value></data>
   <data name="ProfilePictureFailed" xml:space="preserve"><value>The picture could not be saved. Please try again.</value></data>
@@ -821,6 +824,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ProfilePictureRemoveConfirm" xml:space="preserve"><value>The picture will be deleted; the header shows the account icon again.</value></data>
   <data name="ProfilePictureRemoved" xml:space="preserve"><value>Picture removed.</value></data>
   <data name="ProfilePictureSaved" xml:space="preserve"><value>Picture saved.</value></data>
+  <data name="ProfileSaveFailed" xml:space="preserve"><value>The details could not be saved. Please try again.</value></data>
   <data name="ProfileTitle" xml:space="preserve"><value>Details</value></data>
   <data name="Push_adminAlert_title" xml:space="preserve"><value>myDocs needs an administrator</value></data>
   <data name="Push_digest_body" xml:space="preserve"><value>{0} overdue, {1} in the next 7 days</value></data>

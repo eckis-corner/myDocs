@@ -35,7 +35,7 @@ public sealed record ProfilePictureDto(string? Picture);
 public sealed record SetupStatusDto(bool Required);
 
 /// <summary>Schritt 1 der Einrichtung: Einrichtungscode aus dem Protokoll, erstes Konto (wird Administrator).</summary>
-public sealed record SetupStartRequest(string SetupCode, string Email, string DisplayName, string Password);
+public sealed record SetupStartRequest(string SetupCode, string Email, string LastName, string Password, string? FirstName = null);
 
 /// <summary>Schlüssel für die Authenticator-App (Base32) und die otpauth-Adresse für den QR-Code.</summary>
 public sealed record TotpSetupDto(string Secret, string OtpAuthUri);
@@ -63,7 +63,41 @@ public sealed record PasskeyDto(string Id, string Name, DateTimeOffset CreatedAt
 public sealed record LoginTwoFactorRequest(string Code, bool IsRecoveryCode);
 
 /// <summary>Das angemeldete Konto. <paramref name="Picture"/>: Kennung des Profilbilds (wechselt mit dem Bild), null = keins.</summary>
-public sealed record MeDto(Guid Id, string Email, string DisplayName, bool IsAdmin, string Role, Guid? PersonId, int RecoveryCodesLeft, string? Picture = null);
+public sealed record MeDto(Guid Id, string Email, string DisplayName, bool IsAdmin, string Role, Guid? PersonId, int RecoveryCodesLeft, string? Picture = null)
+{
+    /// <summary>Name (Nachname) wie unter „Details“ (245).</summary>
+    public string LastName { get; init; } = string.Empty;
+
+    public string? FirstName { get; init; }
+}
+
+/// <summary>Eigene Details ändern (245): Name ist Pflicht, Vorname nicht. Die E-Mail-Adresse ändert nur der Administrator.</summary>
+public sealed record UpdateProfileRequest(string LastName, string? FirstName);
+
+/// <summary>Name und Vorname eines Kontos (245); der Anzeigename ist „Vorname Name“.</summary>
+public static class PersonNames
+{
+    public const int MaxLength = 100;
+
+    public static string Compose(string? firstName, string? lastName) =>
+        string.Join(' ', new[] { firstName, lastName }.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n!.Trim()));
+
+    /// <summary>Für Namen aus der Zeit vor Vorname und Name: alles vor dem letzten Wort ist der Vorname.</summary>
+    public static (string? FirstName, string LastName) Split(string? displayName)
+    {
+        var parts = (displayName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return parts.Length switch
+        {
+            0 => (null, string.Empty),
+            1 => (null, parts[0]),
+            _ => (string.Join(' ', parts[..^1]), parts[^1]),
+        };
+    }
+
+    /// <summary>Name fehlt oder einer der beiden ist zu lang.</summary>
+    public static bool IsInvalid(string? lastName, string? firstName) =>
+        string.IsNullOrWhiteSpace(lastName) || lastName.Trim().Length > MaxLength || (firstName?.Trim().Length ?? 0) > MaxLength;
+}
 
 /// <summary>Aktivierung eines neuen oder zurückgesetzten Kontos über den Link des Administrators.</summary>
 public sealed record ActivationTokenRequest(string Token);

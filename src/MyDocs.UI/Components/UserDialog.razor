@@ -1,11 +1,13 @@
-@* Konto anlegen oder ändern: Name, Rolle im Haushalt, Administrator. Die E-Mail-Adresse steht nach dem Anlegen fest. *@
+@* Konto anlegen oder ändern: Name und Vorname (245), Rolle im Haushalt, Administrator. Die E-Mail-Adresse steht nach dem Anlegen fest. *@
 @inject IStringLocalizer<SharedResource> L
 
 <MudDialog>
     <DialogContent>
         <MudStack Spacing="3">
-            <MudTextField T="string" @bind-Value="_name" Label="@L["DisplayName"]" Variant="Variant.Outlined" Required
+            <MudTextField T="string" @bind-Value="_lastName" Label="@L["LastName"]" Variant="Variant.Outlined" Required MaxLength="PersonNames.MaxLength"
                           UserAttributes="@(new() { ["data-testid"] = "user-name" })" />
+            <MudTextField T="string" @bind-Value="_firstName" Label="@L["FirstName"]" Variant="Variant.Outlined" MaxLength="PersonNames.MaxLength"
+                          UserAttributes="@(new() { ["data-testid"] = "user-first-name" })" />
             <MudTextField T="string" @bind-Value="_email" Label="@L["Email"]" Variant="Variant.Outlined" InputType="InputType.Email" Required
                           ReadOnly="User is not null" UserAttributes="@(new() { ["data-testid"] = "user-email" })" />
             <MudSelect T="string" @bind-Value="_role" Label="@L["HouseholdRole"]" Variant="Variant.Outlined" HelperText="@L["HouseholdRoleHelp"]">
@@ -24,7 +26,8 @@
 </MudDialog>
 
 @code {
-    private string? _name;
+    private string? _lastName;
+    private string? _firstName;
     private string? _email;
     private string _role = HouseholdRoles.Member;
     private bool _admin;
@@ -38,10 +41,10 @@
     {
         if (User is not null)
         {
-            (_name, _email, _role, _admin) = (User.DisplayName, User.Email, User.Role, User.IsAdmin);
+            (_lastName, _firstName, _email, _role, _admin) = (User.LastName, User.FirstName, User.Email, User.Role, User.IsAdmin);
         }
     }
 
     private void Save() => Dialog.Close(DialogResult.Ok(new MyDocs.Shared.Admin.CreateUserRequest(
-        _email ?? string.Empty, _name ?? string.Empty, _role, _admin && _role == HouseholdRoles.Member)));
+        _email ?? string.Empty, _lastName ?? string.Empty, _role, _admin && _role == HouseholdRoles.Member, _firstName)));
 }

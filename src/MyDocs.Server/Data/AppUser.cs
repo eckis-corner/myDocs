@@ -1,11 +1,18 @@
 using Microsoft.AspNetCore.Identity;
+using MyDocs.Shared.Auth;
 
 namespace MyDocs.Server.Data;
 
 /// <summary>Benutzer mit Login (4). Nur der Administrator legt Benutzer an; der erste entsteht im Einrichtungsassistenten.</summary>
 public sealed class AppUser : IdentityUser<Guid>
 {
+    /// <summary>„Vorname Name“, abgeleitet aus <see cref="FirstName"/> und <see cref="LastName"/> (245); gesetzt über <see cref="SetName"/>.</summary>
     public string DisplayName { get; set; } = string.Empty;
+
+    /// <summary>Name (Nachname), Pflicht (245).</summary>
+    public string LastName { get; set; } = string.Empty;
+
+    public string? FirstName { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 
@@ -35,6 +42,14 @@ public sealed class AppUser : IdentityUser<Guid>
 
     /// <summary>Art des Profilbilds (image/png oder image/jpeg), am Inhalt erkannt.</summary>
     public string? PictureType { get; set; }
+
+    /// <summary>Setzt Name und Vorname und leitet daraus den Anzeigenamen ab.</summary>
+    public void SetName(string lastName, string? firstName)
+    {
+        LastName = lastName.Trim();
+        FirstName = string.IsNullOrWhiteSpace(firstName) ? null : firstName.Trim();
+        DisplayName = PersonNames.Compose(FirstName, LastName);
+    }
 }
 
 public static class Roles

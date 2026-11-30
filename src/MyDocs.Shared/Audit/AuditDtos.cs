@@ -42,6 +42,9 @@ public static class AuditActions
     public const string PasskeyRemoved = "passkey-removed";
     public const string ProfilePictureChanged = "profile-picture-changed";
     public const string ProfilePictureRemoved = "profile-picture-removed";
+
+    /// <summary>Eigene Details geändert (245); Titel: neuer Name.</summary>
+    public const string ProfileChanged = "profile-changed";
     public const string TaskCreated = "task-created";
     public const string TaskClosed = "task-closed";
     public const string SettingsChanged = "settings-changed";

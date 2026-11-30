@@ -9,6 +9,7 @@ using MyDocs.Server.Infrastructure.Mail;
 using MyDocs.Server.Infrastructure.Settings;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Admin;
+using MyDocs.Shared.Auth;
 using MyDocs.Shared.Household;
 
 namespace MyDocs.Server.Api;
@@ -51,7 +52,7 @@ internal static class AdminUserEndpoints
             return ApiProblems.Of(HouseholdErrors.EmailInvalid);
         }
 
-        if (string.IsNullOrWhiteSpace(request.DisplayName))
+        if (PersonNames.IsInvalid(request.LastName, request.FirstName))
         {
             return ApiProblems.Of(HouseholdErrors.NameRequired);
         }
@@ -71,9 +72,9 @@ internal static class AdminUserEndpoints
             Email = email.Address,
             UserName = email.Address,
             EmailConfirmed = true,
-            DisplayName = request.DisplayName.Trim(),
             CreatedAt = time.GetUtcNow(),
         };
+        user.SetName(request.LastName, request.FirstName);
         var created = await users.CreateAsync(user);
         if (!created.Succeeded)
         {
@@ -114,7 +115,7 @@ internal static class AdminUserEndpoints
             return ApiProblems.Of(HouseholdErrors.NotFound, StatusCodes.Status404NotFound);
         }
 
-        if (string.IsNullOrWhiteSpace(request.DisplayName))
+        if (PersonNames.IsInvalid(request.LastName, request.FirstName))
         {
             return ApiProblems.Of(HouseholdErrors.NameRequired);
         }
@@ -138,7 +139,7 @@ internal static class AdminUserEndpoints
             }
         }
 
-        user.DisplayName = request.DisplayName.Trim();
+        user.SetName(request.LastName, request.FirstName);
         await users.UpdateAsync(user);
         await db.Persons.Where(p => p.UserId == user.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.DisplayName, user.DisplayName), ct);
 
@@ -238,5 +239,9 @@ internal static class AdminUserEndpoints
 
     private static async Task<AdminUserDto> ToDtoAsync(UserManager<AppUser> users, AppUser user, DateTimeOffset? activationExpires) =>
         new(user.Id, user.Email ?? string.Empty, user.DisplayName, await HouseholdAccounts.HouseholdRoleAsync(users, user),
-            await users.IsInRoleAsync(user, Roles.Admin), HouseholdAccounts.StateOf(user), user.CreatedAt, activationExpires);
+            await users.IsInRoleAsync(user, Roles.Admin), HouseholdAccounts.StateOf(user), user.CreatedAt, activationExpires)
+        {
+            LastName = user.LastName,
+            FirstName = user.FirstName,
+        };
 }

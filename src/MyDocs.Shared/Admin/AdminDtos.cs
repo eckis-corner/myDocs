@@ -8,12 +8,18 @@ public static class UserStates
     public const string Locked = "locked";
 }
 
-public sealed record AdminUserDto(Guid Id, string Email, string DisplayName, string Role, bool IsAdmin, string State, DateTimeOffset CreatedAt, DateTimeOffset? ActivationExpiresAt);
+public sealed record AdminUserDto(Guid Id, string Email, string DisplayName, string Role, bool IsAdmin, string State, DateTimeOffset CreatedAt, DateTimeOffset? ActivationExpiresAt)
+{
+    /// <summary>Name (Nachname, 245).</summary>
+    public string LastName { get; init; } = string.Empty;
+
+    public string? FirstName { get; init; }
+}
 
 /// <summary>Neues Konto: Der Administrator gibt den Aktivierungslink selbst weiter (bis der Mailversand kommt).</summary>
-public sealed record CreateUserRequest(string Email, string DisplayName, string Role, bool IsAdmin);
+public sealed record CreateUserRequest(string Email, string LastName, string Role, bool IsAdmin, string? FirstName = null);
 
-public sealed record UpdateUserRequest(string DisplayName, string Role, bool IsAdmin);
+public sealed record UpdateUserRequest(string LastName, string Role, bool IsAdmin, string? FirstName = null);
 
 /// <summary>Einmal-Token für den Aktivierungslink <c>/activate#{Token}</c>; gültig bis <paramref name="ExpiresAt"/>.</summary>
 public sealed record ActivationLinkDto(Guid UserId, string Token, DateTimeOffset ExpiresAt)

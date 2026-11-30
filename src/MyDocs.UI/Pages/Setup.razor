@@ -24,8 +24,10 @@
                     <MudText>@L["SetupIntro"]</MudText>
                     <MudTextField T="string" @bind-Value="_setupCode" Label="@L["SetupCode"]" HelperText="@L["SetupCodeHelp"]" Variant="Variant.Outlined"
                                   UserAttributes="@(new() { ["autocomplete"] = "off", ["data-testid"] = "setup-code" })" Required />
-                    <MudTextField T="string" @bind-Value="_displayName" Label="@L["DisplayName"]" Variant="Variant.Outlined"
-                                  UserAttributes="@(new() { ["autocomplete"] = "name", ["data-testid"] = "setup-name" })" Required />
+                    <MudTextField T="string" @bind-Value="_lastName" Label="@L["LastName"]" Variant="Variant.Outlined" MaxLength="PersonNames.MaxLength"
+                                  UserAttributes="@(new() { ["autocomplete"] = "family-name", ["data-testid"] = "setup-name" })" Required />
+                    <MudTextField T="string" @bind-Value="_firstName" Label="@L["FirstName"]" Variant="Variant.Outlined" MaxLength="PersonNames.MaxLength"
+                                  UserAttributes="@(new() { ["autocomplete"] = "given-name", ["data-testid"] = "setup-first-name" })" />
                     <MudTextField T="string" @bind-Value="_email" Label="@L["Email"]" Variant="Variant.Outlined" InputType="InputType.Email"
                                   UserAttributes="@(new() { ["autocomplete"] = "username", ["data-testid"] = "setup-email" })" Required />
                     <MudTextField T="string" @bind-Value="_password" Label="@L["Password"]" HelperText="@L["PasswordHelp", PasswordRules.MinLength]"
@@ -47,7 +49,8 @@
 @code {
     private int _step = 1;
     private string? _setupCode;
-    private string? _displayName;
+    private string? _lastName;
+    private string? _firstName;
     private string? _email;
     private string? _password;
     private TotpSetupDto? _totp;
@@ -73,7 +76,7 @@
 
     private async Task StartAsync() => await RunAsync(async () =>
     {
-        _totp = await Auth.StartSetupAsync(new(_setupCode ?? string.Empty, _email ?? string.Empty, _displayName ?? string.Empty, _password ?? string.Empty));
+        _totp = await Auth.StartSetupAsync(new(_setupCode ?? string.Empty, _email ?? string.Empty, _lastName ?? string.Empty, _password ?? string.Empty, _firstName));
         _password = null;
         _step = 2;
     });

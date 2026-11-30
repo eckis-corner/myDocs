@@ -512,6 +512,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 244 | Verwaltung als eine Seite | Wie die Verwaltung in myLife: **Verwaltung** ist in der Seitenleiste ein einziger Link auf `/admin`, alle Punkte sind Reiter dieser Seite. Für alle **Protokoll** und **Papierkorb**. Administratoren sehen zuerst **Allgemein**, dann **E-Mail**, **Mail-Eingang**, **ntfy**, **Verarbeitung**, **Formate**, **PDF**, **Sicherung**, **Benutzer**, **Protokoll**, **Papierkorb** und **Gesamtes Protokoll**. Allgemein bis ntfy und Sicherung teilen sich ein **Speichern** unter den Reitern; die übrigen Reiter speichern selbst. `?tab=` öffnet einen Reiter (Anleitung, Hinweisband, Mails). Die alten Adressen `/admin/settings`, `/admin/users`, `/admin/audit`, `/admin/backup`, `/account/audit` und `/trash` leiten in den passenden Reiter. |
 
+## Runde 44 (30.11.2026, Details wie in myLife)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 245 | Name und Vorname | Wie „Details“ in myLife hat jedes Konto **Name** (Pflicht) und **Vorname** (freiwillig), je höchstens 100 Zeichen; der **Anzeigename** ist daraus abgeleitet „Vorname Name“ und bleibt gespeichert, damit Protokoll, Aufgaben, Vorlagen und Personen unverändert funktionieren. Anders als in 232 ändert **jeder seinen Namen selbst** unter **Konto → Details** (Seite wie in myLife: Bild links, Name, Vorname, E-Mail-Adresse und **Speichern** rechts); die Person des Kontos im Haushalt heißt danach genauso. Die **E-Mail-Adresse** bleibt nur zur Ansicht, sie steht seit dem Anlegen fest. Auch **Einrichtung** und der Benutzer-Dialog der **Verwaltung** fragen Name und Vorname getrennt ab. Bestehende Namen teilt die Migration am letzten Leerzeichen (das letzte Wort ist der Name); falsch geteilte Namen korrigiert jeder selbst. Protokoll: „Details geändert“ mit neuem Namen, in den Details der alte. |
+
 ## Offen
 
 | Thema | Was fehlt |

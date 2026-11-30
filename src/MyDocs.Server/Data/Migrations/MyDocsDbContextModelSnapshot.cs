@@ -286,6 +286,11 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("email_confirmed");
 
+                    b.Property<string>("FirstName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("first_name");
+
                     b.Property<string>("Language")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -297,6 +302,14 @@ namespace MyDocs.Server.Data.Migrations
                     b.Property<DateOnly?>("LastDigestOn")
                         .HasColumnType("date")
                         .HasColumnName("last_digest_on");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasDefaultValue("")
+                        .HasColumnName("last_name");
 
                     b.Property<long>("LastTotpStep")
                         .HasColumnType("bigint")

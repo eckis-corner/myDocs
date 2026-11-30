@@ -81,7 +81,7 @@ public static partial class HelpContent
 
             - Nach dem Passwort fragt myDocs nach dem sechsstelligen Code. Hast du einen **Passkey** eingerichtet, genügt stattdessen **Mit Passkey bestätigen**: Fingerabdruck, Gesicht oder PIN des Geräts.
             - Unter **Konto → Sicherheit** richtest du Passkeys ein und siehst, wie viele Wiederherstellungscodes noch übrig sind.
-            - Unter **Konto → Details** hinterlegst du ein Bild; es steht dann oben rechts statt des Kontosymbols.
+            - Unter **Konto → Details** änderst du Name und Vorname und hinterlegst ein Bild; es steht dann oben rechts statt des Kontosymbols.
             - Abmelden geht oben rechts im Konto-Menü oder in der Seitenleiste unter **Konto → Abmelden**.
 
             **Smartphone verloren?**
@@ -414,7 +414,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Das Bild liegt verschlüsselt auf dem Server, wie deine Dokumente. Ein neues Bild ersetzt das alte.",
-                    "Namen und E-Mail-Adresse ändert ein Administrator unter **Verwaltung → Benutzer**.",
+                    "Name und Vorname änderst du auf derselben Seite und speicherst mit **Speichern**; die E-Mail-Adresse steht fest.",
                 ],
                 "account/profile", "Details"),
         ]),

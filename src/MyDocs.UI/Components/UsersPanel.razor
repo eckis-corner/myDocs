@@ -135,7 +135,7 @@
         {
             var link = await Admin.CreateUserAsync(request);
             await LoadAsync();
-            await ShowLinkAsync(request.DisplayName, link);
+            await ShowLinkAsync(PersonNames.Compose(request.FirstName, request.LastName), link);
         }
         catch (ApiException exception)
         {
@@ -153,7 +153,7 @@
         var dialog = await Dialogs.ShowAsync<UserDialog>(L["Edit"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
         if (await dialog.Result is { Canceled: false, Data: CreateUserRequest request })
         {
-            await RunAsync(() => Admin.UpdateUserAsync(user.Id, new UpdateUserRequest(request.DisplayName, request.Role, request.IsAdmin)), L["Saved"], Severity.Success);
+            await RunAsync(() => Admin.UpdateUserAsync(user.Id, new UpdateUserRequest(request.LastName, request.Role, request.IsAdmin, request.FirstName)), L["Saved"], Severity.Success);
         }
     }
 

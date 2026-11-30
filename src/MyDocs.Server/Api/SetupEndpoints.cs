@@ -57,9 +57,11 @@ internal static class SetupEndpoints
             Email = email.Address,
             UserName = email.Address,
             EmailConfirmed = true,
-            DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) ? email.Address : request.DisplayName.Trim(),
             CreatedAt = time.GetUtcNow(),
         };
+
+        // Ohne Namen steht vorerst die Adresse da; unter „Details“ lässt er sich nachtragen (245).
+        user.SetName(Clip(string.IsNullOrWhiteSpace(request.LastName) ? email.Address : request.LastName)!, Clip(request.FirstName));
         var created = await users.CreateAsync(user, request.Password ?? string.Empty);
         if (!created.Succeeded)
         {
@@ -103,4 +105,6 @@ internal static class SetupEndpoints
         await signIn.SignInAsync(user, isPersistent: false);
         return TypedResults.Ok(codes);
     }
+
+    private static string? Clip(string? name) => name?.Trim() is { Length: > PersonNames.MaxLength } trimmed ? trimmed[..PersonNames.MaxLength] : name;
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using MyDocs.Shared.Auth;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -81,6 +82,8 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
         {
             entity.ToTable("users");
             entity.Property(x => x.DisplayName).HasMaxLength(200);
+            entity.Property(x => x.LastName).HasMaxLength(PersonNames.MaxLength).HasDefaultValue(string.Empty);
+            entity.Property(x => x.FirstName).HasMaxLength(PersonNames.MaxLength);
             entity.Property(x => x.Language).HasMaxLength(5).HasDefaultValue("de");
             entity.Property(x => x.NtfyTopic).HasMaxLength(64);
             entity.Property(x => x.PictureHash).HasMaxLength(64);

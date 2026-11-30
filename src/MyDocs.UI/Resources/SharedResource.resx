@@ -23,6 +23,8 @@
   <data name="AdminAlertsLabel" xml:space="preserve"><value>Probleme, die ein Administrator lösen muss</value></data>
   <data name="AdminAuditIntro" xml:space="preserve"><value>Alle Ereignisse der Instanz. IP-Adressen sind gekürzt.</value></data>
   <data name="AdminAuditTitle" xml:space="preserve"><value>Gesamtes Protokoll</value></data>
+  <data name="AdminIntro" xml:space="preserve"><value>Dein Protokoll und der Papierkorb, dazu die Einstellungen der ganzen Instanz, die Benutzer und das gesamte Protokoll. Dokumente der Mitglieder siehst du hier nicht.</value></data>
+  <data name="AdminIntroMember" xml:space="preserve"><value>Dein Protokoll und der Papierkorb.</value></data>
   <data name="AdminViewBanner" xml:space="preserve"><value>Admin-Einsicht aktiv: Du siehst auch private Einträge anderer. Jeder Zugriff wird den Eigentümern angezeigt.</value></data>
   <data name="AdminViewConfirm" xml:space="preserve"><value>Mit der Admin-Einsicht siehst du auch die privaten Einträge der anderen, nur zum Lesen. Jeder Zugriff erscheint im Protokoll der Person, der der Eintrag gehört.</value></data>
   <data name="AdminViewOff" xml:space="preserve"><value>Admin-Einsicht ausschalten</value></data>
@@ -102,9 +104,11 @@
   <data name="AuthError_setup-done" xml:space="preserve"><value>myDocs ist bereits eingerichtet.</value></data>
   <data name="Back" xml:space="preserve"><value>Zurück</value></data>
   <data name="BackToHome" xml:space="preserve"><value>Zur Übersicht</value></data>
+  <data name="BackupCreated" xml:space="preserve"><value>Erstellt</value></data>
   <data name="BackupDaily" xml:space="preserve"><value>Tägliche Sicherung</value></data>
   <data name="BackupDone" xml:space="preserve"><value>Sicherung erstellt.</value></data>
   <data name="BackupFailed" xml:space="preserve"><value>Die Sicherung ist fehlgeschlagen. Details stehen im Protokoll des Containers.</value></data>
+  <data name="BackupFile" xml:space="preserve"><value>Datei</value></data>
   <data name="BackupIntro" xml:space="preserve"><value>myDocs sichert jeden Tag Datenbank, Dateien und Schlüssel verschlüsselt in data/app/backup. Das Synology-Backup übernimmt den Ordner von dort.</value></data>
   <data name="BackupLast" xml:space="preserve"><value>Letzte Sicherung</value></data>
   <data name="BackupLastError" xml:space="preserve"><value>Letzter Fehler am {0}: {1}</value></data>
@@ -112,6 +116,7 @@
   <data name="BackupNext" xml:space="preserve"><value>Nächste</value></data>
   <data name="BackupNotConfigured" xml:space="preserve"><value>Es ist kein Sicherungsschlüssel eingerichtet (MYDOCS_BACKUP_KEY in der .env). Ohne ihn gibt es keine automatische Sicherung.</value></data>
   <data name="BackupNow" xml:space="preserve"><value>Jetzt sichern</value></data>
+  <data name="BackupSize" xml:space="preserve"><value>Größe</value></data>
   <data name="BackupTitle" xml:space="preserve"><value>Sicherung</value></data>
   <data name="BirthDate" xml:space="preserve"><value>Geburtsdatum</value></data>
   <data name="BuiltInTemplate_blank-docx" xml:space="preserve"><value>Leeres Word-Dokument</value></data>
@@ -731,6 +736,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="OpenMenu" xml:space="preserve"><value>Menü öffnen</value></data>
   <data name="OwnerHousehold" xml:space="preserve"><value>Haushalt</value></data>
   <data name="OwnerMe" xml:space="preserve"><value>Mir (privat)</value></data>
+  <data name="PagerInfo" xml:space="preserve"><value>{first_item}–{last_item} von {all_items}</value></data>
   <data name="PasskeyAdd" xml:space="preserve"><value>Passkey hinzufügen</value></data>
   <data name="PasskeyAdded" xml:space="preserve"><value>Passkey gespeichert.</value></data>
   <data name="PasskeyCancelled" xml:space="preserve"><value>Abgebrochen.</value></data>
@@ -897,6 +903,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="SettingsImapUser" xml:space="preserve"><value>Benutzername (meist die Adresse des Postfachs)</value></data>
   <data name="SettingsIncludeDocuments" xml:space="preserve"><value>Dokumente mitsichern</value></data>
   <data name="SettingsInstance" xml:space="preserve"><value>Instanz</value></data>
+  <data name="SettingsInvalid" xml:space="preserve"><value>Bitte die markierten Felder prüfen.</value></data>
   <data name="SettingsKeepDaily" xml:space="preserve"><value>Tage aufbewahren</value></data>
   <data name="SettingsKeepMonthly" xml:space="preserve"><value>Monate aufbewahren</value></data>
   <data name="SettingsKeepWeekly" xml:space="preserve"><value>Wochen aufbewahren</value></data>
@@ -919,13 +926,16 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="SettingsSmtpPort" xml:space="preserve"><value>Port</value></data>
   <data name="SettingsSmtpSecurity" xml:space="preserve"><value>Verschlüsselung</value></data>
   <data name="SettingsSmtpUser" xml:space="preserve"><value>Benutzername</value></data>
+  <data name="SettingsTabGeneral" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="SettingsTabInbox" xml:space="preserve"><value>Mail-Eingang</value></data>
+  <data name="SettingsTabMail" xml:space="preserve"><value>E-Mail</value></data>
+  <data name="SettingsTabNtfy" xml:space="preserve"><value>ntfy</value></data>
   <data name="SettingsTestImap" xml:space="preserve"><value>Speichern und Postfach testen</value></data>
   <data name="SettingsTestImapOk" xml:space="preserve"><value>Postfach erreichbar, {0} Mails warten.</value></data>
   <data name="SettingsTestMail" xml:space="preserve"><value>Speichern und Testmail an mich</value></data>
   <data name="SettingsTestMailSent" xml:space="preserve"><value>Testmail verschickt.</value></data>
   <data name="SettingsTestNtfy" xml:space="preserve"><value>Speichern und testen</value></data>
   <data name="SettingsTestNtfySent" xml:space="preserve"><value>Push-Nachricht verschickt.</value></data>
-  <data name="SettingsTitle" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="SetupCode" xml:space="preserve"><value>Einrichtungscode</value></data>
   <data name="SetupCodeHelp" xml:space="preserve"><value>Steht im Protokoll des Containers, etwa im Container Manager unter mydocs-app → Protokoll. Nach jedem Neustart gilt ein neuer Code.</value></data>
   <data name="SetupDone" xml:space="preserve"><value>Zu myDocs</value></data>
@@ -1105,9 +1115,13 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TrashEmpty" xml:space="preserve"><value>Der Papierkorb ist leer.</value></data>
   <data name="TrashIntro" xml:space="preserve"><value>Gelöschte Einträge lassen sich hier wiederherstellen.</value></data>
   <data name="TrashTitle" xml:space="preserve"><value>Papierkorb</value></data>
+  <data name="UserActivationUntil" xml:space="preserve"><value>Link gültig bis {0}</value></data>
   <data name="UserCreate" xml:space="preserve"><value>Konto anlegen</value></data>
+  <data name="UserCreatedAt" xml:space="preserve"><value>Angelegt</value></data>
   <data name="UserLock" xml:space="preserve"><value>Sperren</value></data>
   <data name="UserLockConfirm" xml:space="preserve"><value>{0} sperren? Laufende Sitzungen enden innerhalb einer Minute.</value></data>
+  <data name="UserLocked" xml:space="preserve"><value>{0} ist gesperrt.</value></data>
+  <data name="UserMe" xml:space="preserve"><value>du</value></data>
   <data name="UserMenu" xml:space="preserve"><value>Konto</value></data>
   <data name="UserReset" xml:space="preserve"><value>Zugang zurücksetzen</value></data>
   <data name="UserResetConfirm" xml:space="preserve"><value>Passwort und zweiter Faktor von {0} werden gelöscht, alle Sitzungen enden. Danach gibt es einen neuen Aktivierungslink.</value></data>
@@ -1116,6 +1130,9 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="UserState_locked" xml:space="preserve"><value>gesperrt</value></data>
   <data name="UserState_pending" xml:space="preserve"><value>wartet auf Aktivierung</value></data>
   <data name="UserUnlock" xml:space="preserve"><value>Entsperren</value></data>
+  <data name="UserUnlockConfirm" xml:space="preserve"><value>{0} entsperren? Danach ist die Anmeldung wieder möglich.</value></data>
+  <data name="UserUnlocked" xml:space="preserve"><value>{0} ist entsperrt.</value></data>
+  <data name="UsersEmpty" xml:space="preserve"><value>Keine Konten.</value></data>
   <data name="UsersIntro" xml:space="preserve"><value>Nur du als Administrator legst Konten an. Jedes neue Konto bekommt einen Aktivierungslink, den du selbst weitergibst, etwa per Messenger. Er gilt einmal und sieben Tage.</value></data>
   <data name="UsersTitle" xml:space="preserve"><value>Benutzer</value></data>
   <data name="Yes" xml:space="preserve"><value>Ja</value></data>

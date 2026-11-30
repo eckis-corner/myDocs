@@ -36,7 +36,7 @@ public static partial class HelpContent
             | Templates | Templates for letters, chapter documents and the PDF design (members only) |
             | Household | Everyone in the household |
             | Clean up | Documents whose retention period has ended |
-            | Administration | Log and trash; for administrators also settings, users, full log and backup |
+            | Administration | One page with tabs: log and trash; for administrators also the settings from General to Backup, users and full log |
             | Tutorial, Guide | This help |
             | Account | Notifications, security, details, devices, myLife, log out |
 
@@ -305,7 +305,7 @@ public static partial class HelpContent
             """
             **After installing**
 
-            1. **Administration → Settings**: enter the address of myDocs and the email settings, then **Save and send me a test email**.
+            1. **Administration → General** and **Email**: enter the address of myDocs and the email settings, then **Save and send me a test email**.
             2. **Administration → Users**: create accounts for the household and pass on the activation links.
             3. **Administration → Backup**: **Show master key**, print it and keep it away from the NAS.
             4. Optional: set up incoming mail, the scan folder and ntfy, choose formats and the default layout template.
@@ -474,7 +474,7 @@ public static partial class HelpContent
                     "Emails rejected by incoming mail appear here with the reason.",
                     "Only administrators see the log of the whole instance, under **Administration → Full log**.",
                 ],
-                "account/audit", "Log"),
+                "admin?tab=audit", "Log"),
         ]),
 
         new("bestand", "Entries and documents",
@@ -509,7 +509,7 @@ public static partial class HelpContent
                     "If two people changed the same entry at the same time, the second gets a notice on saving. Then reload and make the change again.",
                     "You bring deleted entries back under **Administration → Trash** with **Restore**.",
                 ],
-                "trash", "Trash"),
+                "admin?tab=trash", "Trash"),
 
             new("zustand", "Changing the state of an entry", Icons.Material.Outlined.Sync,
                 "Members",
@@ -1092,40 +1092,40 @@ public static partial class HelpContent
                     "Your own account can be neither locked nor downgraded. There must always be an active administrator.",
                     "Locked accounts are logged out within a minute.",
                 ],
-                "admin/users", "Users"),
+                "admin?tab=users", "Users"),
 
             new("einstellungen", "Setting up email, push and incoming mail", Icons.Material.Outlined.Email,
                 "Administrators",
                 "myDocs sends emails for activation links, summaries and overdue tasks. Incoming mail collects forwarded invoices from a mailbox of its own.",
                 [
-                    "Open **Administration → Settings**.",
-                    "Under **Instance**, enter the **Address of myDocs**, such as `https://mydocs.example.org`.",
-                    "Under **Sending email**, enter the SMTP server, port, encryption, user name, password, sender address and sender name, then **Save and send me a test email**.",
-                    "Optionally, under **Push messages (ntfy)**, the server and access token, then **Save and test**.",
-                    "Optionally, under **Incoming mail (IMAP)**, the server, user name, password, folder and the **Checking mail server (authserv-id)**, then **Save and test the mailbox**.",
+                    "Open **Administration**.",
+                    "On the **General** tab, enter the **Address of myDocs**, such as `https://mydocs.example.org`.",
+                    "On the **Email** tab, enter the SMTP server, port, encryption, user name, password, sender address and sender name, then **Save and send me a test email**.",
+                    "Optionally, on the **ntfy** tab, the server and access token, then **Save and test**.",
+                    "Optionally, on the **Mail intake** tab, the server, user name, password, folder and the **Checking mail server (authserv-id)**, then **Save and test the mailbox**.",
                 ],
                 [
                     "Use an SMTP account and a mailbox just for myDocs, separate from myLife.",
                     "Stored passwords show as stored. Leaving the field empty keeps them.",
-                    "**Files** holds the largest file size (at most 100 MB) and the time and generations of the backup.",
+                    "**General** holds the largest file size (at most 100 MB), **Backup** the time and generations of the backup. **Save** below the tabs saves all of these together.",
                 ],
-                "admin/settings", "Settings"),
+                "admin?tab=mail", "Email"),
 
             new("verarbeitung", "Processing, formats and PDF", Icons.Material.Outlined.Memory,
                 "Administrators",
-                "The worker recognises text in scans and creates previews and PDFs. Under **Settings** you see its state and decide which formats and which default layout template apply.",
+                "The worker recognises text in scans and creates previews and PDFs. The tabs of **Administration** show its state and decide which formats and which default layout template apply.",
                 [
-                    "Open **Administration → Settings**.",
-                    "Under **Processing**, check: \"The worker is ready.\", the number of waiting and failed files and \"The scan folder is being watched.\"",
+                    "Open **Administration**.",
+                    "On the **Processing** tab, check: \"The worker is ready.\", the number of waiting and failed files and \"The scan folder is being watched.\"",
                     "If something failed, choose **Process failed ones again**.",
-                    "Under **Formats**, decide which formats appear for \"New document\", or create one of your own with **Add format**.",
-                    "Under **PDF**, choose the **Default layout template** and the basic settings for the PDF of chapter documents.",
+                    "On the **Formats** tab, decide which formats appear for \"New document\", or create one of your own with **Add format**.",
+                    "On the **PDF** tab, choose the **Default layout template** and the basic settings for the PDF of chapter documents.",
                 ],
                 [
                     "Without the worker, myDocs stores documents but does not process them; they stay at \"Processing …\" and catch up once it runs.",
                     "The worker has no internet access and no keys.",
                 ],
-                "admin/settings", "Settings"),
+                "admin?tab=processing", "Processing"),
 
             new("admin-einsicht", "Admin view and full log", Icons.Material.Outlined.Visibility,
                 "Administrators",
@@ -1141,13 +1141,13 @@ public static partial class HelpContent
                     "Reloading or logging out turns the admin view off. It does not show other people's private inbox.",
                     "IP addresses in the log are shortened.",
                 ],
-                "admin/audit", "Full log"),
+                "admin?tab=audit-all", "Full log"),
 
             new("meldungen", "Alerts to administrators", Icons.Material.Outlined.NotificationImportant,
                 "Administrators",
                 "So that a failed backup does not only come to light when you need it, myDocs checks every 5 minutes: **backup** (failed or none for 2 days), **email sending** (emails cannot be delivered), **mail intake** (mailbox unreachable for 30 minutes) and **processing** (files failed).",
                 [
-                    "Set up email sending and, if you like, ntfy under **Administration → Settings**.",
+                    "Set up email sending and, if you like, ntfy on the **Email** and **ntfy** tabs of **Administration**.",
                     "Enter your own ntfy topic under **Account → Notifications** so that alerts also arrive when email sending is broken.",
                     "When an alert comes, click **Look into it** at the top of the app and fix the problem.",
                 ],
@@ -1157,15 +1157,15 @@ public static partial class HelpContent
                     "Rejected emails in mail intake (unknown sender) are not a problem and only appear in the log.",
                     "Alerts name no file names, contents or recipients. Alert and resolution appear in the full log.",
                 ],
-                "admin/settings", "Settings"),
+                "admin?tab=mail", "Email"),
 
             new("sicherung", "Checking and restoring backups", Icons.Material.Outlined.Backup,
                 "Administrators, operators",
                 "If `MYDOCS_BACKUP_KEY` is set, myDocs saves an encrypted backup every day at 3 am in the folder `data/app/backup`: database, keys and documents.",
                 [
-                    "Open **Administration → Backup**.",
+                    "Open **Administration** and choose the **Backup** tab.",
                     "Look at **Last backup**, **Next** and any error. **Back up now** creates one straight away.",
-                    "Set the time, the number of daily, weekly and monthly backups and **Include documents** under **Settings → Files**.",
+                    "Set the time, the number of daily, weekly and monthly backups and **Include documents** on the same tab and **Save**.",
                     "To restore, stop the project and run `docker compose run --rm app restore /data/backup/<file>.mdbak --confirm` over SSH, then start the project.",
                 ],
                 [
@@ -1173,13 +1173,13 @@ public static partial class HelpContent
                     "Also back up the whole project folder to a second place, for example with Hyper Backup.",
                     "A restore replaces database, documents and keys completely.",
                 ],
-                "admin/backup", "Backup"),
+                "admin?tab=backup", "Backup"),
 
             new("hauptschluessel", "Printing the master key", Icons.Material.Outlined.VpnKey,
                 "Administrators",
                 "All documents are encrypted with the **master key**. **Without it, all documents are lost**, including those in the backups.",
                 [
-                    "Open **Administration → Backup**.",
+                    "Open **Administration** and choose the **Backup** tab.",
                     "Under **Master key**, enter the code from the authenticator app and choose **Show master key**.",
                     "Print the 24 words with **Print** and choose **Hide**.",
                     "Keep the printout together with the backup key away from the NAS, for example with the emergency folder.",
@@ -1189,7 +1189,7 @@ public static partial class HelpContent
                     "If only the key file is missing, `docker compose run --rm app master-key restore \"word1 … word24\" --confirm` writes it back.",
                     "In myLife, the place where the printout is kept belongs in the **myDocs recovery** entry.",
                 ],
-                "admin/backup", "Backup"),
+                "admin?tab=backup", "Backup"),
 
             new("update", "Installing updates", Icons.Material.Outlined.SystemUpdateAlt,
                 "Operators",
@@ -1197,7 +1197,7 @@ public static partial class HelpContent
                 [
                     "Under **Administration → Backup**, choose **Back up now**.",
                     "Over SSH in the project folder, run `docker compose pull` and `docker compose up -d`, or in Container Manager stop the project, update the images and start it.",
-                    "Log in briefly and check under **Administration → Settings** that worker, email and backup show no errors.",
+                    "Log in briefly and check under **Administration** that worker, email and backup show no errors.",
                 ],
                 [
                     "With a fixed version in `MYDOCS_VERSION`, an update only comes when you change the number.",

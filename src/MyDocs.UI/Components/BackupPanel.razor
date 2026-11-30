@@ -1,0 +1,102 @@
+@* Verwaltung → Sicherung wie in myLife: Stand als Chips, Fehler, „Jetzt sichern“ und die vorhandenen Sicherungen. *@
+@using MyDocs.Shared.Admin
+@inject IStringLocalizer<SharedResource> L
+@inject AdminClient Admin
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="3" data-testid="backup-panel">
+    <MudText Typo="Typo.body2" Class="mydocs-muted">@L["BackupIntro"]</MudText>
+    @if (_failed)
+    {
+        <MudAlert Severity="Severity.Warning" Dense>@L["ErrorUnhandled"]</MudAlert>
+    }
+    else if (_status is null)
+    {
+        <MudProgressLinear Indeterminate Color="Color.Primary" />
+    }
+    else if (!_status.Configured)
+    {
+        <MudAlert Severity="Severity.Warning" data-testid="backup-not-configured">@L["BackupNotConfigured"]</MudAlert>
+    }
+    else
+    {
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2">
+            <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.CloudDone" Color="@(_status.LastSuccessAt is null ? Color.Warning : Color.Success)">
+                @L["BackupLast"]: @(_status.LastSuccessAt is null ? L["BackupNever"].Value : Format(_status.LastSuccessAt))
+            </MudChip>
+            <MudChip T="string" Variant="Variant.Outlined" Icon="@Icons.Material.Outlined.Schedule">@L["BackupNext"]: @Format(_status.NextRunAt)</MudChip>
+        </MudStack>
+        @if (_status.LastError is { } error)
+        {
+            <MudAlert Severity="Severity.Error" Dense data-testid="backup-error">@L["BackupLastError", Format(_status.LastErrorAt), error]</MudAlert>
+        }
+        <div>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Backup" OnClick="BackupNowAsync" Disabled="_busy"
+                       data-testid="backup-now">@L["BackupNow"]</MudButton>
+        </div>
+        @if (_status.Items.Count > 0)
+        {
+            <MudSimpleTable Dense Elevation="0" data-testid="backups">
+                <thead>
+                    <tr><th>@L["BackupFile"]</th><th>@L["BackupCreated"]</th><th style="text-align: right">@L["BackupSize"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in _status.Items)
+                    {
+                        <tr>
+                            <td class="mydocs-muted"><code>@item.Name</code></td>
+                            <td>@Format(item.CreatedAt)</td>
+                            <td style="text-align: right">@Size(item.Size)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    }
+</MudStack>
+
+@code {
+    private BackupStatusDto? _status;
+    private bool _busy;
+    private bool _failed;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _status = await Admin.BackupStatusAsync();
+            _failed = false;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _failed = true;
+        }
+    }
+
+    private static string Format(DateTimeOffset? value) => value?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "–";
+
+    private static string Size(long bytes) => bytes >= 1024 * 1024
+        ? $"{(bytes / 1024d / 1024d).ToString("0.0", CultureInfo.CurrentCulture)} MB"
+        : $"{Math.Max(1, bytes / 1024)} KB";
+
+    private async Task BackupNowAsync()
+    {
+        _busy = true;
+        try
+        {
+            await Admin.BackupNowAsync();
+            Snackbar.Add(L["BackupDone"], Severity.Success);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["BackupFailed"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+            await LoadAsync();
+        }
+    }
+}

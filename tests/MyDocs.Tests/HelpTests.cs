@@ -116,7 +116,7 @@ public sealed partial class HelpTests : BunitContext
         var areas = Areas.Visible.Select(a => $"area/{a.Number}").ToHashSet(StringComparer.Ordinal);
 
         var missing = HelpContent.All["de"].Guide.SelectMany(p => p.Topics)
-            .Where(t => t.Page is not null && !routes.Contains(t.Page == "./" ? string.Empty : t.Page) && !areas.Contains(t.Page))
+            .Where(t => t.Page is not null && !routes.Contains(t.Page == "./" ? string.Empty : t.Page.Split('?')[0]) && !areas.Contains(t.Page))
             .Select(t => $"{t.Id} → {t.Page}");
 
         Assert.Empty(missing);
@@ -235,27 +235,19 @@ public sealed partial class HelpTests : BunitContext
         Assert.Equal("guide", layout.Find("[data-testid=nav-guide]").GetAttribute("href"));
     }
 
-    /// <summary>Verwaltung: Protokoll und Papierkorb für alle, der Rest nur für Administratoren; Konto mit allen eigenen Seiten.</summary>
+    /// <summary>Verwaltung ist wie in myLife ein Link auf eine Seite mit Reitern; Konto mit allen eigenen Seiten.</summary>
     [Fact]
     public void AdministrationAndAccountHoldTheirPages()
     {
-        var member = AddAuthorization();
-        member.SetAuthorized("Bea").SetRoles(HouseholdRoles.Member);
+        AddAuthorization().SetAuthorized("Bea").SetRoles(HouseholdRoles.Member);
         var layout = Render<MainLayout>(p => p.Add(x => x.Body, (RenderFragment)(_ => { })));
 
-        var admin = layout.Find("[data-testid=nav-admin]");
-        Assert.NotNull(admin.QuerySelector("[data-testid=nav-audit]"));
-        Assert.NotNull(admin.QuerySelector("[data-testid=nav-trash]"));
-        Assert.Null(admin.QuerySelector("[data-testid=nav-settings]"));
+        Assert.Equal("admin", layout.Find("[data-testid=nav-admin]").GetAttribute("href"));
+        Assert.Empty(layout.FindAll("[data-testid=nav-audit], [data-testid=nav-trash], [data-testid=nav-settings], [data-testid=nav-users]"));
 
         var account = layout.Find("[data-testid=nav-account]");
         var links = account.QuerySelectorAll("[data-testid]").Select(e => e.GetAttribute("data-testid")).ToList();
         Assert.Equal(["nav-notifications", "nav-security", "nav-profile", "nav-devices", "nav-mylife", "nav-logout"], links);
-
-        member.SetRoles(HouseholdRoles.Member, HouseholdRoles.Admin);
-        layout.Render();
-        var adminLinks = layout.Find("[data-testid=nav-admin]").QuerySelectorAll("[data-testid]").Select(e => e.GetAttribute("data-testid")).ToList();
-        Assert.Equal(["nav-audit", "nav-trash", "nav-settings", "nav-users", "nav-admin-audit", "nav-backup"], adminLinks);
     }
 
     /// <summary>„Konto“ in der Seitenleiste endet mit „Abmelden“; das führt zur Anmeldeseite.</summary>

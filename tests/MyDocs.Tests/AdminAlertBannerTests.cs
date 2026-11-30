@@ -39,7 +39,7 @@ public sealed class AdminAlertBannerTests : BunitContext
         banner.WaitForAssertion(() => Assert.Contains("Sicherung fehlgeschlagen", banner.Find("[data-testid=admin-alert-backup]").TextContent, StringComparison.Ordinal));
         Assert.Contains("Fehler: Kein Platz mehr auf dem Gerät", banner.Find("[data-testid=admin-alert-backup]").TextContent, StringComparison.Ordinal);
         Assert.Contains("3 Dateien konnten nicht verarbeitet werden.", banner.Find("[data-testid=admin-alert-processing]").TextContent, StringComparison.Ordinal);
-        Assert.Equal("admin/backup", banner.Find("[data-testid=admin-alert-backup] a").GetAttribute("href"));
+        Assert.Equal("admin?tab=backup", banner.Find("[data-testid=admin-alert-backup] a").GetAttribute("href"));
     }
 
     [Fact]

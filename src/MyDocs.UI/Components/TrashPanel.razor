@@ -1,0 +1,62 @@
+@* Verwaltung → Papierkorb: gelöschte Einträge mit „Wiederherstellen“. *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject ObjectClient Objects
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="3" data-testid="trash-panel">
+    <MudText Typo="Typo.body2" Class="mydocs-muted">@L["TrashIntro"]</MudText>
+    <MudTable T="ObjectSummaryDto" Items="_items" Loading="_items is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
+              LoadingProgressColor="Color.Primary" data-testid="trash">
+        <HeaderContent>
+            <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.Title" InitialDirection="SortDirection.Ascending">@L["ObjectTitle"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Catalog.Type(o.TypeKey)">@L["ObjectType"]</MudTableSortLabel></MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["ObjectTitle"]"><MudLink Href="@($"object/{context.Id}")">@context.Title</MudLink></MudTd>
+            <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
+            <MudTd Style="text-align: right">
+                <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.RestoreFromTrash" OnClick="() => RestoreAsync(context)" Disabled="_busy">@L["Restore"]</MudButton>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent><MudText Typo="Typo.body2" Class="pa-4">@L["TrashEmpty"]</MudText></NoRecordsContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    private List<ObjectSummaryDto>? _items;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _items = await Objects.TrashAsync();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _items = [];
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+    }
+
+    private async Task RestoreAsync(ObjectSummaryDto item)
+    {
+        _busy = true;
+        try
+        {
+            await Objects.RestoreAsync(item.Id);
+            _items = await Objects.TrashAsync();
+            Snackbar.Add(L["ObjectRestored"], Severity.Success);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

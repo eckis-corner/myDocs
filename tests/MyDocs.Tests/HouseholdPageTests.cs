@@ -8,6 +8,7 @@ using MyDocs.Shared.Admin;
 using MyDocs.Shared.Auth;
 using MyDocs.Shared.Household;
 using MyDocs.UI;
+using MyDocs.UI.Components;
 using MyDocs.UI.Pages;
 using MyDocs.UI.Pages.Admin;
 
@@ -64,11 +65,15 @@ public sealed class HouseholdPageTests : BunitContext
             new(Guid.NewGuid(), "oma@example.test", "Oma", HouseholdRoles.Guest, false, UserStates.Pending, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddDays(7)),
         });
 
-        var page = Render<Users>();
+        var page = Render<UsersPanel>();
 
         page.WaitForAssertion(() => Assert.Contains("oma@example.test", page.Markup, StringComparison.Ordinal));
-        Assert.Contains("Mitglied · Administrator", page.Markup, StringComparison.Ordinal);
-        Assert.Contains("wartet auf Aktivierung", page.Markup, StringComparison.Ordinal);
+        var admin = page.FindAll("tr").Single(r => r.TextContent.Contains("admin@example.test", StringComparison.Ordinal));
+        Assert.Contains("Mitglied", admin.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Administrator", admin.QuerySelectorAll(".mud-chip").Select(c => c.TextContent).ToList());
+        var oma = page.FindAll("tr").Single(r => r.TextContent.Contains("oma@example.test", StringComparison.Ordinal));
+        Assert.Contains("wartet auf Aktivierung", oma.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Link gültig bis", oma.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]

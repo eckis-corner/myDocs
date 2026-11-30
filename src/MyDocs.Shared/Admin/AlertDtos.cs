@@ -10,8 +10,14 @@ public static class AdminAlertKinds
 
     public static IReadOnlyList<string> All { get; } = [Backup, Mail, MailIntake, Processing];
 
-    /// <summary>Seite, auf der der Administrator nachsieht.</summary>
-    public static string Page(string kind) => kind == Backup ? "admin/backup" : "admin/settings";
+    /// <summary>Reiter der Verwaltung, in dem der Administrator nachsieht.</summary>
+    public static string Page(string kind) => kind switch
+    {
+        Backup => "admin?tab=backup",
+        Mail => "admin?tab=mail",
+        MailIntake => "admin?tab=inbox",
+        _ => "admin?tab=processing",
+    };
 }
 
 /// <summary>Ein bestehendes Problem für das Hinweisband der Administratoren.</summary>

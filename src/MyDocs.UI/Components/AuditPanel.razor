@@ -1,0 +1,29 @@
+@* Verwaltung → Protokoll (eigene Einträge) und Gesamtes Protokoll (nur Administratoren, mit IP-Adresse). *@
+@inject IStringLocalizer<SharedResource> L
+@inject AuditClient Audit
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="3" data-testid="@(All ? "admin-audit-panel" : "audit-panel")">
+    <MudText Typo="Typo.body2" Class="mydocs-muted">@(All ? L["AdminAuditIntro"] : L["AuditIntro"])</MudText>
+    <AuditTable Entries="_entries" ShowIp="All" />
+</MudStack>
+
+@code {
+    private List<AuditEntryDto>? _entries;
+
+    /// <summary>Alle Ereignisse der Instanz statt nur der eigenen.</summary>
+    [Parameter] public bool All { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _entries = All ? await Audit.AllAsync() : await Audit.MineAsync();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _entries = [];
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+    }
+}

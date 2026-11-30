@@ -97,7 +97,7 @@ public sealed class AdminAlertTests(ServerFixture server) : IClassFixture<Server
         var mail = Assert.Single(await MailsAsync("myDocs: Verarbeitung fehlgeschlagen"));
         Assert.Equal(ServerFixture.AdminEmail, mail.To);
         Assert.Contains("1 Dateien konnten nicht verarbeitet werden.", mail.Text, StringComparison.Ordinal);
-        Assert.Contains("https://mydocs.example.test/admin/settings", mail.Text, StringComparison.Ordinal);
+        Assert.Contains("https://mydocs.example.test/admin?tab=processing", mail.Text, StringComparison.Ordinal);
         Assert.DoesNotContain("Kontoauszug", mail.Text, StringComparison.Ordinal);
         var push = Assert.Single(server.Push.Sent);
         Assert.Equal((Topic, "Verarbeitung fehlgeschlagen"), (push.Topic, push.Message));
@@ -200,7 +200,7 @@ public sealed class AdminAlertTests(ServerFixture server) : IClassFixture<Server
         {
             Assert.Equal(1, await CheckAsync());
             var mail = Assert.Single(await MailsAsync("myDocs: Sicherung fehlgeschlagen"));
-            Assert.Contains("https://mydocs.example.test/admin/backup", mail.Text, StringComparison.Ordinal);
+            Assert.Contains("https://mydocs.example.test/admin?tab=backup", mail.Text, StringComparison.Ordinal);
         }
         finally
         {

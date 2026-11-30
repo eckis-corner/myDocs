@@ -104,12 +104,12 @@ public sealed class InboxPageTests : BunitContext
     }
 
     [Fact]
-    public void TheProcessingCardShowsTheWorkerAndOffersARetry()
+    public void TheProcessingPanelShowsTheWorkerAndOffersARetry()
     {
         _api.OnJson("GET /api/admin/processing", new ProcessingStatusDto(true, false, 3, 2, 40))
             .OnJson("POST /api/admin/processing/retry", 2);
 
-        var card = Render<ProcessingCard>();
+        var card = Render<ProcessingPanel>();
 
         card.WaitForAssertion(() => Assert.Contains("3 warten · 40 fertig · 2 fehlgeschlagen", card.Find("[data-testid=processing-counts]").TextContent, StringComparison.Ordinal));
         Assert.NotEmpty(card.FindAll("[data-testid=processing-down]"));

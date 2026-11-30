@@ -36,7 +36,7 @@ public static partial class HelpContent
             | Vorlagen | Vorlagen für Briefe, Kapiteldokumente und das PDF-Design (nur Mitglieder) |
             | Haushalt | Alle Personen des Haushalts |
             | Aufräumen | Dokumente, deren Aufbewahrungsfrist abgelaufen ist |
-            | Verwaltung | Protokoll und Papierkorb; für Administratoren auch Einstellungen, Benutzer, gesamtes Protokoll und Sicherung |
+            | Verwaltung | Eine Seite mit Reitern: Protokoll und Papierkorb; für Administratoren auch die Einstellungen von Allgemein bis Sicherung, Benutzer und gesamtes Protokoll |
             | Tutorial, Anleitung | Diese Hilfe |
             | Konto | Benachrichtigungen, Sicherheit, Details, Geräte, myLife, Abmelden |
 
@@ -305,7 +305,7 @@ public static partial class HelpContent
             """
             **Nach der Installation**
 
-            1. **Verwaltung → Einstellungen**: Adresse von myDocs und Mailversand eintragen, **Speichern und Testmail an mich**.
+            1. **Verwaltung → Allgemein** und **E-Mail**: Adresse von myDocs und Mailversand eintragen, **Speichern und Testmail an mich**.
             2. **Verwaltung → Benutzer**: Konten für den Haushalt anlegen und die Aktivierungslinks weitergeben.
             3. **Verwaltung → Sicherung**: **Hauptschlüssel anzeigen**, ausdrucken und getrennt von der NAS aufbewahren.
             4. Optional: Mail-Eingang, Scan-Ordner und ntfy einrichten, Formate und Standard-Layoutvorlage wählen.
@@ -474,7 +474,7 @@ public static partial class HelpContent
                     "Abgelehnte Mails an den Mail-Eingang stehen hier mit dem Grund.",
                     "Das Protokoll der ganzen Instanz sehen nur Administratoren unter **Verwaltung → Gesamtes Protokoll**.",
                 ],
-                "account/audit", "Protokoll"),
+                "admin?tab=audit", "Protokoll"),
         ]),
 
         new("bestand", "Einträge und Dokumente",
@@ -509,7 +509,7 @@ public static partial class HelpContent
                     "Haben zwei Personen denselben Eintrag gleichzeitig geändert, bekommt die zweite beim Speichern einen Hinweis. Dann neu laden und die Änderung noch einmal machen.",
                     "Gelöschte Einträge holst du unter **Verwaltung → Papierkorb** mit **Wiederherstellen** zurück.",
                 ],
-                "trash", "Papierkorb"),
+                "admin?tab=trash", "Papierkorb"),
 
             new("zustand", "Den Zustand eines Eintrags ändern", Icons.Material.Outlined.Sync,
                 "Mitglieder",
@@ -1092,40 +1092,40 @@ public static partial class HelpContent
                     "Das eigene Konto lässt sich weder sperren noch herabstufen. Es muss immer einen aktiven Administrator geben.",
                     "Gesperrte Konten werden innerhalb einer Minute abgemeldet.",
                 ],
-                "admin/users", "Benutzer"),
+                "admin?tab=users", "Benutzer"),
 
             new("einstellungen", "Mail, Push und Mail-Eingang einrichten", Icons.Material.Outlined.Email,
                 "Administratoren",
                 "myDocs verschickt Mails für Aktivierungslinks, Zusammenfassungen und überfällige Vorgänge. Der Mail-Eingang holt weitergeleitete Rechnungen aus einem eigenen Postfach.",
                 [
-                    "**Verwaltung → Einstellungen** öffnen.",
-                    "Unter **Instanz** die **Adresse von myDocs** eintragen, etwa `https://mydocs.example.org`.",
-                    "Unter **Mailversand** SMTP-Server, Port, Verschlüsselung, Benutzername, Passwort, Absenderadresse und Absendername eintragen, dann **Speichern und Testmail an mich**.",
-                    "Optional unter **Push-Nachrichten (ntfy)** Server und Zugangstoken, dann **Speichern und testen**.",
-                    "Optional unter **Mail-Eingang (IMAP)** Server, Benutzername, Passwort, Ordner und den **Prüfenden Mailserver (authserv-id)**, dann **Speichern und Postfach testen**.",
+                    "**Verwaltung** öffnen.",
+                    "Im Reiter **Allgemein** die **Adresse von myDocs** eintragen, etwa `https://mydocs.example.org`.",
+                    "Im Reiter **E-Mail** SMTP-Server, Port, Verschlüsselung, Benutzername, Passwort, Absenderadresse und Absendername eintragen, dann **Speichern und Testmail an mich**.",
+                    "Optional im Reiter **ntfy** Server und Zugangstoken, dann **Speichern und testen**.",
+                    "Optional im Reiter **Mail-Eingang** Server, Benutzername, Passwort, Ordner und den **Prüfenden Mailserver (authserv-id)**, dann **Speichern und Postfach testen**.",
                 ],
                 [
                     "Ein eigenes SMTP-Konto und ein eigenes Postfach nur für myDocs nehmen, getrennt von myLife.",
                     "Gespeicherte Passwörter erscheinen als „Hinterlegt“. Leer lassen behält sie.",
-                    "Unter **Dateien** stehen die größte Datei (höchstens 100 MB) und Uhrzeit und Generationen der Sicherung.",
+                    "Unter **Allgemein** steht die größte Datei (höchstens 100 MB), unter **Sicherung** Uhrzeit und Generationen der Sicherung. **Speichern** unter den Reitern speichert alle diese Angaben zusammen.",
                 ],
-                "admin/settings", "Einstellungen"),
+                "admin?tab=mail", "E-Mail"),
 
             new("verarbeitung", "Verarbeitung, Formate und PDF", Icons.Material.Outlined.Memory,
                 "Administratoren",
-                "Der Worker erkennt Text in Scans, erzeugt Vorschauen und PDF. Unter **Einstellungen** siehst du seinen Zustand und legst fest, welche Formate und welche Standard-Layoutvorlage gelten.",
+                "Der Worker erkennt Text in Scans, erzeugt Vorschauen und PDF. In den Reitern der **Verwaltung** siehst du seinen Zustand und legst fest, welche Formate und welche Standard-Layoutvorlage gelten.",
                 [
-                    "**Verwaltung → Einstellungen** öffnen.",
-                    "Unter **Verarbeitung** prüfen: „Der Worker ist bereit.“, die Zahl der wartenden und fehlgeschlagenen Dateien und „Der Scan-Ordner wird beobachtet.“",
+                    "**Verwaltung** öffnen.",
+                    "Im Reiter **Verarbeitung** prüfen: „Der Worker ist bereit.“, die Zahl der wartenden und fehlgeschlagenen Dateien und „Der Scan-Ordner wird beobachtet.“",
                     "Bei Fehlern **Fehlgeschlagene erneut verarbeiten**.",
-                    "Unter **Formate** festlegen, welche Formate bei „Neues Dokument“ erscheinen, oder mit **Format hinzufügen** ein eigenes anlegen.",
-                    "Unter **PDF** die **Standard-Layoutvorlage** und die Grundeinstellungen für das PDF der Kapiteldokumente wählen.",
+                    "Im Reiter **Formate** festlegen, welche Formate bei „Neues Dokument“ erscheinen, oder mit **Format hinzufügen** ein eigenes anlegen.",
+                    "Im Reiter **PDF** die **Standard-Layoutvorlage** und die Grundeinstellungen für das PDF der Kapiteldokumente wählen.",
                 ],
                 [
                     "Ohne Worker speichert myDocs Dokumente, verarbeitet sie aber nicht; sie bleiben auf „Wird verarbeitet …“ und holen es nach, sobald er läuft.",
                     "Der Worker hat keinen Zugang zum Internet und keine Schlüssel.",
                 ],
-                "admin/settings", "Einstellungen"),
+                "admin?tab=processing", "Verarbeitung"),
 
             new("admin-einsicht", "Admin-Einsicht und gesamtes Protokoll", Icons.Material.Outlined.Visibility,
                 "Administratoren",
@@ -1141,13 +1141,13 @@ public static partial class HelpContent
                     "Neu laden oder Abmelden schaltet die Admin-Einsicht aus. Den privaten Posteingang anderer zeigt sie nicht.",
                     "IP-Adressen im Protokoll sind gekürzt.",
                 ],
-                "admin/audit", "Gesamtes Protokoll"),
+                "admin?tab=audit-all", "Gesamtes Protokoll"),
 
             new("meldungen", "Meldungen an Administratoren", Icons.Material.Outlined.NotificationImportant,
                 "Administratoren",
                 "Damit eine gescheiterte Sicherung nicht erst auffällt, wenn man sie braucht, prüft myDocs alle 5 Minuten: **Sicherung** (fehlgeschlagen oder seit 2 Tagen keine), **Mailversand** (Mails nicht zustellbar), **Mail-Eingang** (Postfach seit 30 Minuten nicht erreichbar) und **Verarbeitung** (Dateien fehlgeschlagen).",
                 [
-                    "Unter **Verwaltung → Einstellungen** Mailversand und gegebenenfalls ntfy einrichten.",
+                    "In der **Verwaltung** in den Reitern **E-Mail** und **ntfy** Mailversand und gegebenenfalls ntfy einrichten.",
                     "Unter **Konto → Benachrichtigungen** ein eigenes ntfy-Thema eintragen, damit Meldungen auch ankommen, wenn der Mailversand gestört ist.",
                     "Kommt eine Meldung, oben in der App auf **Nachsehen** klicken und das Problem beheben.",
                 ],
@@ -1157,15 +1157,15 @@ public static partial class HelpContent
                     "Abgelehnte Mails im Mail-Eingang (unbekannter Absender) sind kein Problem und stehen nur im Protokoll.",
                     "Meldungen nennen keine Dateinamen, Inhalte oder Empfänger. Meldung und Behebung stehen im gesamten Protokoll.",
                 ],
-                "admin/settings", "Einstellungen"),
+                "admin?tab=mail", "E-Mail"),
 
             new("sicherung", "Sicherung prüfen und zurückspielen", Icons.Material.Outlined.Backup,
                 "Administratoren, Betreiber",
                 "Ist `MYDOCS_BACKUP_KEY` gesetzt, legt myDocs jeden Tag um 3 Uhr eine verschlüsselte Sicherung im Ordner `data/app/backup` ab: Datenbank, Schlüssel und Dokumente.",
                 [
-                    "**Verwaltung → Sicherung** öffnen.",
+                    "**Verwaltung** öffnen und den Reiter **Sicherung** wählen.",
                     "**Letzte Sicherung**, **Nächste** und einen Fehler ansehen. **Jetzt sichern** erstellt sofort eine.",
-                    "Uhrzeit, Anzahl der täglichen, wöchentlichen und monatlichen Sicherungen und **Dokumente mitsichern** unter **Einstellungen → Dateien** einstellen.",
+                    "Uhrzeit, Anzahl der täglichen, wöchentlichen und monatlichen Sicherungen und **Dokumente mitsichern** im selben Reiter einstellen und **Speichern**.",
                     "Zum Zurückspielen das Projekt stoppen und per SSH `docker compose run --rm app restore /data/backup/<Datei>.mdbak --confirm` ausführen, dann das Projekt starten.",
                 ],
                 [
@@ -1173,13 +1173,13 @@ public static partial class HelpContent
                     "Den ganzen Projektordner zusätzlich mit Hyper Backup an einen zweiten Ort sichern.",
                     "Die Rücksicherung ersetzt Datenbank, Dokumente und Schlüssel vollständig.",
                 ],
-                "admin/backup", "Sicherung"),
+                "admin?tab=backup", "Sicherung"),
 
             new("hauptschluessel", "Den Hauptschlüssel ausdrucken", Icons.Material.Outlined.VpnKey,
                 "Administratoren",
                 "Mit dem **Hauptschlüssel** sind alle Dokumente verschlüsselt. **Ohne ihn sind alle Dokumente verloren**, auch die in den Sicherungen.",
                 [
-                    "**Verwaltung → Sicherung** öffnen.",
+                    "**Verwaltung** öffnen und den Reiter **Sicherung** wählen.",
                     "Unter **Hauptschlüssel** den Code der Authenticator-App eingeben und **Hauptschlüssel anzeigen**.",
                     "Die 24 Wörter mit **Drucken** ausdrucken und **Ausblenden**.",
                     "Den Ausdruck zusammen mit dem Sicherungsschlüssel getrennt von der NAS aufbewahren, etwa beim Notfallordner.",
@@ -1189,7 +1189,7 @@ public static partial class HelpContent
                     "Fehlt nur die Schlüsseldatei, schreibt `docker compose run --rm app master-key restore \"wort1 … wort24\" --confirm` sie zurück.",
                     "In myLife gehört der Ablageort des Ausdrucks in den Eintrag **myDocs-Wiederherstellung**.",
                 ],
-                "admin/backup", "Sicherung"),
+                "admin?tab=backup", "Sicherung"),
 
             new("update", "Updates einspielen", Icons.Material.Outlined.SystemUpdateAlt,
                 "Betreiber",
@@ -1197,7 +1197,7 @@ public static partial class HelpContent
                 [
                     "Unter **Verwaltung → Sicherung** **Jetzt sichern**.",
                     "Per SSH im Projektordner `docker compose pull` und `docker compose up -d`, oder im Container Manager das Projekt stoppen, die Images aktualisieren und starten.",
-                    "Kurz anmelden und unter **Verwaltung → Einstellungen** prüfen, dass Worker, Mailversand und Sicherung keinen Fehler zeigen.",
+                    "Kurz anmelden und unter **Verwaltung** prüfen, dass Worker, Mailversand und Sicherung keinen Fehler zeigen.",
                 ],
                 [
                     "Mit einer festen Version in `MYDOCS_VERSION` kommt ein Update nur, wenn du die Zahl änderst.",

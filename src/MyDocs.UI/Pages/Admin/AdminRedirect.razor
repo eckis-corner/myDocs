@@ -1,0 +1,29 @@
+@page "/admin/settings"
+@page "/admin/users"
+@page "/admin/audit"
+@page "/admin/backup"
+@page "/account/audit"
+@page "/trash"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject NavigationManager Navigation
+
+@* Die Punkte der Verwaltung sind wie in myLife Reiter einer Seite; alte Links, Lesezeichen und Links aus Mails landen im passenden Reiter. *@
+
+@code {
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    protected override void OnInitialized()
+    {
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+        var tab = path switch
+        {
+            "admin/settings" => Tab ?? AdminPage.TabGeneral,
+            "admin/users" => AdminPage.TabUsers,
+            "admin/audit" => AdminPage.TabAuditAll,
+            "admin/backup" => AdminPage.TabBackup,
+            "account/audit" => AdminPage.TabAudit,
+            _ => AdminPage.TabTrash,
+        };
+        Navigation.NavigateTo($"admin?tab={Uri.EscapeDataString(tab)}", replace: true);
+    }
+}

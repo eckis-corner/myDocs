@@ -5,6 +5,7 @@ using MyDocs.ApiClient;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Household;
 using MyDocs.UI;
+using MyDocs.UI.Components;
 using MyDocs.UI.Layout;
 using MyDocs.UI.Pages.Account;
 using MyDocs.UI.Services;
@@ -34,7 +35,7 @@ public sealed class AuditPageTests : BunitContext
             new(1, DateTimeOffset.UtcNow.AddMinutes(-5), "Bea", AuditActions.ObjectCreated, Guid.NewGuid(), null, "BU Bea", null, null),
         });
 
-        var page = Render<AuditPage>();
+        var page = Render<AuditPanel>();
 
         page.WaitForAssertion(() => Assert.Contains("Admin-Einsicht", page.Markup, StringComparison.Ordinal));
         Assert.Contains("Eintrag angelegt", page.Markup, StringComparison.Ordinal);

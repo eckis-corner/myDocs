@@ -6,15 +6,16 @@ using MyDocs.ApiClient;
 using MyDocs.Shared.Admin;
 using MyDocs.Shared.Household;
 using MyDocs.UI;
-using MyDocs.UI.Pages.Admin;
+using MyDocs.UI.Components;
 
 namespace MyDocs.Tests;
 
-public sealed class BackupPageTests : BunitContext
+/// <summary>Reiter „Sicherung“ der Einstellungen: Stand und Liste der Sicherungen, Hauptschlüssel zum Drucken.</summary>
+public sealed class BackupPanelTests : BunitContext
 {
     private readonly FakeApi _api = new();
 
-    public BackupPageTests()
+    public BackupPanelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -25,25 +26,26 @@ public sealed class BackupPageTests : BunitContext
     }
 
     [Fact]
-    public void WithoutBackupKeyThePageSaysSo()
+    public void WithoutBackupKeyThePanelSaysSo()
     {
         _api.OnJson("GET /api/admin/backup", new BackupStatusDto(false, null, null, null, null, []));
 
-        var page = Render<BackupPage>();
+        var page = Render<BackupPanel>();
 
         page.WaitForAssertion(() => Assert.Contains("MYDOCS_BACKUP_KEY", page.Find("[data-testid=backup-not-configured]").TextContent, StringComparison.Ordinal));
     }
 
     [Fact]
-    public void TheMasterKeyAppearsAsTwentyFourNumberedWords()
+    public void TheBackupsAreListedAndTheMasterKeyAppearsAsTwentyFourNumberedWords()
     {
         var now = DateTimeOffset.UtcNow;
         _api.OnJson("GET /api/admin/backup", new BackupStatusDto(true, now, null, null, now.AddDays(1), [new("mydocs-20261127-030000.mdbak", now, 5_000_000)]))
             .OnJson("POST /api/admin/master-key", new MasterKeyDto([.. Enumerable.Range(1, 24).Select(i => $"wort{i}")], now));
-        var page = Render<BackupPage>();
-        page.WaitForAssertion(() => Assert.Contains("mydocs-20261127-030000.mdbak", page.Markup, StringComparison.Ordinal));
-        Assert.Contains("4,8 MB", page.Markup, StringComparison.Ordinal);
+        var panel = Render<BackupPanel>();
+        panel.WaitForAssertion(() => Assert.Contains("mydocs-20261127-030000.mdbak", panel.Find("[data-testid=backups]").TextContent, StringComparison.Ordinal));
+        Assert.Contains("4,8 MB", panel.Markup, StringComparison.Ordinal);
 
+        var page = Render<MasterKeyPanel>();
         page.Find("input[data-testid=master-key-code]").Change("123456");
         page.Find("form").Submit();
 
@@ -54,9 +56,8 @@ public sealed class BackupPageTests : BunitContext
     [Fact]
     public void AWrongCodeShowsNoWords()
     {
-        _api.OnJson("GET /api/admin/backup", new BackupStatusDto(true, null, null, null, null, []))
-            .OnProblem("POST /api/admin/master-key", "auth-code-invalid", HttpStatusCode.Forbidden);
-        var page = Render<BackupPage>();
+        _api.OnProblem("POST /api/admin/master-key", "auth-code-invalid", HttpStatusCode.Forbidden);
+        var page = Render<MasterKeyPanel>();
         page.WaitForElement("input[data-testid=master-key-code]").Change("000000");
         page.Find("form").Submit();
 

@@ -81,7 +81,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 9. Einstellungen und Mail (M2, als A)
 
-- [ ] Verwaltung → Einstellungen: Adresse `https://mydocs.eckis-corner.de`, eigenes SMTP-Konto, **Speichern und Testmail an mich** kommt an
+- [ ] Verwaltung → Allgemein und E-Mail: Adresse `https://mydocs.eckis-corner.de`, eigenes SMTP-Konto, **Speichern und Testmail an mich** kommt an
 - [ ] Neu laden: beim Passwort steht „Hinterlegt“, das Passwort selbst ist nicht zu sehen
 - [ ] Optional ntfy: Server eingetragen, Test an ein abonniertes Thema kommt in der App an
 - [ ] Ein neues Konto D anlegen: Der Aktivierungslink kommt zusätzlich per Mail, der Link darin funktioniert
@@ -110,7 +110,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 13. Verarbeitung und Volltext (M3.1, M3.2)
 
-- [ ] Verwaltung → Einstellungen → Verarbeitung: „Der Worker ist bereit.“, „0 fehlgeschlagen“
+- [ ] Verwaltung → Verarbeitung: „Der Worker ist bereit.“, „0 fehlgeschlagen“
 - [ ] Ein Brief, mit dem Handy fotografiert und als JPEG hochgeladen: kurz „Wird verarbeitet …“, dann Vorschaubild; die Vorschau ist ein PDF, gerade ausgerichtet
 - [ ] Ein Scan als PDF ohne Text (vom Scanner): Die Suche nach einem Wort aus dem Brief findet das Dokument und zeigt die Stelle
 - [ ] Eine Word- und eine Excel-Datei: Vorschaubild und Vorschau als PDF, der Download ist die Originaldatei
@@ -140,7 +140,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 16. Scan-Ordner (M3.5)
 
-- [ ] Verwaltung → Einstellungen → Verarbeitung: „Der Scan-Ordner wird beobachtet.“
+- [ ] Verwaltung → Verarbeitung: „Der Scan-Ordner wird beobachtet.“
 - [ ] Einen Brief ins Ziel des Haushalts scannen: Nach spätestens einer Minute liegt er im Posteingang des Haushalts („Scanner“), die Datei ist aus dem Ordner verschwunden
 - [ ] Einen mehrseitigen Brief scannen: Er kommt als ein Dokument mit allen Seiten an, nicht vorzeitig
 - [ ] In das Ziel von B scannen: Er liegt im privaten Posteingang von B, A sieht ihn nicht
@@ -227,7 +227,7 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Haushalt: A hat eine Anschrift (sie wird zum Absender)
 - [ ] Ein Kontakt „Muster Versicherung AG“ mit mehrzeiliger Anschrift
 - [ ] Eine Versicherung „Privathaftpflicht“ mit Versicherer „Muster Versicherung AG“ und Versicherungsnummer „PHV-55443“
-- [ ] Verwaltung → Einstellungen → Verarbeitung: „Der Worker ist bereit.“
+- [ ] Verwaltung → Verarbeitung: „Der Worker ist bereit.“
 
 **Punkt 1: Word-Brief aus einer Dateivorlage**
 

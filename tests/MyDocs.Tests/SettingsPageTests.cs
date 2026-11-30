@@ -16,6 +16,7 @@ namespace MyDocs.Tests;
 public sealed class SettingsPageTests : BunitContext
 {
     private readonly FakeApi _api = new();
+    private readonly Bunit.TestDoubles.BunitAuthorizationContext _auth;
 
     public SettingsPageTests()
     {
@@ -24,7 +25,8 @@ public sealed class SettingsPageTests : BunitContext
         Services.AddMyDocsUi();
         Services.AddMyDocsApi(new Uri("http://localhost/"));
         Services.AddScoped(_ => new HttpClient(_api) { BaseAddress = new Uri("http://localhost/") });
-        AddAuthorization().SetAuthorized("Admin").SetRoles(HouseholdRoles.Member, HouseholdRoles.Admin);
+        _auth = AddAuthorization();
+        _auth.SetAuthorized("Admin").SetRoles(HouseholdRoles.Member, HouseholdRoles.Admin);
     }
 
     [Fact]
@@ -43,17 +45,20 @@ public sealed class SettingsPageTests : BunitContext
                 return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = JsonContent.Create(sent! with { Smtp = sent.Smtp with { HasPassword = true } }) };
             });
 
-        var page = Render<SettingsPage>();
+        var page = Render<AdminPage>();
+        OpenTab(page, "E-Mail");
         page.WaitForAssertion(() => Assert.Contains("Hinterlegt. Leer lassen, um es zu behalten.", page.Markup, StringComparison.Ordinal));
 
         page.Find("input[data-testid=from-address]").Change("keine Adresse");
         page.Find("[data-testid=settings-save]").Click();
         page.WaitForAssertion(() => Assert.Contains("Die E-Mail-Adresse ist ungültig.", page.Markup, StringComparison.Ordinal));
+        Assert.NotEmpty(page.FindAll("[data-testid=settings-errors]"));
         Assert.DoesNotContain("PUT /api/admin/settings", _api.Calls);
 
         // Mehr als die Grenze der Installation lässt das Feld gar nicht zu.
-        page.Find("input[data-testid=max-file-size]").Change("200");
         page.Find("input[data-testid=from-address]").Change("mydocs@example.test");
+        OpenTab(page, "Allgemein");
+        page.Find("input[data-testid=max-file-size]").Change("200");
         page.Find("[data-testid=settings-save]").Click();
         page.WaitForAssertion(() => Assert.Contains("PUT /api/admin/settings", _api.Calls));
         Assert.Equal(100, sent!.MaxFileSizeMegabytes);
@@ -81,13 +86,84 @@ public sealed class SettingsPageTests : BunitContext
                 return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = JsonContent.Create(stored) };
             });
 
-        var page = Render<SettingsPage>();
-        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-testid=imap-card]")));
+        var page = Render<AdminPage>();
+        OpenTab(page, "Mail-Eingang");
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-testid=imap-panel]")));
         page.Find("[data-testid=settings-save]").Click();
 
         page.WaitForAssertion(() => Assert.NotNull(sent));
         Assert.Equal(("imap.example.test", "dokumente@example.test", "mx.example.test", "INBOX"), (sent!.Imap.Host, sent.Imap.Username, sent.Imap.TrustedAuthServId, sent.Imap.Folder));
         Assert.Null(sent.Imap.Password);
+    }
+
+    /// <summary>Wie in myLife stehen die Einstellungen in Reitern; ein Fehler in einem anderen Reiter öffnet diesen.</summary>
+    [Fact]
+    public void AnErrorBehindAnotherTabOpensThatTab()
+    {
+        _api.OnJson("GET /api/admin/settings", new AdminSettingsDto
+        {
+            Smtp = new SmtpSettingsDto { Host = "smtp.example.test", FromAddress = "kaputt" },
+            FileSizeCeilingMegabytes = 100,
+        });
+
+        var page = Render<AdminPage>();
+        OpenTab(page, "Allgemein");
+        page.WaitForElement("input[data-testid=max-file-size]");
+        Assert.Empty(page.FindAll("input[data-testid=from-address]"));
+
+        page.Find("[data-testid=settings-save]").Click();
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("input[data-testid=from-address]")));
+        Assert.Contains("Die E-Mail-Adresse ist ungültig.", page.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("PUT /api/admin/settings", _api.Calls);
+    }
+
+    /// <summary>Verarbeitung, Formate und PDF speichern selbst; dort gibt es kein gemeinsames „Speichern“.</summary>
+    [Fact]
+    public void TabsWithTheirOwnDataHideTheSharedSave()
+    {
+        _api.OnJson("GET /api/admin/settings", new AdminSettingsDto { FileSizeCeilingMegabytes = 100 })
+            .OnJson("GET /api/admin/processing", new ProcessingStatusDto(true, true, 0, 1, 0));
+
+        var page = Render<AdminPage>();
+        OpenTab(page, "Allgemein");
+        page.WaitForElement("[data-testid=settings-save]");
+
+        OpenTab(page, "Verarbeitung");
+
+        page.WaitForElement("[data-testid=processing-panel]");
+        Assert.Empty(page.FindAll("[data-testid=settings-save]"));
+    }
+
+    /// <summary>Wie in myLife stehen alle Punkte der Verwaltung als Reiter auf einer Seite; ?tab= öffnet einen davon.</summary>
+    [Fact]
+    public void AdministratorsSeeAllPointsAsTabs()
+    {
+        _api.OnJson("GET /api/admin/settings", new AdminSettingsDto { FileSizeCeilingMegabytes = 100 })
+            .OnJson("GET /api/audit", new List<MyDocs.Shared.Audit.AuditEntryDto>())
+            .OnJson("GET /api/admin/users", new List<AdminUserDto>());
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("admin?tab=users");
+
+        var page = Render<AdminPage>();
+
+        page.WaitForElement("[data-testid=users-panel]");
+        Assert.Equal(["Allgemein", "E-Mail", "Mail-Eingang", "ntfy", "Verarbeitung", "Formate", "PDF", "Sicherung", "Benutzer", "Protokoll", "Papierkorb", "Gesamtes Protokoll"],
+            page.FindAll(".mud-tab").Select(t => t.TextContent.Trim()).ToList());
+        Assert.Empty(page.FindAll("[data-testid=settings-save]"));
+    }
+
+    /// <summary>Mitglieder sehen nur Protokoll und Papierkorb; die Einstellungen werden gar nicht erst geladen.</summary>
+    [Fact]
+    public void MembersOnlySeeLogAndTrash()
+    {
+        _auth.SetAuthorized("Bea").SetRoles(HouseholdRoles.Member);
+        _api.OnJson("GET /api/audit", new List<MyDocs.Shared.Audit.AuditEntryDto>());
+
+        var page = Render<AdminPage>();
+
+        page.WaitForElement("[data-testid=audit-panel]");
+        Assert.Equal(["Protokoll", "Papierkorb"], page.FindAll(".mud-tab").Select(t => t.TextContent.Trim()).ToList());
+        Assert.DoesNotContain("GET /api/admin/settings", _api.Calls);
     }
 
     [Fact]
@@ -114,6 +190,9 @@ public sealed class SettingsPageTests : BunitContext
 
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-testid=nothing-configured]")));
     }
+
+    private static void OpenTab(IRenderedComponent<AdminPage> page, string title) =>
+        page.WaitForAssertion(() => page.FindAll(".mud-tab").First(t => t.TextContent.Trim() == title).Click());
 
     [Fact]
     public void AnInvalidTopicIsNotSaved()

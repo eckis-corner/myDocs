@@ -1,0 +1,71 @@
+@* Verwaltung → Sicherung: Hauptschlüssel als 24 Wörter zum Drucken (112), nach frischem Code der Authenticator-App. *@
+@using MyDocs.Shared.Admin
+@inject IStringLocalizer<SharedResource> L
+@inject AdminClient Admin
+@inject ISnackbar Snackbar
+@inject IJSRuntime Js
+
+<MudPaper Outlined Class="pa-3 mydocs-print" data-testid="master-key-panel">
+    <MudStack Spacing="2">
+        <MudText Typo="Typo.subtitle2" HtmlTag="h2">@L["MasterKeyTitle"]</MudText>
+        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["MasterKeyIntro"]</MudText>
+        @if (_words is null)
+        {
+            <EditForm Model="this" OnSubmit="ShowAsync" class="mydocs-no-print">
+                <MudStack Row AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+                    <MudTextField T="string" @bind-Value="_code" Label="@L["TotpCode"]" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width: 16rem"
+                                  UserAttributes="@(new() { ["autocomplete"] = "one-time-code", ["inputmode"] = "numeric", ["data-testid"] = "master-key-code" })" />
+                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Key" data-testid="master-key-show">@L["MasterKeyShow"]</MudButton>
+                </MudStack>
+            </EditForm>
+        }
+        else
+        {
+            <MudAlert Severity="Severity.Warning" Dense Class="mydocs-no-print">@L["MasterKeyWarning"]</MudAlert>
+            <MudText Typo="Typo.body2">myDocs · @_shownAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudText>
+            <MudSimpleTable Dense Elevation="0" data-testid="master-key-words">
+                <tbody>
+                    @foreach (var row in _words.Select((w, i) => (Word: w, Number: i + 1)).Chunk(4))
+                    {
+                        <tr>
+                            @foreach (var cell in row)
+                            {
+                                <td><span class="mydocs-recovery-number">@cell.Number.</span> <span class="mydocs-recovery-word">@cell.Word</span></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+            <MudText Typo="Typo.body2">@L["MasterKeyRestoreHint"]</MudText>
+            <MudStack Row Spacing="2" Class="mydocs-no-print">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Print" OnClick="PrintAsync">@L["Print"]</MudButton>
+                <MudButton Variant="Variant.Text" OnClick="() => _words = null">@L["MasterKeyHide"]</MudButton>
+            </MudStack>
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    private string? _code;
+    private IReadOnlyList<string>? _words;
+    private DateTimeOffset? _shownAt;
+
+    private async Task ShowAsync()
+    {
+        try
+        {
+            var key = await Admin.MasterKeyAsync(_code ?? string.Empty);
+            (_words, _shownAt) = (key.Words, key.ShownAt);
+        }
+        catch (ApiException)
+        {
+            Snackbar.Add(L["AuthError_auth-code-invalid"], Severity.Error);
+        }
+        finally
+        {
+            _code = null;
+        }
+    }
+
+    private async Task PrintAsync() => await Js.InvokeVoidAsync("myDocs.print");
+}

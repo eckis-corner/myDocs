@@ -66,7 +66,7 @@ public sealed class ProcessingScheduler
     public Task<string?> TextAsync(string hash, CancellationToken ct) =>
         _db.BlobTexts.Where(t => t.SourceHash == hash).Select(t => (string?)t.Text).FirstOrDefaultAsync(ct);
 
-    /// <summary>Fehlgeschlagene Aufträge noch einmal von vorn (Verwaltung → Einstellungen).</summary>
+    /// <summary>Fehlgeschlagene Aufträge noch einmal von vorn (Verwaltung → Verarbeitung).</summary>
     public async Task<int> RetryFailedAsync(CancellationToken ct)
     {
         var now = _time.GetUtcNow();

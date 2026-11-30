@@ -66,17 +66,8 @@
                 </MudNavMenu>
                 @* Unten immer sichtbar: Verwaltung, darunter Tutorial und Anleitung direkt über „Konto“ (224, 225). *@
                 <MudNavMenu Class="mydocs-nav mydocs-nav-account">
-                    <MudNavGroup Title="@L["NavAdmin"]" Icon="@Icons.Material.Outlined.AdminPanelSettings" Expanded="false" data-testid="nav-admin">
-                        <MudNavLink Href="account/audit" Icon="@Icons.Material.Outlined.History" data-testid="nav-audit">@L["AuditTitle"]</MudNavLink>
-                        <MudNavLink Href="trash" Icon="@Icons.Material.Outlined.Delete" data-testid="nav-trash">@L["TrashTitle"]</MudNavLink>
-                        @if (context.User.IsInRole(HouseholdRoles.Admin))
-                        {
-                            <MudNavLink Href="admin/settings" Icon="@Icons.Material.Outlined.Settings" data-testid="nav-settings">@L["SettingsTitle"]</MudNavLink>
-                            <MudNavLink Href="admin/users" Icon="@Icons.Material.Outlined.People" data-testid="nav-users">@L["UsersTitle"]</MudNavLink>
-                            <MudNavLink Href="admin/audit" Icon="@Icons.Material.Outlined.ReceiptLong" data-testid="nav-admin-audit">@L["AdminAuditTitle"]</MudNavLink>
-                            <MudNavLink Href="admin/backup" Icon="@Icons.Material.Outlined.Backup" data-testid="nav-backup">@L["BackupTitle"]</MudNavLink>
-                        }
-                    </MudNavGroup>
+                    @* Verwaltung wie in myLife als eine Seite mit Reitern (Protokoll, Papierkorb; für Administratoren auch Einstellungen, Benutzer, Gesamtes Protokoll). *@
+                    <MudNavLink Href="admin" Icon="@Icons.Material.Outlined.AdminPanelSettings" data-testid="nav-admin">@L["NavAdmin"]</MudNavLink>
                     <MudNavLink Href="tutorial" Icon="@Icons.Material.Outlined.RocketLaunch" data-testid="nav-tutorial">@L["NavTutorial"]</MudNavLink>
                     <MudNavLink Href="guide" Icon="@Icons.Material.Outlined.HelpOutline" data-testid="nav-guide">@L["NavGuide"]</MudNavLink>
                     <MudNavGroup Title="@L["NavAccount"]" Icon="@Icons.Material.Outlined.AccountCircle" Expanded="false" data-testid="nav-account">

@@ -30,7 +30,7 @@ public sealed record FileFormat(string Extension, string Group, string EditMode,
 }
 
 /// <summary>
-/// Formatkatalog (186): Grundbestand im Code, Sichtbarkeit und eigene Formate unter Verwaltung → Einstellungen →
+/// Formatkatalog (186): Grundbestand im Code, Sichtbarkeit und eigene Formate unter Verwaltung →
 /// Formate. LibreOffice- und Apple-Formate sind anfangs ausgeblendet.
 /// </summary>
 public static partial class FileFormats

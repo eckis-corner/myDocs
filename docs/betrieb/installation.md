@@ -56,7 +56,7 @@ Kontrolle im LAN: `http://<IP-der-Synology>:8090/health/ready` liefert `Healthy`
 
 > Meldet der Download eines Images `unauthorized`, ist das Paket auf GitHub noch privat: GitHub → Profil → Packages → `mydocs` bzw. `mydocs-worker` → Package settings → Change visibility → Public.
 
-Kontrolle des Workers: **Verwaltung → Einstellungen → Verarbeitung** zeigt „Der Worker ist bereit.“ Beim ersten Start mit Worker werden alle schon vorhandenen Dokumente einmal verarbeitet; das kann bei vielen Scans einige Zeit dauern.
+Kontrolle des Workers: **Verwaltung → Verarbeitung** zeigt „Der Worker ist bereit.“ Beim ersten Start mit Worker werden alle schon vorhandenen Dokumente einmal verarbeitet; das kann bei vielen Scans einige Zeit dauern.
 
 Beim ersten Start legt myDocs den **Hauptschlüssel** `data/app/keys/master.key` an (Abschnitt 7). Er verschlüsselt alle Dokumente.
 
@@ -88,7 +88,7 @@ Der Assistent führt durch Konto, Passwort (mindestens 12 Zeichen), Authenticato
 
 ## 6a. Mailversand und Push-Nachrichten
 
-Unter **Verwaltung → Einstellungen**:
+Unter **Verwaltung** in den Reitern **Allgemein**, **E-Mail** und **ntfy**:
 
 - **Adresse von myDocs:** `https://mydocs.eckis-corner.de`. Sie steht in den Links der Mails.
 - **Mailversand:** ein **eigenes** SMTP-Konto für myDocs, nicht das von myLife. Typisch ist Port 587 mit STARTTLS oder Port 465 mit SSL/TLS, dazu Benutzername, Passwort und Absenderadresse. **Speichern und Testmail an mich** schickt sofort eine Mail an die eigene Adresse und zeigt einen Fehler direkt an.
@@ -117,7 +117,7 @@ Der Scanner (oder das Multifunktionsgerät) legt Scans per SMB oder FTP in einem
 4. Am Scanner Ziele anlegen:
    - `\\<Synology>\scan\mydocs` → **Posteingang des Haushalts**
    - `\\<Synology>\scan\mydocs\<E-Mail-Adresse des Kontos>`, etwa `…\mydocs\bea@example.de` → **privater Posteingang** dieser Person. Den Unterordner einmal anlegen; er muss genau wie die Anmeldeadresse heißen. **Danach den `chown`-Befehl aus Schritt 2 wiederholen**, sonst darf myDocs die Scans darin nicht löschen.
-5. Kontrolle: **Verwaltung → Einstellungen → Verarbeitung** zeigt „Der Scan-Ordner wird beobachtet.“
+5. Kontrolle: **Verwaltung → Verarbeitung** zeigt „Der Scan-Ordner wird beobachtet.“
 
 Übernommen werden PDF und Bilder (JPEG, PNG, TIFF). Andere Dateien und zu große kommen in den Unterordner `_fehler`; dort löscht man sie von Hand.
 
@@ -126,7 +126,7 @@ Der Scanner (oder das Multifunktionsgerät) legt Scans per SMB oder FTP in einem
 Mitglieder leiten Rechnungen und Briefe an ein **eigenes Postfach** weiter; myDocs holt sie alle 2 Minuten ab.
 
 1. Beim Mail-Anbieter ein Postfach nur für myDocs anlegen, etwa `dokumente@eckis-corner.de` (nicht das Konto für den Versand und nicht das von myLife).
-2. **Verwaltung → Einstellungen → Mail-Eingang (IMAP):** Server (meist Port 993 mit SSL/TLS), Benutzername, Passwort, Ordner `INBOX`.
+2. **Verwaltung → Mail-Eingang (IMAP):** Server (meist Port 993 mit SSL/TLS), Benutzername, Passwort, Ordner `INBOX`.
 3. **Prüfender Mailserver (authserv-id):** In einer an dieses Postfach geschickten Mail den Quelltext ansehen; die Zeile `Authentication-Results:` beginnt mit dem Namen des Mailservers, etwa `mx.example.org;`. Diesen Namen eintragen. Dann zählen nur Prüfergebnisse dieses Servers, nicht solche, die ein Absender in seine Mail geschrieben hat.
 4. **Speichern und Postfach testen** zeigt, wie viele Mails warten.
 
@@ -160,7 +160,7 @@ Ist `MYDOCS_BACKUP_KEY` gesetzt, legt myDocs **jeden Tag** um 3 Uhr eine verschl
 - den Ordner `data/app/keys` (Schlüsselring von Data Protection und **Hauptschlüssel**),
 - die **Dokumente** aus `data/app/files`, so verschlüsselt, wie sie dort liegen.
 
-Aufbewahrt werden die neueste Sicherung je Tag (7), je Woche (4) und je Monat (6). Unter **Verwaltung → Sicherung** stehen letzte Sicherung, nächster Lauf, ein Fehler und der Knopf **Jetzt sichern**. Uhrzeit und Generationen stellt der Administrator unter **Verwaltung → Einstellungen** ein. Bis zum ersten Speichern dort gelten die Umgebungsvariablen `MyDocs__BackupHour`, `MyDocs__BackupKeepDaily`, `MyDocs__BackupKeepWeekly`, `MyDocs__BackupKeepMonthly` und `MyDocs__BackupIncludeDocuments`.
+Aufbewahrt werden die neueste Sicherung je Tag (7), je Woche (4) und je Monat (6). Unter **Verwaltung → Sicherung** stehen letzte Sicherung, nächster Lauf, ein Fehler und der Knopf **Jetzt sichern**; im selben Reiter stellt der Administrator Uhrzeit und Generationen ein. Bis zum ersten Speichern dort gelten die Umgebungsvariablen `MyDocs__BackupHour`, `MyDocs__BackupKeepDaily`, `MyDocs__BackupKeepWeekly`, `MyDocs__BackupKeepMonthly` und `MyDocs__BackupIncludeDocuments`.
 
 ### Hyper Backup
 

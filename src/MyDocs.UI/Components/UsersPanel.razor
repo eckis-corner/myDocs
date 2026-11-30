@@ -1,0 +1,240 @@
+@using System.Security.Claims
+@using MyDocs.Shared.Admin
+@inject IStringLocalizer<SharedResource> L
+@inject AdminClient Admin
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+@* Verwaltung → Benutzer, Darstellung wie in myLife: Einleitung und Anlegen in einer Zeile, Tabelle mit Pager oben und unten,
+   Zustand und Administrator als Chips, Aktionen im Menü mit Rückfrage und Rückmeldung. *@
+
+<MudStack Spacing="3" data-testid="users-panel">
+    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.body2" Class="mydocs-muted" Style="flex: 1 1 24rem">@L["UsersIntro"]</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="CreateAsync" Disabled="_busy" data-testid="user-create">@L["UserCreate"]</MudButton>
+    </MudStack>
+
+    <MudTable T="AdminUserDto" Items="_users" Loading="_users is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
+              RowsPerPage="100" LoadingProgressColor="Color.Primary" data-testid="users">
+        <ToolBarContent>
+            <MudTablePager PageSizeOptions="@PageSizes" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh><MudTableSortLabel T="AdminUserDto" SortBy="u => u.DisplayName" InitialDirection="SortDirection.Ascending">@L["DisplayName"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="AdminUserDto" SortBy="u => u.Email">@L["Email"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="AdminUserDto" SortBy="u => u.Role">@L["HouseholdRole"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="AdminUserDto" SortBy="u => u.State">@L["UserState"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="AdminUserDto" SortBy="u => u.CreatedAt">@L["UserCreatedAt"]</MudTableSortLabel></MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["DisplayName"]">
+                <b>@context.DisplayName</b>
+                @if (IsMe(context))
+                {
+                    <span class="mydocs-muted"> (@L["UserMe"])</span>
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["Email"]">@context.Email</MudTd>
+            <MudTd DataLabel="@L["HouseholdRole"]">@L[$"Role_{context.Role}"]</MudTd>
+            <MudTd DataLabel="@L["UserState"]">
+                <MudStack Row Wrap="Wrap.Wrap" Spacing="1">
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Filled" Color="@StateColor(context.State)">@L[$"UserState_{context.State}"]</MudChip>
+                    @if (context.IsAdmin)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">@L["IsAdmin"]</MudChip>
+                    }
+                </MudStack>
+                @if (context is { State: UserStates.Pending, ActivationExpiresAt: { } expires })
+                {
+                    <MudText Typo="Typo.caption" Class="mydocs-muted">@L["UserActivationUntil", Format(expires)]</MudText>
+                }
+            </MudTd>
+            <MudTd DataLabel="@L["UserCreatedAt"]">@Format(context.CreatedAt)</MudTd>
+            <MudTd Style="text-align: right">
+                <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Disabled="_busy"
+                         data-testid="@($"user-actions-{context.Email}")">
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(context)">@L["Edit"]</MudMenuItem>
+                    @if (!IsMe(context))
+                    {
+                        @if (context.State == UserStates.Locked)
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.LockOpen" OnClick="() => UnlockAsync(context)" data-testid="action-unlock">@L["UserUnlock"]</MudMenuItem>
+                        }
+                        else
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Block" OnClick="() => LockAsync(context)" data-testid="action-lock">@L["UserLock"]</MudMenuItem>
+                        }
+                        <MudMenuItem Icon="@Icons.Material.Outlined.LockReset" IconColor="Color.Error" OnClick="() => ResetAsync(context)" data-testid="action-reset">@L["UserReset"]</MudMenuItem>
+                    }
+                </MudMenu>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText Typo="Typo.body2" Class="pa-4">@L["UsersEmpty"]</MudText>
+        </NoRecordsContent>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="@PageSizes" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+        </PagerContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    private static readonly int[] PageSizes = [25, 50, 100];
+    private List<AdminUserDto>? _users;
+    private Guid? _me;
+    private bool _busy;
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is not null && Guid.TryParse((await AuthState).User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var me))
+        {
+            _me = me;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _users = await Admin.GetUsersAsync();
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"HouseholdError_{exception.Code}"], Severity.Error);
+            _users ??= [];
+        }
+    }
+
+    private bool IsMe(AdminUserDto user) => user.Id == _me;
+
+    private static string Format(DateTimeOffset value) => value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+
+    private static Color StateColor(string state) => state switch
+    {
+        UserStates.Active => Color.Success,
+        UserStates.Locked => Color.Error,
+        _ => Color.Warning,
+    };
+
+    private async Task CreateAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<UserDialog>(L["UserCreate"], new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is not { Canceled: false, Data: CreateUserRequest request })
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var link = await Admin.CreateUserAsync(request);
+            await LoadAsync();
+            await ShowLinkAsync(request.DisplayName, link);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"HouseholdError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task EditAsync(AdminUserDto user)
+    {
+        var parameters = new DialogParameters<UserDialog> { { d => d.User, user } };
+        var dialog = await Dialogs.ShowAsync<UserDialog>(L["Edit"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false, Data: CreateUserRequest request })
+        {
+            await RunAsync(() => Admin.UpdateUserAsync(user.Id, new UpdateUserRequest(request.DisplayName, request.Role, request.IsAdmin)), L["Saved"], Severity.Success);
+        }
+    }
+
+    private async Task LockAsync(AdminUserDto user)
+    {
+        if (await ConfirmAsync("UserLock", L["UserLockConfirm", user.DisplayName]))
+        {
+            await RunAsync(() => Admin.LockAsync(user.Id), L["UserLocked", user.DisplayName], Severity.Warning);
+        }
+    }
+
+    private async Task UnlockAsync(AdminUserDto user)
+    {
+        if (await ConfirmAsync("UserUnlock", L["UserUnlockConfirm", user.DisplayName]))
+        {
+            await RunAsync(() => Admin.UnlockAsync(user.Id), L["UserUnlocked", user.DisplayName], Severity.Success);
+        }
+    }
+
+    private async Task ResetAsync(AdminUserDto user)
+    {
+        if (!await ConfirmAsync("UserReset", L["UserResetConfirm", user.DisplayName]))
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var link = await Admin.ResetAsync(user.Id);
+            await LoadAsync();
+            await ShowLinkAsync(user.DisplayName, link);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"HouseholdError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Rückfrage wie in myLife: Titel und Bestätigen tragen den Namen der Aktion.</summary>
+    private async Task<bool> ConfirmAsync(string action, string question) =>
+        await Dialogs.ShowMessageBoxAsync(new MessageBoxOptions
+        {
+            Title = L[action],
+            Message = question,
+            YesText = L[action],
+            CancelText = L["Cancel"],
+        }, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true }) == true;
+
+    private async Task RunAsync(Func<Task> action, string done, Severity severity)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+            await LoadAsync();
+            Snackbar.Add(done, severity);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"HouseholdError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ShowLinkAsync(string name, ActivationLinkDto link)
+    {
+        var parameters = new DialogParameters<ActivationLinkDialog>
+        {
+            { d => d.Link, $"{Navigation.BaseUri}activate#{link.Token}" },
+            { d => d.Name, name },
+            { d => d.Expires, link.ExpiresAt },
+            { d => d.Mailed, link.Mailed },
+        };
+        await Dialogs.ShowAsync<ActivationLinkDialog>(L["ActivationLinkTitle"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+    }
+}

@@ -23,6 +23,8 @@
   <data name="AdminAlertsLabel" xml:space="preserve"><value>Problems an administrator has to solve</value></data>
   <data name="AdminAuditIntro" xml:space="preserve"><value>All events of this instance. IP addresses are shortened.</value></data>
   <data name="AdminAuditTitle" xml:space="preserve"><value>Full log</value></data>
+  <data name="AdminIntro" xml:space="preserve"><value>Your log and the trash, plus the settings of the whole instance, the users and the full log. You do not see the members' documents here.</value></data>
+  <data name="AdminIntroMember" xml:space="preserve"><value>Your log and the trash.</value></data>
   <data name="AdminViewBanner" xml:space="preserve"><value>Admin view active: you also see private entries of others. Every access is shown to the owners.</value></data>
   <data name="AdminViewConfirm" xml:space="preserve"><value>With the admin view you also see the private entries of others, read-only. Every access appears in the log of the person the entry belongs to.</value></data>
   <data name="AdminViewOff" xml:space="preserve"><value>Turn off admin view</value></data>
@@ -102,9 +104,11 @@
   <data name="AuthError_setup-done" xml:space="preserve"><value>myDocs has already been set up.</value></data>
   <data name="Back" xml:space="preserve"><value>Back</value></data>
   <data name="BackToHome" xml:space="preserve"><value>Back to overview</value></data>
+  <data name="BackupCreated" xml:space="preserve"><value>Created</value></data>
   <data name="BackupDaily" xml:space="preserve"><value>Daily backup</value></data>
   <data name="BackupDone" xml:space="preserve"><value>Backup created.</value></data>
   <data name="BackupFailed" xml:space="preserve"><value>The backup failed. Details are in the container log.</value></data>
+  <data name="BackupFile" xml:space="preserve"><value>File</value></data>
   <data name="BackupIntro" xml:space="preserve"><value>myDocs backs up the database, files and keys every day, encrypted, to data/app/backup. Synology backup takes the folder from there.</value></data>
   <data name="BackupLast" xml:space="preserve"><value>Last backup</value></data>
   <data name="BackupLastError" xml:space="preserve"><value>Last error on {0}: {1}</value></data>
@@ -112,6 +116,7 @@
   <data name="BackupNext" xml:space="preserve"><value>Next</value></data>
   <data name="BackupNotConfigured" xml:space="preserve"><value>No backup key is configured (MYDOCS_BACKUP_KEY in .env). Without it there is no automatic backup.</value></data>
   <data name="BackupNow" xml:space="preserve"><value>Back up now</value></data>
+  <data name="BackupSize" xml:space="preserve"><value>Size</value></data>
   <data name="BackupTitle" xml:space="preserve"><value>Backup</value></data>
   <data name="BirthDate" xml:space="preserve"><value>Date of birth</value></data>
   <data name="BuiltInTemplate_blank-docx" xml:space="preserve"><value>Blank Word document</value></data>
@@ -731,6 +736,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="OpenMenu" xml:space="preserve"><value>Open menu</value></data>
   <data name="OwnerHousehold" xml:space="preserve"><value>Household</value></data>
   <data name="OwnerMe" xml:space="preserve"><value>Me (private)</value></data>
+  <data name="PagerInfo" xml:space="preserve"><value>{first_item}–{last_item} of {all_items}</value></data>
   <data name="PasskeyAdd" xml:space="preserve"><value>Add passkey</value></data>
   <data name="PasskeyAdded" xml:space="preserve"><value>Passkey saved.</value></data>
   <data name="PasskeyCancelled" xml:space="preserve"><value>Cancelled.</value></data>
@@ -897,6 +903,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="SettingsImapUser" xml:space="preserve"><value>User name (usually the mailbox address)</value></data>
   <data name="SettingsIncludeDocuments" xml:space="preserve"><value>Include documents</value></data>
   <data name="SettingsInstance" xml:space="preserve"><value>Instance</value></data>
+  <data name="SettingsInvalid" xml:space="preserve"><value>Please check the marked fields.</value></data>
   <data name="SettingsKeepDaily" xml:space="preserve"><value>Days to keep</value></data>
   <data name="SettingsKeepMonthly" xml:space="preserve"><value>Months to keep</value></data>
   <data name="SettingsKeepWeekly" xml:space="preserve"><value>Weeks to keep</value></data>
@@ -919,13 +926,16 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="SettingsSmtpPort" xml:space="preserve"><value>Port</value></data>
   <data name="SettingsSmtpSecurity" xml:space="preserve"><value>Encryption</value></data>
   <data name="SettingsSmtpUser" xml:space="preserve"><value>User name</value></data>
+  <data name="SettingsTabGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="SettingsTabInbox" xml:space="preserve"><value>Mail intake</value></data>
+  <data name="SettingsTabMail" xml:space="preserve"><value>Email</value></data>
+  <data name="SettingsTabNtfy" xml:space="preserve"><value>ntfy</value></data>
   <data name="SettingsTestImap" xml:space="preserve"><value>Save and test the mailbox</value></data>
   <data name="SettingsTestImapOk" xml:space="preserve"><value>Mailbox reachable, {0} mails waiting.</value></data>
   <data name="SettingsTestMail" xml:space="preserve"><value>Save and send me a test email</value></data>
   <data name="SettingsTestMailSent" xml:space="preserve"><value>Test email sent.</value></data>
   <data name="SettingsTestNtfy" xml:space="preserve"><value>Save and test</value></data>
   <data name="SettingsTestNtfySent" xml:space="preserve"><value>Push message sent.</value></data>
-  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
   <data name="SetupCode" xml:space="preserve"><value>Setup code</value></data>
   <data name="SetupCodeHelp" xml:space="preserve"><value>Shown in the container log, for example in Container Manager under mydocs-app → Log. After every restart a new code applies.</value></data>
   <data name="SetupDone" xml:space="preserve"><value>Go to myDocs</value></data>
@@ -1105,9 +1115,13 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TrashEmpty" xml:space="preserve"><value>The trash is empty.</value></data>
   <data name="TrashIntro" xml:space="preserve"><value>Deleted entries can be restored here.</value></data>
   <data name="TrashTitle" xml:space="preserve"><value>Trash</value></data>
+  <data name="UserActivationUntil" xml:space="preserve"><value>Link valid until {0}</value></data>
   <data name="UserCreate" xml:space="preserve"><value>Create account</value></data>
+  <data name="UserCreatedAt" xml:space="preserve"><value>Created</value></data>
   <data name="UserLock" xml:space="preserve"><value>Lock</value></data>
   <data name="UserLockConfirm" xml:space="preserve"><value>Lock {0}? Running sessions end within a minute.</value></data>
+  <data name="UserLocked" xml:space="preserve"><value>{0} is locked.</value></data>
+  <data name="UserMe" xml:space="preserve"><value>you</value></data>
   <data name="UserMenu" xml:space="preserve"><value>Account</value></data>
   <data name="UserReset" xml:space="preserve"><value>Reset access</value></data>
   <data name="UserResetConfirm" xml:space="preserve"><value>The password and second factor of {0} are deleted and all sessions end. Afterwards there is a new activation link.</value></data>
@@ -1116,6 +1130,9 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="UserState_locked" xml:space="preserve"><value>locked</value></data>
   <data name="UserState_pending" xml:space="preserve"><value>awaiting activation</value></data>
   <data name="UserUnlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="UserUnlockConfirm" xml:space="preserve"><value>Unlock {0}? Signing in will be possible again.</value></data>
+  <data name="UserUnlocked" xml:space="preserve"><value>{0} is unlocked.</value></data>
+  <data name="UsersEmpty" xml:space="preserve"><value>No accounts.</value></data>
   <data name="UsersIntro" xml:space="preserve"><value>Only you as administrator create accounts. Every new account gets an activation link that you pass on yourself, for example by messenger. It works once and for seven days.</value></data>
   <data name="UsersTitle" xml:space="preserve"><value>Users</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>

@@ -329,6 +329,13 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] C kommt mit Passwort und Passkey nicht mehr hinein; über den Link neues Passwort und Authenticator-App → Anmeldung klappt, die Daten von C sind da
 - [ ] Im Protokoll steht „Zugang zurückgesetzt“ mit „Kommandozeile“
 
+## 25. Update per Skript (als A, per SSH)
+
+- [ ] `tools/update.sh` in den Projektordner kopieren; `sudo sh update.sh` zeigt laufende und eingestellte Version, Rückfrage mit `ja`
+- [ ] Mit Sicherungsschlüssel: neue Datei unter `data/app/backup`, im Protokoll „Sicherung erstellt“; ohne Schlüssel kommt die Rückfrage
+- [ ] Eine Zeile in der `docker-compose.yml` ändern → das Skript zeigt den Unterschied; mit `nein` bleibt sie, mit `ja` liegt die alte als `.bak` daneben
+- [ ] Nach dem Update „Fertig: alt → neu“; Anmeldung, Dokument öffnen und Vorschau (Worker) gehen
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

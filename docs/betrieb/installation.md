@@ -205,7 +205,21 @@ Nach der Rückfrage (`ja`) löscht es Passwort, Authenticator-App, Wiederherstel
 
 ## 8. Updates
 
-Vor jedem Update unter **Verwaltung → Sicherung** auf **Jetzt sichern** klicken. Dann:
+Am einfachsten mit dem Skript `tools/update.sh` aus dem Repository. Es einmal in den Projektordner kopieren, dann per SSH:
+
+```bash
+cd /volume1/docker/mydocs
+sudo sh update.sh
+```
+
+Nach der Rückfrage (`ja`):
+
+1. **Sicherung** wie „Jetzt sichern“. Ohne `MYDOCS_BACKUP_KEY` oder wenn sie fehlschlägt, fragt das Skript, ob es trotzdem weitergehen soll. Versionen vor dem Befehl `backup` können das noch nicht; dann bittet es, in der Verwaltung auf **Jetzt sichern** zu klicken.
+2. **Projektdateien:** Es vergleicht die `docker-compose.yml` mit dem Stand im Repository (bei `MYDOCS_VERSION=latest` mit `main`, sonst mit dem Tag der Version), zeigt die Unterschiede und übernimmt die neue nur auf Nachfrage; die alte bleibt als `docker-compose.yml.<Datum>.bak` liegen. Neue Einstellungen aus `.env.example`, die in der `.env` fehlen, zählt es auf.
+3. **Update:** `docker compose pull` und `up -d` für App und Worker.
+4. Es wartet, bis `/health/ready` antwortet, und zeigt alte und neue Version. Zum Schluss bietet es an, alte Images zu löschen.
+
+Von Hand geht es so: Vor jedem Update unter **Verwaltung → Sicherung** auf **Jetzt sichern** klicken. Dann:
 
 ```bash
 cd /volume1/docker/mydocs

@@ -194,6 +194,12 @@ if (UserCli.Handles(args))
     return await UserCli.RunAsync(app.Services, args);
 }
 
+// Sofort sichern, auch bei laufender App (228), etwa vor einem Update mit tools/update.sh: backup
+if (MyDocs.Server.Infrastructure.Backup.BackupCli.HandlesBackup(args))
+{
+    return await MyDocs.Server.Infrastructure.Backup.BackupCli.BackupNowAsync(app.Services);
+}
+
 app.UseForwardedHeaders();
 
 if (app.Environment.IsDevelopment())

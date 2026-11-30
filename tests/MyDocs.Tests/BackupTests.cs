@@ -158,4 +158,21 @@ public sealed class BackupTests(ServerFixture server) : IClassFixture<ServerFixt
         Assert.Equal(2, await BackupCli.RunAsync(["restore", "x.mdbak"], configuration, options));
         Assert.Equal(1, await BackupCli.RunAsync(["master-key", "restore", "kein gültiger schlüssel", "--confirm"], configuration, options));
     }
+
+    [Fact]
+    public async Task TheCommandLineBacksUpWhileTheAppRuns()
+    {
+        Assert.True(BackupCli.HandlesBackup(["backup"]));
+        Assert.False(BackupCli.HandlesBackup(["backup", "now"]));
+        Assert.False(BackupCli.Handles(["backup"]));
+        var before = server.Services.GetRequiredService<BackupService>().List().Select(i => i.Name).ToHashSet();
+
+        Assert.Equal(0, await BackupCli.BackupNowAsync(server.Services));
+
+        var created = Assert.Single(server.Services.GetRequiredService<BackupService>().List(), i => !before.Contains(i.Name));
+        Assert.True(created.Size > 0);
+        using var scope = server.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<MyDocsDbContext>();
+        Assert.True(await db.AuditLog.AnyAsync(a => a.Action == AuditActions.BackupCreated && a.Details!.StartsWith(created.Name), Ct));
+    }
 }

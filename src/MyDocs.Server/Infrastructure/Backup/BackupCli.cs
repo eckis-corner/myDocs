@@ -8,11 +8,43 @@ namespace MyDocs.Server.Infrastructure.Backup;
 /// <item><c>restore &lt;Sicherung&gt; --confirm</c>: Datenbank, Dateien und Schlüssel aus einer Sicherung ersetzen.</item>
 /// <item><c>master-key restore "&lt;24 Wörter&gt;" --confirm</c>: Hauptschlüssel aus dem Ausdruck zurückschreiben.</item>
 /// </list>
-/// Ohne <c>--confirm</c> passiert nichts.
+/// Ohne <c>--confirm</c> passiert nichts. Dazu <c>backup</c> (228): sofort sichern wie „Jetzt sichern“, auch bei laufender App,
+/// etwa vor einem Update mit <c>tools/update.sh</c>.
 /// </summary>
 internal static class BackupCli
 {
     public static bool Handles(string[] args) => args is ["restore", ..] or ["master-key", ..];
+
+    /// <summary>Kein Sicherungsschlüssel eingerichtet: Rückgabe von <see cref="BackupNowAsync"/>, damit update.sh nachfragen kann.</summary>
+    public const int NotConfigured = 3;
+
+    public static bool HandlesBackup(string[] args) => args is ["backup"];
+
+    /// <summary>Sichert sofort (nach <c>builder.Build()</c>, ohne den Host zu starten) und räumt alte Generationen auf.</summary>
+    public static async Task<int> BackupNowAsync(IServiceProvider services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        var backup = services.GetRequiredService<BackupService>();
+        if (!backup.Configured)
+        {
+            await Console.Error.WriteLineAsync("Kein Sicherungsschlüssel eingerichtet (MYDOCS_BACKUP_KEY in der .env), keine Sicherung möglich.");
+            return NotConfigured;
+        }
+
+        try
+        {
+            var item = await backup.RunAsync(null, CancellationToken.None);
+            await Console.Out.WriteLineAsync(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"Gesichert: data/app/backup/{item.Name} ({item.Size / 1024.0 / 1024.0:0.0} MB)."));
+            return 0;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Npgsql.NpgsqlException
+                                              or Microsoft.EntityFrameworkCore.DbUpdateException or InvalidOperationException)
+        {
+            await Console.Error.WriteLineAsync($"Sicherung fehlgeschlagen: {exception.Message}");
+            return 1;
+        }
+    }
 
     public static async Task<int> RunAsync(string[] args, IConfiguration configuration, MyDocsOptions options)
     {

@@ -27,7 +27,7 @@ public sealed class HouseholdPageTests : BunitContext
         Services.AddScoped(_ => new HttpClient(_api) { BaseAddress = new Uri("http://localhost/") });
         _api.OnJson("GET /api/persons", new List<PersonDto>
         {
-            new(Guid.NewGuid(), "Anna", null, Guid.NewGuid(), null),
+            new(Guid.NewGuid(), "Anna Muster", null, Guid.NewGuid(), null) { LastName = "Muster", FirstName = "Anna" },
             new(Guid.NewGuid(), "Ben", new DateOnly(2015, 3, 1), null, "Sohn"),
         });
     }
@@ -42,6 +42,41 @@ public sealed class HouseholdPageTests : BunitContext
         page.WaitForAssertion(() => Assert.Contains("Ben", page.Markup, StringComparison.Ordinal));
         Assert.NotEmpty(page.FindAll("[data-testid=person-create]"));
         Assert.Contains("01.03.2015", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void OnlyTheAdminCanRemovePersonsWithAccount()
+    {
+        AddAuthorization().SetAuthorized("Anna").SetRoles(HouseholdRoles.Member);
+        var page = Render<Household>();
+        page.WaitForAssertion(() => Assert.Contains("Ben", page.Markup, StringComparison.Ordinal));
+        Assert.Single(page.FindAll("[data-testid=person-delete]"));
+        Assert.Equal(2, page.FindAll("[data-testid=person-edit]").Count);
+    }
+
+    [Fact]
+    public void TheAdminCanRemoveEveryPerson()
+    {
+        AddAuthorization().SetAuthorized("Admin").SetRoles(HouseholdRoles.Member, HouseholdRoles.Admin);
+        var page = Render<Household>();
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("[data-testid=person-delete]").Count));
+    }
+
+    [Fact]
+    public void ThePersonDialogEditsLastAndFirstNameOfAnAccount()
+    {
+        AddAuthorization().SetAuthorized("Anna").SetRoles(HouseholdRoles.Member);
+        var provider = Render<MudDialogProvider>();
+        var page = Render<Household>();
+
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("[data-testid=person-edit]").Count));
+        page.FindAll("[data-testid=person-edit]")[0].Click();
+
+        provider.WaitForAssertion(() => Assert.NotEmpty(provider.FindAll("input[data-testid=person-last-name]")));
+        Assert.Equal("Muster", provider.Find("input[data-testid=person-last-name]").GetAttribute("value"));
+        Assert.Equal("Anna", provider.Find("input[data-testid=person-first-name]").GetAttribute("value"));
+        Assert.False(provider.Find("input[data-testid=person-last-name]").HasAttribute("readonly"));
+        Assert.Empty(provider.FindAll("input[data-testid=person-name]"));
     }
 
     [Fact]

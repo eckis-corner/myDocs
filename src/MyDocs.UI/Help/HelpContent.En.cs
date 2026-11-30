@@ -459,7 +459,8 @@ public static partial class HelpContent
                     "**Save**.",
                 ],
                 [
-                    "People with an account appear automatically. The administrator changes their name; they cannot be removed.",
+                    "The pencil edits any person, including last and first name of people with an account; the account is renamed as well. The bin removes a person.",
+                    "People with an account appear automatically. Only the administrator can remove them: the account is locked, private entries and documents are kept. Unlocking the account brings the person back.",
                     "Guests can only view the household.",
                 ],
                 "household", "Household"),

@@ -506,7 +506,7 @@
   <data name="HouseholdError_name-required" xml:space="preserve"><value>Please enter a name.</value></data>
   <data name="HouseholdError_not-found" xml:space="preserve"><value>Not found.</value></data>
   <data name="HouseholdError_not-self" xml:space="preserve"><value>This is not possible for your own account.</value></data>
-  <data name="HouseholdError_person-has-user" xml:space="preserve"><value>People with an account cannot be removed.</value></data>
+  <data name="HouseholdError_person-has-user" xml:space="preserve"><value>Only the administrator removes people with an account.</value></data>
   <data name="HouseholdError_role-invalid" xml:space="preserve"><value>This role does not exist. Administrators are always members.</value></data>
   <data name="HouseholdIntro" xml:space="preserve"><value>Everyone in the household: who can log in and who appears without an account of their own, for example the children as insured persons.</value></data>
   <data name="HouseholdRole" xml:space="preserve"><value>Role in the household</value></data>
@@ -832,9 +832,10 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PersonAddress" xml:space="preserve"><value>Address</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Several lines; sender in letters.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Add person</value></data>
+  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>Remove {0} from the household? The account will be locked; private entries and documents are kept. Unlocking it under Administration → Users brings the person back.</value></data>
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>Remove {0}?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Account</value></data>
-  <data name="PersonNameFromAccount" xml:space="preserve"><value>The name comes from the account; the administrator can change it.</value></data>
+  <data name="PersonNameFromAccount" xml:space="preserve"><value>The name belongs to the account and is changed there as well.</value></data>
   <data name="Print" xml:space="preserve"><value>Print</value></data>
   <data name="ProcessingCounts" xml:space="preserve"><value>{0} waiting · {1} done · {2} failed</value></data>
   <data name="ProcessingIntro" xml:space="preserve"><value>The worker recognises text in scans and photos and creates previews for Office files and thumbnails. Originals stay unchanged.</value></data>

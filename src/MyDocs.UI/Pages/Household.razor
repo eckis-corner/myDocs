@@ -32,10 +32,11 @@
             <MudTd Style="text-align: right">
                 @if (_canEdit)
                 {
-                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" aria-label="@L["Edit"]" OnClick="() => EditAsync(context)" />
-                    @if (context.UserId is null)
+                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" aria-label="@L["Edit"]" OnClick="() => EditAsync(context)" data-testid="person-edit" />
+                    @if (context.UserId is null || _isAdmin)
                     {
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" aria-label="@L["Delete"]" OnClick="() => DeleteAsync(context)" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" aria-label="@L["Delete"]" OnClick="() => DeleteAsync(context)"
+                                       data-testid="person-delete" />
                     }
                 }
             </MudTd>
@@ -46,13 +47,16 @@
 @code {
     private List<PersonDto>? _persons;
     private bool _canEdit;
+    private bool _isAdmin;
 
     [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState>? AuthState { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         // Nur zur Anzeige; ob ein Gast ändern darf, entscheidet der Server.
-        _canEdit = AuthState is not null && (await AuthState).User.IsInRole(HouseholdRoles.Member);
+        var user = AuthState is null ? null : (await AuthState).User;
+        _canEdit = user?.IsInRole(HouseholdRoles.Member) == true;
+        _isAdmin = user?.IsInRole(HouseholdRoles.Admin) == true;
         _persons = await Persons.GetAllAsync();
     }
 
@@ -78,7 +82,7 @@
 
     private async Task DeleteAsync(PersonDto person)
     {
-        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["PersonDeleteConfirm", person.DisplayName].Value, L["Delete"], L["Cancel"]) != true)
+        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], (person.UserId is null ? L["PersonDeleteConfirm", person.DisplayName] : L["PersonDeleteAccountConfirm", person.DisplayName]).Value, L["Delete"], L["Cancel"]) != true)
         {
             return;
         }

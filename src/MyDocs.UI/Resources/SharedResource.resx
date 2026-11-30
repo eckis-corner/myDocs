@@ -506,7 +506,7 @@
   <data name="HouseholdError_name-required" xml:space="preserve"><value>Bitte einen Namen eingeben.</value></data>
   <data name="HouseholdError_not-found" xml:space="preserve"><value>Nicht gefunden.</value></data>
   <data name="HouseholdError_not-self" xml:space="preserve"><value>Das geht nicht beim eigenen Konto.</value></data>
-  <data name="HouseholdError_person-has-user" xml:space="preserve"><value>Personen mit Konto lassen sich nicht entfernen.</value></data>
+  <data name="HouseholdError_person-has-user" xml:space="preserve"><value>Personen mit Konto entfernt nur der Administrator.</value></data>
   <data name="HouseholdError_role-invalid" xml:space="preserve"><value>Diese Rolle gibt es nicht. Administratoren sind immer Mitglied.</value></data>
   <data name="HouseholdIntro" xml:space="preserve"><value>Alle Personen des Haushalts: wer sich anmelden kann und wer ohne eigenes Konto vorkommt, etwa die Kinder als versicherte Personen.</value></data>
   <data name="HouseholdRole" xml:space="preserve"><value>Rolle im Haushalt</value></data>
@@ -832,9 +832,10 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PersonAddress" xml:space="preserve"><value>Anschrift</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Mehrzeilig; Absender in Briefen.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Person hinzufügen</value></data>
+  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>{0} aus dem Haushalt entfernen? Das Konto wird gesperrt; private Einträge und Dokumente bleiben erhalten. Entsperren unter Administration → Benutzer holt die Person zurück.</value></data>
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>{0} entfernen?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Konto</value></data>
-  <data name="PersonNameFromAccount" xml:space="preserve"><value>Der Name kommt aus dem Konto; ändern kann ihn der Administrator.</value></data>
+  <data name="PersonNameFromAccount" xml:space="preserve"><value>Der Name gehört zum Konto und wird dort mit geändert.</value></data>
   <data name="Print" xml:space="preserve"><value>Drucken</value></data>
   <data name="ProcessingCounts" xml:space="preserve"><value>{0} warten · {1} fertig · {2} fehlgeschlagen</value></data>
   <data name="ProcessingIntro" xml:space="preserve"><value>Der Worker erkennt Text in Scans und Fotos, erzeugt Vorschauen für Office-Dateien und Vorschaubilder. Die Originale bleiben unverändert.</value></data>

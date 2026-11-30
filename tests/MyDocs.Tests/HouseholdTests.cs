@@ -62,12 +62,70 @@ public sealed class HouseholdTests(ServerFixture server) : IClassFixture<ServerF
         Assert.Equal(HttpStatusCode.Forbidden, (await guest.PostAsJsonAsync("/api/persons", new PersonRequest("X", null, null), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await guest.GetAsync(new Uri("/api/admin/users", UriKind.Relative), Ct)).StatusCode);
 
-        // Personen mit Konto lassen sich nicht entfernen, Personen ohne Konto schon.
-        var oma = persons.Single(p => p.DisplayName == "Oma");
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.DeleteAsync(new Uri($"/api/persons/{oma.Id}", UriKind.Relative), Ct)).StatusCode);
+        // Personen ohne Konto entfernen Mitglieder.
         var ben = persons.Single(p => p.DisplayName == "Ben");
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync(new Uri($"/api/persons/{ben.Id}", UriKind.Relative), Ct)).StatusCode);
         Assert.DoesNotContain(await admin.GetFromJsonAsync<List<PersonDto>>("/api/persons", Ct) ?? [], p => p.Id == ben.Id);
+    }
+
+    [Fact]
+    public async Task MembersRenamePersonsWithAccountAndTheAccountFollows()
+    {
+        using var admin = await AdminClientAsync();
+        var link = await CreateAsync(admin, "eva@example.test", "Eva", HouseholdRoles.Member);
+        using var eva = server.CreateApiClient();
+        await ActivateAsync(eva, link.Token);
+        var person = (await eva.GetFromJsonAsync<List<PersonDto>>("/api/persons", Ct))!.Single(p => p.UserId == link.UserId);
+        Assert.Equal("Eva", person.LastName);
+
+        var renamed = await eva.PutAsJsonAsync($"/api/persons/{person.Id}",
+            new PersonRequest(person.DisplayName, null, null) { LastName = "Muster", FirstName = "Eva Maria" }, Ct);
+        Assert.Equal(HttpStatusCode.OK, renamed.StatusCode);
+        Assert.Equal("Eva Maria Muster", (await renamed.Content.ReadFromJsonAsync<PersonDto>(Ct))!.DisplayName);
+        Assert.Equal("Eva Maria Muster", (await eva.GetFromJsonAsync<MeDto>("/api/auth/me", Ct))!.DisplayName);
+
+        var empty = await eva.PutAsJsonAsync($"/api/persons/{person.Id}", new PersonRequest("x", null, null) { LastName = " " }, Ct);
+        Assert.Equal(HouseholdErrors.NameRequired, await SetupTests.TitleAsync(empty));
+
+        // Ohne Nachname bleibt der Name des Kontos, etwa wenn nur die Anschrift geändert wird.
+        var address = await eva.PutAsJsonAsync($"/api/persons/{person.Id}", new PersonRequest("egal", null, null) { Address = "Weg 1" }, Ct);
+        Assert.Equal("Eva Maria Muster", (await address.Content.ReadFromJsonAsync<PersonDto>(Ct))!.DisplayName);
+    }
+
+    [Fact]
+    public async Task OnlyTheAdminRemovesPersonsWithAccountAndThatLocksTheAccount()
+    {
+        using var admin = await AdminClientAsync();
+        var franz = await CreateAsync(admin, "franz@example.test", "Franz", HouseholdRoles.Member);
+        using var franzClient = server.CreateApiClient();
+        await ActivateAsync(franzClient, franz.Token);
+        var greta = await CreateAsync(admin, "greta@example.test", "Greta", HouseholdRoles.Member);
+        using var gretaClient = server.CreateApiClient();
+        await ActivateAsync(gretaClient, greta.Token);
+
+        var persons = (await admin.GetFromJsonAsync<List<PersonDto>>("/api/persons", Ct))!;
+        var franzPerson = persons.Single(p => p.UserId == franz.UserId);
+
+        // Ein Mitglied ohne Administratorrecht darf das nicht.
+        Assert.Equal(HttpStatusCode.Forbidden, (await gretaClient.DeleteAsync(new Uri($"/api/persons/{franzPerson.Id}", UriKind.Relative), Ct)).StatusCode);
+
+        // Das eigene Konto nicht.
+        var me = (await admin.GetFromJsonAsync<MeDto>("/api/auth/me", Ct))!;
+        var self = await admin.DeleteAsync(new Uri($"/api/persons/{me.PersonId}", UriKind.Relative), Ct);
+        Assert.Equal(HouseholdErrors.NotSelf, await SetupTests.TitleAsync(self));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync(new Uri($"/api/persons/{franzPerson.Id}", UriKind.Relative), Ct)).StatusCode);
+        Assert.DoesNotContain(await admin.GetFromJsonAsync<List<PersonDto>>("/api/persons", Ct) ?? [], p => p.Id == franzPerson.Id);
+
+        using var blocked = server.CreateApiClient();
+        var login = await blocked.PostAsJsonAsync("/api/auth/login", new LoginRequest("franz@example.test", Password), Ct);
+        Assert.Equal(AuthErrors.Disabled, await SetupTests.TitleAsync(login));
+        var users = await admin.GetFromJsonAsync<List<AdminUserDto>>("/api/admin/users", Ct);
+        Assert.Equal(UserStates.Locked, users!.Single(u => u.Email == "franz@example.test").State);
+
+        // Entsperren holt die Person zurück, mit derselben Kennung und damit ihren privaten Daten.
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync(new Uri($"/api/admin/users/{franz.UserId}/unlock", UriKind.Relative), null, Ct)).StatusCode);
+        Assert.Contains(await admin.GetFromJsonAsync<List<PersonDto>>("/api/persons", Ct) ?? [], p => p.Id == franzPerson.Id && p.DisplayName == "Franz");
     }
 
     [Fact]

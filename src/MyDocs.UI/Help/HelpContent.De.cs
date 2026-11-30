@@ -459,7 +459,8 @@ public static partial class HelpContent
                     "**Speichern**.",
                 ],
                 [
-                    "Personen mit Konto erscheinen von selbst. Ihren Namen ändert der Administrator; entfernen lassen sie sich nicht.",
+                    "Mit dem Stift änderst du jede Person, auch Name und Vorname von Personen mit Konto; das Konto heißt dann ebenso. Der Papierkorb entfernt eine Person.",
+                    "Personen mit Konto erscheinen von selbst. Entfernen kann sie nur der Administrator: Das Konto wird dabei gesperrt, private Einträge und Dokumente bleiben erhalten. Entsperrt er das Konto wieder, ist die Person zurück.",
                     "Gäste sehen den Haushalt nur.",
                 ],
                 "household", "Haushalt"),

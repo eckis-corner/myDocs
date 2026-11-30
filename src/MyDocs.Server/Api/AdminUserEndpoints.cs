@@ -181,7 +181,8 @@ internal static class AdminUserEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<IResult> UnlockAsync(Guid id, UserManager<AppUser> users, AuditLog audit)
+    private static async Task<IResult> UnlockAsync(Guid id, UserManager<AppUser> users, AuditLog audit, MyDocsDbContext db, TimeProvider time,
+        CancellationToken ct)
     {
         if (await users.FindByIdAsync(id.ToString()) is not { } user)
         {
@@ -190,7 +191,8 @@ internal static class AdminUserEndpoints
 
         await users.SetLockoutEndDateAsync(user, null);
         await users.ResetAccessFailedCountAsync(user);
-        await audit.WriteAsync(AuditActions.UserUnlocked, title: user.DisplayName);
+        await RestorePersonAsync(db, user, time, ct);
+        await audit.WriteAsync(AuditActions.UserUnlocked, title: user.DisplayName, ct: ct);
         return TypedResults.NoContent();
     }
 
@@ -232,6 +234,31 @@ internal static class AdminUserEndpoints
         var (token, expires) = await tokens.IssueAsync(user.Id, TokenPurposes.Activation, OneTimeTokens.ActivationLifetime, ct);
         var mailed = await MailLinkAsync(user, token, MailTemplate.Reset, http, settings, outbox, db, ct);
         return TypedResults.Ok(new ActivationLinkDto(user.Id, token, expires) { Mailed = mailed });
+    }
+
+    /// <summary>
+    /// Wurde die Person des Kontos im Haushalt entfernt, holt das Entsperren sie zurück, mit ihren privaten Daten und dem aktuellen
+    /// Namen des Kontos. Gibt es gar keine Person, entsteht eine neue.
+    /// </summary>
+    private static async Task RestorePersonAsync(MyDocsDbContext db, AppUser user, TimeProvider time, CancellationToken ct)
+    {
+        var persons = await db.Persons.IgnoreQueryFilters().Where(p => p.UserId == user.Id).OrderByDescending(p => p.CreatedAt).ToListAsync(ct);
+        if (persons.Any(p => !p.IsDeleted))
+        {
+            return;
+        }
+
+        if (persons.FirstOrDefault() is { } person)
+        {
+            person.IsDeleted = false;
+            person.DisplayName = user.DisplayName;
+        }
+        else
+        {
+            db.Persons.Add(new Person { Id = Guid.CreateVersion7(), DisplayName = user.DisplayName, UserId = user.Id, CreatedAt = time.GetUtcNow() });
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 
     private static bool IsSelf(ClaimsPrincipal principal, AppUser user) =>

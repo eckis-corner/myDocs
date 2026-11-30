@@ -265,6 +265,7 @@
   <data name="DesktopUpdateReady" xml:space="preserve"><value>Version {0} von myDocs ist geladen und wird beim nächsten Start eingespielt.</value></data>
   <data name="DesktopUpdateRestart" xml:space="preserve"><value>Jetzt neu starten</value></data>
   <data name="DesktopWaiting" xml:space="preserve"><value>Warte auf die Freigabe im Browser …</value></data>
+  <data name="DeviceAddress" xml:space="preserve"><value>Letzte Adresse</value></data>
   <data name="DeviceAllow" xml:space="preserve"><value>Erlauben</value></data>
   <data name="DeviceAuthorizeText" xml:space="preserve"><value>Der Desktop-Client „{0}“ möchte sich mit deinem Konto anmelden.</value></data>
   <data name="DeviceAuthorizeTitle" xml:space="preserve"><value>Gerät anmelden</value></data>
@@ -280,11 +281,17 @@
   <data name="DeviceLastUsed" xml:space="preserve"><value>Zuletzt aktiv</value></data>
   <data name="DeviceName" xml:space="preserve"><value>Gerät</value></data>
   <data name="DeviceRevoke" xml:space="preserve"><value>Widerrufen</value></data>
-  <data name="DeviceRevokeConfirm" xml:space="preserve"><value>„{0}“ widerrufen? Das Gerät muss sich danach neu anmelden.</value></data>
+  <data name="DeviceRevokeConfirm" xml:space="preserve"><value>Soll „{0}“ widerrufen werden? Das Gerät verliert sofort den Zugriff und muss sich neu anmelden.</value></data>
+  <data name="DeviceRevokeCurrentConfirm" xml:space="preserve"><value>„{0}“ ist das Gerät, an dem du gerade arbeitest. Wird es widerrufen, meldet sich der Desktop-Client sofort ab.</value></data>
+  <data name="DeviceRevokeTitle" xml:space="preserve"><value>Gerät widerrufen</value></data>
   <data name="DeviceRevoked" xml:space="preserve"><value>„{0}“ ist widerrufen.</value></data>
   <data name="DeviceSince" xml:space="preserve"><value>Angemeldet am</value></data>
+  <data name="DevicesAddGuide" xml:space="preserve"><value>Anleitung öffnen</value></data>
+  <data name="DevicesAddText" xml:space="preserve"><value>Installiere dort den Desktop-Client, gib die Adresse dieses Servers ein und wähle „Im Browser anmelden“. Im Browser bestätigst du dann mit „Erlauben“; danach steht der Rechner hier in der Liste.</value></data>
+  <data name="DevicesAddTitle" xml:space="preserve"><value>Einen Rechner anmelden</value></data>
   <data name="DevicesEmpty" xml:space="preserve"><value>Keine Geräte angemeldet.</value></data>
   <data name="DevicesIntro" xml:space="preserve"><value>Hier stehen die Desktop-Clients, die du angemeldet hast. Ein widerrufenes Gerät verliert sofort den Zugriff; ausgecheckte Dateien darauf bleiben, werden aber nicht mehr hochgeladen.</value></data>
+  <data name="DevicesListTitle" xml:space="preserve"><value>Angemeldete Desktop-Clients</value></data>
   <data name="DevicesTitle" xml:space="preserve"><value>Geräte</value></data>
   <data name="DisplayName" xml:space="preserve"><value>Name</value></data>
   <data name="DocumentAlsoAt" xml:space="preserve"><value>Auch bei:</value></data>

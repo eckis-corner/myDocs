@@ -1013,13 +1013,15 @@ public static partial class HelpContent
 
             new("geraete", "Managing devices", Icons.Material.Outlined.Devices,
                 "Everyone",
-                "**Devices** lists all desktop clients you have connected, with the date they were connected and when they were last active.",
+                "**Devices** lists all desktop clients you have connected, with the date they were connected, when they were last active and the address they last used.",
                 [
                     "Open **Account → Devices**. In the client, your own computer is marked **This device**.",
-                    "For a device you no longer use or that is gone, choose **Revoke**.",
+                    "For a device you no longer use or that is gone, click the **Revoke** icon at the end of the row and confirm.",
                 ],
                 [
                     "A revoked device loses access at once and shows the connect page again. Files checked out on it stay locked until the lock is released.",
+                    "If you revoke **This device**, the client you are working in signs out immediately.",
+                    "To add another computer, connect the client there; the guide is linked at the bottom of the page.",
                 ],
                 "account/devices", "Devices"),
         ]),

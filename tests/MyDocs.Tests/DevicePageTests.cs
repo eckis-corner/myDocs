@@ -8,6 +8,7 @@ using MyDocs.Shared.Household;
 using MyDocs.UI;
 using MyDocs.UI.Pages;
 using MyDocs.UI.Pages.Account;
+using MudBlazor;
 
 namespace MyDocs.Tests;
 
@@ -24,6 +25,8 @@ public sealed class DevicePageTests : BunitContext
         Services.AddMyDocsApi(new Uri("http://localhost/"));
         Services.AddScoped(_ => new HttpClient(_api) { BaseAddress = new Uri("http://localhost/") });
         AddAuthorization().SetAuthorized("Bea").SetRoles(HouseholdRoles.Member);
+        // MudTooltip fragt beim Aufräumen nach dem Renderer.
+        Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
     }
 
     private const string Challenge = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
@@ -68,5 +71,81 @@ public sealed class DevicePageTests : BunitContext
 
         page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("[data-testid=device-row]").Count));
         Assert.Contains("Dieses Gerät", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WithoutDevicesTheWayToAddOneIsShown()
+    {
+        _api.OnJson("GET /api/devices", new List<DeviceDto>());
+
+        var page = Render<DevicesPage>();
+
+        page.WaitForElement("[data-testid=devices-empty]");
+        Assert.Equal("guide?topic=desktop-verbinden", page.Find("[data-testid=devices-guide]").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void TheLastAddressIsShownOrADash()
+    {
+        _api.OnJson("GET /api/devices", new List<DeviceDto>
+        {
+            new(Guid.NewGuid(), "Laptop (macOS)", DateTimeOffset.Now, DateTimeOffset.Now, "192.168.1.0", false),
+            new(Guid.NewGuid(), "Büro (Windows)", DateTimeOffset.Now, DateTimeOffset.Now.AddDays(-1), null, false),
+        });
+
+        var page = Render<DevicesPage>();
+
+        page.WaitForAssertion(() => Assert.Contains("192.168.1.0", page.Find("[data-testid=devices]").TextContent, StringComparison.Ordinal));
+        Assert.Contains("–", page.Find("[data-testid=devices]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(page.FindAll("[data-testid=device-current]"));
+    }
+
+    [Fact]
+    public async Task ADeviceIsRevokedAfterConfirmation()
+    {
+        var id = Guid.NewGuid();
+        _api.OnJson("GET /api/devices", new List<DeviceDto> { new(id, "Büro (Windows)", DateTimeOffset.Now, DateTimeOffset.Now, null, false) })
+            .On($"DELETE /api/devices/{id}", _ => new HttpResponseMessage(System.Net.HttpStatusCode.NoContent));
+        var provider = Render<MudDialogProvider>();
+        var page = Render<DevicesPage>();
+
+        page.WaitForElement("[data-testid=device-revoke]").Click();
+        provider.WaitForAssertion(() => Assert.Contains("verliert sofort den Zugriff", provider.Markup, StringComparison.Ordinal));
+        await provider.InvokeAsync(() => provider.FindAll("button").Single(b => b.TextContent.Trim() == "Widerrufen").Click());
+
+        page.WaitForAssertion(() => Assert.Contains($"DELETE /api/devices/{id}", _api.Calls));
+    }
+
+    [Fact]
+    public void RevokingTheCurrentDeviceWarnsThatTheClientSignsOut()
+    {
+        _api.OnJson("GET /api/devices", new List<DeviceDto> { new(Guid.NewGuid(), "Laptop (macOS)", DateTimeOffset.Now, DateTimeOffset.Now, null, true) });
+        var provider = Render<MudDialogProvider>();
+        var page = Render<DevicesPage>();
+
+        page.WaitForElement("[data-testid=device-revoke]").Click();
+
+        provider.WaitForAssertion(() => Assert.Contains("meldet sich der Desktop-Client sofort ab", provider.Markup, StringComparison.Ordinal));
+        Assert.DoesNotContain(_api.Calls, c => c.StartsWith("DELETE", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AFailedLoadIsShown()
+    {
+        _api.On("GET /api/devices", _ => throw new HttpRequestException("weg"));
+
+        var page = Render<DevicesPage>();
+
+        page.WaitForElement("[data-testid=devices-error]");
+    }
+
+    [Theory]
+    [InlineData("MacBook (macOS)", "LaptopMac")]
+    [InlineData("BUERO (Windows)", "LaptopWindows")]
+    [InlineData("server (Linux)", "Computer")]
+    public void TheIconFollowsTheSystem(string name, string icon)
+    {
+        var expected = typeof(Icons.Material.Outlined).GetField(icon)!.GetValue(null);
+        Assert.Equal(expected, DevicesPage.IconOf(name));
     }
 }

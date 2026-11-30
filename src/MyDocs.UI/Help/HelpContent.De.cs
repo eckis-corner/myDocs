@@ -1013,13 +1013,15 @@ public static partial class HelpContent
 
             new("geraete", "Geräte verwalten", Icons.Material.Outlined.Devices,
                 "Alle",
-                "Unter **Geräte** stehen alle Desktop-Clients, die du angemeldet hast, mit dem Datum der Anmeldung und der letzten Aktivität.",
+                "Unter **Geräte** stehen alle Desktop-Clients, die du angemeldet hast, mit dem Datum der Anmeldung, der letzten Aktivität und der zuletzt benutzten Adresse.",
                 [
                     "**Konto → Geräte** öffnen. Im Client ist der eigene Rechner als **Dieses Gerät** markiert.",
-                    "Bei einem Gerät, das du nicht mehr nutzt oder das weg ist, **Widerrufen**.",
+                    "Bei einem Gerät, das du nicht mehr nutzt oder das weg ist, auf das Symbol **Widerrufen** am Ende der Zeile klicken und bestätigen.",
                 ],
                 [
                     "Ein widerrufenes Gerät verliert sofort den Zugriff und zeigt wieder „Verbinden“. Ausgecheckte Dateien darauf bleiben gesperrt, bis die Sperre aufgehoben wird.",
+                    "Widerrufst du **Dieses Gerät**, meldet sich der Client, in dem du gerade arbeitest, sofort ab.",
+                    "Einen weiteren Rechner meldest du an, indem du dort den Client verbindest; die Anleitung steht unten auf der Seite.",
                 ],
                 "account/devices", "Geräte"),
         ]),

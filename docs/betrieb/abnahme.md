@@ -170,6 +170,7 @@ Anleitung: [desktop.md](desktop.md). Je System:
 
 - [ ] Paket aus dem Release installieren und starten; **Im Browser anmelden** öffnet den Standardbrowser, nach **Erlauben** zeigt der Client die Übersicht
 - [ ] Web-App → Konto → **Geräte** zeigt den Rechner als „Dieses Gerät“ nur im Client, im Browser ohne Markierung
+- [ ] Konto → Geräte (247): Tabelle mit Symbol je System, Angemeldet am, Zuletzt aktiv und Letzte Adresse, nach Spalten sortierbar; Widerrufen über das Symbol am Zeilenende mit Rückfrage; bei „Dieses Gerät“ warnt die Rückfrage, dass sich der Client abmeldet; ohne Geräte führt „Anleitung öffnen“ zu „Den Desktop-Client verbinden“
 - [ ] Vorschaubilder und PDF-Vorschau erscheinen im Client; **Herunterladen** öffnet die Datei schreibgeschützt in der Standard-App
 - [ ] Eine Excel-Liste: **Bearbeiten**, ändern, speichern → Benachrichtigung, im Browser „2 Versionen“; C bzw. A sieht „In Bearbeitung von B“ und kann keine Version hochladen
 - [ ] WLAN aus, weiter ändern und speichern → Benachrichtigung „keine Verbindung“; Client beenden (Rückfrage), WLAN an, Client starten → die Änderung ist als Version da

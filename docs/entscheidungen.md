@@ -524,6 +524,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 246 | Sicherheit | Wie „Sicherheit“ in myLife: links **Passwort ändern** (aktuelles Passwort, neues mit Wiederholung, Stärkeanzeige und Einblenden, mindestens 12 Zeichen wie bei der Einrichtung), rechts die **Passkeys** als Tabelle mit **Bezeichnung**, **Eingerichtet** und **Zuletzt verwendet**; ein neuer Passkey braucht eine Bezeichnung. Darunter, anders als in myLife, die **Wiederherstellungscodes** des zweiten Faktors. Ein neues Passwort ändert den Security Stamp: **andere Browser und die Desktop-Clients sind abgemeldet** (Geräte müssen sich neu anmelden), der eigene Browser bleibt angemeldet. Ein falsches aktuelles Passwort zählt wie ein Fehlversuch bei der Anmeldung (Sperre nach fünf, 15 Minuten) und steht als „Anmeldung fehlgeschlagen“ im Protokoll; der Aufruf unterliegt derselben Begrenzung wie die Anmeldung. „Zuletzt verwendet“ merkt sich myDocs selbst in `passkey_uses`, weil Identity es nicht speichert; vor dieser Version benutzte Passkeys zeigen „–“ bis zur nächsten Anmeldung. Protokoll: „Passwort geändert“. |
 
+## Runde 46 (30.11.2026, Geräte im Stil von myLife)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 247 | Geräte | myLife hat keine Geräte-Seite; **Konto → Geräte** übernimmt deshalb den Aufbau der Seiten aus myLife, wie die Passkeys unter „Sicherheit“ (246): Einleitung, Karte **Angemeldete Desktop-Clients** mit sortierbarer Tabelle (Gerät mit Symbol nach System und Chip **Dieses Gerät**, **Angemeldet am**, **Zuletzt aktiv**, **Letzte Adresse** als eigene Spalte), **Widerrufen** als Symbol mit Tooltip und Rückfrage, Fehler in der Karte. Beim eigenen Gerät sagt die Rückfrage, dass sich der Client sofort abmeldet. Eine zweite Karte **Einen Rechner anmelden** erklärt in zwei Sätzen, wie ein weiterer Rechner dazukommt, und verlinkt die Anleitung „Den Desktop-Client verbinden“. Server und Daten bleiben unverändert. |
+
 ## Offen
 
 | Thema | Was fehlt |

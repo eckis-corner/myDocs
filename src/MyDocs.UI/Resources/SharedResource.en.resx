@@ -265,6 +265,7 @@
   <data name="DesktopUpdateReady" xml:space="preserve"><value>Version {0} of myDocs has been downloaded and will be installed on the next start.</value></data>
   <data name="DesktopUpdateRestart" xml:space="preserve"><value>Restart now</value></data>
   <data name="DesktopWaiting" xml:space="preserve"><value>Waiting for approval in the browser …</value></data>
+  <data name="DeviceAddress" xml:space="preserve"><value>Last address</value></data>
   <data name="DeviceAllow" xml:space="preserve"><value>Allow</value></data>
   <data name="DeviceAuthorizeText" xml:space="preserve"><value>The desktop client “{0}” wants to sign in with your account.</value></data>
   <data name="DeviceAuthorizeTitle" xml:space="preserve"><value>Sign in a device</value></data>
@@ -280,11 +281,17 @@
   <data name="DeviceLastUsed" xml:space="preserve"><value>Last active</value></data>
   <data name="DeviceName" xml:space="preserve"><value>Device</value></data>
   <data name="DeviceRevoke" xml:space="preserve"><value>Revoke</value></data>
-  <data name="DeviceRevokeConfirm" xml:space="preserve"><value>Revoke “{0}”? The device has to sign in again afterwards.</value></data>
+  <data name="DeviceRevokeConfirm" xml:space="preserve"><value>Revoke “{0}”? The device loses access immediately and has to sign in again.</value></data>
+  <data name="DeviceRevokeCurrentConfirm" xml:space="preserve"><value>“{0}” is the device you are working on. If you revoke it, the desktop client signs out immediately.</value></data>
+  <data name="DeviceRevokeTitle" xml:space="preserve"><value>Revoke device</value></data>
   <data name="DeviceRevoked" xml:space="preserve"><value>“{0}” has been revoked.</value></data>
   <data name="DeviceSince" xml:space="preserve"><value>Signed in on</value></data>
+  <data name="DevicesAddGuide" xml:space="preserve"><value>Open guide</value></data>
+  <data name="DevicesAddText" xml:space="preserve"><value>Install the desktop client there, enter the address of this server and choose “Sign in in the browser”. Confirm with “Allow” in the browser; the computer then appears in this list.</value></data>
+  <data name="DevicesAddTitle" xml:space="preserve"><value>Signing in a computer</value></data>
   <data name="DevicesEmpty" xml:space="preserve"><value>No devices signed in.</value></data>
   <data name="DevicesIntro" xml:space="preserve"><value>These are the desktop clients you signed in. A revoked device loses access immediately; files checked out on it stay but are no longer uploaded.</value></data>
+  <data name="DevicesListTitle" xml:space="preserve"><value>Signed-in desktop clients</value></data>
   <data name="DevicesTitle" xml:space="preserve"><value>Devices</value></data>
   <data name="DisplayName" xml:space="preserve"><value>Name</value></data>
   <data name="DocumentAlsoAt" xml:space="preserve"><value>Also at:</value></data>

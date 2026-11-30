@@ -177,8 +177,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Nur die Client-Pakete: Die Build-Protokolle der Docker-Images (*.dockerbuild) lassen sich nicht entpacken.
       - uses: actions/download-artifact@v4
         with:
+          pattern: myDocs-*
           path: packages
           merge-multiple: true
       - uses: softprops/action-gh-release@v2

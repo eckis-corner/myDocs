@@ -704,9 +704,13 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="Notes" xml:space="preserve"><value>Notizen</value></data>
   <data name="NotificationsDigest" xml:space="preserve"><value>Tägliche Zusammenfassung</value></data>
   <data name="NotificationsDigestHour" xml:space="preserve"><value>Uhrzeit</value></data>
+  <data name="NotificationsDigestHourHelp" xml:space="preserve"><value>Ortszeit des Servers.</value></data>
   <data name="NotificationsDigestIntro" xml:space="preserve"><value>Einmal am Tag: deine überfälligen Vorgänge, was in den nächsten 7 Tagen fällig ist und was bei anderen seit über einer Woche liegt. Ist nichts fällig, kommt nichts. Sofort kommt nur, was seit 14 Tagen überfällig ist.</value></data>
   <data name="NotificationsDigestOn" xml:space="preserve"><value>Zusammenfassung schicken</value></data>
+  <data name="NotificationsIntro" xml:space="preserve"><value>myDocs erinnert dich an fällige Vorgänge: mit einer täglichen Zusammenfassung per Mail und, wenn du ein Thema einträgst, zusätzlich als Push-Nachricht über ntfy. Mails nennen nur Titel, nie Inhalte; Push-Nachrichten nur Zahlen.</value></data>
   <data name="NotificationsLanguage" xml:space="preserve"><value>Sprache der Mails</value></data>
+  <data name="NotificationsLanguageHelp" xml:space="preserve"><value>Gilt für alle Mails von myDocs an dich.</value></data>
+  <data name="NotificationsLoadFailed" xml:space="preserve"><value>Die Einstellungen konnten nicht geladen werden. Bitte lade die Seite neu.</value></data>
   <data name="NotificationsMailBodyAlways" xml:space="preserve"><value>Mailtext immer als Dokument, auch mit Anhängen</value></data>
   <data name="NotificationsMailIn" xml:space="preserve"><value>Mail-Eingang</value></data>
   <data name="NotificationsMailInAddress" xml:space="preserve"><value>Leite Rechnungen und Briefe an diese Adresse weiter:</value></data>
@@ -716,11 +720,20 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="NotificationsMailSendersHelp" xml:space="preserve"><value>Eine je Zeile, höchstens {0}.</value></data>
   <data name="NotificationsNothingConfigured" xml:space="preserve"><value>Der Administrator hat noch weder Mailversand noch ntfy eingerichtet. Bis dahin bekommst du keine Benachrichtigungen.</value></data>
   <data name="NotificationsNtfyIntro" xml:space="preserve"><value>Dein Thema bei ntfy. Wer den Namen kennt, kann mitlesen; nimm deshalb einen langen, zufälligen Namen und abonniere ihn in der ntfy-App.</value></data>
+  <data name="NotificationsNtfyOff" xml:space="preserve"><value>Der Administrator hat ntfy noch nicht eingerichtet.</value></data>
+  <data name="NotificationsSaveFailed" xml:space="preserve"><value>Der Server ist nicht erreichbar. Bitte versuche es erneut.</value></data>
   <data name="NotificationsTest" xml:space="preserve"><value>Speichern und testen</value></data>
   <data name="NotificationsTestSent" xml:space="preserve"><value>Test verschickt.</value></data>
   <data name="NotificationsTitle" xml:space="preserve"><value>Benachrichtigungen</value></data>
   <data name="NotificationsTopic" xml:space="preserve"><value>Thema</value></data>
   <data name="NotificationsTopicRandom" xml:space="preserve"><value>Zufällig</value></data>
+  <data name="NotificationsWhereMail" xml:space="preserve"><value>Die tägliche Zusammenfassung kommt um {1} Uhr per Mail an {0}.</value></data>
+  <data name="NotificationsWhereMailNoDigest" xml:space="preserve"><value>Die tägliche Zusammenfassung ist aus; per Mail an {0} kommen höchstens dringende Meldungen.</value></data>
+  <data name="NotificationsWhereMailOff" xml:space="preserve"><value>Mails verschickt myDocs nicht, weil kein Mailversand eingerichtet ist.</value></data>
+  <data name="NotificationsWhereNtfy" xml:space="preserve"><value>Push-Nachrichten gehen an das ntfy-Thema „{0}“.</value></data>
+  <data name="NotificationsWhereNtfyNoTopic" xml:space="preserve"><value>Push-Nachrichten kommen keine, weil du kein Thema eingetragen hast.</value></data>
+  <data name="NotificationsWhereNtfyOff" xml:space="preserve"><value>Push-Nachrichten kommen keine, weil ntfy nicht eingerichtet ist.</value></data>
+  <data name="NotificationsWhereYourAddress" xml:space="preserve"><value>deine Anmeldeadresse</value></data>
   <data name="ObjectCommon" xml:space="preserve"><value>Allgemein</value></data>
   <data name="ObjectDeleteConfirm" xml:space="preserve"><value>„{0}“ in den Papierkorb legen?</value></data>
   <data name="ObjectDeleted" xml:space="preserve"><value>In den Papierkorb gelegt.</value></data>

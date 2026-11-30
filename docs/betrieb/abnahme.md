@@ -109,6 +109,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] Konto → Benachrichtigungen: B stellt die Zusammenfassung auf die nächste volle Stunde, **Speichern und testen** bringt eine Testmail
 - [ ] Ein Vorgang von B mit Fälligkeit gestern: Zur gewählten Stunde kommt die Zusammenfassung, am selben Tag kein zweites Mal
 - [ ] Ohne fällige Vorgänge kommt keine Zusammenfassung
+- [ ] Konto → Benachrichtigungen (248): Karten „Tägliche Zusammenfassung“ und „Push-Nachrichten (ntfy)“ nebeneinander, als Mitglied darunter „Mail-Eingang“; der Hinweis unten nennt Uhrzeit und Adresse der Zusammenfassung und das ntfy-Thema; Zusammenfassung aus oder kein Thema → der Hinweis sagt es; ohne ntfy ist das Thema gesperrt und die Karte sagt warum
 - [ ] Mit ntfy: Die Push-Nachricht nennt nur Zahlen, keine Titel
 
 ## 13. Verarbeitung und Volltext (M3.1, M3.2)

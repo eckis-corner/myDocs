@@ -781,9 +781,10 @@ public static partial class HelpContent
                     "**Zusammenfassung schicken** an- oder ausschalten und die **Uhrzeit** wählen.",
                     "Die **Sprache der Mails** wählen.",
                     "Optional ein **Thema** für Push-Nachrichten mit ntfy eintragen, am besten mit **Zufällig**, und in der ntfy-App abonnieren.",
-                    "**Speichern und testen**.",
+                    "**Speichern** oder **Speichern und testen**.",
                 ],
                 [
+                    "Der Hinweis unten auf der Seite sagt nach dem Speichern, wohin Mails und Push-Nachrichten gehen und warum gegebenenfalls nichts kommt.",
                     "Ohne fällige Vorgänge kommt keine Zusammenfassung.",
                     "Push-Nachrichten nennen nur Zahlen, keine Titel.",
                     "Hat der Administrator weder Mail noch ntfy eingerichtet, sagt die Seite es.",

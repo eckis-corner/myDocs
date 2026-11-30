@@ -781,9 +781,10 @@ public static partial class HelpContent
                     "Turn **Send summary** on or off and choose the **Time**.",
                     "Choose the **Language of emails**.",
                     "Optionally enter a **Topic** for ntfy push messages, ideally with **Random**, and subscribe to it in the ntfy app.",
-                    "**Save and test**.",
+                    "**Save** or **Save and test**.",
                 ],
                 [
+                    "After saving, the note at the bottom of the page says where emails and push messages go, and why nothing arrives if that is the case.",
                     "Without tasks due, no summary is sent.",
                     "Push messages contain only numbers, no titles.",
                     "If the administrator has set up neither email nor ntfy, the page says so.",

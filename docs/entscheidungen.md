@@ -530,6 +530,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 247 | Geräte | myLife hat keine Geräte-Seite; **Konto → Geräte** übernimmt deshalb den Aufbau der Seiten aus myLife, wie die Passkeys unter „Sicherheit“ (246): Einleitung, Karte **Angemeldete Desktop-Clients** mit sortierbarer Tabelle (Gerät mit Symbol nach System und Chip **Dieses Gerät**, **Angemeldet am**, **Zuletzt aktiv**, **Letzte Adresse** als eigene Spalte), **Widerrufen** als Symbol mit Tooltip und Rückfrage, Fehler in der Karte. Beim eigenen Gerät sagt die Rückfrage, dass sich der Client sofort abmeldet. Eine zweite Karte **Einen Rechner anmelden** erklärt in zwei Sätzen, wie ein weiterer Rechner dazukommt, und verlinkt die Anleitung „Den Desktop-Client verbinden“. Server und Daten bleiben unverändert. |
 
+## Runde 47 (30.11.2026, Benachrichtigungen wie die Erinnerungen in myLife)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 248 | Benachrichtigungen | **Konto → Benachrichtigungen** übernimmt den Aufbau der **Erinnerungen** aus myLife: Einleitung, je Weg eine Karte mit Überschrift (**Tägliche Zusammenfassung** mit Schalter, Uhrzeit und Sprache der Mails; **Push-Nachrichten (ntfy)** mit Thema und **Zufällig**; für Mitglieder **Mail-Eingang**), **Speichern** rechts, daneben **Speichern und testen**. Wie in myLife „was der Server weiß“ steht darunter ein Hinweis, **wohin die Benachrichtigungen gehen**: Uhrzeit und Adresse der Zusammenfassung, das ntfy-Thema, sonst der Grund, warum nichts kommt (kein Mailversand, Zusammenfassung aus, kein Thema, kein ntfy). Er folgt dem gespeicherten Stand, nicht den Feldern. Fehler beim Laden zeigt die Seite statt sie leer zu lassen. Server und Daten bleiben unverändert. |
+
 ## Offen
 
 | Thema | Was fehlt |

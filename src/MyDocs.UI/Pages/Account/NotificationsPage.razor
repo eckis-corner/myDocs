@@ -1,18 +1,28 @@
 @page "/account/notifications"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@*
+    Benachrichtigungen (M2.4) im Aufbau der „Erinnerungen“ aus myLife (248): Einleitung, je Weg eine Karte, Speichern rechts,
+    darunter ein Hinweis, wohin die Benachrichtigungen tatsächlich gehen.
+*@
 @using MyDocs.Shared.Admin
 @using MyDocs.Shared.Notifications
 @using System.Security.Cryptography
 @inject IStringLocalizer<SharedResource> L
 @inject NotificationClient Notifications
+@inject SessionService Session
 @inject ISnackbar Snackbar
 
 <PageTitle>@L["AppName"] – @L["NotificationsTitle"]</PageTitle>
 
-<MudStack Spacing="3">
+<MudStack Spacing="4">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["NotificationsTitle"]</MudText>
+    <MudText Typo="Typo.body1">@L["NotificationsIntro"]</MudText>
 
-    @if (_settings is null)
+    @if (_loadFailed)
+    {
+        <MudAlert Severity="Severity.Error" data-testid="notifications-load-failed">@L["NotificationsLoadFailed"]</MudAlert>
+    }
+    else if (_settings is null)
     {
         <MudProgressLinear Indeterminate Color="Color.Primary" />
     }
@@ -23,69 +33,105 @@
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" data-testid="nothing-configured">@L["NotificationsNothingConfigured"]</MudAlert>
         }
 
-        <MudPaper Class="pa-4" Elevation="1">
-            <MudStack Spacing="2">
-                <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["NotificationsDigest"]</b></MudText>
-                <MudText Typo="Typo.body2" Class="mydocs-muted">@L["NotificationsDigestIntro"]</MudText>
-                <MudSwitch T="bool" @bind-Value="_digest" Color="Color.Primary" Label="@L["NotificationsDigestOn"]" data-testid="digest-on" />
-                @if (_digest)
-                {
-                    <MudSelect T="int" @bind-Value="_hour" Label="@L["NotificationsDigestHour"]" Variant="Variant.Outlined" Style="max-width: 12rem" data-testid="digest-hour">
-                        @for (var hour = 0; hour < 24; hour++)
+        <MudGrid>
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4" Elevation="1" Style="height: 100%">
+                    <MudStack Spacing="3">
+                        <MudText Typo="Typo.h6" HtmlTag="h2">@L["NotificationsDigest"]</MudText>
+                        <MudText Typo="Typo.body2">@L["NotificationsDigestIntro"]</MudText>
+                        <MudSwitch T="bool" @bind-Value="_digest" Color="Color.Primary" Label="@L["NotificationsDigestOn"]" data-testid="digest-on" />
+                        <MudGrid Spacing="2">
+                            <MudItem xs="12" sm="6">
+                                <MudSelect T="int" @bind-Value="_hour" Label="@L["NotificationsDigestHour"]" Variant="Variant.Outlined" Disabled="!_digest"
+                                           HelperText="@L["NotificationsDigestHourHelp"]" data-testid="digest-hour">
+                                    @for (var hour = 0; hour < 24; hour++)
+                                    {
+                                        var value = hour;
+                                        <MudSelectItem Value="value">@($"{value:00}:00")</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudItem>
+                            <MudItem xs="12" sm="6">
+                                <MudSelect T="string" @bind-Value="_language" Label="@L["NotificationsLanguage"]" Variant="Variant.Outlined"
+                                           HelperText="@L["NotificationsLanguageHelp"]" data-testid="mail-language">
+                                    <MudSelectItem Value="@MailLanguages.German">Deutsch</MudSelectItem>
+                                    <MudSelectItem Value="@MailLanguages.English">English</MudSelectItem>
+                                </MudSelect>
+                            </MudItem>
+                        </MudGrid>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4" Elevation="1" Style="height: 100%">
+                    <MudStack Spacing="3">
+                        <MudText Typo="Typo.h6" HtmlTag="h2">@L["SettingsNtfy"]</MudText>
+                        <MudText Typo="Typo.body2">@L["NotificationsNtfyIntro"]</MudText>
+                        @if (!_settings.NtfyConfigured)
                         {
-                            var value = hour;
-                            <MudSelectItem Value="value">@($"{value:00}:00")</MudSelectItem>
+                            <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="ntfy-off"><i>@L["NotificationsNtfyOff"]</i></MudText>
                         }
-                    </MudSelect>
-                }
-                <MudSelect T="string" @bind-Value="_language" Label="@L["NotificationsLanguage"]" Variant="Variant.Outlined" Style="max-width: 12rem">
-                    <MudSelectItem Value="@MailLanguages.German">Deutsch</MudSelectItem>
-                    <MudSelectItem Value="@MailLanguages.English">English</MudSelectItem>
-                </MudSelect>
-            </MudStack>
-        </MudPaper>
+                        <MudStack Row AlignItems="AlignItems.Start" Wrap="Wrap.Wrap">
+                            <MudTextField T="string" @bind-Value="_topic" Label="@L["NotificationsTopic"]" Variant="Variant.Outlined" Disabled="@(!_settings.NtfyConfigured)"
+                                          Error="@_topicInvalid" ErrorText="@L["SettingsError_settings-topic"]" Style="min-width: 200px; flex: 1;"
+                                          UserAttributes="@(new() { ["data-testid"] = "ntfy-topic" })" />
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Casino" Class="mt-2"
+                                       OnClick="RandomTopic" Disabled="@(!_settings.NtfyConfigured)" data-testid="ntfy-random">@L["NotificationsTopicRandom"]</MudButton>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
 
-        <MudPaper Class="pa-4" Elevation="1">
-            <MudStack Spacing="2">
-                <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["SettingsNtfy"]</b></MudText>
-                <MudText Typo="Typo.body2" Class="mydocs-muted">@L["NotificationsNtfyIntro"]</MudText>
-                <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
-                    <MudTextField @bind-Value="_topic" Label="@L["NotificationsTopic"]" Variant="Variant.Outlined" Disabled="@(!_settings.NtfyConfigured)"
-                                  Error="@_topicInvalid" ErrorText="@L["SettingsError_settings-topic"]" UserAttributes="@(new() { ["data-testid"] = "ntfy-topic" })" />
-                    <MudButton Variant="Variant.Text" OnClick="RandomTopic" Disabled="@(!_settings.NtfyConfigured)">@L["NotificationsTopicRandom"]</MudButton>
-                </MudStack>
-            </MudStack>
-        </MudPaper>
+            <AuthorizeView Roles="@HouseholdRoles.Member">
+                <MudItem xs="12">
+                    <MudPaper Class="pa-4" Elevation="1" data-testid="mail-intake">
+                        <MudStack Spacing="3">
+                            <MudText Typo="Typo.h6" HtmlTag="h2">@L["NotificationsMailIn"]</MudText>
+                            @if (_settings.MailInAddress is { } address)
+                            {
+                                <MudText Typo="Typo.body2">@L["NotificationsMailInAddress"] <b data-testid="mail-in-address">@address</b></MudText>
+                            }
+                            else
+                            {
+                                <MudText Typo="Typo.body2" Class="mydocs-muted"><i>@L["NotificationsMailInOff"]</i></MudText>
+                            }
+                            <MudText Typo="Typo.body2">@L["NotificationsMailInIntro"]</MudText>
+                            <MudGrid Spacing="2">
+                                <MudItem xs="12" md="6">
+                                    <MudTextField T="string" @bind-Value="_senders" Label="@L["NotificationsMailSenders"]"
+                                                  HelperText="@L["NotificationsMailSendersHelp", MailIntakeLimits.MaxSenders]"
+                                                  Variant="Variant.Outlined" Lines="3" UserAttributes="@(new() { ["data-testid"] = "mail-senders" })" />
+                                </MudItem>
+                                <MudItem xs="12" md="6">
+                                    <MudSwitch T="bool" @bind-Value="_bodyAlways" Color="Color.Primary" Label="@L["NotificationsMailBodyAlways"]" data-testid="mail-body-always" />
+                                </MudItem>
+                            </MudGrid>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+            </AuthorizeView>
+        </MudGrid>
 
-        <AuthorizeView Roles="@HouseholdRoles.Member">
-            <MudPaper Class="pa-4" Elevation="1" data-testid="mail-intake">
-                <MudStack Spacing="2">
-                    <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["NotificationsMailIn"]</b></MudText>
-                    @if (_settings.MailInAddress is { } address)
-                    {
-                        <MudText Typo="Typo.body2">@L["NotificationsMailInAddress"] <b data-testid="mail-in-address">@address</b></MudText>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["NotificationsMailInOff"]</MudText>
-                    }
-                    <MudText Typo="Typo.body2" Class="mydocs-muted">@L["NotificationsMailInIntro"]</MudText>
-                    <MudTextField T="string" @bind-Value="_senders" Label="@L["NotificationsMailSenders"]" HelperText="@L["NotificationsMailSendersHelp", MailIntakeLimits.MaxSenders]"
-                                  Variant="Variant.Outlined" Lines="3" UserAttributes="@(new() { ["data-testid"] = "mail-senders" })" />
-                    <MudSwitch T="bool" @bind-Value="_bodyAlways" Color="Color.Primary" Label="@L["NotificationsMailBodyAlways"]" />
-                </MudStack>
-            </MudPaper>
-        </AuthorizeView>
-
-        <MudStack Row Spacing="2">
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="_busy" data-testid="notifications-save">@L["Save"]</MudButton>
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Send" OnClick="TestAsync" Disabled="@(_busy || (!_settings.MailConfigured && !_settings.NtfyConfigured))">@L["NotificationsTest"]</MudButton>
+        <MudStack Row Justify="Justify.FlexEnd" Spacing="2" Wrap="Wrap.Wrap">
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Send" OnClick="TestAsync"
+                       Disabled="@(_busy || (!_settings.MailConfigured && !_settings.NtfyConfigured))" data-testid="notifications-test">@L["NotificationsTest"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="_busy"
+                       data-testid="notifications-save">@L["Save"]</MudButton>
         </MudStack>
+
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" data-testid="notifications-where">
+            <MudStack Spacing="1">
+                <span data-testid="where-mail">@MailLine</span>
+                <span data-testid="where-ntfy">@NtfyLine</span>
+            </MudStack>
+        </MudAlert>
     }
 </MudStack>
 
 @code {
     private NotificationSettingsDto? _settings;
+    private bool _loadFailed;
     private bool _digest = true;
     private int _hour = 7;
     private string _language = MailLanguages.German;
@@ -95,7 +141,41 @@
     private bool _bodyAlways;
     private bool _busy;
 
-    protected override async Task OnInitializedAsync() => Show(await Notifications.GetAsync());
+    /// <summary>Wohin Mails gehen, nach dem gespeicherten Stand (nicht nach den Feldern, solange nicht gespeichert).</summary>
+    private string MailLine => _settings switch
+    {
+        { MailConfigured: false } => L["NotificationsWhereMailOff"],
+        { DigestHour: { } hour } => L["NotificationsWhereMail", Session.Me?.Email ?? L["NotificationsWhereYourAddress"], $"{hour:00}:00"],
+        _ => L["NotificationsWhereMailNoDigest", Session.Me?.Email ?? L["NotificationsWhereYourAddress"]],
+    };
+
+    private string NtfyLine => _settings switch
+    {
+        { NtfyConfigured: false } => L["NotificationsWhereNtfyOff"],
+        { NtfyTopic: { } topic } => L["NotificationsWhereNtfy", topic],
+        _ => L["NotificationsWhereNtfyNoTopic"],
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Nur für die Adresse im Hinweis; fehlt sie, bleiben die Einstellungen trotzdem bedienbar.
+            await Session.GetAuthenticationStateAsync();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+        }
+
+        try
+        {
+            Show(await Notifications.GetAsync());
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _loadFailed = true;
+        }
+    }
 
     private void Show(NotificationSettingsDto settings)
     {
@@ -133,6 +213,11 @@
             Snackbar.Add(L[$"SettingsError_{exception.Code}"], Severity.Error);
             return false;
         }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(L["NotificationsSaveFailed"], Severity.Error);
+            return false;
+        }
         finally
         {
             _busy = false;
@@ -156,6 +241,10 @@
         {
             var text = L[$"SettingsError_{exception.Code}"].Value;
             Snackbar.Add(exception.Detail is { } detail ? $"{text} {detail}" : text, Severity.Error);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(L["NotificationsSaveFailed"], Severity.Error);
         }
         finally
         {

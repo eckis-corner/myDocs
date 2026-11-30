@@ -704,9 +704,13 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="Notes" xml:space="preserve"><value>Notes</value></data>
   <data name="NotificationsDigest" xml:space="preserve"><value>Daily summary</value></data>
   <data name="NotificationsDigestHour" xml:space="preserve"><value>Time</value></data>
+  <data name="NotificationsDigestHourHelp" xml:space="preserve"><value>Local time of the server.</value></data>
   <data name="NotificationsDigestIntro" xml:space="preserve"><value>Once a day: your overdue tasks, what is due in the next 7 days and what has been lying with others for over a week. If nothing is due, nothing is sent. Only tasks overdue for 14 days are sent right away.</value></data>
   <data name="NotificationsDigestOn" xml:space="preserve"><value>Send summary</value></data>
+  <data name="NotificationsIntro" xml:space="preserve"><value>myDocs reminds you of due tasks: with a daily summary by email and, if you enter a topic, also as a push notification via ntfy. Emails only mention titles, never contents; push notifications only numbers.</value></data>
   <data name="NotificationsLanguage" xml:space="preserve"><value>Language of emails</value></data>
+  <data name="NotificationsLanguageHelp" xml:space="preserve"><value>Applies to all emails myDocs sends you.</value></data>
+  <data name="NotificationsLoadFailed" xml:space="preserve"><value>The settings could not be loaded. Please reload the page.</value></data>
   <data name="NotificationsMailBodyAlways" xml:space="preserve"><value>Always keep the mail text as a document, also with attachments</value></data>
   <data name="NotificationsMailIn" xml:space="preserve"><value>Incoming mail</value></data>
   <data name="NotificationsMailInAddress" xml:space="preserve"><value>Forward invoices and letters to this address:</value></data>
@@ -716,11 +720,20 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="NotificationsMailSendersHelp" xml:space="preserve"><value>One per line, at most {0}.</value></data>
   <data name="NotificationsNothingConfigured" xml:space="preserve"><value>The administrator has not set up email or ntfy yet. Until then you will not receive notifications.</value></data>
   <data name="NotificationsNtfyIntro" xml:space="preserve"><value>Your ntfy topic. Anyone who knows the name can read along, so use a long random name and subscribe to it in the ntfy app.</value></data>
+  <data name="NotificationsNtfyOff" xml:space="preserve"><value>The administrator has not set up ntfy yet.</value></data>
+  <data name="NotificationsSaveFailed" xml:space="preserve"><value>The server cannot be reached. Please try again.</value></data>
   <data name="NotificationsTest" xml:space="preserve"><value>Save and test</value></data>
   <data name="NotificationsTestSent" xml:space="preserve"><value>Test sent.</value></data>
   <data name="NotificationsTitle" xml:space="preserve"><value>Notifications</value></data>
   <data name="NotificationsTopic" xml:space="preserve"><value>Topic</value></data>
   <data name="NotificationsTopicRandom" xml:space="preserve"><value>Random</value></data>
+  <data name="NotificationsWhereMail" xml:space="preserve"><value>The daily summary arrives at {1} by email to {0}.</value></data>
+  <data name="NotificationsWhereMailNoDigest" xml:space="preserve"><value>The daily summary is off; at most urgent notices are emailed to {0}.</value></data>
+  <data name="NotificationsWhereMailOff" xml:space="preserve"><value>myDocs sends no emails because no mail delivery is set up.</value></data>
+  <data name="NotificationsWhereNtfy" xml:space="preserve"><value>Push notifications go to the ntfy topic “{0}”.</value></data>
+  <data name="NotificationsWhereNtfyNoTopic" xml:space="preserve"><value>No push notifications arrive because you have not entered a topic.</value></data>
+  <data name="NotificationsWhereNtfyOff" xml:space="preserve"><value>No push notifications arrive because ntfy is not set up.</value></data>
+  <data name="NotificationsWhereYourAddress" xml:space="preserve"><value>your sign-in address</value></data>
   <data name="ObjectCommon" xml:space="preserve"><value>General</value></data>
   <data name="ObjectDeleteConfirm" xml:space="preserve"><value>Move “{0}” to the trash?</value></data>
   <data name="ObjectDeleted" xml:space="preserve"><value>Moved to the trash.</value></data>

@@ -192,6 +192,17 @@ Ist `data/app/keys/master.key` verloren, die Dateien aber noch da (etwa nach ein
 sudo docker compose run --rm app master-key restore "wort1 wort2 … wort24" --confirm
 ```
 
+### Konto zurücksetzen, wenn niemand mehr hineinkommt
+
+Hat eine Person Passwort, Authenticator-App und Passkey verloren, setzt ein Administrator das Konto unter **Verwaltung → Benutzer → Zurücksetzen** zurück. Ist man selbst der einzige Administrator, geht das per SSH mit dem Skript [`tools/reset-user.sh`](../../tools/reset-user.sh) (einmal in den Projektordner kopieren):
+
+```bash
+cd /volume1/docker/mydocs
+sudo sh reset-user.sh daniel@example.org
+```
+
+Nach der Rückfrage (`ja`) löscht es Passwort, Authenticator-App, Wiederherstellungscodes und alle Passkeys, meldet alle Sitzungen und Geräte ab, hebt eine Sperre nach Fehlversuchen auf und gibt einen **Aktivierungslink** aus (7 Tage, einmal gültig). Über den Link legt die Person ein neues Passwort und einen neuen zweiten Faktor an. Die Daten bleiben unverändert, das Protokoll vermerkt „Zugang zurückgesetzt“ mit „Kommandozeile“. Eine Sperre durch den Administrator bleibt bestehen. Ohne das Skript geht es direkt: `sudo docker compose exec app dotnet MyDocs.Server.dll user reset <E-Mail> --confirm`. Steht unter Einstellungen keine Adresse der Instanz, beginnt der Link mit `<Adresse von myDocs>`; dann die eigene Adresse davorsetzen.
+
 ## 8. Updates
 
 Vor jedem Update unter **Verwaltung → Sicherung** auf **Jetzt sichern** klicken. Dann:

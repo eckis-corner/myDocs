@@ -1037,7 +1037,7 @@ public static partial class HelpContent
                     "Under **Actions** for each account: **Edit**, **Lock** and **Unlock**, **Reset access**.",
                 ],
                 [
-                    "**Reset access** deletes the password and second factor and ends all sessions; then there is a new activation link. Only do this if you are sure the person is who they say they are.",
+                    "**Reset access** deletes the password, second factor and passkeys and ends all sessions; then there is a new activation link. Only do this if you are sure the person is who they say they are.",
                     "Your own account can be neither locked nor downgraded. There must always be an active administrator.",
                     "Locked accounts are logged out within a minute.",
                 ],

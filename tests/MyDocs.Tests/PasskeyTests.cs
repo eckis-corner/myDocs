@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Auth;
 using MyDocs.Shared.Household;
@@ -92,5 +94,41 @@ public sealed class PasskeyTests(ServerFixture server) : IClassFixture<ServerFix
         using var fresh = server.CreateApiClient();
         var login = (await (await fresh.PostAsJsonAsync("/api/auth/login", new LoginRequest(email, TestAccounts.Password), Ct)).Content.ReadFromJsonAsync<LoginResultDto>(Ct))!;
         Assert.False(login.PasskeyAvailable);
+    }
+
+    [Fact]
+    public async Task TheCommandLineResetRemovesPasswordTwoFactorPasskeysAndDevices()
+    {
+        var (member, email) = await MemberAsync();
+        await RegisterAsync(member, new SoftwareAuthenticator("https://localhost"), "Laptop");
+        await DeviceTests.ConnectAsync(server, member);
+        var services = server.Services;
+
+        // Ohne --confirm geschieht nichts.
+        Assert.Equal(2, await MyDocs.Server.Infrastructure.Auth.UserCli.RunAsync(services, ["user", "reset", email]));
+        Assert.Single((await member.GetFromJsonAsync<List<PasskeyDto>>("/api/account/passkeys", Ct))!);
+        Assert.Equal(1, await MyDocs.Server.Infrastructure.Auth.UserCli.RunAsync(services, ["user", "reset", "niemand@example.test", "--confirm"]));
+
+        string link;
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<MyDocs.Server.Data.AppUser>>();
+            var user = (await users.FindByEmailAsync(email))!;
+            link = await MyDocs.Server.Infrastructure.Auth.UserCli.ResetAsync(scope.ServiceProvider, user);
+            Assert.False(await users.HasPasswordAsync(user));
+            Assert.False(await users.GetTwoFactorEnabledAsync(user));
+            Assert.Empty(await users.GetPasskeysAsync(user));
+            var db = scope.ServiceProvider.GetRequiredService<MyDocs.Server.Data.MyDocsDbContext>();
+            Assert.All(await db.Devices.Where(d => d.UserId == user.Id).ToListAsync(Ct), d => Assert.NotNull(d.RevokedAt));
+        }
+
+        // Das alte Passwort gilt nicht mehr; der Link richtet ein neues und einen neuen zweiten Faktor ein.
+        using var fresh = server.CreateApiClient();
+        Assert.NotEqual(HttpStatusCode.OK, (await fresh.PostAsJsonAsync("/api/auth/login", new LoginRequest(email, TestAccounts.Password), Ct)).StatusCode);
+        var token = link[(link.IndexOf('#', StringComparison.Ordinal) + 1)..];
+        var start = await fresh.PostAsJsonAsync("/api/activation/start", new ActivationStartRequest(token, "ein ganz neues Passwort"), Ct);
+        Assert.Equal(HttpStatusCode.OK, start.StatusCode);
+        var totp = (await start.Content.ReadFromJsonAsync<TotpSetupDto>(Ct))!;
+        Assert.Equal(HttpStatusCode.OK, (await fresh.PostAsJsonAsync("/api/activation/finish", new ActivationFinishRequest(token, server.NextTotp(totp.Secret)), Ct)).StatusCode);
     }
 }

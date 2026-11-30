@@ -452,6 +452,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 225 | Menü | Die Seitenleiste folgt myLife (dort 137, 140, 141): Das Hauptmenü scrollt; unten, immer sichtbar, stehen **Verwaltung** (Protokoll und Papierkorb für alle; für Administratoren dazu Einstellungen, Benutzer, Gesamtes Protokoll, Sicherung), darunter **Tutorial** und **Anleitung** und zuletzt **Konto** (Benachrichtigungen, Sicherheit, Geräte, myLife, Abmelden). Das Konto-Menü oben rechts ist kurz: Sicherheit, für Administratoren die Admin-Einsicht (108), Abmelden. Der Papierkorb verlässt das Hauptmenü; Protokoll, Benachrichtigungen, Geräte und myLife verlassen das Konto-Menü oben. Ohne Anmeldung bleibt die Seitenleiste leer. Abmelden geht über einen gemeinsamen Weg (`SignOut`), im Desktop-Client wie bisher mit Widerruf des Geräts. Die Dokumentation schreibt „Konto → …“ statt „Benutzermenü → …“. |
 | 226 | Pflege der Hilfe | Wer einen Ablauf oder eine Bezeichnung in der Oberfläche ändert, ändert Tutorial und Anleitung mit, in beiden Sprachen. Bezeichnungen in der Hilfe sind die der Oberfläche (`tools/resources.py`, Katalog in my-common). Platzhalter wie `{{Empfänger.Adresse}}` bleiben auch im Englischen so, wie sie heißen. |
 
+## Runde 36 (30.11.2026, Konto zurücksetzen)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 227 | Zurücksetzen | Zurücksetzen löscht **auch alle Passkeys** (bisher blieben sie in der Web-App erhalten) und beim Befehl auf der Kommandozeile zusätzlich alle Geräte. Für den Fall, dass der einzige Administrator ausgesperrt ist, gibt es `user reset <E-Mail> --confirm` im Container und das Skript `tools/reset-user.sh` mit Rückfrage: Passwort, Authenticator-App, Wiederherstellungscodes und Passkeys weg, Sitzungen und Geräte abgemeldet, Sperre nach Fehlversuchen aufgehoben, Aktivierungslink auf der Konsole (keine Mail). Wer per SSH an die Synology kommt, kann damit jedes Konto übernehmen; das ist dieselbe Grenze wie bei `restore` und steht im Protokoll. In myLife gibt es so etwas nicht: Dort entsteht der Tresorschlüssel aus dem Passwort, wiederherstellen geht nur mit den 24 Wörtern des Recovery-Kits. |
+
 ## Offen
 
 | Thema | Was fehlt |

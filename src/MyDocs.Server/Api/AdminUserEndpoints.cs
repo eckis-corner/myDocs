@@ -220,6 +220,12 @@ internal static class AdminUserEndpoints
         await users.SetTwoFactorEnabledAsync(user, false);
         await users.ResetAuthenticatorKeyAsync(user);
         await users.RemoveAuthenticationTokenAsync(user, "[AspNetUserStore]", "RecoveryCodes");
+        // Auch Passkeys gehören zum zweiten Faktor; ein verlorenes Gerät soll danach nichts mehr öffnen (227).
+        foreach (var passkey in await users.GetPasskeysAsync(user))
+        {
+            await users.RemovePasskeyAsync(user, passkey.CredentialId);
+        }
+
         await users.UpdateSecurityStampAsync(user);
         audit.Add(AuditActions.UserReset, title: user.DisplayName);
         var (token, expires) = await tokens.IssueAsync(user.Id, TokenPurposes.Activation, OneTimeTokens.ActivationLifetime, ct);

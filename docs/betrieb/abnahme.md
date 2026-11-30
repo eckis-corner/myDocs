@@ -320,6 +320,12 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Sprache auf Englisch: Tutorial und Anleitung sind englisch
 - [ ] Stichproben: Was Tutorial und Anleitung zu Posteingang, Vorgängen und Desktop-Client sagen, stimmt mit der App überein (Abweichungen notieren)
 
+## 24. Konto zurücksetzen (als A, per SSH)
+
+- [ ] `tools/reset-user.sh` in den Projektordner kopieren; `sudo sh reset-user.sh <Adresse von C>`, Rückfrage mit `ja` → Aktivierungslink erscheint
+- [ ] C kommt mit Passwort und Passkey nicht mehr hinein; über den Link neues Passwort und Authenticator-App → Anmeldung klappt, die Daten von C sind da
+- [ ] Im Protokoll steht „Zugang zurückgesetzt“ mit „Kommandozeile“
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

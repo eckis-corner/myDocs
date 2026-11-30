@@ -1037,7 +1037,7 @@ public static partial class HelpContent
                     "Unter **Aktionen** je Konto: **Bearbeiten**, **Sperren** und **Entsperren**, **Zugang zurücksetzen**.",
                 ],
                 [
-                    "**Zugang zurücksetzen** löscht Passwort und zweiten Faktor und beendet alle Sitzungen; danach gibt es einen neuen Aktivierungslink. Nur tun, wenn du sicher weißt, dass die Person es selbst ist.",
+                    "**Zugang zurücksetzen** löscht Passwort, zweiten Faktor und Passkeys und beendet alle Sitzungen; danach gibt es einen neuen Aktivierungslink. Nur tun, wenn du sicher weißt, dass die Person es selbst ist.",
                     "Das eigene Konto lässt sich weder sperren noch herabstufen. Es muss immer einen aktiven Administrator geben.",
                     "Gesperrte Konten werden innerhalb einer Minute abgemeldet.",
                 ],

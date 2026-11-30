@@ -188,6 +188,12 @@ builder.Services.AddRazorComponents()
 
 var app = builder.Build();
 
+// Ausgesperrtes Konto zurücksetzen, im laufenden Container (227): user reset <E-Mail> --confirm
+if (UserCli.Handles(args))
+{
+    return await UserCli.RunAsync(app.Services, args);
+}
+
 app.UseForwardedHeaders();
 
 if (app.Environment.IsDevelopment())

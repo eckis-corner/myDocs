@@ -955,13 +955,14 @@ public static partial class HelpContent
                 "Alle",
                 "Der Desktop-Client läuft unter Windows, macOS und Linux. Er meldet sich über den Browser an und merkt sich die Anmeldung im Schlüsselspeicher des Systems.",
                 [
-                    "Das Paket für dein System aus dem Release laden und entpacken. Unter macOS beim ersten Mal **Rechtsklick → Öffnen**, unter Windows bei SmartScreen **Weitere Informationen → Trotzdem ausführen**.",
+                    "Den Installer für dein System aus dem Release laden und starten: Windows `myDocs-win-x64-Setup.exe` (bei SmartScreen **Weitere Informationen → Trotzdem ausführen**), macOS `myDocs-osx-arm64-Setup.pkg` bzw. `-osx-x64-` (bei der Warnung **Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen**), Linux die `.AppImage` ausführbar machen und starten.",
                     "Den Client starten, die **Adresse** eurer Instanz eingeben, etwa `https://mydocs.example.org`, und **Im Browser anmelden**.",
                     "Im Browser anmelden und bei **Gerät anmelden** **Erlauben**, aber nur, wenn du den Client gerade selbst gestartet hast.",
                     "Zurück im Client erscheint die Übersicht.",
                 ],
                 [
-                    "Die Pakete sind nicht signiert; deshalb warnen Windows und macOS beim ersten Start.",
+                    "Die Pakete sind nicht signiert; deshalb warnen Windows und macOS bei der Installation.",
+                    "Der Client **aktualisiert sich selbst**, und zwar auf die Version, die auf eurem Server läuft: Er lädt sie im Hintergrund und bietet **Jetzt neu starten** an, sonst kommt sie beim nächsten Start.",
                     "**Abmelden** im Client widerruft das Gerät.",
                     "Die ausführliche Anleitung steht in `docs/betrieb/desktop.md`.",
                 ]),

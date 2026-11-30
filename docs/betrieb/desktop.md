@@ -2,16 +2,22 @@
 
 Der Desktop-Client zeigt dieselbe Oberfläche wie der Browser und kann zusätzlich Office-Dateien **bearbeiten** (Check-out und Check-in) und einen **Eingangsordner** beobachten. Er läuft unter Windows, macOS und Linux.
 
-## 1. Herunterladen
+## 1. Installieren
 
-GitHub → `eckis-corner/myDocs` → **Releases** (oder bei einem Testbuild: Actions → CI → Artefakte):
+GitHub → `eckis-corner/myDocs` → **Releases** → das Release mit der Version, die auf eurem Server läuft (unten in der Web-App steht „Version …“):
 
 | System | Datei | Installieren |
 | --- | --- | --- |
-| Windows 10/11 (x64) | `myDocs-<Version>-win-x64.zip` | Entpacken, etwa nach `C:\Programme\myDocs`, und `myDocs.exe` starten. Windows SmartScreen warnt beim ersten Start, weil das Programm nicht signiert ist: **Weitere Informationen → Trotzdem ausführen**. WebView2 ist in Windows 11 enthalten; unter Windows 10 ggf. die „WebView2 Runtime“ von Microsoft installieren. |
-| macOS 12+ (Apple Silicon) | `myDocs-<Version>-osx-arm64.zip` | Entpacken, `myDocs.app` in „Programme“ ziehen. Weil die App nicht signiert ist, beim ersten Mal **Rechtsklick → Öffnen → Öffnen**. Hilft das nicht: im Terminal `xattr -dr com.apple.quarantine /Applications/myDocs.app`. |
-| macOS (Intel) | `myDocs-<Version>-osx-x64.zip` | wie oben |
-| Linux (x64) | `myDocs-<Version>-linux-x64.tar.gz` | `tar -xzf …` und `myDocs/myDocs` starten. Gebraucht werden WebKitGTK 4.1, GTK 3, libnotify und für das Token `secret-tool`, unter Debian/Ubuntu: `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4 libsecret-tools` |
+| Windows 10/11 (x64) | `myDocs-win-x64-Setup.exe` | Starten. Windows SmartScreen warnt, weil das Programm nicht signiert ist: **Weitere Informationen → Trotzdem ausführen**. Installiert wird ohne Administratorrechte nach `%LOCALAPPDATA%\myDocs`, mit Eintrag im Startmenü. WebView2 ist in Windows 11 enthalten; unter Windows 10 ggf. die „WebView2 Runtime“ von Microsoft installieren. |
+| macOS 12+ (Apple Silicon) | `myDocs-osx-arm64-Setup.pkg` | Doppelklicken. Weil das Paket nicht signiert ist, blockiert macOS es zunächst: **Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen**, dann installieren. myDocs liegt danach unter „Programme“. |
+| macOS (Intel) | `myDocs-osx-x64-Setup.pkg` | wie oben |
+| Linux (x64) | `myDocs-linux-x64.AppImage` | `chmod +x myDocs-linux-x64.AppImage` und starten. Gebraucht werden FUSE 2, WebKitGTK 4.1, GTK 3, libnotify und für das Token `secret-tool`, unter Debian/Ubuntu: `sudo apt install libfuse2 libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4 libsecret-tools` |
+
+Ohne Installation gibt es je System eine portable Fassung (`…-Portable.zip`); sie aktualisiert sich nicht selbst.
+
+### Aktualisieren
+
+Der installierte Client aktualisiert sich selbst: beim Start und alle 6 Stunden sucht er ein neueres Release, **aber höchstens bis zur Version des Servers**. So passen Client und Server immer zusammen, auch wenn ein neues Release schon da ist und die Synology noch nicht aktualisiert wurde. Das Update wird im Hintergrund geladen (meist nur die Unterschiede), dann erscheint oben **„Version … ist geladen“** mit **Jetzt neu starten**. Wer nicht neu startet, bekommt es beim nächsten Start. Ausgecheckte Dateien bleiben dabei ausgecheckt.
 
 ## 2. Verbinden
 
@@ -46,4 +52,4 @@ Darin `settings.json` (Adresse, Gerät, Eingangsordner; **keine** Tokens), `chec
 
 ## 6. Entfernen
 
-Erst **Abmelden** (widerruft das Gerät), dann Programm und den Datenordner löschen. Ist der Rechner weg: in der Web-App unter **Geräte** widerrufen und ggf. als Administrator die Sperren seiner Dokumente aufheben.
+Erst **Abmelden** (widerruft das Gerät), dann das Programm entfernen (Windows: **Einstellungen → Apps**; macOS: `myDocs.app` aus „Programme“ löschen; Linux: die AppImage löschen) und den Datenordner löschen. Ist der Rechner weg: in der Web-App unter **Geräte** widerrufen und ggf. als Administrator die Sperren seiner Dokumente aufheben.

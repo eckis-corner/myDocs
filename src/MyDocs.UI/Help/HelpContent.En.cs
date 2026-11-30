@@ -955,13 +955,14 @@ public static partial class HelpContent
                 "Everyone",
                 "The desktop client runs on Windows, macOS and Linux. It signs in through the browser and keeps the login in the system's key store.",
                 [
-                    "Download the package for your system from the release and unpack it. On macOS, the first time, use **right-click → Open**; on Windows, at SmartScreen, **More info → Run anyway**.",
+                    "Download the installer for your system from the release and run it: Windows `myDocs-win-x64-Setup.exe` (at SmartScreen, **More info → Run anyway**), macOS `myDocs-osx-arm64-Setup.pkg` or `-osx-x64-` (at the warning, **System Settings → Privacy & Security → Open Anyway**), on Linux make the `.AppImage` executable and start it.",
                     "Start the client, enter the **Address** of your instance, such as `https://mydocs.example.org`, and choose **Sign in in the browser**.",
                     "Log in in the browser and, at **Sign in a device**, choose **Allow**, but only if you have just started the client yourself.",
                     "Back in the client, the overview appears.",
                 ],
                 [
-                    "The packages are not signed, which is why Windows and macOS warn on the first start.",
+                    "The packages are not signed, which is why Windows and macOS warn during installation.",
+                    "The client **updates itself**, to the version running on your server: it downloads it in the background and offers **Restart now**; otherwise it arrives on the next start.",
                     "**Log out** in the client revokes the device.",
                     "The detailed instructions are in `docs/betrieb/desktop.md`.",
                 ]),

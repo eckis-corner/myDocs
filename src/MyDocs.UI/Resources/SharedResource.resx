@@ -253,6 +253,9 @@
   <data name="DesktopSignIn" xml:space="preserve"><value>Im Browser anmelden</value></data>
   <data name="DesktopSignInFailed" xml:space="preserve"><value>Die Anmeldung hat nicht geklappt. Bitte im Desktop-Client erneut versuchen.</value></data>
   <data name="DesktopSignedIn" xml:space="preserve"><value>Das Gerät ist angemeldet. Du kannst dieses Fenster schließen und zu myDocs zurückkehren.</value></data>
+  <data name="DesktopUpdateConfirm" xml:space="preserve"><value>myDocs wird beendet, aktualisiert und neu gestartet. Ungespeicherte Änderungen im Editor gehen verloren; ausgecheckte Dateien bleiben ausgecheckt.</value></data>
+  <data name="DesktopUpdateReady" xml:space="preserve"><value>Version {0} von myDocs ist geladen und wird beim nächsten Start eingespielt.</value></data>
+  <data name="DesktopUpdateRestart" xml:space="preserve"><value>Jetzt neu starten</value></data>
   <data name="DesktopWaiting" xml:space="preserve"><value>Warte auf die Freigabe im Browser …</value></data>
   <data name="DeviceAllow" xml:space="preserve"><value>Erlauben</value></data>
   <data name="DeviceAuthorizeText" xml:space="preserve"><value>Der Desktop-Client „{0}“ möchte sich mit deinem Konto anmelden.</value></data>

@@ -364,6 +364,20 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Unter **Einstellungen → Mailversand** ein falsches SMTP-Passwort speichern und eine **Testmail** senden → nach gut 20 Minuten kommt „Mails nicht zustellbar“ als **Push** (die Mail selbst geht ja nicht), der Hinweis steht in der App; richtiges Passwort → die Testmail geht raus, der Hinweis verschwindet spätestens nach 24 Stunden
 - [ ] B (kein Administrator) sieht keinen Hinweis und bekommt keine Meldung
 
+## 29. Installer und automatische Aktualisierung (241–243, als B)
+
+Voraussetzung: Es gibt zwei Releases, etwa `v1.0.0` und `v1.0.1`, und die Synology läuft auf `1.0.0` (`MYDOCS_VERSION=1.0.0`).
+
+- [ ] Windows: `myDocs-win-x64-Setup.exe` aus dem Release `v1.0.0` → SmartScreen **Trotzdem ausführen** → myDocs startet ohne Rückfrage nach Administratorrechten, steht im Startmenü
+- [ ] macOS: `myDocs-osx-arm64-Setup.pkg` → **Datenschutz & Sicherheit → Trotzdem öffnen** → installieren → myDocs unter „Programme“
+- [ ] Linux: AppImage ausführbar machen und starten
+- [ ] Je System verbinden wie in Teil 18: Anmeldung, Check-out und Eingangsordner gehen wie vorher
+- [ ] Nach einer Minute erscheint **kein** Hinweis auf ein Update, obwohl `v1.0.1` existiert (der Server ist noch `1.0.0`)
+- [ ] Synology auf `1.0.1` aktualisieren, Client neu starten → nach gut 30 Sekunden „Version 1.0.1 von myDocs ist geladen“; **Jetzt neu starten** mit Rückfrage → der Client kommt mit 1.0.1 wieder, die Anmeldung ist noch da
+- [ ] Auf einem zweiten Rechner den Hinweis ignorieren und den Client beenden → beim nächsten Start läuft 1.0.1
+- [ ] Mit einer ausgecheckten Datei neu starten → sie ist danach weiter ausgecheckt, Speichern lädt weiter hoch
+- [ ] Windows: Deinstallieren über **Einstellungen → Apps** entfernt das Programm, `%APPDATA%\myDocs` bleibt
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

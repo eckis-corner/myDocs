@@ -1,0 +1,51 @@
+@* Desktop-Client (241): Ein Update ist geladen. Jetzt neu starten oder beim nächsten Start. Im Browser gibt es den Dienst nicht. *@
+@using MyDocs.UI.Services
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceProvider ServiceProvider
+
+@if (_updates?.ReadyVersion is { } version)
+{
+    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Square Dense data-testid="desktop-update">
+        <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+            <MudText Typo="Typo.body2">@L["DesktopUpdateReady", version]</MudText>
+            <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" OnClick="RestartAsync" data-testid="desktop-update-restart">@L["DesktopUpdateRestart"]</MudButton>
+        </MudStack>
+    </MudAlert>
+}
+
+@code {
+    private IDesktopUpdates? _updates;
+
+    protected override void OnInitialized()
+    {
+        _updates = ServiceProvider.GetService<IDesktopUpdates>();
+        if (_updates is not null)
+        {
+            _updates.Changed += OnChanged;
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private async Task RestartAsync()
+    {
+        if (_updates is null || ServiceProvider.GetService<IDialogService>() is not { } dialogs)
+        {
+            return;
+        }
+
+        if (await dialogs.ShowMessageBoxAsync(L["DesktopUpdateRestart"], L["DesktopUpdateConfirm"].Value, L["DesktopUpdateRestart"], L["Cancel"]) == true)
+        {
+            _updates.RestartNow();
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_updates is not null)
+        {
+            _updates.Changed -= OnChanged;
+        }
+    }
+}

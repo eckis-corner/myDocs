@@ -15,6 +15,9 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // Velopack zuerst (241): Hooks von Installation und Update, geladene Updates werden hier eingespielt.
+        Velopack.VelopackApp.Build().Run();
+
         var builder = PhotinoBlazorAppBuilder.CreateDefault(args);
         var paths = DesktopPaths.ForCurrentUser();
         DesktopPaths.EnsurePrivateDirectory(paths.Root);
@@ -29,6 +32,13 @@ internal static class Program
             () => services.GetRequiredService<DeviceSession>().CreateApiClient(), TimeProvider.System));
         builder.Services.AddSingleton<DesktopPlatform>();
         builder.Services.AddSingleton<IDesktopPlatform>(services => services.GetRequiredService<DesktopPlatform>());
+        builder.Services.AddSingleton<MyDocs.Desktop.Core.Updates.IUpdateEngine, MyDocs.Desktop.Core.Updates.VelopackEngine>();
+        builder.Services.AddSingleton(services => new MyDocs.Desktop.Core.Updates.DesktopUpdater(
+            services.GetRequiredService<MyDocs.Desktop.Core.Updates.IUpdateEngine>(),
+            MyDocs.Desktop.Core.Updates.DesktopUpdater.ServerVersion(services.GetRequiredService<DeviceSession>()),
+            TimeProvider.System,
+            services.GetRequiredService<Microsoft.Extensions.Logging.ILogger<MyDocs.Desktop.Core.Updates.DesktopUpdater>>()));
+        builder.Services.AddSingleton<IDesktopUpdates, DesktopUpdates>();
         builder.Services.AddMyDocsUi();
         // Der HttpClient entsteht erst, wenn die Oberfläche nach dem Verbinden ihn braucht; dann steht die Adresse fest.
         builder.Services.AddMyDocsApi(services => services.GetRequiredService<DeviceSession>().CreateApiClient());
@@ -55,6 +65,7 @@ internal static class Program
         platform.PickFolder = async () => (await app.MainWindow.ShowOpenFolderAsync("myDocs", null, false)).FirstOrDefault();
         using var background = new CancellationTokenSource();
         _ = Task.Run(() => platform.RunBackgroundAsync(background.Token));
+        _ = Task.Run(() => app.Services.GetRequiredService<MyDocs.Desktop.Core.Updates.DesktopUpdater>().RunAsync(background.Token));
 
         // Kein Tray-Symbol (Photino kennt keins, 157): Wer mit ausgecheckten Dateien schließt, wird gefragt.
         app.MainWindow.RegisterWindowClosingHandler((sender, _) =>

@@ -253,6 +253,9 @@
   <data name="DesktopSignIn" xml:space="preserve"><value>Sign in in the browser</value></data>
   <data name="DesktopSignInFailed" xml:space="preserve"><value>Signing in did not work. Please try again in the desktop client.</value></data>
   <data name="DesktopSignedIn" xml:space="preserve"><value>The device is signed in. You can close this window and return to myDocs.</value></data>
+  <data name="DesktopUpdateConfirm" xml:space="preserve"><value>myDocs will close, update and restart. Unsaved changes in the editor are lost; checked-out files stay checked out.</value></data>
+  <data name="DesktopUpdateReady" xml:space="preserve"><value>Version {0} of myDocs has been downloaded and will be installed on the next start.</value></data>
+  <data name="DesktopUpdateRestart" xml:space="preserve"><value>Restart now</value></data>
   <data name="DesktopWaiting" xml:space="preserve"><value>Waiting for approval in the browser …</value></data>
   <data name="DeviceAllow" xml:space="preserve"><value>Allow</value></data>
   <data name="DeviceAuthorizeText" xml:space="preserve"><value>The desktop client “{0}” wants to sign in with your account.</value></data>

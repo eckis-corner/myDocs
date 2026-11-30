@@ -498,8 +498,16 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 239 | Wann | Ein neues Problem geht **sofort** an alle aktiven Administratoren mit zweitem Faktor. Dieselbe Art meldet sich erst wieder, wenn sie zwischendurch behoben war, oder **frühestens nach 24 Stunden, wenn Neues dazukam** (weitere Fehlversuche, weitere Mails oder Dateien). Gespeichert in der Tabelle `admin_alerts`, eine Zeile je Art; sie verschwindet beim Beheben. Meldung und Behebung stehen im gesamten Protokoll („Meldung an Administratoren“, „Problem behoben“). |
 | 240 | Wege | **Mail** in der Sprache des Administrators mit Link auf **Verwaltung → Sicherung** bzw. **Einstellungen**, **Push** über ntfy an das eigene Thema (nur die Art des Problems, 47) und, solange das Problem besteht, ein rotes **Hinweisband** oben in der App mit **Nachsehen**. Ist der Mailversand gestört, bleiben Push und Hinweisband. Mails nennen die letzte Fehlermeldung, aber keine Inhalte, Dateinamen oder Empfänger; Mailadressen in Fehlermeldungen des Mailservers werden durch „…“ ersetzt. |
 
+## Runde 42 (30.11.2026, Installer und automatische Aktualisierung des Desktop-Clients)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 241 | Installer und Aktualisierung | Statt der Archive aus 161 packt **Velopack 1.2.161** (Bibliothek im Client, `vpk` als lokales dotnet-Tool) je Plattform einen **Installer**: Windows `myDocs-win-x64-Setup.exe` (ohne Administratorrechte nach `%LOCALAPPDATA%\myDocs`, Startmenü, Deinstallation unter Apps), macOS `myDocs-osx-arm64-Setup.pkg` bzw. `-osx-x64-` (App unter „Programme“), Linux eine **AppImage**; dazu je Plattform eine portable Fassung ohne Aktualisierung. Jede Plattform ist ein eigener Velopack-**Kanal** (`win-x64`, `osx-arm64`, `osx-x64`, `linux-x64`). Die CI lädt vor dem Packen das letzte Release des Kanals, damit ein **Delta-Paket** entsteht; ein Tag `v*` legt wie bisher das GitHub-Release an, das jetzt auch die Feeds enthält. Der installierte Client sucht **beim Start (nach 30 Sekunden) und alle 6 Stunden** im öffentlichen Repository, lädt im Hintergrund und zeigt oben **„Version … ist geladen“** mit **Jetzt neu starten** (mit Rückfrage, weil ungespeicherte Änderungen im Editor verloren gehen; ausgecheckte Dateien bleiben). Wer nicht neu startet, bekommt das Update beim nächsten Start. Ein Client aus der Entwicklung oder die portable Fassung suchen nicht. |
+| 242 | Version des Servers | Der Client aktualisiert sich **höchstens auf die Version seines Servers** (`/api/info`), nie darüber und nie zurück: Kommt ein Release, bevor die Synology aktualisiert ist, bleibt er beim Stand des Servers. Ohne Verbindung sucht er nicht. Damit das auch mit `latest` (Builds aus `main`) passt, zählen CI-Builds nicht mehr als `0.1.0-ci.N`, sondern als Vorabversion **nach dem letzten Tag** (`tools/ci-version.sh`, etwa `1.0.1-ci.57` nach `v1.0.0`); ein Server aus `main` liegt so immer über dem letzten Release. |
+| 243 | Weiterhin nicht | **Keine Signatur** (wie 161): Ohne Apple Developer ID und Windows-Zertifikat warnen SmartScreen und Gatekeeper bei der Installation; Velopack kann später mit `--signAppIdentity`, `--notaryProfile` bzw. `--signParams` signieren, sobald es Zertifikate gibt. **Kein Tray-Symbol** (wie 160). |
+
 ## Offen
 
 | Thema | Was fehlt |
 | --- | --- |
-| Desktop-Client | Signierte Pakete (Windows, macOS), Installer, automatische Aktualisierung, Tray-Symbol |
+| Signatur des Desktop-Clients | Erst mit Zertifikaten (Apple Developer Program, Code-Signing für Windows); bis dahin Warnungen bei der Installation (243) |

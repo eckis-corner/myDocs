@@ -68,9 +68,13 @@ public sealed class ProcessingTests(ServerFixture server) : IClassFixture<Server
     [Fact]
     public async Task ScannedPdfGetsATextLayerAThumbnailAndItsTextIsStored()
     {
-        var document = await UploadAsync(await ObjectAsync(), "%PDF-1.4 SCAN Versicherungsschein Nummer HR-4711-99", "Scan.pdf", "application/pdf");
-        Assert.Equal(ProcessingStates.Pending, document.Current.Processing);
-        Assert.False(document.Current.HasThumbnail);
+        DocumentDto document;
+        using (server.Worker.Hold())
+        {
+            document = await UploadAsync(await ObjectAsync(), "%PDF-1.4 SCAN Versicherungsschein Nummer HR-4711-99", "Scan.pdf", "application/pdf");
+            Assert.Equal(ProcessingStates.Pending, document.Current.Processing);
+            Assert.False(document.Current.HasThumbnail);
+        }
 
         await ProcessAsync();
 
@@ -113,9 +117,13 @@ public sealed class ProcessingTests(ServerFixture server) : IClassFixture<Server
     public async Task OfficeFilesGetAPdfPreview()
     {
         server.Worker.Calls.Clear();
-        var document = await UploadAsync(await ObjectAsync(), "PK\u0003\u0004 Haushaltsliste 2027 Strom Gas Wasser", "Liste.xlsx",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        Assert.Null(document.Current.PreviewType);
+        DocumentDto document;
+        using (server.Worker.Hold())
+        {
+            document = await UploadAsync(await ObjectAsync(), "PK\u0003\u0004 Haushaltsliste 2027 Strom Gas Wasser", "Liste.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            Assert.Null(document.Current.PreviewType);
+        }
 
         await ProcessAsync();
 

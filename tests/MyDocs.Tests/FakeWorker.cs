@@ -21,6 +21,35 @@ public sealed class FakeWorker : IDocumentWorker
 
     public ConcurrentQueue<string> Calls { get; } = new();
 
+    private volatile TaskCompletionSource _released = CompletedRelease();
+
+    private static TaskCompletionSource CompletedRelease()
+    {
+        var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        released.SetResult();
+        return released;
+    }
+
+    /// <summary>
+    /// Hält jede Anfrage an, bis das Ergebnis verworfen wird. Der Verarbeitungsdienst des Servers läuft gleich nach dem
+    /// Hochladen los; so prüfen Tests verlässlich den Zustand vor der Verarbeitung.
+    /// </summary>
+    public IDisposable Hold()
+    {
+        var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _released = released;
+        return new Release(() =>
+        {
+            _released = CompletedRelease();
+            released.TrySetResult();
+        });
+    }
+
+    private sealed class Release(Action release) : IDisposable
+    {
+        public void Dispose() => release();
+    }
+
     public async Task<T> PdfAsync<T>(WorkerInput input, string source, string extension, Func<Stream, Task<T>> consume, CancellationToken ct)
     {
         var text = await EnterAsync($"pdf:{source}:{extension}", input, ct);
@@ -50,6 +79,7 @@ public sealed class FakeWorker : IDocumentWorker
     public async Task<T> DocxToPdfAsync<T>(WorkerInput docx, Func<Stream, Task<T>> consume, CancellationToken ct)
     {
         Calls.Enqueue("docx-pdf");
+        await _released.Task.WaitAsync(ct);
         if (Unavailable)
         {
             throw new WorkerUnavailableException("Worker nicht erreichbar");
@@ -83,6 +113,7 @@ public sealed class FakeWorker : IDocumentWorker
     private async Task<string> EnterAsync(string call, WorkerInput input, CancellationToken ct)
     {
         Calls.Enqueue(call);
+        await _released.Task.WaitAsync(ct);
         if (Unavailable)
         {
             throw new WorkerUnavailableException("Worker nicht erreichbar");

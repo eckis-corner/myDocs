@@ -529,6 +529,7 @@
   <data name="LifecycleDateLabel" xml:space="preserve"><value>Date of state</value></data>
   <data name="LifecycleDate_cancelled" xml:space="preserve"><value>Cancelled as of</value></data>
   <data name="LifecycleDate_disposed" xml:space="preserve"><value>Disposed of on</value></data>
+  <data name="LifecycleDate_done" xml:space="preserve"><value>Done on</value></data>
   <data name="LifecycleDate_ended" xml:space="preserve"><value>Ended on</value></data>
   <data name="LifecycleFollowUp_archived" xml:space="preserve"><value>Archived entries disappear from the lists; search still finds them.</value></data>
   <data name="LifecycleFollowUp_cancelled" xml:space="preserve"><value>myDocs creates the task “File the cancellation confirmation”, due in 14 days.</value></data>
@@ -543,6 +544,7 @@
   <data name="Lifecycle_assessed" xml:space="preserve"><value>assessed</value></data>
   <data name="Lifecycle_cancelled" xml:space="preserve"><value>cancelled</value></data>
   <data name="Lifecycle_disposed" xml:space="preserve"><value>disposed of</value></data>
+  <data name="Lifecycle_done" xml:space="preserve"><value>done</value></data>
   <data name="Lifecycle_draft" xml:space="preserve"><value>being concluded</value></data>
   <data name="Lifecycle_ended" xml:space="preserve"><value>ended</value></data>
   <data name="Lifecycle_expired" xml:space="preserve"><value>expired</value></data>
@@ -550,6 +552,7 @@
   <data name="Lifecycle_filed" xml:space="preserve"><value>filed</value></data>
   <data name="Lifecycle_final" xml:space="preserve"><value>final</value></data>
   <data name="Lifecycle_inProgress" xml:space="preserve"><value>in progress</value></data>
+  <data name="Lifecycle_open" xml:space="preserve"><value>open</value></data>
   <data name="Lifecycle_present" xml:space="preserve"><value>present</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>replaced</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>valid</value></data>

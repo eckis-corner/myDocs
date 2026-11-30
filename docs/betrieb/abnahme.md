@@ -347,6 +347,14 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Kapiteldokument mit `[[dokument:D-…|Text]]` im Markdown-Modus, Fassung speichern → PDF mit „Mitgeltende Dokumente“ und Spalte **Nr.**
 - [ ] Nach einer Rücksicherung bekommt ein neues Dokument eine höhere Nummer als alle zurückgeholten
 
+## 27. Korrespondenz und Schule / Ausbildung (236, 237, als B)
+
+- [ ] **Urkunden & Dokumente → Neu → Korrespondenz** „Nebenkosten 2025“ mit Gegenüber und Aktenzeichen; Zustand „offen“; der Schalter „In myLife führen“ fehlt
+- [ ] Einen Brief mit diesem Aktenzeichen in den Posteingang scannen → die Angelegenheit steht unter den Vorschlägen
+- [ ] Zustand auf **erledigt** (Datum ist Pflicht), danach wieder auf **offen**
+- [ ] **Über mich → Neu → Schule / Ausbildung** ohne Art → Fehler; mit Art „Schule“, Person und Einrichtung gespeichert; ein Zeugnis als „Urkunde / Nachweis“ angehängt → „dauerhaft aufbewahren“
+- [ ] Nach dem nächsten Abgleich mit myLife: keiner der beiden Einträge ist dort
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

@@ -587,6 +587,21 @@ public static partial class HelpContent
                     "Jedes Dokument hat eine feste **Dokumentnummer** wie D-000123. Sie steht in der Liste vor dem Dateinamen und oben in **Bearbeiten**; sie ändert sich nie und wird nach dem Löschen nicht neu vergeben.",
                 ]),
 
+            new("korrespondenz-ausbildung", "Korrespondenz und Schule / Ausbildung", Icons.Material.Outlined.MarkEmailRead,
+                "Mitglieder",
+                "Für Schreiben, die zu keinem Eintrag passen, gibt es **Korrespondenz**: ein Eintrag je Angelegenheit, etwa „Nebenkosten 2025 – Hausverwaltung“. Zeugnisse und Bescheinigungen sammelt **Schule / Ausbildung**: ein Eintrag je Person und Station, etwa Schule, Studium oder Weiterbildung. Beide gibt es nur in myDocs.",
+                [
+                    "Unter **Urkunden & Dokumente** **Neu** und **Korrespondenz** wählen: Gegenüber (Kontakt), **Aktenzeichen / Zeichen** der Gegenseite, begonnen am, auf Wunsch der Bezug zu einem Vertrag oder einer Versicherung.",
+                    "Die Briefe hin und her als Dokumente anhängen, auch aus dem Posteingang.",
+                    "Ist die Sache durch, den Zustand auf **erledigt** setzen, mit Datum.",
+                    "Unter **Über mich** **Neu** und **Schule / Ausbildung** wählen: Art, Person, Einrichtung, Beginn, Ende und Abschluss. Zeugnisse mit der Dokumentart **Urkunde / Nachweis** anhängen; sie bleiben dauerhaft.",
+                ],
+                [
+                    "Steht das Aktenzeichen in einem Scan, schlägt der Posteingang die Angelegenheit vor.",
+                    "Kommt nach „erledigt“ doch noch ein Brief, die Angelegenheit wieder auf **offen** setzen.",
+                    "Gehört ein Brief auch zu einem Vertrag, ordne ihn beiden zu (**Einträge zuordnen …**).",
+                ]),
+
             new("suche", "Suchen", Icons.Material.Outlined.Search,
                 "Alle",
                 "Die Suche findet Einträge und Dokumente: in Titeln, allen Feldern, Notizen, Dokumentnamen und im erkannten Text von Scans, Fotos und PDFs.",

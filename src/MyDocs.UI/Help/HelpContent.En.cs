@@ -587,6 +587,21 @@ public static partial class HelpContent
                     "Every document has a fixed **Document number** such as D-000123. The list shows it before the file name, and **Edit** shows it at the top; it never changes and is not given out again after deleting.",
                 ]),
 
+            new("korrespondenz-ausbildung", "Correspondence and school / education", Icons.Material.Outlined.MarkEmailRead,
+                "Members",
+                "For letters that fit no entry there is **Correspondence**: one entry per matter, such as \"Service charges 2025 – property manager\". Reports and certificates go into **School / education**: one entry per person and stage, such as school, university or a course. Both exist only in myDocs.",
+                [
+                    "Under **Certificates & legal documents**, choose **New** and **Correspondence**: the other party (contact), their **Case or reference number**, the start date and, if you like, the related contract or insurance.",
+                    "Attach the letters back and forth as documents, from the inbox as well.",
+                    "Once the matter is settled, set the state to **done**, with the date.",
+                    "Under **About me**, choose **New** and **School / education**: type, person, institution, start, end and qualification. Attach reports with the document type **Certificate**; they are kept permanently.",
+                ],
+                [
+                    "If a scan contains the reference number, the inbox suggests the matter.",
+                    "If another letter arrives after \"done\", set the matter back to **open**.",
+                    "If a letter also belongs to a contract, assign it to both (**Assign to entries …**).",
+                ]),
+
             new("suche", "Searching", Icons.Material.Outlined.Search,
                 "Everyone",
                 "Search finds entries and documents: in titles, all fields, notes, document names and the recognised text of scans, photos and PDFs.",

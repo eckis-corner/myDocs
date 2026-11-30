@@ -221,7 +221,7 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 1. ~~Abnahme auf der DS1520+~~ **erledigt (30.11.2026):** myDocs läuft auf der Synology.
 2. Ausbau aus dem [Entscheidungsprotokoll](entscheidungen.md#offen):
    - **Dokumentnummer ✅ (30.11.2026, 234, 235):** D-000123 für alle Dokumente, in Liste, Suche, Mitgeltenden, Platzhalter und Links.
-   - Korrespondenz und Schule / Ausbildung (Zusatztypen)
+   - **Korrespondenz und Schule / Ausbildung ✅ (30.11.2026, 236, 237):** je Angelegenheit in Bereich 6, je Person und Station in Bereich 0; MyCommon 0.5.0.
    - Meldungen an Administratoren
    - Desktop-Client signiert, mit Installer und automatischer Aktualisierung
 3. Danach die Liste „Später“.

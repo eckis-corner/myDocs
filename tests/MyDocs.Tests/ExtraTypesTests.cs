@@ -82,6 +82,53 @@ public sealed class ExtraTypesTests(ServerFixture server) : IClassFixture<Server
     }
 
     [Fact]
+    public void CorrespondenceAndEducationSitInSharedAreasAndStayInMyDocs()
+    {
+        // 236, 237: Korrespondenz bei den Urkunden, Schule / Ausbildung bei „Über mich“, jeweils hinter den gemeinsamen Typen.
+        Assert.Equal("correspondence", MyDocsCatalog.TypesIn(6).Last().Key);
+        Assert.Equal("education", MyDocsCatalog.TypesIn(0).Last().Key);
+        Assert.False(MyDocsCatalog.GoesToMyLife("correspondence"));
+        Assert.False(MyDocsCatalog.GoesToMyLife("education"));
+        Assert.Null(Lifecycle.InitialState("education"));
+    }
+
+    [Fact]
+    public void AMatterIsOpenUntilItIsDoneAndCanOpenAgain()
+    {
+        Assert.Equal(LifecycleStates.Open, Lifecycle.InitialState("correspondence"));
+        Assert.Equal([LifecycleStates.Done], Lifecycle.NextStates("correspondence", LifecycleStates.Open));
+        Assert.Equal([LifecycleStates.Archived, LifecycleStates.Open], Lifecycle.NextStates("correspondence", LifecycleStates.Done));
+        Assert.True(Lifecycle.NeedsDate(LifecycleStates.Done));
+        Assert.Contains(LifecycleStates.Done, LifecycleStates.Inactive);
+        Assert.DoesNotContain(LifecycleStates.Open, LifecycleStates.Inactive);
+    }
+
+    [Fact]
+    public async Task ACorrespondenceIsSuggestedByItsCaseNumberAndGetsDone()
+    {
+        var matter = await CreateAsync("correspondence", "Nebenkosten 2025", new() { ["caseNumber"] = "NK-2025/4711" });
+        Assert.Equal(LifecycleStates.Open, matter.LifecycleState);
+        Assert.Contains((await _bea.GetFromJsonAsync<List<ObjectSummaryDto>>("/api/objects?area=6", Ct))!, o => o.Id == matter.Id);
+
+        var item = await InDbAsync(db => db.Objects.SingleAsync(o => o.Id == matter.Id, Ct));
+        var suggestion = Assert.Single(MyDocs.Server.Infrastructure.Inbox.Suggestions.For("Unser Zeichen: NK 2025 4711, Ihre Nebenkostenabrechnung", [item]));
+        Assert.Equal(["caseNumber"], suggestion.Fields);
+
+        var done = await _bea.PostAsJsonAsync($"/api/objects/{matter.Id}/lifecycle", new LifecycleChangeRequest(LifecycleStates.Done, null, null, matter.Version), Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, done.StatusCode);
+        done = await _bea.PostAsJsonAsync($"/api/objects/{matter.Id}/lifecycle", new LifecycleChangeRequest(LifecycleStates.Done, Today, null, matter.Version), Ct);
+        Assert.Equal(HttpStatusCode.OK, done.StatusCode);
+        var after = (await _bea.GetFromJsonAsync<ObjectDto>($"/api/objects/{matter.Id}", Ct))!;
+        Assert.Equal((LifecycleStates.Done, (DateOnly?)Today), (after.LifecycleState, after.LifecycleDate));
+
+        var school = await CreateAsync("education", "Lena – Gymnasium", new() { ["educationKind"] = "school", ["student"] = "Lena" });
+        Assert.False(school.MyLife);
+        Assert.Contains((await _bea.GetFromJsonAsync<List<ObjectSummaryDto>>("/api/objects?area=0", Ct))!, o => o.Id == school.Id);
+        var missingKind = await _bea.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("education", new ObjectData { Title = "Kurs" }, _beaPerson, _beaPerson), Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, missingKind.StatusCode);
+    }
+
+    [Fact]
     public void OnlyTheSharedTypesGoToMyLife()
     {
         Assert.False(MyDocsCatalog.GoesToMyLife("purchase"));

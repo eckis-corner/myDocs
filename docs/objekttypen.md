@@ -98,12 +98,12 @@ in Arbeit → abgegeben → beschieden → bestandskräftig → archiviert. Nach
 | 16 Gesundheit | Arzt / Behandlung (`healthProvider`) | – | Person, *Fachrichtung*, Arzt/Praxis (Kontakt), Krankenversicherung, Anlass / Behandlung; Befunde, Rezepte und Rechnungen als Dokumente |
 | 16 Gesundheit | Arztrechnung (`medicalBill`) | – | Person, Arzt/Praxis (Arzt / Behandlung oder Kontakt), Rechnungsdatum, Betrag, bezahlt am, Zahlungskonto, eingereicht bei und am, erstattet (Betrag) und am, steuerlich relevant, Steuerjahr |
 
-**Noch offen (Vorschlag):**
+**Umgesetzt (30.11.2026):**
 
-| Typ | Muster | Felder (Vorschlag) |
-| --- | --- | --- |
-| Korrespondenz | – | Absender/Empfänger (Kontakt), Datum, Betreff, Bezug (Verweise) |
-| Schule / Ausbildung | – | Person, Einrichtung, *Art* (Zeugnis, Bescheinigung, Vertrag), Datum |
+| Bereich | Typ | Muster | Felder |
+| --- | --- | --- | --- |
+| 6 Urkunden & Dokumente | Korrespondenz (`correspondence`, 236) | Angelegenheit: offen → erledigt → archiviert | Gegenüber (Kontakt), Aktenzeichen / Zeichen, begonnen am, Bezug (Verweis); ein Eintrag je Angelegenheit, die Briefe als Dokumente |
+| 0 Über mich | Schule / Ausbildung (`education`, 237) | – | *Art* (Schule, Studium, Berufsausbildung, Weiterbildung / Kurs, Sonstiges), Person, Einrichtung (Kontakt), Beginn, Ende, Abschluss; ein Eintrag je Person und Station, Zeugnisse als Dokumente |
 
 ## 5. Prüfregeln (13) – offen
 

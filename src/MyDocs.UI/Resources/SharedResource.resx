@@ -529,6 +529,7 @@
   <data name="LifecycleDateLabel" xml:space="preserve"><value>Datum zum Zustand</value></data>
   <data name="LifecycleDate_cancelled" xml:space="preserve"><value>Gekündigt zum</value></data>
   <data name="LifecycleDate_disposed" xml:space="preserve"><value>Abgegeben am</value></data>
+  <data name="LifecycleDate_done" xml:space="preserve"><value>Erledigt am</value></data>
   <data name="LifecycleDate_ended" xml:space="preserve"><value>Beendet am</value></data>
   <data name="LifecycleFollowUp_archived" xml:space="preserve"><value>Archivierte Einträge verschwinden aus den Listen; die Suche findet sie weiterhin.</value></data>
   <data name="LifecycleFollowUp_cancelled" xml:space="preserve"><value>myDocs legt den Vorgang „Kündigungsbestätigung ablegen“ an, fällig in 14 Tagen.</value></data>
@@ -543,6 +544,7 @@
   <data name="Lifecycle_assessed" xml:space="preserve"><value>beschieden</value></data>
   <data name="Lifecycle_cancelled" xml:space="preserve"><value>gekündigt</value></data>
   <data name="Lifecycle_disposed" xml:space="preserve"><value>abgegeben</value></data>
+  <data name="Lifecycle_done" xml:space="preserve"><value>erledigt</value></data>
   <data name="Lifecycle_draft" xml:space="preserve"><value>in Abschluss</value></data>
   <data name="Lifecycle_ended" xml:space="preserve"><value>beendet</value></data>
   <data name="Lifecycle_expired" xml:space="preserve"><value>abgelaufen</value></data>
@@ -550,6 +552,7 @@
   <data name="Lifecycle_filed" xml:space="preserve"><value>abgegeben</value></data>
   <data name="Lifecycle_final" xml:space="preserve"><value>bestandskräftig</value></data>
   <data name="Lifecycle_inProgress" xml:space="preserve"><value>in Arbeit</value></data>
+  <data name="Lifecycle_open" xml:space="preserve"><value>offen</value></data>
   <data name="Lifecycle_present" xml:space="preserve"><value>vorhanden</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>ersetzt</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>gültig</value></data>

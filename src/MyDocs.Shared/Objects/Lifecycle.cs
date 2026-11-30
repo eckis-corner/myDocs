@@ -16,6 +16,9 @@ public enum LifecyclePattern
 
     /// <summary>Steuerjahr (180): in Arbeit → abgegeben → beschieden → bestandskräftig → archiviert.</summary>
     TaxReturn,
+
+    /// <summary>Angelegenheit, etwa Korrespondenz (236): offen → erledigt → archiviert.</summary>
+    Matter,
 }
 
 /// <summary>Zustände aller Muster. Texte unter <c>Lifecycle_{Zustand}</c>. Werte landen in der Datenbank: nur ergänzen.</summary>
@@ -36,12 +39,14 @@ public static class LifecycleStates
     public const string Filed = "filed";
     public const string Assessed = "assessed";
     public const string Final = "final";
+    public const string Open = "open";
+    public const string Done = "done";
 
     /// <summary>Zustände, die nur der Wiedervorlage-Dienst setzt (aus dem Ablaufdatum).</summary>
     public static IReadOnlySet<string> Automatic { get; } = new HashSet<string>(StringComparer.Ordinal) { Expiring, Expired };
 
     /// <summary>Zustände, in denen ein Objekt nicht mehr läuft: keine Wiedervorlage, keine Zahlungen.</summary>
-    public static IReadOnlySet<string> Inactive { get; } = new HashSet<string>(StringComparer.Ordinal) { Ended, Replaced, Disposed, Archived, Final };
+    public static IReadOnlySet<string> Inactive { get; } = new HashSet<string>(StringComparer.Ordinal) { Ended, Replaced, Disposed, Archived, Final, Done };
 }
 
 /// <summary>Ein Wechsel im Lebenszyklus, den eine Person auslöst: Zustand, Datum (etwa „gekündigt zum“) und Nachfolger.</summary>
@@ -83,6 +88,13 @@ public static class Lifecycle
             [LifecycleStates.Final] = [LifecycleStates.Archived, LifecycleStates.Assessed],
             [LifecycleStates.Archived] = [LifecycleStates.Final],
         }),
+        [LifecyclePattern.Matter] = (LifecycleStates.Open, new()
+        {
+            [LifecycleStates.Open] = [LifecycleStates.Done],
+            // Kommt doch noch ein Brief, geht die Angelegenheit wieder auf.
+            [LifecycleStates.Done] = [LifecycleStates.Archived, LifecycleStates.Open],
+            [LifecycleStates.Archived] = [LifecycleStates.Done],
+        }),
     };
 
     /// <summary>Muster je Typ (objekttypen.md, Abschnitt 3); Typen ohne Eintrag haben keinen Lebenszyklus.</summary>
@@ -108,6 +120,7 @@ public static class Lifecycle
         ["device"] = LifecyclePattern.Asset,
         ["purchase"] = LifecyclePattern.Asset,
         ["taxYear"] = LifecyclePattern.TaxReturn,
+        ["correspondence"] = LifecyclePattern.Matter,
     };
 
     public static LifecyclePattern PatternOf(string typeKey) => ByType.GetValueOrDefault(typeKey, LifecyclePattern.None);
@@ -123,6 +136,6 @@ public static class Lifecycle
 
     public static bool CanChange(string typeKey, string? from, string to) => NextStates(typeKey, from).Contains(to);
 
-    /// <summary>Braucht der Zustand ein Datum? „gekündigt zum“, „beendet am“, „abgegeben am“.</summary>
-    public static bool NeedsDate(string state) => state is LifecycleStates.Cancelled or LifecycleStates.Ended or LifecycleStates.Disposed;
+    /// <summary>Braucht der Zustand ein Datum? „gekündigt zum“, „beendet am“, „abgegeben am“, „erledigt am“.</summary>
+    public static bool NeedsDate(string state) => state is LifecycleStates.Cancelled or LifecycleStates.Ended or LifecycleStates.Disposed or LifecycleStates.Done;
 }

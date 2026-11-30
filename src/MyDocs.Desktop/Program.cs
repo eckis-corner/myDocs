@@ -55,9 +55,11 @@ internal static class Program
             .SetUseOsDefaultSize(false)
             .Center()
             .RegisterCustomSchemeHandler(DesktopPlatform.Scheme, (object sender, string scheme, string url, out string contentType) => platform.Resource(url, out contentType));
-        if (File.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot", "icon.png")))
+        // Fenster-Icon aus dem myDocs-Logo; Windows lädt es nur als ICO.
+        var icon = Path.Combine(AppContext.BaseDirectory, "wwwroot", OperatingSystem.IsWindows() ? "icon.ico" : "icon.png");
+        if (File.Exists(icon))
         {
-            app.MainWindow.SetIconFile(Path.Combine(AppContext.BaseDirectory, "wwwroot", "icon.png"));
+            app.MainWindow.SetIconFile(icon);
         }
 
         app.MainWindow.SetNotificationsEnabled(true);

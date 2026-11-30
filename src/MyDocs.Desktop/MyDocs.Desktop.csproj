@@ -4,7 +4,8 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>MyDocs.Desktop</RootNamespace>
     <AssemblyName>myDocs</AssemblyName>
-    <ApplicationIcon Condition="Exists('wwwroot\icon.ico')">wwwroot\icon.ico</ApplicationIcon>
+    <!-- Icons aus dem myDocs-Logo, erzeugt mit tools/make-desktop-icons.sh. -->
+    <ApplicationIcon>wwwroot\icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Photino.Blazor" />

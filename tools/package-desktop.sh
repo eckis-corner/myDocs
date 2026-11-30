@@ -20,11 +20,13 @@ dotnet publish "$root/src/MyDocs.Desktop/MyDocs.Desktop.csproj" -c Release -r "$
 (cd "$root" && dotnet vpk download github --repoUrl "$repo" --channel "$rid" --outputDir "$releases") \
     || echo "Kein früheres Release für $rid: nur Vollpaket."
 
+# Icons aus dem myDocs-Logo (tools/make-desktop-icons.sh): je Plattform das Format, das Velopack erwartet.
+icons="$root/src/MyDocs.Desktop"
 extra=()
 case "$rid" in
-  win-*) exe="myDocs.exe" ;;
-  osx-*) exe="myDocs"; extra=(--bundleId de.eckis-corner.mydocs) ;;
-  *)     exe="myDocs" ;;
+  win-*) exe="myDocs.exe"; extra=(--icon "$icons/wwwroot/icon.ico") ;;
+  osx-*) exe="myDocs"; extra=(--bundleId de.eckis-corner.mydocs --icon "$icons/Packaging/icon.icns") ;;
+  *)     exe="myDocs"; extra=(--icon "$icons/wwwroot/icon.png") ;;
 esac
 
 (cd "$root" && dotnet vpk pack --packId myDocs --packVersion "$version" --packDir "$build/myDocs" --mainExe "$exe" \

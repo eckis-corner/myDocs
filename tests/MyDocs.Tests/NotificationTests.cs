@@ -15,42 +15,44 @@ using MyDocs.Shared.Tasks;
 
 namespace MyDocs.Tests;
 
-/// <summary>Einstellungen, Mail-Outbox, ntfy, tägliche Zusammenfassung und sofortige Meldung in Stufe 3 (M2.4).</summary>
-public sealed class NotificationTests(ServerFixture server) : IClassFixture<ServerFixture>
+/// <summary>Gemeinsame Hilfen der Benachrichtigungstests.</summary>
+public abstract class NotificationTestBase(ServerFixture server)
 {
-    private const string NtfyUrl = "https://ntfy.example.test";
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+    protected ServerFixture Server => server;
 
-    private DateOnly Today => DateOnly.FromDateTime(server.Clock.GetUtcNow().UtcDateTime);
+    protected const string NtfyUrl = "https://ntfy.example.test";
+    protected static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static AdminSettingsDto Configured(string? password = "geheim") => new()
+    protected DateOnly Today => DateOnly.FromDateTime(server.Clock.GetUtcNow().UtcDateTime);
+
+    protected static AdminSettingsDto Configured(string? password = "geheim") => new()
     {
         PublicUrl = "https://mydocs.example.test/",
         Smtp = new SmtpSettingsDto { Host = "smtp.example.test", Port = 587, Username = "mydocs", Password = password, FromAddress = "mydocs@example.test" },
         Ntfy = new NtfySettingsDto { ServerUrl = NtfyUrl },
     };
 
-    private static async Task ConfigureAsync(HttpClient admin)
+    protected static async Task ConfigureAsync(HttpClient admin)
     {
         var response = await admin.PutAsJsonAsync("/api/admin/settings", Configured(), Ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    private async Task<int> ProcessOutboxAsync() => await server.Services.GetRequiredService<MailOutboxService>().ProcessOnceAsync(Ct);
+    protected async Task<int> ProcessOutboxAsync() => await server.Services.GetRequiredService<MailOutboxService>().ProcessOnceAsync(Ct);
 
-    private async Task<T> InScopeAsync<T>(Func<IServiceProvider, Task<T>> action)
+    protected async Task<T> InScopeAsync<T>(Func<IServiceProvider, Task<T>> action)
     {
         using var scope = server.Services.CreateScope();
         return await action(scope.ServiceProvider);
     }
 
-    private static async Task SetOwnAsync(HttpClient client, int? hour, string? topic = null)
+    protected static async Task SetOwnAsync(HttpClient client, int? hour, string? topic = null)
     {
         var response = await client.PutAsJsonAsync("/api/account/notifications", new NotificationSettingsRequest(MailLanguages.German, hour, topic), Ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    private static async Task<Guid> ObjectAsync(HttpClient client, string title, Guid? owner, Guid responsible)
+    protected static async Task<Guid> ObjectAsync(HttpClient client, string title, Guid? owner, Guid responsible)
     {
         var response = await client.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("contract",
             new ObjectData { Title = title, Fields = new() { ["contractKind"] = "gym", ["provider"] = "FitX", ["cost"] = "30", ["frequency"] = "monthly" } }, owner, responsible), Ct);
@@ -58,16 +60,20 @@ public sealed class NotificationTests(ServerFixture server) : IClassFixture<Serv
         return (await response.Content.ReadFromJsonAsync<ObjectDto>(Ct))!.Id;
     }
 
-    private static async Task TaskAsync(HttpClient client, string title, Guid responsible, DateOnly due, Guid? objectId = null)
+    protected static async Task TaskAsync(HttpClient client, string title, Guid responsible, DateOnly due, Guid? objectId = null)
     {
         var response = await client.PostAsJsonAsync("/api/tasks", new TaskSaveRequest(title, null, responsible, due, TaskPriorities.Normal, objectId is { } id ? [id] : []), Ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+}
 
+/// <summary>Einstellungen, Mail-Outbox, ntfy und sofortige Meldung in Stufe 3 (M2.4).</summary>
+public sealed class NotificationTests(ServerFixture server) : NotificationTestBase(server), IClassFixture<ServerFixture>
+{
     [Fact]
     public async Task SettingsKeepSecretsOnTheServer()
     {
-        using var admin = await TestAccounts.AdminAsync(server);
+        using var admin = await TestAccounts.AdminAsync(Server);
         var defaults = (await admin.GetFromJsonAsync<AdminSettingsDto>("/api/admin/settings", Ct))!;
         Assert.Equal((100, 100, 3), (defaults.MaxFileSizeMegabytes, defaults.FileSizeCeilingMegabytes, defaults.Backup.Hour));
 
@@ -88,7 +94,7 @@ public sealed class NotificationTests(ServerFixture server) : IClassFixture<Serv
         Assert.Equal(HttpStatusCode.BadRequest, tooLarge.StatusCode);
         Assert.Contains(SettingsErrors.Range, await tooLarge.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
 
-        using var member = await TestAccounts.CreateAsync(server, admin, $"set-{Guid.NewGuid():N}@example.test", "Bea", HouseholdRoles.Member);
+        using var member = await TestAccounts.CreateAsync(Server, admin, $"set-{Guid.NewGuid():N}@example.test", "Bea", HouseholdRoles.Member);
         Assert.Equal(HttpStatusCode.Forbidden, (await member.GetAsync("/api/admin/settings", Ct)).StatusCode);
         await admin.PutAsJsonAsync("/api/admin/settings", Configured() with { MaxFileSizeMegabytes = 100 }, Ct);
     }
@@ -96,18 +102,18 @@ public sealed class NotificationTests(ServerFixture server) : IClassFixture<Serv
     [Fact]
     public async Task TestMailAndActivationLinkGoOutByMail()
     {
-        using var admin = await TestAccounts.AdminAsync(server);
+        using var admin = await TestAccounts.AdminAsync(Server);
         await ConfigureAsync(admin);
 
         Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync("/api/admin/settings/test-mail", null, Ct)).StatusCode);
-        Assert.Contains(server.Mail.Sent, m => m.To == ServerFixture.AdminEmail && m.Subject == "myDocs: Testmail");
+        Assert.Contains(Server.Mail.Sent, m => m.To == ServerFixture.AdminEmail && m.Subject == "myDocs: Testmail");
 
         var email = $"mail-{Guid.NewGuid():N}@example.test";
         var created = await admin.PostAsJsonAsync("/api/admin/users", new CreateUserRequest(email, "Carla", HouseholdRoles.Guest, false), Ct);
         var link = (await created.Content.ReadFromJsonAsync<ActivationLinkDto>(Ct))!;
         Assert.True(link.Mailed);
         await ProcessOutboxAsync();
-        var mail = Assert.Single(server.Mail.Sent, m => m.To == email);
+        var mail = Assert.Single(Server.Mail.Sent, m => m.To == email);
         Assert.Contains($"https://mydocs.example.test/activate#{link.Token}", mail.Text, StringComparison.Ordinal);
         Assert.Contains("<a href=", mail.Html, StringComparison.Ordinal);
         // Nach dem Versand liegt der Link nicht mehr in der Outbox.
@@ -116,12 +122,63 @@ public sealed class NotificationTests(ServerFixture server) : IClassFixture<Serv
     }
 
     [Fact]
+    public async Task StageThreeGoesOutAtOnceButPrivateEntriesStayPrivate()
+    {
+        using var admin = await TestAccounts.AdminAsync(Server);
+        await ConfigureAsync(admin);
+        var email = $"urgent-{Guid.NewGuid():N}@example.test";
+        using var member = await TestAccounts.CreateAsync(Server, admin, email, "Bea", HouseholdRoles.Member);
+        var me = (await TestAccounts.MeAsync(admin)).PersonId!.Value;
+        var bea = (await TestAccounts.MeAsync(member)).PersonId!.Value;
+
+        var shared = await ObjectAsync(admin, "Gemeinsames Abo", null, me);
+        var secret = await ObjectAsync(member, "Geheimes Abo", bea, bea);
+        await TaskAsync(admin, "Haushaltsfrist", me, Today.AddDays(-15), shared);
+        await TaskAsync(member, "Private Frist", bea, Today.AddDays(-15), secret);
+        await InScopeAsync(s => s.GetRequiredService<ReviewEngine>().RunAsync(Ct));
+        await ProcessOutboxAsync();
+
+        var toBea = Assert.Single(Server.Mail.Sent, m => m.To == email && m.Subject.Contains("14 Tagen", StringComparison.Ordinal));
+        Assert.Contains("Gemeinsames Abo: Haushaltsfrist", toBea.Text, StringComparison.Ordinal);
+        Assert.Contains("Geheimes Abo: Private Frist", toBea.Text, StringComparison.Ordinal);
+        var toAdmin = Server.Mail.Sent.Where(m => m.To == ServerFixture.AdminEmail && m.Text.Contains("Haushaltsfrist", StringComparison.Ordinal)).ToList();
+        Assert.Single(toAdmin);
+        Assert.DoesNotContain("Geheimes Abo", toAdmin[0].Text, StringComparison.Ordinal);
+
+        // Ein zweiter Lauf meldet nichts erneut.
+        var before = Server.Mail.Sent.Count;
+        await InScopeAsync(s => s.GetRequiredService<ReviewEngine>().RunAsync(Ct));
+        await ProcessOutboxAsync();
+        Assert.Equal(before, Server.Mail.Sent.Count);
+    }
+
+    [Fact]
+    public async Task OwnSettingsAreChecked()
+    {
+        using var admin = await TestAccounts.AdminAsync(Server);
+        var bad = await admin.PutAsJsonAsync("/api/account/notifications", new NotificationSettingsRequest("fr", 7, null), Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        var badTopic = await admin.PutAsJsonAsync("/api/account/notifications", new NotificationSettingsRequest(MailLanguages.English, 25, "mit leerzeichen"), Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, badTopic.StatusCode);
+        await SetOwnAsync(admin, 6, "mydocs-admin-test");
+        var own = (await admin.GetFromJsonAsync<NotificationSettingsDto>("/api/account/notifications", Ct))!;
+        Assert.Equal((6, "mydocs-admin-test"), (own.DigestHour, own.NtfyTopic));
+    }
+}
+
+/// <summary>
+/// Tägliche Zusammenfassung (M2.4) mit eigenem Server: Sie zählt alle Vorgänge, die bei anderen seit über einer Woche überfällig sind,
+/// also auch die anderer Tests. Mit gemeinsamer Datenbank hing die Zahl davon ab, ob „Stufe 3“ vorher lief.
+/// </summary>
+public sealed class NotificationDigestTests(ServerFixture server) : NotificationTestBase(server), IClassFixture<ServerFixture>
+{
+    [Fact]
     public async Task TheDigestComesOnceADayWithOwnAndEscalatedTasks()
     {
-        using var admin = await TestAccounts.AdminAsync(server);
+        using var admin = await TestAccounts.AdminAsync(Server);
         await ConfigureAsync(admin);
         var email = $"digest-{Guid.NewGuid():N}@example.test";
-        using var member = await TestAccounts.CreateAsync(server, admin, email, "Bea", HouseholdRoles.Member);
+        using var member = await TestAccounts.CreateAsync(Server, admin, email, "Bea", HouseholdRoles.Member);
         var me = (await TestAccounts.MeAsync(admin)).PersonId!.Value;
         var bea = (await TestAccounts.MeAsync(member)).PersonId!.Value;
         await SetOwnAsync(admin, hour: null);
@@ -137,17 +194,17 @@ public sealed class NotificationTests(ServerFixture server) : IClassFixture<Serv
         Assert.True(await InScopeAsync(s => s.GetRequiredService<Notifier>().SendDigestsAsync(Ct)) >= 1);
         await ProcessOutboxAsync();
         static bool IsDigest(SentMail m) => m.Subject.Contains("stehen an", StringComparison.Ordinal);
-        var mail = Assert.Single(server.Mail.Sent, m => m.To == email && IsDigest(m));
+        var mail = Assert.Single(Server.Mail.Sent, m => m.To == email && IsDigest(m));
         Assert.Equal("myDocs: 3 Vorgänge stehen an", mail.Subject);
         Assert.Contains("Fitnessstudio: Vertrag kündigen", mail.Text, StringComparison.Ordinal);
         Assert.Contains("Rechnung ablegen", mail.Text, StringComparison.Ordinal);
         Assert.Contains("Bei anderen seit über einer Woche überfällig:", mail.Text, StringComparison.Ordinal);
         Assert.Contains("Steuer vorbereiten", mail.Text, StringComparison.Ordinal);
         Assert.DoesNotContain("Erst im nächsten Monat", mail.Text, StringComparison.Ordinal);
-        Assert.DoesNotContain(server.Mail.Sent, m => m.To == ServerFixture.AdminEmail && IsDigest(m));
+        Assert.DoesNotContain(Server.Mail.Sent, m => m.To == ServerFixture.AdminEmail && IsDigest(m));
 
         // Push nur mit Zahlen, ohne Titel.
-        var push = Assert.Single(server.Push.Sent, p => p.Topic == "mydocs-bea-test");
+        var push = Assert.Single(Server.Push.Sent, p => p.Topic == "mydocs-bea-test");
         Assert.Equal("myDocs: 3 Vorgänge", push.Title);
         Assert.Equal("2 überfällig, 1 in den nächsten 7 Tagen", push.Message);
         Assert.Equal("https://mydocs.example.test/tasks", push.Click);
@@ -155,50 +212,6 @@ public sealed class NotificationTests(ServerFixture server) : IClassFixture<Serv
         // Ein zweiter Lauf am selben Tag schickt nichts.
         await InScopeAsync(s => s.GetRequiredService<Notifier>().SendDigestsAsync(Ct));
         await ProcessOutboxAsync();
-        Assert.Single(server.Mail.Sent, m => m.To == email && IsDigest(m));
-    }
-
-    [Fact]
-    public async Task StageThreeGoesOutAtOnceButPrivateEntriesStayPrivate()
-    {
-        using var admin = await TestAccounts.AdminAsync(server);
-        await ConfigureAsync(admin);
-        var email = $"urgent-{Guid.NewGuid():N}@example.test";
-        using var member = await TestAccounts.CreateAsync(server, admin, email, "Bea", HouseholdRoles.Member);
-        var me = (await TestAccounts.MeAsync(admin)).PersonId!.Value;
-        var bea = (await TestAccounts.MeAsync(member)).PersonId!.Value;
-
-        var shared = await ObjectAsync(admin, "Gemeinsames Abo", null, me);
-        var secret = await ObjectAsync(member, "Geheimes Abo", bea, bea);
-        await TaskAsync(admin, "Haushaltsfrist", me, Today.AddDays(-15), shared);
-        await TaskAsync(member, "Private Frist", bea, Today.AddDays(-15), secret);
-        await InScopeAsync(s => s.GetRequiredService<ReviewEngine>().RunAsync(Ct));
-        await ProcessOutboxAsync();
-
-        var toBea = Assert.Single(server.Mail.Sent, m => m.To == email && m.Subject.Contains("14 Tagen", StringComparison.Ordinal));
-        Assert.Contains("Gemeinsames Abo: Haushaltsfrist", toBea.Text, StringComparison.Ordinal);
-        Assert.Contains("Geheimes Abo: Private Frist", toBea.Text, StringComparison.Ordinal);
-        var toAdmin = server.Mail.Sent.Where(m => m.To == ServerFixture.AdminEmail && m.Text.Contains("Haushaltsfrist", StringComparison.Ordinal)).ToList();
-        Assert.Single(toAdmin);
-        Assert.DoesNotContain("Geheimes Abo", toAdmin[0].Text, StringComparison.Ordinal);
-
-        // Ein zweiter Lauf meldet nichts erneut.
-        var before = server.Mail.Sent.Count;
-        await InScopeAsync(s => s.GetRequiredService<ReviewEngine>().RunAsync(Ct));
-        await ProcessOutboxAsync();
-        Assert.Equal(before, server.Mail.Sent.Count);
-    }
-
-    [Fact]
-    public async Task OwnSettingsAreChecked()
-    {
-        using var admin = await TestAccounts.AdminAsync(server);
-        var bad = await admin.PutAsJsonAsync("/api/account/notifications", new NotificationSettingsRequest("fr", 7, null), Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
-        var badTopic = await admin.PutAsJsonAsync("/api/account/notifications", new NotificationSettingsRequest(MailLanguages.English, 25, "mit leerzeichen"), Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, badTopic.StatusCode);
-        await SetOwnAsync(admin, 6, "mydocs-admin-test");
-        var own = (await admin.GetFromJsonAsync<NotificationSettingsDto>("/api/account/notifications", Ct))!;
-        Assert.Equal((6, "mydocs-admin-test"), (own.DigestHour, own.NtfyTopic));
+        Assert.Single(Server.Mail.Sent, m => m.To == email && IsDigest(m));
     }
 }

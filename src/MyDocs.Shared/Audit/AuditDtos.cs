@@ -45,6 +45,9 @@ public static class AuditActions
 
     /// <summary>Eigene Details geändert (245); Titel: neuer Name.</summary>
     public const string ProfileChanged = "profile-changed";
+
+    /// <summary>Eigenes Passwort geändert (246); andere Sitzungen und Geräte sind damit abgemeldet.</summary>
+    public const string PasswordChanged = "password-changed";
     public const string TaskCreated = "task-created";
     public const string TaskClosed = "task-closed";
     public const string SettingsChanged = "settings-changed";

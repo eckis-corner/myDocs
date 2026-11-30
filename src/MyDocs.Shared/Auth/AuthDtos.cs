@@ -21,6 +21,9 @@ public static class AuthErrors
     public const string ActivationInvalid = "activation-invalid";
     public const string PasskeyInvalid = "passkey-invalid";
     public const string PictureInvalid = "picture-invalid";
+
+    /// <summary>Beim Ändern des Passworts stimmt das aktuelle nicht (246).</summary>
+    public const string PasswordWrong = "password-wrong";
 }
 
 /// <summary>Profilbild (232): PNG oder JPEG, höchstens 5 MB.</summary>
@@ -57,7 +60,14 @@ public sealed record PasskeyCredentialRequest(string CredentialJson, string? Nam
 /// <summary>Optionen für navigator.credentials.create bzw. get als JSON.</summary>
 public sealed record PasskeyOptionsDto(string OptionsJson);
 
-public sealed record PasskeyDto(string Id, string Name, DateTimeOffset CreatedAt);
+public sealed record PasskeyDto(string Id, string Name, DateTimeOffset CreatedAt)
+{
+    /// <summary>Letzte Anmeldung mit diesem Passkey (246); null = noch nie.</summary>
+    public DateTimeOffset? LastUsedAt { get; init; }
+}
+
+/// <summary>Eigenes Passwort ändern (246): das aktuelle bestätigt, dass wirklich der Kontoinhaber vor dem Gerät sitzt.</summary>
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 /// <summary>Zweiter Faktor: Code der Authenticator-App oder ein Wiederherstellungscode.</summary>
 public sealed record LoginTwoFactorRequest(string Code, bool IsRecoveryCode);

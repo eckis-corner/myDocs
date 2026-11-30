@@ -80,7 +80,7 @@ public static partial class HelpContent
             **Day to day**
 
             - After the password, myDocs asks for the six-digit code. If you have set up a **passkey**, **Confirm with passkey** is enough instead: fingerprint, face or the device PIN.
-            - Under **Account → Security** you set up passkeys and see how many recovery codes are left.
+            - Under **Account → Security** you change your password, set up passkeys and see when you last used a passkey and how many recovery codes are left.
             - Under **Account → Details** you change your first and last name and add a picture; it then appears at the top right instead of the account icon.
             - To log out, use the account menu at the top right or **Account → Log out** in the sidebar.
 
@@ -400,7 +400,22 @@ public static partial class HelpContent
                 ],
                 [
                     "Not every browser supports passkeys; myDocs tells you if yours does not.",
-                    "To remove a passkey for a lost device, use the bin icon next to it.",
+                    "To remove a passkey for a lost device, use the bin icon next to it. **Last used** shows which passkeys are still in use.",
+                ],
+                "account/security", "Security"),
+
+            new("passwort-aendern", "Changing your password", Icons.Material.Outlined.Password,
+                "Everyone",
+                "You change your password yourself as long as you know the current one. If you have forgotten it, the administrator resets your access.",
+                [
+                    "Open **Account → Security**.",
+                    "Under **Change password**, enter your **current password**.",
+                    "Enter the **new password** with at least 12 characters and repeat it; its strength is shown below.",
+                    "Choose **Change password**.",
+                ],
+                [
+                    "Other signed-in browsers and the desktop clients are signed out; sign in to the desktop clients again afterwards. The browser in which you change the password stays signed in.",
+                    "A wrong current password counts like a failed login; after five, the account is locked for 15 minutes.",
                 ],
                 "account/security", "Security"),
 

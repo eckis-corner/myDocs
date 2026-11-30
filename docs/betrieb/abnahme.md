@@ -22,6 +22,8 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] Anmeldung mit einem Wiederherstellungscode klappt; derselbe Code klappt kein zweites Mal
 - [ ] Fünfmal falsches Passwort: Konto für 15 Minuten gesperrt
 - [ ] Konto → Sicherheit: Passkey hinzugefügt (Laptop oder Smartphone); bei der nächsten Anmeldung nach dem Passwort „Mit Passkey bestätigen“; die Authenticator-App geht weiterhin
+- [ ] Konto → Sicherheit (246): Passwort mit falschem aktuellem Passwort → „Das aktuelle Passwort stimmt nicht.“; abweichende Wiederholung → Hinweis, nichts gesendet; richtig geändert → dieser Browser bleibt angemeldet, ein zweiter Browser ist nach spätestens einer Minute abgemeldet, der Desktop-Client verlangt eine neue Anmeldung; Anmeldung nur noch mit dem neuen Passwort; im Protokoll „Passwort geändert“
+- [ ] Konto → Sicherheit (246): nach einer Anmeldung mit Passkey steht bei ihm unter „Zuletzt verwendet“ die Uhrzeit, bei unbenutzten „–“; „Passkey hinzufügen“ geht erst mit Bezeichnung
 - [ ] Konto → Details (232): ein Foto (JPEG, Handy) als Bild gewählt → es steht oben rechts statt des Kontosymbols, auch nach dem Neuladen und im Desktop-Client; ein zweites Bild ersetzt es; eine SVG- oder PDF-Datei wird abgelehnt; „Bild entfernen“ → wieder das Kontosymbol; im Protokoll „Profilbild geändert“ bzw. „Profilbild entfernt“
 - [ ] Konto → Details (245): Name und Vorname stehen in den Feldern; geändert und gespeichert → oben im Konto-Menü, im Haushalt und an neuen Aufgaben steht der neue Name, die Initialen folgen; ohne Name erscheint „Bitte einen Namen eingeben.“ und nichts wird gespeichert; die E-Mail-Adresse ist nicht änderbar; im Protokoll „Details geändert“
 

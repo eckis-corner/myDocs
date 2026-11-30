@@ -60,6 +60,10 @@ public sealed class AuthClient(HttpClient http)
 
     public Task RemovePictureAsync(CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, "api/account/picture", ct);
 
+    /// <summary>Eigenes Passwort ändern (246); andere Sitzungen und Geräte werden abgemeldet.</summary>
+    public Task ChangePasswordAsync(ChangePasswordRequest request, CancellationToken ct = default) =>
+        http.SendAsync(HttpMethod.Post, "api/account/password", request, ct);
+
     /// <summary>Eigene Details speichern (245): Name und Vorname.</summary>
     public Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct = default) =>
         http.SendAsync(HttpMethod.Put, "api/account/profile", request, ct);

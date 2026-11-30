@@ -9,69 +9,128 @@
 
 <PageTitle>@L["AppName"] – @L["SecurityTitle"]</PageTitle>
 
-<MudStack Spacing="3">
+@*
+    Sicherheit wie in myLife (246): links das Passwort ändern, rechts die Passkeys mit „Eingerichtet“ und „Zuletzt verwendet“.
+    Darunter, anders als in myLife, die Wiederherstellungscodes des zweiten Faktors (40).
+*@
+<MudStack Spacing="4">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["SecurityTitle"]</MudText>
 
-    <MudPaper Class="pa-4" Elevation="1">
-        <MudStack Spacing="2">
-            <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["PasskeysTitle"]</b></MudText>
-            <MudText>@L["PasskeysIntro"]</MudText>
-            @if (_passkeys is null)
-            {
-                <MudProgressLinear Indeterminate Color="Color.Primary" />
-            }
-            else
-            {
-                <MudSimpleTable Dense Elevation="0" data-testid="passkeys">
-                    <tbody>
-                        @foreach (var passkey in _passkeys)
-                        {
-                            <tr>
-                                <td>@passkey.Name</td>
-                                <td class="mydocs-muted">@passkey.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</td>
-                                <td style="text-align: right">
-                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" aria-label="@L["Delete"]" OnClick="() => RemoveAsync(passkey)" />
-                                </td>
-                            </tr>
-                        }
-                        @if (_passkeys.Count == 0)
-                        {
-                            <tr><td class="mydocs-muted">@L["PasskeysNone"]</td></tr>
-                        }
-                    </tbody>
-                </MudSimpleTable>
-                @if (_supported)
-                {
-                    <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
-                        <MudTextField T="string" @bind-Value="_name" Label="@L["PasskeyName"]" Placeholder="@L["PasskeyNameExample"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                      Style="max-width: 18rem" UserAttributes="@(new() { ["data-testid"] = "passkey-name" })" />
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Key" OnClick="AddAsync" Disabled="_busy" data-testid="passkey-add">@L["PasskeyAdd"]</MudButton>
+    <MudGrid>
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudStack Spacing="3">
+                    <MudText Typo="Typo.h6" HtmlTag="h2">@L["SecurityPasswordTitle"]</MudText>
+                    <MudText Typo="Typo.body2">@L["SecurityPasswordText"]</MudText>
+                    <MudForm @ref="_passwordForm" SuppressImplicitSubmission>
+                        <MudStack Spacing="3">
+                            <MudTextField T="string" @bind-Value="_currentPassword" Label="@L["SecurityCurrentPassword"]" Variant="Variant.Outlined"
+                                          InputType="InputType.Password" Required RequiredError="@L["SecurityCurrentPasswordRequired"]"
+                                          UserAttributes="@CurrentPasswordAttributes" />
+                            <NewPasswordFields @ref="_newPasswordFields" @bind-Password="_newPassword" Label="@L["SecurityNewPassword"]" />
+                        </MudStack>
+                    </MudForm>
+                    @if (_passwordError is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Dense data-testid="password-error">@L[_passwordError]</MudAlert>
+                    }
+                    <MudStack Row Justify="Justify.FlexEnd">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="ChangePasswordAsync"
+                                   StartIcon="@Icons.Material.Filled.Save" data-testid="change-password">@L["SecurityChangePassword"]</MudButton>
                     </MudStack>
-                }
-                else
-                {
-                    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">@L["PasskeyUnsupported"]</MudAlert>
-                }
-            }
-        </MudStack>
-    </MudPaper>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
 
-    <MudPaper Class="pa-4" Elevation="1">
-        <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["RecoveryCodesTitle"]</b></MudText>
-        <MudText data-testid="recovery-left">@L["RecoveryCodesLeft", Session.Me?.RecoveryCodesLeft ?? 0]</MudText>
-    </MudPaper>
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudStack Spacing="3">
+                    <MudText Typo="Typo.h6" HtmlTag="h2">@L["PasskeysTitle"]</MudText>
+                    <MudText Typo="Typo.body2">@L["PasskeysIntro"]</MudText>
+
+                    @if (_passkeys is null)
+                    {
+                        <MudProgressLinear Indeterminate Color="Color.Primary" />
+                    }
+                    else if (_passkeys.Count == 0)
+                    {
+                        <MudText Typo="Typo.body2" data-testid="passkeys"><i>@L["PasskeysNone"]</i></MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="_passkeys" Hover Striped Dense="false" Elevation="0" data-testid="passkeys">
+                            <HeaderContent>
+                                <MudTh>@L["PasskeyName"]</MudTh>
+                                <MudTh>@L["PasskeyCreated"]</MudTh>
+                                <MudTh>@L["PasskeyLastUsed"]</MudTh>
+                                <MudTh />
+                            </HeaderContent>
+                            <RowTemplate>
+                                <MudTd DataLabel="@L["PasskeyName"]">@context.Name</MudTd>
+                                <MudTd DataLabel="@L["PasskeyCreated"]">@context.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)</MudTd>
+                                <MudTd DataLabel="@L["PasskeyLastUsed"]">@(context.LastUsedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "–")</MudTd>
+                                <MudTd Style="text-align: right">
+                                    <MudTooltip Text="@L["Delete"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" aria-label="@L["Delete"]"
+                                                       Disabled="_busy" OnClick="() => DeletePasskeyAsync(context)" data-testid="passkey-delete" />
+                                    </MudTooltip>
+                                </MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    }
+
+                    @if (_supported)
+                    {
+                        <MudStack Row AlignItems="AlignItems.Start" Wrap="Wrap.Wrap">
+                            <MudTextField T="string" @bind-Value="_passkeyName" Label="@L["PasskeyName"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          MaxLength="100" Placeholder="@L["PasskeyNameExample"]" Immediate Style="min-width: 200px; flex: 1;"
+                                          UserAttributes="@(new() { ["data-testid"] = "passkey-name" })" />
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Fingerprint" Class="mt-1"
+                                       Disabled="@(_busy || string.IsNullOrWhiteSpace(_passkeyName))" OnClick="AddPasskeyAsync"
+                                       data-testid="passkey-add">@L["PasskeyAdd"]</MudButton>
+                        </MudStack>
+                    }
+                    else
+                    {
+                        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">@L["PasskeyUnsupported"]</MudAlert>
+                    }
+                    @if (_passkeyError is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Dense data-testid="passkey-error">@L[_passkeyError]</MudAlert>
+                    }
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudStack Spacing="3">
+                    <MudText Typo="Typo.h6" HtmlTag="h2">@L["RecoveryCodesTitle"]</MudText>
+                    <MudText Typo="Typo.body2">@L["RecoveryCodesIntro"]</MudText>
+                    <MudText data-testid="recovery-left">@L["RecoveryCodesLeft", Session.Me?.RecoveryCodesLeft ?? 0]</MudText>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
 </MudStack>
 
 @code {
+    private static readonly Dictionary<string, object> CurrentPasswordAttributes = new() { ["autocomplete"] = "current-password", ["data-testid"] = "current-password" };
+    private MudForm? _passwordForm;
+    private NewPasswordFields? _newPasswordFields;
+    private string _currentPassword = string.Empty;
+    private string _newPassword = string.Empty;
+    private string? _passwordError;
     private List<PasskeyDto>? _passkeys;
+    private string _passkeyName = string.Empty;
+    private string? _passkeyError;
     private bool _supported;
     private bool _busy;
-    private string? _name;
 
     protected override async Task OnInitializedAsync()
     {
         await Session.RefreshAsync();
-        _passkeys = await Auth.PasskeysAsync();
+        await LoadPasskeysAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -83,26 +142,47 @@
         }
     }
 
-    private async Task AddAsync()
+    private async Task LoadPasskeysAsync()
     {
+        try
+        {
+            _passkeys = await Auth.PasskeysAsync();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _passkeys = [];
+            _passkeyError = "AuthError_server-unreachable";
+        }
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        if (_passwordForm is not null)
+        {
+            await _passwordForm.ValidateAsync();
+            if (!_passwordForm.IsValid)
+            {
+                return;
+            }
+        }
+
+        _passwordError = null;
         _busy = true;
         try
         {
-            var options = await Auth.PasskeyCreationOptionsAsync();
-            if (await WebAuthn.CreateAsync(options.OptionsJson) is not { } credential)
-            {
-                Snackbar.Add(L["PasskeyCancelled"], Severity.Info);
-                return;
-            }
-
-            await Auth.AddPasskeyAsync(credential, string.IsNullOrWhiteSpace(_name) ? L["PasskeyNameExample"] : _name);
-            _name = null;
-            Snackbar.Add(L["PasskeyAdded"], Severity.Success);
-            _passkeys = await Auth.PasskeysAsync();
+            await Auth.ChangePasswordAsync(new ChangePasswordRequest(_currentPassword, _newPassword));
+            _currentPassword = _newPassword = string.Empty;
+            _newPasswordFields?.Reset();
+            await _passwordForm!.ResetAsync();
+            Snackbar.Add(L["SecurityPasswordChanged"], Severity.Success);
         }
         catch (ApiException exception)
         {
-            Snackbar.Add(L[$"AuthError_{exception.Code}"], Severity.Error);
+            _passwordError = $"AuthError_{exception.Code}";
+        }
+        catch (HttpRequestException)
+        {
+            _passwordError = "AuthError_server-unreachable";
         }
         finally
         {
@@ -110,12 +190,65 @@
         }
     }
 
-    private async Task RemoveAsync(PasskeyDto passkey)
+    private async Task AddPasskeyAsync()
     {
-        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["PasskeyRemoveConfirm", passkey.Name].Value, L["Delete"], L["Cancel"]) == true)
+        _passkeyError = null;
+        _busy = true;
+        try
+        {
+            var options = await Auth.PasskeyCreationOptionsAsync();
+            if (await WebAuthn.CreateAsync(options.OptionsJson) is not { } credential)
+            {
+                _passkeyError = "AuthError_passkey-cancelled";
+                return;
+            }
+
+            await Auth.AddPasskeyAsync(credential, _passkeyName.Trim());
+            _passkeyName = string.Empty;
+            await LoadPasskeysAsync();
+            Snackbar.Add(L["PasskeyAdded"], Severity.Success);
+        }
+        catch (ApiException exception)
+        {
+            _passkeyError = $"AuthError_{exception.Code}";
+        }
+        catch (HttpRequestException)
+        {
+            _passkeyError = "AuthError_server-unreachable";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DeletePasskeyAsync(PasskeyDto passkey)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(L["PasskeyDeleteTitle"], L["PasskeyDeleteText", passkey.Name].Value, L["Delete"], L["Cancel"]);
+        if (confirmed != true)
+        {
+            return;
+        }
+
+        _passkeyError = null;
+        _busy = true;
+        try
         {
             await Auth.RemovePasskeyAsync(passkey.Id);
-            _passkeys = await Auth.PasskeysAsync();
+            await LoadPasskeysAsync();
+            Snackbar.Add(L["PasskeyDeleted"], Severity.Success);
+        }
+        catch (ApiException exception)
+        {
+            _passkeyError = $"AuthError_{exception.Code}";
+        }
+        catch (HttpRequestException)
+        {
+            _passkeyError = "AuthError_server-unreachable";
+        }
+        finally
+        {
+            _busy = false;
         }
     }
 }

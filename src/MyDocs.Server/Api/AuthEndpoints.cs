@@ -150,7 +150,7 @@ internal static partial class AuthEndpoints
     }
 
     private static async Task<IResult> PasskeyAsync(PasskeyCredentialRequest request, SignInManager<AppUser> signIn, UserManager<AppUser> users, AuditLog audit,
-        IDataProtectionProvider protection, HttpContext context, ILoggerFactory loggers)
+        IDataProtectionProvider protection, HttpContext context, ILoggerFactory loggers, MyDocsDbContext db, TimeProvider time, CancellationToken ct)
     {
         if (await PasskeyStepUserAsync(context, protection, users) is not { } pending)
         {
@@ -169,15 +169,16 @@ internal static partial class AuthEndpoints
         {
             LogPasskeyRejected(loggers.CreateLogger(typeof(AuthEndpoints)), result.Failure?.Message ?? "anderes Konto");
             await users.AccessFailedAsync(pending);
-            await audit.WriteAsync(AuditActions.LoginFailed, pending.Id, details: "Passkey");
+            await audit.WriteAsync(AuditActions.LoginFailed, pending.Id, details: "Passkey", ct: CancellationToken.None);
             return ApiProblems.Of(AuthErrors.PasskeyInvalid, StatusCodes.Status401Unauthorized);
         }
 
         await users.AddOrUpdatePasskeyAsync(pending, result.Passkey);
+        await AccountEndpoints.MarkPasskeyUsedAsync(db, pending.Id, result.Passkey.CredentialId, time.GetUtcNow(), ct);
         await users.ResetAccessFailedCountAsync(pending);
         await signIn.Context.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
         await signIn.SignInWithClaimsAsync(pending, isPersistent: false, [new Claim("amr", "passkey")]);
-        await audit.WriteAsync(AuditActions.Login, pending.Id, details: "Passkey");
+        await audit.WriteAsync(AuditActions.Login, pending.Id, details: "Passkey", ct: CancellationToken.None);
         return TypedResults.NoContent();
     }
 

@@ -73,6 +73,7 @@
   <data name="Audit_object-viewed" xml:space="preserve"><value>Entry viewed (shared)</value></data>
   <data name="Audit_passkey-added" xml:space="preserve"><value>Passkey added</value></data>
   <data name="Audit_passkey-removed" xml:space="preserve"><value>Passkey removed</value></data>
+  <data name="Audit_password-changed" xml:space="preserve"><value>Password changed</value></data>
   <data name="Audit_profile-changed" xml:space="preserve"><value>Details changed</value></data>
   <data name="Audit_profile-picture-changed" xml:space="preserve"><value>Profile picture changed</value></data>
   <data name="Audit_profile-picture-removed" xml:space="preserve"><value>Profile picture removed</value></data>
@@ -100,6 +101,7 @@
   <data name="AuthError_passkey-cancelled" xml:space="preserve"><value>Confirming with the passkey was cancelled.</value></data>
   <data name="AuthError_passkey-invalid" xml:space="preserve"><value>The passkey was not accepted.</value></data>
   <data name="AuthError_password-weak" xml:space="preserve"><value>The password is too short.</value></data>
+  <data name="AuthError_password-wrong" xml:space="preserve"><value>The current password is not correct.</value></data>
   <data name="AuthError_server-unreachable" xml:space="preserve"><value>The server cannot be reached. Please try again later.</value></data>
   <data name="AuthError_setup-code-invalid" xml:space="preserve"><value>The setup code is incorrect.</value></data>
   <data name="AuthError_setup-done" xml:space="preserve"><value>myDocs has already been set up.</value></data>
@@ -741,17 +743,29 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="OwnerMe" xml:space="preserve"><value>Me (private)</value></data>
   <data name="PagerInfo" xml:space="preserve"><value>{first_item}–{last_item} of {all_items}</value></data>
   <data name="PasskeyAdd" xml:space="preserve"><value>Add passkey</value></data>
-  <data name="PasskeyAdded" xml:space="preserve"><value>Passkey saved.</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>The passkey has been added.</value></data>
   <data name="PasskeyCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="PasskeyCreated" xml:space="preserve"><value>Set up</value></data>
+  <data name="PasskeyDeleteText" xml:space="preserve"><value>Delete the passkey “{0}”? It will then no longer replace the code from the authenticator app.</value></data>
+  <data name="PasskeyDeleteTitle" xml:space="preserve"><value>Delete passkey</value></data>
+  <data name="PasskeyDeleted" xml:space="preserve"><value>The passkey has been deleted.</value></data>
+  <data name="PasskeyLastUsed" xml:space="preserve"><value>Last used</value></data>
   <data name="PasskeyName" xml:space="preserve"><value>Name</value></data>
-  <data name="PasskeyNameExample" xml:space="preserve"><value>My device</value></data>
-  <data name="PasskeyRemoveConfirm" xml:space="preserve"><value>Remove passkey “{0}”?</value></data>
+  <data name="PasskeyNameExample" xml:space="preserve"><value>e.g. laptop or smartphone</value></data>
   <data name="PasskeyUnsupported" xml:space="preserve"><value>This browser does not support passkeys.</value></data>
   <data name="PasskeysIntro" xml:space="preserve"><value>After the password, a passkey replaces the code from the authenticator app: fingerprint, face or device PIN is enough. The authenticator app remains as a fallback.</value></data>
-  <data name="PasskeysNone" xml:space="preserve"><value>No passkey yet.</value></data>
+  <data name="PasskeysNone" xml:space="preserve"><value>No passkey set up yet.</value></data>
   <data name="PasskeysTitle" xml:space="preserve"><value>Passkeys</value></data>
   <data name="Password" xml:space="preserve"><value>Password</value></data>
   <data name="PasswordHelp" xml:space="preserve"><value>At least {0} characters. A sentence of several words is easy to remember and secure.</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
+  <data name="PasswordRepeat" xml:space="preserve"><value>Repeat password</value></data>
+  <data name="PasswordShow" xml:space="preserve"><value>Show password</value></data>
+  <data name="PasswordStrength" xml:space="preserve"><value>Strength: {0}</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>fair</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>strong</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>too short</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>At least {0} characters.</value></data>
   <data name="PaymentsAccount" xml:space="preserve"><value>Account</value></data>
   <data name="PaymentsAfterCancellations" xml:space="preserve"><value>per month after {0} cancellations</value></data>
   <data name="PaymentsAll" xml:space="preserve"><value>All payments</value></data>
@@ -834,6 +848,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="Push_urgent_body" xml:space="preserve"><value>{0} tasks now go to the whole household.</value></data>
   <data name="Push_urgent_title" xml:space="preserve"><value>myDocs: {0} tasks overdue for 14 days</value></data>
   <data name="RecoveryCode" xml:space="preserve"><value>Recovery code</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Use a recovery code to sign in when the device with the authenticator app is missing. Each code works only once.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>{0} of 10 recovery codes left.</value></data>
   <data name="RecoveryCodesTitle" xml:space="preserve"><value>Recovery codes</value></data>
   <data name="Reload" xml:space="preserve"><value>Reload</value></data>
@@ -881,6 +896,13 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="SearchNoHitsFiltered" xml:space="preserve"><value>No results for these filters.</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search …</value></data>
   <data name="SearchTitle" xml:space="preserve"><value>Search</value></data>
+  <data name="SecurityChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="SecurityCurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="SecurityCurrentPasswordRequired" xml:space="preserve"><value>Please enter your current password.</value></data>
+  <data name="SecurityNewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="SecurityPasswordChanged" xml:space="preserve"><value>Your password has been changed.</value></data>
+  <data name="SecurityPasswordText" xml:space="preserve"><value>Other signed-in browsers and the desktop clients are signed out; sign in to the desktop clients again afterwards. This browser stays signed in.</value></data>
+  <data name="SecurityPasswordTitle" xml:space="preserve"><value>Change password</value></data>
   <data name="SecurityTitle" xml:space="preserve"><value>Security</value></data>
   <data name="SettingsBackupHour" xml:space="preserve"><value>Time (hour)</value></data>
   <data name="SettingsError_imap-not-configured" xml:space="preserve"><value>Incoming mail is not configured.</value></data>

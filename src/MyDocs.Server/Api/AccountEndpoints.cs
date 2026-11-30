@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Auth;
 using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Auth;
@@ -15,7 +16,8 @@ namespace MyDocs.Server.Api;
 
 /// <summary>
 /// Eigenes Konto: Passkeys verwalten (40, M1.2b), ein Passkey ersetzt bei der Anmeldung den Code der Authenticator-App;
-/// Profilbild (232) wie in myLife, verschlüsselt im BlobStore; Name und Vorname (245) wie unter „Details“ in myLife.
+/// Profilbild (232) wie in myLife, verschlüsselt im BlobStore; Name und Vorname (245) wie unter „Details“ in myLife;
+/// Passwort ändern und „Zuletzt verwendet“ der Passkeys (246) wie unter „Sicherheit“ in myLife.
 /// </summary>
 internal static partial class AccountEndpoints
 {
@@ -33,7 +35,71 @@ internal static partial class AccountEndpoints
         picture.MapDelete("/", RemovePictureAsync);
 
         app.MapPut("/api/account/profile", UpdateProfileAsync).RequireAuthorization();
+        app.MapPost("/api/account/password", ChangePasswordAsync).RequireAuthorization().RequireRateLimiting(AuthEndpoints.RateLimitPolicy);
         return app;
+    }
+
+    /// <summary>
+    /// Eigenes Passwort ändern (246). Falsche aktuelle Passwörter zählen wie Fehlversuche bei der Anmeldung. Der neue
+    /// Security Stamp meldet andere Browser und die Geräte ab; dieser Browser bleibt angemeldet.
+    /// </summary>
+    private static async Task<IResult> ChangePasswordAsync(ChangePasswordRequest request, ClaimsPrincipal principal, UserManager<AppUser> users,
+        SignInManager<AppUser> signIn, AuditLog audit)
+    {
+        var user = await users.GetUserAsync(principal);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (await users.IsLockedOutAsync(user))
+        {
+            return ApiProblems.Of(AuthErrors.Locked, StatusCodes.Status429TooManyRequests);
+        }
+
+        if ((request.NewPassword?.Length ?? 0) < PasswordRules.MinLength)
+        {
+            return ApiProblems.Of(AuthErrors.PasswordWeak);
+        }
+
+        var result = await users.ChangePasswordAsync(user, request.CurrentPassword ?? string.Empty, request.NewPassword!);
+        if (!result.Succeeded)
+        {
+            if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch)))
+            {
+                await users.AccessFailedAsync(user);
+                await audit.WriteAsync(AuditActions.LoginFailed, user.Id, details: "Passwort ändern");
+                return await users.IsLockedOutAsync(user)
+                    ? ApiProblems.Of(AuthErrors.Locked, StatusCodes.Status429TooManyRequests)
+                    : ApiProblems.Of(AuthErrors.PasswordWrong);
+            }
+
+            return ApiProblems.Of(AuthErrors.PasswordWeak);
+        }
+
+        await users.ResetAccessFailedCountAsync(user);
+        if (principal.FindFirst(DeviceTokens.DeviceClaim) is null)
+        {
+            await signIn.RefreshSignInAsync(user);
+        }
+
+        await audit.WriteAsync(AuditActions.PasswordChanged, user.Id);
+        return TypedResults.NoContent();
+    }
+
+    /// <summary>Merkt die Anmeldung mit einem Passkey für „Zuletzt verwendet“ (246).</summary>
+    internal static async Task MarkPasskeyUsedAsync(MyDocsDbContext db, Guid userId, byte[] credentialId, DateTimeOffset now, CancellationToken ct)
+    {
+        if (await db.PasskeyUses.FindAsync([userId, credentialId], ct) is { } use)
+        {
+            use.LastUsedAt = now;
+        }
+        else
+        {
+            db.PasskeyUses.Add(new PasskeyUse { UserId = userId, CredentialId = credentialId, LastUsedAt = now });
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 
     /// <summary>Eigene Details (245): Name und Vorname; die Person des Kontos im Haushalt heißt danach genauso.</summary>
@@ -156,7 +222,7 @@ internal static partial class AccountEndpoints
         }
     }
 
-    private static async Task<IResult> ListAsync(ClaimsPrincipal principal, UserManager<AppUser> users)
+    private static async Task<IResult> ListAsync(ClaimsPrincipal principal, UserManager<AppUser> users, MyDocsDbContext db, CancellationToken ct)
     {
         var user = await users.GetUserAsync(principal);
         if (user is null)
@@ -165,7 +231,14 @@ internal static partial class AccountEndpoints
         }
 
         var passkeys = await users.GetPasskeysAsync(user);
-        return TypedResults.Ok(passkeys.OrderBy(p => p.CreatedAt).Select(p => new PasskeyDto(Base64Url(p.CredentialId), p.Name ?? "Passkey", p.CreatedAt)).ToList());
+        var used = (await db.PasskeyUses.Where(u => u.UserId == user.Id).ToListAsync(ct)).ToDictionary(u => Base64Url(u.CredentialId), u => u.LastUsedAt);
+        return TypedResults.Ok(passkeys.OrderBy(p => p.CreatedAt).Select(p => ToDto(p, used)).ToList());
+    }
+
+    private static PasskeyDto ToDto(UserPasskeyInfo passkey, Dictionary<string, DateTimeOffset> used)
+    {
+        var id = Base64Url(passkey.CredentialId);
+        return new PasskeyDto(id, passkey.Name ?? "Passkey", passkey.CreatedAt) { LastUsedAt = used.TryGetValue(id, out var at) ? at : null };
     }
 
     private static async Task<IResult> OptionsAsync(ClaimsPrincipal principal, UserManager<AppUser> users, SignInManager<AppUser> signIn)
@@ -212,7 +285,7 @@ internal static partial class AccountEndpoints
         return TypedResults.Ok(new PasskeyDto(Base64Url(result.Passkey.CredentialId), result.Passkey.Name, result.Passkey.CreatedAt));
     }
 
-    private static async Task<IResult> RemoveAsync(string id, ClaimsPrincipal principal, UserManager<AppUser> users, AuditLog audit)
+    private static async Task<IResult> RemoveAsync(string id, ClaimsPrincipal principal, UserManager<AppUser> users, MyDocsDbContext db, AuditLog audit, CancellationToken ct)
     {
         var user = await users.GetUserAsync(principal);
         if (user is null)
@@ -236,7 +309,8 @@ internal static partial class AccountEndpoints
         }
 
         await users.RemovePasskeyAsync(user, credentialId);
-        await audit.WriteAsync(AuditActions.PasskeyRemoved, user.Id, details: passkey.Name);
+        await db.PasskeyUses.Where(u => u.UserId == user.Id && u.CredentialId == credentialId).ExecuteDeleteAsync(ct);
+        await audit.WriteAsync(AuditActions.PasskeyRemoved, user.Id, details: passkey.Name, ct: CancellationToken.None);
         return TypedResults.NoContent();
     }
 

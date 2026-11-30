@@ -49,6 +49,8 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
 
     public DbSet<Device> Devices => Set<Device>();
 
+    public DbSet<PasskeyUse> PasskeyUses => Set<PasskeyUse>();
+
     public DbSet<DeviceAuthorization> DeviceAuthorizations => Set<DeviceAuthorization>();
 
     public DbSet<MyLifeLink> MyLifeLinks => Set<MyLifeLink>();
@@ -97,6 +99,13 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
         builder.Entity<IdentityRoleClaim<Guid>>().ToTable("role_claims");
         // Passkeys (Schema-Version 3 von Identity, M1.2b)
         builder.Entity<IdentityUserPasskey<Guid>>().ToTable("user_passkeys");
+        builder.Entity<PasskeyUse>(entity =>
+        {
+            entity.ToTable("passkey_uses");
+            entity.HasKey(x => new { x.UserId, x.CredentialId });
+            entity.Property(x => x.CredentialId).HasMaxLength(1024);
+            entity.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         builder.Entity<Person>(entity =>
         {

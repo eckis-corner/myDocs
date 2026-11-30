@@ -80,7 +80,7 @@ public static partial class HelpContent
             **Im Alltag**
 
             - Nach dem Passwort fragt myDocs nach dem sechsstelligen Code. Hast du einen **Passkey** eingerichtet, genügt stattdessen **Mit Passkey bestätigen**: Fingerabdruck, Gesicht oder PIN des Geräts.
-            - Unter **Konto → Sicherheit** richtest du Passkeys ein und siehst, wie viele Wiederherstellungscodes noch übrig sind.
+            - Unter **Konto → Sicherheit** änderst du dein Passwort, richtest Passkeys ein und siehst, wann du einen Passkey zuletzt verwendet hast und wie viele Wiederherstellungscodes noch übrig sind.
             - Unter **Konto → Details** änderst du Name und Vorname und hinterlegst ein Bild; es steht dann oben rechts statt des Kontosymbols.
             - Abmelden geht oben rechts im Konto-Menü oder in der Seitenleiste unter **Konto → Abmelden**.
 
@@ -400,7 +400,22 @@ public static partial class HelpContent
                 ],
                 [
                     "Nicht jeder Browser kann Passkeys; myDocs sagt es dann.",
-                    "Einen Passkey für ein verlorenes Gerät entfernst du mit dem Papierkorb-Symbol daneben.",
+                    "Einen Passkey für ein verlorenes Gerät entfernst du mit dem Papierkorb-Symbol daneben. **Zuletzt verwendet** zeigt, welcher Passkey noch im Einsatz ist.",
+                ],
+                "account/security", "Sicherheit"),
+
+            new("passwort-aendern", "Das Passwort ändern", Icons.Material.Outlined.Password,
+                "Alle",
+                "Dein Passwort änderst du selbst, solange du das aktuelle kennst. Ist es vergessen, setzt der Administrator den Zugang zurück.",
+                [
+                    "**Konto → Sicherheit** öffnen.",
+                    "Unter **Passwort ändern** das **aktuelle Passwort** eingeben.",
+                    "Das **neue Passwort** mit mindestens 12 Zeichen eingeben und wiederholen; die Stärke steht darunter.",
+                    "**Passwort ändern** wählen.",
+                ],
+                [
+                    "Andere angemeldete Browser und die Desktop-Clients werden dabei abgemeldet; die Desktop-Clients meldest du danach neu an. Der Browser, in dem du das Passwort änderst, bleibt angemeldet.",
+                    "Ein falsches aktuelles Passwort zählt wie ein Fehlversuch bei der Anmeldung; nach fünf ist das Konto 15 Minuten gesperrt.",
                 ],
                 "account/security", "Sicherheit"),
 

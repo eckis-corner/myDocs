@@ -518,6 +518,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 245 | Name und Vorname | Wie „Details“ in myLife hat jedes Konto **Name** (Pflicht) und **Vorname** (freiwillig), je höchstens 100 Zeichen; der **Anzeigename** ist daraus abgeleitet „Vorname Name“ und bleibt gespeichert, damit Protokoll, Aufgaben, Vorlagen und Personen unverändert funktionieren. Anders als in 232 ändert **jeder seinen Namen selbst** unter **Konto → Details** (Seite wie in myLife: Bild links, Name, Vorname, E-Mail-Adresse und **Speichern** rechts); die Person des Kontos im Haushalt heißt danach genauso. Die **E-Mail-Adresse** bleibt nur zur Ansicht, sie steht seit dem Anlegen fest. Auch **Einrichtung** und der Benutzer-Dialog der **Verwaltung** fragen Name und Vorname getrennt ab. Bestehende Namen teilt die Migration am letzten Leerzeichen (das letzte Wort ist der Name); falsch geteilte Namen korrigiert jeder selbst. Protokoll: „Details geändert“ mit neuem Namen, in den Details der alte. |
 
+## Runde 45 (30.11.2026, Sicherheit wie in myLife)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 246 | Sicherheit | Wie „Sicherheit“ in myLife: links **Passwort ändern** (aktuelles Passwort, neues mit Wiederholung, Stärkeanzeige und Einblenden, mindestens 12 Zeichen wie bei der Einrichtung), rechts die **Passkeys** als Tabelle mit **Bezeichnung**, **Eingerichtet** und **Zuletzt verwendet**; ein neuer Passkey braucht eine Bezeichnung. Darunter, anders als in myLife, die **Wiederherstellungscodes** des zweiten Faktors. Ein neues Passwort ändert den Security Stamp: **andere Browser und die Desktop-Clients sind abgemeldet** (Geräte müssen sich neu anmelden), der eigene Browser bleibt angemeldet. Ein falsches aktuelles Passwort zählt wie ein Fehlversuch bei der Anmeldung (Sperre nach fünf, 15 Minuten) und steht als „Anmeldung fehlgeschlagen“ im Protokoll; der Aufruf unterliegt derselben Begrenzung wie die Anmeldung. „Zuletzt verwendet“ merkt sich myDocs selbst in `passkey_uses`, weil Identity es nicht speichert; vor dieser Version benutzte Passkeys zeigen „–“ bis zur nächsten Anmeldung. Protokoll: „Passwort geändert“. |
+
 ## Offen
 
 | Thema | Was fehlt |

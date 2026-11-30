@@ -73,6 +73,7 @@
   <data name="Audit_object-viewed" xml:space="preserve"><value>Eintrag angesehen (Freigabe)</value></data>
   <data name="Audit_passkey-added" xml:space="preserve"><value>Passkey hinzugefügt</value></data>
   <data name="Audit_passkey-removed" xml:space="preserve"><value>Passkey entfernt</value></data>
+  <data name="Audit_password-changed" xml:space="preserve"><value>Passwort geändert</value></data>
   <data name="Audit_profile-changed" xml:space="preserve"><value>Details geändert</value></data>
   <data name="Audit_profile-picture-changed" xml:space="preserve"><value>Profilbild geändert</value></data>
   <data name="Audit_profile-picture-removed" xml:space="preserve"><value>Profilbild entfernt</value></data>
@@ -100,6 +101,7 @@
   <data name="AuthError_passkey-cancelled" xml:space="preserve"><value>Die Bestätigung mit dem Passkey wurde abgebrochen.</value></data>
   <data name="AuthError_passkey-invalid" xml:space="preserve"><value>Der Passkey wurde nicht angenommen.</value></data>
   <data name="AuthError_password-weak" xml:space="preserve"><value>Das Passwort ist zu kurz.</value></data>
+  <data name="AuthError_password-wrong" xml:space="preserve"><value>Das aktuelle Passwort stimmt nicht.</value></data>
   <data name="AuthError_server-unreachable" xml:space="preserve"><value>Der Server ist nicht erreichbar. Bitte versuche es später erneut.</value></data>
   <data name="AuthError_setup-code-invalid" xml:space="preserve"><value>Der Einrichtungscode stimmt nicht.</value></data>
   <data name="AuthError_setup-done" xml:space="preserve"><value>myDocs ist bereits eingerichtet.</value></data>
@@ -741,17 +743,29 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="OwnerMe" xml:space="preserve"><value>Mir (privat)</value></data>
   <data name="PagerInfo" xml:space="preserve"><value>{first_item}–{last_item} von {all_items}</value></data>
   <data name="PasskeyAdd" xml:space="preserve"><value>Passkey hinzufügen</value></data>
-  <data name="PasskeyAdded" xml:space="preserve"><value>Passkey gespeichert.</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>Der Passkey wurde hinzugefügt.</value></data>
   <data name="PasskeyCancelled" xml:space="preserve"><value>Abgebrochen.</value></data>
+  <data name="PasskeyCreated" xml:space="preserve"><value>Eingerichtet</value></data>
+  <data name="PasskeyDeleteText" xml:space="preserve"><value>Soll der Passkey „{0}“ gelöscht werden? Er ersetzt danach nicht mehr den Code der Authenticator-App.</value></data>
+  <data name="PasskeyDeleteTitle" xml:space="preserve"><value>Passkey löschen</value></data>
+  <data name="PasskeyDeleted" xml:space="preserve"><value>Der Passkey wurde gelöscht.</value></data>
+  <data name="PasskeyLastUsed" xml:space="preserve"><value>Zuletzt verwendet</value></data>
   <data name="PasskeyName" xml:space="preserve"><value>Bezeichnung</value></data>
-  <data name="PasskeyNameExample" xml:space="preserve"><value>Mein Gerät</value></data>
-  <data name="PasskeyRemoveConfirm" xml:space="preserve"><value>Passkey „{0}“ entfernen?</value></data>
+  <data name="PasskeyNameExample" xml:space="preserve"><value>z. B. Laptop oder Smartphone</value></data>
   <data name="PasskeyUnsupported" xml:space="preserve"><value>Dieser Browser kann keine Passkeys.</value></data>
   <data name="PasskeysIntro" xml:space="preserve"><value>Ein Passkey ersetzt nach dem Passwort den Code der Authenticator-App: Fingerabdruck, Gesicht oder PIN des Geräts genügen. Die Authenticator-App bleibt als Rückfall.</value></data>
-  <data name="PasskeysNone" xml:space="preserve"><value>Noch kein Passkey.</value></data>
+  <data name="PasskeysNone" xml:space="preserve"><value>Noch kein Passkey eingerichtet.</value></data>
   <data name="PasskeysTitle" xml:space="preserve"><value>Passkeys</value></data>
   <data name="Password" xml:space="preserve"><value>Passwort</value></data>
   <data name="PasswordHelp" xml:space="preserve"><value>Mindestens {0} Zeichen. Ein Satz aus mehreren Wörtern ist leicht zu merken und sicher.</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>Die Passwörter stimmen nicht überein.</value></data>
+  <data name="PasswordRepeat" xml:space="preserve"><value>Passwort wiederholen</value></data>
+  <data name="PasswordShow" xml:space="preserve"><value>Passwort anzeigen</value></data>
+  <data name="PasswordStrength" xml:space="preserve"><value>Stärke: {0}</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>ausreichend</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>stark</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>zu kurz</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>Mindestens {0} Zeichen.</value></data>
   <data name="PaymentsAccount" xml:space="preserve"><value>Konto</value></data>
   <data name="PaymentsAfterCancellations" xml:space="preserve"><value>je Monat nach {0} Kündigungen</value></data>
   <data name="PaymentsAll" xml:space="preserve"><value>Alle Zahlungen</value></data>
@@ -834,6 +848,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="Push_urgent_body" xml:space="preserve"><value>{0} Vorgänge gehen jetzt an den ganzen Haushalt.</value></data>
   <data name="Push_urgent_title" xml:space="preserve"><value>myDocs: {0} Vorgänge seit 14 Tagen überfällig</value></data>
   <data name="RecoveryCode" xml:space="preserve"><value>Wiederherstellungscode</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Mit einem Wiederherstellungscode meldest du dich an, wenn das Gerät mit der Authenticator-App fehlt. Jeder Code gilt nur einmal.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Noch {0} von 10 Wiederherstellungscodes übrig.</value></data>
   <data name="RecoveryCodesTitle" xml:space="preserve"><value>Wiederherstellungscodes</value></data>
   <data name="Reload" xml:space="preserve"><value>Neu laden</value></data>
@@ -881,6 +896,13 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="SearchNoHitsFiltered" xml:space="preserve"><value>Keine Treffer für diese Filter.</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Suchen …</value></data>
   <data name="SearchTitle" xml:space="preserve"><value>Suche</value></data>
+  <data name="SecurityChangePassword" xml:space="preserve"><value>Passwort ändern</value></data>
+  <data name="SecurityCurrentPassword" xml:space="preserve"><value>Aktuelles Passwort</value></data>
+  <data name="SecurityCurrentPasswordRequired" xml:space="preserve"><value>Bitte das aktuelle Passwort eingeben.</value></data>
+  <data name="SecurityNewPassword" xml:space="preserve"><value>Neues Passwort</value></data>
+  <data name="SecurityPasswordChanged" xml:space="preserve"><value>Das Passwort wurde geändert.</value></data>
+  <data name="SecurityPasswordText" xml:space="preserve"><value>Andere angemeldete Browser und die Desktop-Clients werden dabei abgemeldet; die Desktop-Clients meldest du danach neu an. Dieser Browser bleibt angemeldet.</value></data>
+  <data name="SecurityPasswordTitle" xml:space="preserve"><value>Passwort ändern</value></data>
   <data name="SecurityTitle" xml:space="preserve"><value>Sicherheit</value></data>
   <data name="SettingsBackupHour" xml:space="preserve"><value>Uhrzeit (Stunde)</value></data>
   <data name="SettingsError_imap-not-configured" xml:space="preserve"><value>Der Mail-Eingang ist nicht eingerichtet.</value></data>

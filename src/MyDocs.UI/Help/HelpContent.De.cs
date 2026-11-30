@@ -38,7 +38,7 @@ public static partial class HelpContent
             | Aufräumen | Dokumente, deren Aufbewahrungsfrist abgelaufen ist |
             | Verwaltung | Protokoll und Papierkorb; für Administratoren auch Einstellungen, Benutzer, gesamtes Protokoll und Sicherung |
             | Tutorial, Anleitung | Diese Hilfe |
-            | Konto | Benachrichtigungen, Sicherheit, Geräte, myLife, Abmelden |
+            | Konto | Benachrichtigungen, Sicherheit, Details, Geräte, myLife, Abmelden |
 
             > Oben rechts stehen die Suche, die Sprache, das Konto-Menü und der Schalter für hell und dunkel. Im Desktop-Client kommt in der Seitenleiste **In Bearbeitung** dazu.
             """,
@@ -81,6 +81,7 @@ public static partial class HelpContent
 
             - Nach dem Passwort fragt myDocs nach dem sechsstelligen Code. Hast du einen **Passkey** eingerichtet, genügt stattdessen **Mit Passkey bestätigen**: Fingerabdruck, Gesicht oder PIN des Geräts.
             - Unter **Konto → Sicherheit** richtest du Passkeys ein und siehst, wie viele Wiederherstellungscodes noch übrig sind.
+            - Unter **Konto → Details** hinterlegst du ein Bild; es steht dann oben rechts statt des Kontosymbols.
             - Abmelden geht oben rechts im Konto-Menü oder in der Seitenleiste unter **Konto → Abmelden**.
 
             **Smartphone verloren?**
@@ -89,7 +90,7 @@ public static partial class HelpContent
 
             > Nach fünf falschen Passwörtern ist das Konto für 15 Minuten gesperrt.
             """,
-            ["anmelden", "wiederherstellungscode", "passkeys"]),
+            ["anmelden", "wiederherstellungscode", "passkeys", "profilbild"]),
 
         new("haushalt", "Haushalt, Rollen und Privates", Icons.Material.Outlined.Diversity3,
             """
@@ -402,6 +403,20 @@ public static partial class HelpContent
                     "Einen Passkey für ein verlorenes Gerät entfernst du mit dem Papierkorb-Symbol daneben.",
                 ],
                 "account/security", "Sicherheit"),
+
+            new("profilbild", "Ein Profilbild hinterlegen", Icons.Material.Outlined.Badge,
+                "Alle",
+                "Ein eigenes Bild erscheint oben rechts in der Kopfzeile statt des Kontosymbols, so siehst du auf einen Blick, mit welchem Konto du angemeldet bist.",
+                [
+                    "**Konto → Details** öffnen, oder oben rechts im Konto-Menü **Details** wählen.",
+                    "**Bild wählen** und ein Foto im Format JPEG oder PNG mit höchstens 5 MB auswählen.",
+                    "Zum Löschen **Bild entfernen** und bestätigen; dann steht wieder das Kontosymbol da.",
+                ],
+                [
+                    "Das Bild liegt verschlüsselt auf dem Server, wie deine Dokumente. Ein neues Bild ersetzt das alte.",
+                    "Namen und E-Mail-Adresse ändert ein Administrator unter **Verwaltung → Benutzer**.",
+                ],
+                "account/profile", "Details"),
         ]),
 
         new("haushalt", "Haushalt, Rechte und Protokoll",

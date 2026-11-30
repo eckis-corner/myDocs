@@ -20,7 +20,17 @@ public static class AuthErrors
     public const string EmailInvalid = "email-invalid";
     public const string ActivationInvalid = "activation-invalid";
     public const string PasskeyInvalid = "passkey-invalid";
+    public const string PictureInvalid = "picture-invalid";
 }
+
+/// <summary>Profilbild (232): PNG oder JPEG, höchstens 5 MB.</summary>
+public static class ProfilePictureRules
+{
+    public const int MaxBytes = 5 * 1024 * 1024;
+}
+
+/// <summary>Antwort nach dem Hochladen: neue Kennung des Profilbilds.</summary>
+public sealed record ProfilePictureDto(string? Picture);
 
 public sealed record SetupStatusDto(bool Required);
 
@@ -52,7 +62,8 @@ public sealed record PasskeyDto(string Id, string Name, DateTimeOffset CreatedAt
 /// <summary>Zweiter Faktor: Code der Authenticator-App oder ein Wiederherstellungscode.</summary>
 public sealed record LoginTwoFactorRequest(string Code, bool IsRecoveryCode);
 
-public sealed record MeDto(Guid Id, string Email, string DisplayName, bool IsAdmin, string Role, Guid? PersonId, int RecoveryCodesLeft);
+/// <summary>Das angemeldete Konto. <paramref name="Picture"/>: Kennung des Profilbilds (wechselt mit dem Bild), null = keins.</summary>
+public sealed record MeDto(Guid Id, string Email, string DisplayName, bool IsAdmin, string Role, Guid? PersonId, int RecoveryCodesLeft, string? Picture = null);
 
 /// <summary>Aktivierung eines neuen oder zurückgesetzten Kontos über den Link des Administrators.</summary>
 public sealed record ActivationTokenRequest(string Token);

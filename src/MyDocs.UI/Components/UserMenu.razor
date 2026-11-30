@@ -1,23 +1,41 @@
-@* Konto-Menü in der Kopfzeile wie in myLife (225): kurz, mit Sicherheit und Abmelden, für Administratoren dazu die
-   Admin-Einsicht. Alles Weitere zum Konto steht in der Seitenleiste unter „Konto“. *@
+@* Konto-Menü in der Kopfzeile wie in myLife (225): kurz, mit Details, Sicherheit und Abmelden, für Administratoren dazu
+   die Admin-Einsicht. Alles Weitere zum Konto steht in der Seitenleiste unter „Konto“.
+   Ist unter „Details“ ein Bild hinterlegt, steht es statt des Kontosymbols in der Kopfzeile (232).
+   Ein eigener Aktivator öffnet das Menü in MudBlazor 9 nicht von selbst; der Klick ruft deshalb ToggleAsync. *@
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Navigation
 @inject AdminViewService AdminView
+@inject SessionService Session
+@inject DocumentLinks Links
 
 <AuthorizeView>
     <Authorized>
-        <MudMenu Icon="@Icons.Material.Filled.AccountCircle" Color="Color.Inherit" AriaLabel="@L["UserMenu"]"
-                 AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" data-testid="user-menu">
-            <MudText Typo="Typo.body2" Class="px-4 py-2"><b>@context.User.Identity?.Name</b></MudText>
-            <MudDivider />
-            <MudMenuItem Icon="@Icons.Material.Outlined.Security" Href="account/security">@L["SecurityTitle"]</MudMenuItem>
-            @if (context.User.IsInRole(HouseholdRoles.Admin))
-            {
-                <MudMenuItem Icon="@(AdminView.IsOn ? Icons.Material.Filled.VisibilityOff : Icons.Material.Outlined.Visibility)" OnClick="ToggleAdminViewAsync" data-testid="admin-view-toggle">
-                    @(AdminView.IsOn ? L["AdminViewOff"] : L["AdminViewOn"])
-                </MudMenuItem>
-            }
-            <MudMenuItem Icon="@Icons.Material.Filled.Logout" OnClick="LogoutAsync" data-testid="logout">@L["Logout"]</MudMenuItem>
+        <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" data-testid="user-menu">
+            <ActivatorContent Context="menu">
+                @if (Session.Me?.Picture is { } picture)
+                {
+                    <button type="button" class="mydocs-appbar-avatar" aria-label="@L["UserMenu"]" data-testid="user-menu-picture" @onclick="menu.ToggleAsync">
+                        <img src="@Links.ProfilePicture(picture)" alt="" />
+                    </button>
+                }
+                else
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.AccountCircle" Color="Color.Inherit" aria-label="@L["UserMenu"]" OnClick="menu.ToggleAsync" data-testid="user-menu-icon" />
+                }
+            </ActivatorContent>
+            <ChildContent>
+                <MudText Typo="Typo.body2" Class="px-4 py-2"><b>@context.User.Identity?.Name</b></MudText>
+                <MudDivider />
+                <MudMenuItem Icon="@Icons.Material.Outlined.Badge" Href="account/profile" data-testid="user-menu-profile">@L["ProfileTitle"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Outlined.Security" Href="account/security">@L["SecurityTitle"]</MudMenuItem>
+                @if (context.User.IsInRole(HouseholdRoles.Admin))
+                {
+                    <MudMenuItem Icon="@(AdminView.IsOn ? Icons.Material.Filled.VisibilityOff : Icons.Material.Outlined.Visibility)" OnClick="ToggleAdminViewAsync" data-testid="admin-view-toggle">
+                        @(AdminView.IsOn ? L["AdminViewOff"] : L["AdminViewOn"])
+                    </MudMenuItem>
+                }
+                <MudMenuItem Icon="@Icons.Material.Filled.Logout" OnClick="LogoutAsync" data-testid="logout">@L["Logout"]</MudMenuItem>
+            </ChildContent>
         </MudMenu>
     </Authorized>
 </AuthorizeView>

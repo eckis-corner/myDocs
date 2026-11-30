@@ -29,6 +29,12 @@ public sealed class AppUser : IdentityUser<Guid>
 
     /// <summary>Mailtext immer als Dokument, auch wenn die Mail Anhänge hat.</summary>
     public bool MailBodyAlways { get; set; }
+
+    /// <summary>Profilbild (232): verschlüsselt im BlobStore wie Dokumente; null = keins.</summary>
+    public string? PictureHash { get; set; }
+
+    /// <summary>Art des Profilbilds (image/png oder image/jpeg), am Inhalt erkannt.</summary>
+    public string? PictureType { get; set; }
 }
 
 public static class Roles

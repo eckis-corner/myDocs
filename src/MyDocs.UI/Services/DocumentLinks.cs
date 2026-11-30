@@ -34,6 +34,9 @@ public sealed class DocumentLinks(IServiceProvider services)
     /// <summary>Link zum Herunterladen des Entwurfs-PDF; null im Desktop, dort <see cref="OpenDraftPreviewAsync"/>.</summary>
     public string? DraftDownload(Guid id, Guid token) => Desktop is null ? MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id, token, download: true) : null;
 
+    /// <summary>Eigenes Profilbild (232) zur Kennung aus <c>MeDto.Picture</c>.</summary>
+    public string ProfilePicture(string picture) => Wrap(AuthClient.PictureUrl(picture));
+
     public string Probe(Guid templateId) => Wrap(MyDocs.ApiClient.TemplateClient.ProbeUrl(templateId));
 
     /// <summary>Download einer Vorlage im Browser; im Desktop-Client gibt es ihn nicht (null).</summary>

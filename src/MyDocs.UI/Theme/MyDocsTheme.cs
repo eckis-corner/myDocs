@@ -4,12 +4,12 @@ using MyCommon.Ui.Theme;
 namespace MyDocs.UI.Theme;
 
 /// <summary>
-/// Farbschema wie myLife (EckisTheme aus MyCommon.Ui, 55) mit der Akzentfarbe von myDocs: Petrol #1F9E8F (79).
-/// Auf Petrol steht dunkle Schrift (Kontrast 6,1:1), als Schriftfarbe auf Weiß dient das dunklere #0F6B60 (6,4:1).
+/// Farbschema und Akzentfarbe wie myLife (EckisTheme aus MyCommon.Ui, 55): riXio-Orange #FAA500 (233, ersetzt Petrol aus 79).
+/// Auf Orange steht dunkle Schrift; als Schriftfarbe auf Weiß dient das dunklere Bernstein (app.css).
 /// </summary>
 public static class MyDocsTheme
 {
-    public static AppAccent Accent { get; } = new("#1f9e8f", "#04201c", "#0f6b60", "#9fe0d6");
+    public static AppAccent Accent { get; } = AppAccent.MyLife;
 
     public static MudTheme Create() => EckisTheme.Create(Accent);
 }

@@ -589,6 +589,34 @@ TEXTS: dict[str, tuple[str, str]] = {
     "Audit_master-key-shown": ("Hauptschlüssel angezeigt", "Master key shown"),
     # Passkeys und Sicherheit (M1.2b)
     "SecurityTitle": ("Sicherheit", "Security"),
+    # Eigenes Konto (232), Texte wie in myLife
+    "ProfileTitle": ("Details", "Details"),
+    "ProfileIntro": (
+        "Dein Bild erscheint oben rechts in der Kopfzeile statt des Kontosymbols. Es liegt verschlüsselt auf dem Server, "
+        "wie deine Dokumente.",
+        "Your picture appears at the top right of the header instead of the account icon. It is stored encrypted on the "
+        "server, like your documents.",
+    ),
+    "ProfileNameHint": (
+        "Name und E-Mail-Adresse ändert ein Administrator unter „Verwaltung“ → „Benutzer“.",
+        "An administrator changes name and email address under “Administration” → “Users”.",
+    ),
+    "ProfilePicture": ("Bild", "Picture"),
+    "ProfilePictureNone": ("Noch kein Bild", "No picture yet"),
+    "ProfilePictureChoose": ("Bild wählen", "Choose picture"),
+    "ProfilePictureRemove": ("Bild entfernen", "Remove picture"),
+    "ProfilePictureRemoveConfirm": (
+        "Das Bild wird gelöscht; in der Kopfzeile steht wieder das Kontosymbol.",
+        "The picture will be deleted; the header shows the account icon again.",
+    ),
+    "ProfilePictureLimit": ("JPEG oder PNG, höchstens {0} MB.", "JPEG or PNG, up to {0} MB."),
+    "ProfilePictureInvalid": (
+        "Bitte wähle ein Bild im Format JPEG oder PNG mit höchstens {0} MB.",
+        "Please choose a JPEG or PNG picture of up to {0} MB.",
+    ),
+    "ProfilePictureSaved": ("Bild gespeichert.", "Picture saved."),
+    "ProfilePictureRemoved": ("Bild entfernt.", "Picture removed."),
+    "ProfilePictureFailed": ("Das Bild konnte nicht gespeichert werden. Bitte versuche es erneut.", "The picture could not be saved. Please try again."),
     "PasskeysTitle": ("Passkeys", "Passkeys"),
     "PasskeysIntro": (
         "Ein Passkey ersetzt nach dem Passwort den Code der Authenticator-App: Fingerabdruck, Gesicht oder PIN des Geräts genügen. Die Authenticator-App bleibt als Rückfall.",
@@ -609,6 +637,8 @@ TEXTS: dict[str, tuple[str, str]] = {
     "AuthError_passkey-cancelled": ("Die Bestätigung mit dem Passkey wurde abgebrochen.", "Confirming with the passkey was cancelled."),
     "Audit_passkey-added": ("Passkey hinzugefügt", "Passkey added"),
     "Audit_passkey-removed": ("Passkey entfernt", "Passkey removed"),
+    "Audit_profile-picture-changed": ("Profilbild geändert", "Profile picture changed"),
+    "Audit_profile-picture-removed": ("Profilbild entfernt", "Profile picture removed"),
     # Lebenszyklus (M2.1)
     "LifecycleLabel": ("Zustand", "State"),
     "LifecycleDateLabel": ("Datum zum Zustand", "Date of state"),

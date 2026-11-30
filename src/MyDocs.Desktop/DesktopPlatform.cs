@@ -126,7 +126,7 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
     public const string Scheme = "mydocs";
 
     /// <summary>Nur diese Pfade beantwortet das Schema; alles andere bleibt leer.</summary>
-    [GeneratedRegex("^api/documents/[0-9a-fA-F-]{36}/((content|preview|thumbnail)(\\?version=[0-9]{1,6})?|chapters/preview/[0-9a-fA-F-]{36})$")]
+    [GeneratedRegex("^(api/documents/[0-9a-fA-F-]{36}/((content|preview|thumbnail)(\\?version=[0-9]{1,6})?|chapters/preview/[0-9a-fA-F-]{36})|api/account/picture\\?v=[0-9a-f]{16})$")]
     private static partial Regex AllowedResource();
 
     /// <summary>Server antwortet nicht: Seite „Offline“ statt der Oberfläche.</summary>

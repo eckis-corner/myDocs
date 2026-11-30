@@ -11,7 +11,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] Projekt im Container Manager gestartet, `http://<IP>:8090/health/ready` liefert `Healthy`
 - [ ] Nginx Proxy Manager mit `client_max_body_size 110m;`, `https://mydocs.eckis-corner.de` erreichbar, Zertifikat gültig
 - [ ] myLife läuft daneben unverändert weiter
-- [ ] Die Seite sieht aus wie myLife, nur mit Petrol statt Orange; Schrift Titillium Web; hell und dunkel umschaltbar; Deutsch und Englisch umschaltbar
+- [ ] Die Seite sieht aus wie myLife, auch in Orange (233); Schrift Titillium Web; hell und dunkel umschaltbar; Deutsch und Englisch umschaltbar
 
 ## 2. Einrichtung und Anmeldung
 
@@ -22,6 +22,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] Anmeldung mit einem Wiederherstellungscode klappt; derselbe Code klappt kein zweites Mal
 - [ ] Fünfmal falsches Passwort: Konto für 15 Minuten gesperrt
 - [ ] Konto → Sicherheit: Passkey hinzugefügt (Laptop oder Smartphone); bei der nächsten Anmeldung nach dem Passwort „Mit Passkey bestätigen“; die Authenticator-App geht weiterhin
+- [ ] Konto → Details (232): ein Foto (JPEG, Handy) als Bild gewählt → es steht oben rechts statt des Kontosymbols, auch nach dem Neuladen und im Desktop-Client; ein zweites Bild ersetzt es; eine SVG- oder PDF-Datei wird abgelehnt; „Bild entfernen“ → wieder das Kontosymbol; im Protokoll „Profilbild geändert“ bzw. „Profilbild entfernt“
 
 ## 3. Benutzer und Haushalt (als A)
 

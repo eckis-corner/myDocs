@@ -60,6 +60,8 @@
   <data name="Audit_object-viewed" xml:space="preserve"><value>Entry viewed (shared)</value></data>
   <data name="Audit_passkey-added" xml:space="preserve"><value>Passkey added</value></data>
   <data name="Audit_passkey-removed" xml:space="preserve"><value>Passkey removed</value></data>
+  <data name="Audit_profile-picture-changed" xml:space="preserve"><value>Profile picture changed</value></data>
+  <data name="Audit_profile-picture-removed" xml:space="preserve"><value>Profile picture removed</value></data>
   <data name="Audit_settings-changed" xml:space="preserve"><value>Settings changed</value></data>
   <data name="Audit_setup-completed" xml:space="preserve"><value>myDocs set up</value></data>
   <data name="Audit_task-closed" xml:space="preserve"><value>Task closed</value></data>
@@ -772,6 +774,19 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ProcessingWorkerDown" xml:space="preserve"><value>The worker cannot be reached.</value></data>
   <data name="ProcessingWorkerMissing" xml:space="preserve"><value>No worker configured (MyDocs__WorkerUrl). Documents are stored but not processed.</value></data>
   <data name="ProcessingWorkerOk" xml:space="preserve"><value>The worker is ready.</value></data>
+  <data name="ProfileIntro" xml:space="preserve"><value>Your picture appears at the top right of the header instead of the account icon. It is stored encrypted on the server, like your documents.</value></data>
+  <data name="ProfileNameHint" xml:space="preserve"><value>An administrator changes name and email address under “Administration” → “Users”.</value></data>
+  <data name="ProfilePicture" xml:space="preserve"><value>Picture</value></data>
+  <data name="ProfilePictureChoose" xml:space="preserve"><value>Choose picture</value></data>
+  <data name="ProfilePictureFailed" xml:space="preserve"><value>The picture could not be saved. Please try again.</value></data>
+  <data name="ProfilePictureInvalid" xml:space="preserve"><value>Please choose a JPEG or PNG picture of up to {0} MB.</value></data>
+  <data name="ProfilePictureLimit" xml:space="preserve"><value>JPEG or PNG, up to {0} MB.</value></data>
+  <data name="ProfilePictureNone" xml:space="preserve"><value>No picture yet</value></data>
+  <data name="ProfilePictureRemove" xml:space="preserve"><value>Remove picture</value></data>
+  <data name="ProfilePictureRemoveConfirm" xml:space="preserve"><value>The picture will be deleted; the header shows the account icon again.</value></data>
+  <data name="ProfilePictureRemoved" xml:space="preserve"><value>Picture removed.</value></data>
+  <data name="ProfilePictureSaved" xml:space="preserve"><value>Picture saved.</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>Details</value></data>
   <data name="Push_digest_body" xml:space="preserve"><value>{0} overdue, {1} in the next 7 days</value></data>
   <data name="Push_digest_title" xml:space="preserve"><value>myDocs: {0} tasks</value></data>
   <data name="Push_test_body" xml:space="preserve"><value>Push messages from myDocs arrive.</value></data>

@@ -468,6 +468,14 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 230 | Verschieben | **Verschieben …** am Dokument löst es von dem Eintrag, an dem man es gerade sieht, und ordnet es einem anderen zu, über Typen und Bereiche hinweg. Weitere Zuordnungen bleiben; Einträge, zu denen es schon gehört, stehen nicht zur Wahl. Nötig sind Bearbeitungsrechte an Quelle und Ziel. Kein eigener Endpunkt: Verschieben ist eine neue Zuordnung (`PUT /api/documents/{id}/objects`) und steht als Lösen und Zuordnen im Protokoll. |
 | 231 | Löschen bei mehreren Einträgen | Gehört das Dokument auch zu anderen (sichtbaren) Einträgen, nennt die Abfrage sie und bietet **Überall löschen** (wie bisher: Papierkorb, bei allen Einträgen weg) und **Nur hier entfernen** (nur lösen, nichts im Papierkorb). „Aufräumen“ nennt die Einträge ebenfalls. Einträge, die der Aufrufer nicht sieht, werden nicht genannt. |
 
+## Runde 38 (30.11.2026, Design wie myLife, Profilbild)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 232 | Profilbild | Wie in myLife (dort „Details“) kann jedes Konto unter **Konto → Details** ein Bild hinterlegen; es steht dann **oben rechts statt des Kontosymbols**, im Browser und im Desktop-Client. Anders als in myLife (Ende-zu-Ende im Tresor) liegt es wie die Dokumente **verschlüsselt im BlobStore** (22), am Konto stehen nur Verweis und Art. Erlaubt sind **JPEG und PNG bis 5 MB**, erkannt am Inhalt, nicht an der Angabe des Browsers (wie Bilder im Editor, 194); WebP nicht, weil der Server es nicht prüfen kann. Ein neues Bild ersetzt das alte, Entfernen löscht es (nach Rückfrage, kein Papierkorb). Jeder sieht nur sein eigenes Bild. Protokoll: „Profilbild geändert“, „Profilbild entfernt“. Name und E-Mail-Adresse stehen auf der Seite nur zur Ansicht; sie ändert weiterhin der Administrator. |
+| 233 | Design | Zu 79: Das Design von myLife wird **vollständig** übernommen (rixio, gemeinsames `EckisTheme`, 55, 71), **auch die Akzentfarbe: riXio-Orange #FAA500** statt Petrol (`AppAccent.MyLife`), mit denselben Bernstein-Tönen für Schrift im hellen Modus. Das Logo behält seine Form (zwei Blätter, Schriftzug „my“ im Akzent und „Docs“ in der Textfarbe); die Zeilen auf dem Blatt sind jetzt orange. Ergänzt sind die Stile für das Profilbild (rund, Initialen ohne Bild) und das Bild in der Kopfzeile, wie in myLife. |
+| 234 | Layoutvorlage in Orange | Zu 190: Auch die mitgelieferte Layoutvorlage **„myDocs Standard“** nimmt das Orange (Linien und Tabellenkopf #FAA500 mit dunkler Schrift, Titel, Kopfzeile und Links in #8A5800, Tabellenstreifen #FFF5E0). Sie kommt als **Revision 2**: Bestehende Installationen bekommen beim Start eine neue Version der Vorlage. Kapiteldokumente, die an die alte Layoutversion gebunden sind, bleiben in Petrol, bis man **PDF mit aktueller Vorlage neu erzeugen** wählt (189); eigene Layoutvorlagen bleiben unverändert. |
+
 ## Offen
 
 | Thema | Was fehlt |

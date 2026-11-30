@@ -40,6 +40,8 @@ public static class AuditActions
     public const string MasterKeyShown = "master-key-shown";
     public const string PasskeyAdded = "passkey-added";
     public const string PasskeyRemoved = "passkey-removed";
+    public const string ProfilePictureChanged = "profile-picture-changed";
+    public const string ProfilePictureRemoved = "profile-picture-removed";
     public const string TaskCreated = "task-created";
     public const string TaskClosed = "task-closed";
     public const string SettingsChanged = "settings-changed";

@@ -38,7 +38,7 @@ public static partial class HelpContent
             | Clean up | Documents whose retention period has ended |
             | Administration | Log and trash; for administrators also settings, users, full log and backup |
             | Tutorial, Guide | This help |
-            | Account | Notifications, security, devices, myLife, log out |
+            | Account | Notifications, security, details, devices, myLife, log out |
 
             > At the top right are the search, the language, the account menu and the light/dark switch. In the desktop client, the sidebar also shows **Being edited**.
             """,
@@ -81,6 +81,7 @@ public static partial class HelpContent
 
             - After the password, myDocs asks for the six-digit code. If you have set up a **passkey**, **Confirm with passkey** is enough instead: fingerprint, face or the device PIN.
             - Under **Account → Security** you set up passkeys and see how many recovery codes are left.
+            - Under **Account → Details** you add a picture; it then appears at the top right instead of the account icon.
             - To log out, use the account menu at the top right or **Account → Log out** in the sidebar.
 
             **Lost your phone?**
@@ -89,7 +90,7 @@ public static partial class HelpContent
 
             > After five wrong passwords, the account is locked for 15 minutes.
             """,
-            ["anmelden", "wiederherstellungscode", "passkeys"]),
+            ["anmelden", "wiederherstellungscode", "passkeys", "profilbild"]),
 
         new("haushalt", "Household, roles and private entries", Icons.Material.Outlined.Diversity3,
             """
@@ -402,6 +403,20 @@ public static partial class HelpContent
                     "To remove a passkey for a lost device, use the bin icon next to it.",
                 ],
                 "account/security", "Security"),
+
+            new("profilbild", "Adding a profile picture", Icons.Material.Outlined.Badge,
+                "Everyone",
+                "Your own picture appears at the top right of the header instead of the account icon, so you can see at a glance which account you are signed in with.",
+                [
+                    "Open **Account → Details**, or choose **Details** in the account menu at the top right.",
+                    "Choose **Choose picture** and select a JPEG or PNG photo of up to 5 MB.",
+                    "To delete it, choose **Remove picture** and confirm; the account icon appears again.",
+                ],
+                [
+                    "The picture is stored encrypted on the server, like your documents. A new picture replaces the old one.",
+                    "An administrator changes name and email address under **Administration → Users**.",
+                ],
+                "account/profile", "Details"),
         ]),
 
         new("haushalt", "Household, rights and log",

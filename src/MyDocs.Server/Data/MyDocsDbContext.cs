@@ -80,6 +80,8 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.Property(x => x.DisplayName).HasMaxLength(200);
             entity.Property(x => x.Language).HasMaxLength(5).HasDefaultValue("de");
             entity.Property(x => x.NtfyTopic).HasMaxLength(64);
+            entity.Property(x => x.PictureHash).HasMaxLength(64);
+            entity.Property(x => x.PictureType).HasMaxLength(20);
         });
         builder.Entity<IdentityRole<Guid>>().ToTable("roles");
         builder.Entity<IdentityUserRole<Guid>>().ToTable("user_roles");

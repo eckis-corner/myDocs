@@ -60,6 +60,8 @@
   <data name="Audit_object-viewed" xml:space="preserve"><value>Eintrag angesehen (Freigabe)</value></data>
   <data name="Audit_passkey-added" xml:space="preserve"><value>Passkey hinzugefügt</value></data>
   <data name="Audit_passkey-removed" xml:space="preserve"><value>Passkey entfernt</value></data>
+  <data name="Audit_profile-picture-changed" xml:space="preserve"><value>Profilbild geändert</value></data>
+  <data name="Audit_profile-picture-removed" xml:space="preserve"><value>Profilbild entfernt</value></data>
   <data name="Audit_settings-changed" xml:space="preserve"><value>Einstellungen geändert</value></data>
   <data name="Audit_setup-completed" xml:space="preserve"><value>myDocs eingerichtet</value></data>
   <data name="Audit_task-closed" xml:space="preserve"><value>Vorgang abgeschlossen</value></data>
@@ -772,6 +774,19 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ProcessingWorkerDown" xml:space="preserve"><value>Der Worker ist nicht erreichbar.</value></data>
   <data name="ProcessingWorkerMissing" xml:space="preserve"><value>Kein Worker eingerichtet (MyDocs__WorkerUrl). Dokumente werden gespeichert, aber nicht verarbeitet.</value></data>
   <data name="ProcessingWorkerOk" xml:space="preserve"><value>Der Worker ist bereit.</value></data>
+  <data name="ProfileIntro" xml:space="preserve"><value>Dein Bild erscheint oben rechts in der Kopfzeile statt des Kontosymbols. Es liegt verschlüsselt auf dem Server, wie deine Dokumente.</value></data>
+  <data name="ProfileNameHint" xml:space="preserve"><value>Name und E-Mail-Adresse ändert ein Administrator unter „Verwaltung“ → „Benutzer“.</value></data>
+  <data name="ProfilePicture" xml:space="preserve"><value>Bild</value></data>
+  <data name="ProfilePictureChoose" xml:space="preserve"><value>Bild wählen</value></data>
+  <data name="ProfilePictureFailed" xml:space="preserve"><value>Das Bild konnte nicht gespeichert werden. Bitte versuche es erneut.</value></data>
+  <data name="ProfilePictureInvalid" xml:space="preserve"><value>Bitte wähle ein Bild im Format JPEG oder PNG mit höchstens {0} MB.</value></data>
+  <data name="ProfilePictureLimit" xml:space="preserve"><value>JPEG oder PNG, höchstens {0} MB.</value></data>
+  <data name="ProfilePictureNone" xml:space="preserve"><value>Noch kein Bild</value></data>
+  <data name="ProfilePictureRemove" xml:space="preserve"><value>Bild entfernen</value></data>
+  <data name="ProfilePictureRemoveConfirm" xml:space="preserve"><value>Das Bild wird gelöscht; in der Kopfzeile steht wieder das Kontosymbol.</value></data>
+  <data name="ProfilePictureRemoved" xml:space="preserve"><value>Bild entfernt.</value></data>
+  <data name="ProfilePictureSaved" xml:space="preserve"><value>Bild gespeichert.</value></data>
+  <data name="ProfileTitle" xml:space="preserve"><value>Details</value></data>
   <data name="Push_digest_body" xml:space="preserve"><value>{0} überfällig, {1} in den nächsten 7 Tagen</value></data>
   <data name="Push_digest_title" xml:space="preserve"><value>myDocs: {0} Vorgänge</value></data>
   <data name="Push_test_body" xml:space="preserve"><value>Push-Nachrichten von myDocs kommen an.</value></data>

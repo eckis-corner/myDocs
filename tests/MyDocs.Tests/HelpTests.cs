@@ -250,7 +250,7 @@ public sealed partial class HelpTests : BunitContext
 
         var account = layout.Find("[data-testid=nav-account]");
         var links = account.QuerySelectorAll("[data-testid]").Select(e => e.GetAttribute("data-testid")).ToList();
-        Assert.Equal(["nav-notifications", "nav-security", "nav-devices", "nav-mylife", "nav-logout"], links);
+        Assert.Equal(["nav-notifications", "nav-security", "nav-profile", "nav-devices", "nav-mylife", "nav-logout"], links);
 
         member.SetRoles(HouseholdRoles.Member, HouseholdRoles.Admin);
         layout.Render();

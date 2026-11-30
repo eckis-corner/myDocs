@@ -1,4 +1,4 @@
-/* myDocs – Ergänzungen zu MudBlazor. Übernommen aus myLife (app.css) mit Präfix mydocs- und der Akzentfarbe Petrol (79). */
+/* myDocs – Ergänzungen zu MudBlazor. Übernommen aus myLife (app.css) mit Präfix mydocs-, auch die Akzentfarbe Orange (233). */
 /* Ergänzungen zu MudBlazor. Fokus-Sprungziel nach Navigation (FocusOnNavigate) ohne sichtbaren Rahmen. */
 h1:focus {
     outline: none;
@@ -227,16 +227,16 @@ h1:focus {
 }
 
 .mydocs-rixio {
-    --mydocs-accent: #1f9e8f;
-    --mydocs-accent-soft: #1f9e8f12;
-    --mydocs-accent-line: #1d5c55;
+    --mydocs-accent: #faa500;
+    --mydocs-accent-soft: #faa5000c;
+    --mydocs-accent-line: #725618;
 }
 
 .mydocs-rixio-light {
-    /* Petrol als Text ist auf Weiß zu kontrastarm, dort gilt das dunklere #0F6B60. */
-    --mydocs-accent: #0f6b60;
-    --mydocs-accent-soft: #dcf3ef;
-    --mydocs-accent-line: #9fd3ca;
+    /* Orange als Text ist auf Weiß zu kontrastarm, das Template verwendet dort Bernstein. */
+    --mydocs-accent: #865500;
+    --mydocs-accent-soft: #fff0ce;
+    --mydocs-accent-line: #e3ca91;
 }
 
 /* Kopfzeile: flach mit Trennlinie statt farbiger Leiste. */
@@ -244,13 +244,13 @@ h1:focus {
     border-bottom: 1px solid var(--mud-palette-lines-default);
 }
 
-/* Heller Modus: dunkle Kopfzeile. Das Logo braucht dort helle Farben statt dunklem Petrol und Graphit. */
+/* Heller Modus: dunkle Kopfzeile. Das Logo braucht dort helle Farben statt Bernstein und Graphit. */
 .mydocs-rixio-light .mydocs-appbar {
     border-bottom-color: #23394c;
 }
 
 .mydocs-rixio-light .mydocs-appbar .mydocs-logo-my {
-    color: #3fc1b0;
+    color: #faa500;
 }
 
 .mydocs-rixio-light .mydocs-appbar .mydocs-logo-docs {
@@ -288,6 +288,25 @@ h1:focus {
     border-radius: 50%;
     object-fit: cover;
     box-shadow: 0 0 0 1px #ffffff40;
+}
+
+/* Eigenes Konto (232): rundes Bild oder Initialen, wie in myLife. */
+.mydocs-profile-picture {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--mud-palette-lines-default);
+}
+
+.mydocs-profile-picture--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--mydocs-accent-soft, var(--mud-palette-background-gray));
+    color: var(--mydocs-accent, var(--mud-palette-text-secondary));
+    font-size: 2.5rem;
+    font-weight: 600;
 }
 
 /* Seitenleiste */
@@ -328,9 +347,9 @@ h1:focus {
 
 /* Heller Modus: dunkle Seitenleiste. Akzent und Hover wie im dunklen Modus, damit sie auf dem dunklen Grund lesbar bleiben. */
 .mydocs-rixio-light .mydocs-drawer {
-    --mydocs-accent: #3fc1b0;
-    --mydocs-accent-soft: #3fc1b014;
-    --mydocs-accent-line: #2b7f75;
+    --mydocs-accent: #faa500;
+    --mydocs-accent-soft: #faa50014;
+    --mydocs-accent-line: #8a6a24;
     border-right-color: #2a4256;
 }
 
@@ -437,11 +456,11 @@ h1:focus {
 }
 
 /*
- * Im hellen Modus reicht Petrol als Schriftfarbe nicht (3,3:1 auf Weiß). Für Schrift, Rahmen und Haken gilt
- * dort #0F6B60 (6,4:1); gefüllte Flächen bleiben Petrol mit dunkler Schrift (6,1:1).
+ * Im hellen Modus reicht das Orange als Schriftfarbe nicht (2,0:1 auf Weiß). Für Schrift, Rahmen und Haken gilt
+ * dort ein dunkleres Orange (6,0:1); gefüllte Flächen bleiben orange mit dunkler Schrift (8,5:1).
  */
 html.mydocs-light {
-    --mydocs-primary-ink: #0f6b60;
+    --mydocs-primary-ink: #8a5800;
 }
 
 html.mydocs-light .mud-primary-text,
@@ -534,9 +553,8 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
     cursor: pointer;
 }
 
-/* ---------- Kapiteldokumente (M7.2): Editor und Vorschau, übernommen aus cleverDocs ---------- */
-
-   nach etwas aussehen, was das PDF nachher nicht kann. */
+/* ---------- Kapiteldokumente (M7.2): Editor und Vorschau, übernommen aus cleverDocs ----------
+   Die Vorschau bleibt so schlicht wie das PDF: Nichts soll nach etwas aussehen, was das PDF nachher nicht kann. */
 
 /* Das Eingabefeld füllt seine Spalte, damit es so hoch steht wie die Vorschau daneben. */
 .markdown-eingabe .mud-input-control-input-container { flex: 1 1 auto; }

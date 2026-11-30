@@ -45,6 +45,24 @@ public sealed class AuthClient(HttpClient http)
 
     public Task RemovePasskeyAsync(string id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/account/passkeys/{Uri.EscapeDataString(id)}", ct);
 
+    /// <summary>Profilbild hochladen (232); liefert die neue Kennung.</summary>
+    public async Task<ProfilePictureDto> SetPictureAsync(Stream content, string fileName, CancellationToken ct = default)
+    {
+        using var form = new MultipartFormDataContent();
+        var file = new StreamContent(content);
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+        form.Add(file, "file", fileName);
+        using var message = new HttpRequestMessage(HttpMethod.Put, new Uri("api/account/picture", UriKind.Relative)) { Content = form };
+        using var response = await http.SendAsync(message, ct);
+        await ApiException.EnsureSuccessAsync(response, ct);
+        return (await response.Content.ReadFromJsonAsync<ProfilePictureDto>(ct))!;
+    }
+
+    public Task RemovePictureAsync(CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, "api/account/picture", ct);
+
+    /// <summary>Adresse des eigenen Profilbilds; die Kennung aus <see cref="MeDto.Picture"/> hält den Browser-Cache aktuell.</summary>
+    public static string PictureUrl(string picture) => $"api/account/picture?v={Uri.EscapeDataString(picture)}";
+
     public async Task LoginTwoFactorAsync(LoginTwoFactorRequest request, CancellationToken ct = default)
     {
         using var response = await http.PostAsJsonAsync("api/auth/login/2fa", request, ct);

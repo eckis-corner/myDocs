@@ -1,13 +1,20 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using MyDocs.Server.Data;
+using MyDocs.Server.Infrastructure;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Auth;
 
 namespace MyDocs.Server.Api;
 
-/// <summary>Eigenes Konto: Passkeys verwalten (40, M1.2b). Ein Passkey ersetzt bei der Anmeldung den Code der Authenticator-App.</summary>
+/// <summary>
+/// Eigenes Konto: Passkeys verwalten (40, M1.2b), ein Passkey ersetzt bei der Anmeldung den Code der Authenticator-App;
+/// Profilbild (232) wie in myLife, verschlüsselt im BlobStore.
+/// </summary>
 internal static partial class AccountEndpoints
 {
     public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder app)
@@ -17,7 +24,108 @@ internal static partial class AccountEndpoints
         group.MapPost("/options", OptionsAsync);
         group.MapPost("/", AddAsync);
         group.MapDelete("/{id}", RemoveAsync);
+
+        var picture = app.MapGroup("/api/account/picture").RequireAuthorization();
+        picture.MapGet("/", PictureAsync);
+        picture.MapPut("/", SetPictureAsync).DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(ProfilePictureRules.MaxBytes + (1024 * 1024)));
+        picture.MapDelete("/", RemovePictureAsync);
         return app;
+    }
+
+    /// <summary>Kennung des Profilbilds für die Oberfläche: wechselt mit dem Bild, damit der Browser kein altes zeigt.</summary>
+    internal static string? PictureVersion(AppUser user) => user.PictureHash is { Length: >= 16 } hash ? hash[..16] : null;
+
+    private static async Task<IResult> PictureAsync(ClaimsPrincipal principal, UserManager<AppUser> users, BlobStore blobs, HttpResponse response)
+    {
+        var user = await users.GetUserAsync(principal);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (user.PictureHash is not { } hash)
+        {
+            return TypedResults.NotFound();
+        }
+
+        // Die Adresse enthält die Kennung des Bilds; ein neues Bild hat eine neue Adresse.
+        response.Headers.CacheControl = "private, max-age=86400";
+        return TypedResults.Stream(output => blobs.CopyToAsync(hash, output, response.HttpContext.RequestAborted), user.PictureType ?? "image/jpeg");
+    }
+
+    private static async Task<IResult> SetPictureAsync(HttpRequest request, ClaimsPrincipal principal, UserManager<AppUser> users, MyDocsDbContext db,
+        BlobStore blobs, AuditLog audit, IOptions<MyDocsOptions> options, CancellationToken ct)
+    {
+        var user = await users.GetUserAsync(principal);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var upload = await DocumentEndpoints.ReadFileAsync(request, blobs, options.Value, ct);
+        if (upload.Problem is { } problem)
+        {
+            return problem;
+        }
+
+        // Art am Inhalt erkennen, nicht an der Angabe des Browsers: nur PNG und JPEG mit lesbarer Größe.
+        string? type = null;
+        if (upload.Size <= ProfilePictureRules.MaxBytes)
+        {
+            var bytes = await blobs.ReadPrefixAsync(upload.Hash, ProfilePictureRules.MaxBytes, ct);
+            type = ImageInfo.Size(bytes) is not null ? ImageInfo.ContentType(bytes) : null;
+        }
+
+        if (type is null)
+        {
+            await ReleaseAsync(upload.Hash, db, blobs, ct);
+            return ApiProblems.Of(AuthErrors.PictureInvalid);
+        }
+
+        var previous = user.PictureHash;
+        user.PictureHash = upload.Hash;
+        user.PictureType = type;
+        await users.UpdateAsync(user);
+        if (previous is not null)
+        {
+            await ReleaseAsync(previous, db, blobs, ct);
+        }
+
+        await audit.WriteAsync(AuditActions.ProfilePictureChanged, user.Id, ct: ct);
+        return TypedResults.Ok(new ProfilePictureDto(PictureVersion(user)));
+    }
+
+    private static async Task<IResult> RemovePictureAsync(ClaimsPrincipal principal, UserManager<AppUser> users, MyDocsDbContext db, BlobStore blobs,
+        AuditLog audit, CancellationToken ct)
+    {
+        var user = await users.GetUserAsync(principal);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (user.PictureHash is not { } hash)
+        {
+            return TypedResults.NoContent();
+        }
+
+        user.PictureHash = null;
+        user.PictureType = null;
+        await users.UpdateAsync(user);
+        await ReleaseAsync(hash, db, blobs, ct);
+        await audit.WriteAsync(AuditActions.ProfilePictureRemoved, user.Id, ct: ct);
+        return TypedResults.NoContent();
+    }
+
+    /// <summary>Gibt einen Verweis auf das Bild zurück; ohne weitere Verweise verschwindet die Datei.</summary>
+    private static async Task ReleaseAsync(string hash, MyDocsDbContext db, BlobStore blobs, CancellationToken ct)
+    {
+        var unused = await blobs.ReleaseAsync(new Dictionary<string, int> { [hash] = 1 }, ct);
+        await db.SaveChangesAsync(ct);
+        foreach (var file in unused)
+        {
+            blobs.Delete(file);
+        }
     }
 
     private static async Task<IResult> ListAsync(ClaimsPrincipal principal, UserManager<AppUser> users)

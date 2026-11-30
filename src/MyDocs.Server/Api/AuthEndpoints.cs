@@ -194,6 +194,6 @@ internal static partial class AuthEndpoints
 
         return TypedResults.Ok(new MeDto(user.Id, user.Email ?? string.Empty, user.DisplayName, await users.IsInRoleAsync(user, Roles.Admin),
             await HouseholdAccounts.HouseholdRoleAsync(users, user), await HouseholdAccounts.PersonIdAsync(db, user.Id, ct),
-            await users.CountRecoveryCodesAsync(user)));
+            await users.CountRecoveryCodesAsync(user), AccountEndpoints.PictureVersion(user)));
     }
 }

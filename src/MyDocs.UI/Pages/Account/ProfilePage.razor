@@ -1,0 +1,146 @@
+@page "/account/profile"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject IStringLocalizer<SharedResource> L
+@inject AuthClient Auth
+@inject SessionService Session
+@inject DocumentLinks Links
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["AppName"] – @L["ProfileTitle"]</PageTitle>
+
+@*
+    Eigenes Konto wie in myLife: Bild oder Initialen, Name und E-Mail-Adresse (232). Das Bild liegt verschlüsselt im
+    BlobStore wie die Dokumente und erscheint statt des Kontosymbols in der Kopfzeile.
+*@
+<MudStack Spacing="4">
+    <MudText Typo="Typo.h4" HtmlTag="h1">@L["ProfileTitle"]</MudText>
+    <MudText Typo="Typo.body1">@L["ProfileIntro"]</MudText>
+
+    @if (Session.Me is not { } me)
+    {
+        <MudProgressLinear Indeterminate Color="Color.Primary" />
+    }
+    else
+    {
+        <MudPaper Class="pa-4" Elevation="1">
+            <MudGrid Spacing="4">
+                <MudItem xs="12" sm="4" Class="d-flex flex-column align-center gap-2">
+                    @if (me.Picture is { } picture)
+                    {
+                        <img src="@Links.ProfilePicture(picture)" alt="@L["ProfilePicture"]" class="mydocs-profile-picture" data-testid="profile-picture" />
+                    }
+                    else
+                    {
+                        <div class="mydocs-profile-picture mydocs-profile-picture--empty" role="img" aria-label="@L["ProfilePictureNone"]" data-testid="profile-picture-empty">
+                            @if (Initials(me.DisplayName) is { Length: > 0 } initials)
+                            {
+                                <span>@initials</span>
+                            }
+                            else
+                            {
+                                <MudIcon Icon="@Icons.Material.Outlined.Person" Size="Size.Large" />
+                            }
+                        </div>
+                    }
+
+                    <InputFile id="@_inputId" class="mydocs-hidden-input" OnChange="UploadAsync" accept="image/jpeg,image/png" data-testid="profile-picture-input" />
+                    <MudButton HtmlTag="label" for="@_inputId" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.AddAPhoto"
+                               Disabled="_busy">@L["ProfilePictureChoose"]</MudButton>
+                    @if (me.Picture is not null)
+                    {
+                        <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="_busy"
+                                   OnClick="RemoveAsync" data-testid="profile-picture-remove">@L["ProfilePictureRemove"]</MudButton>
+                    }
+                    <MudText Typo="Typo.caption" Class="mydocs-muted" Align="Align.Center">@L["ProfilePictureLimit", MaxMegabytes]</MudText>
+                </MudItem>
+
+                <MudItem xs="12" sm="8">
+                    <MudStack Spacing="3">
+                        <MudTextField T="string" Value="me.DisplayName" Label="@L["DisplayName"]" Variant="Variant.Outlined" ReadOnly data-testid="profile-name" />
+                        <MudTextField T="string" Value="me.Email" Label="@L["Email"]" Variant="Variant.Outlined" ReadOnly data-testid="profile-email" />
+                        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["ProfileNameHint"]</MudText>
+                    </MudStack>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+</MudStack>
+
+@code {
+    private const int MaxMegabytes = ProfilePictureRules.MaxBytes / 1024 / 1024;
+
+    private readonly string _inputId = $"profile-picture-{Guid.NewGuid():N}";
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Me füllt die Anmeldung; nach einem Neuladen der Seite steht es erst mit dem Anmeldestatus fest.
+        await Session.GetAuthenticationStateAsync();
+    }
+
+    internal static string Initials(string? name) =>
+        string.Concat((name ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Take(2).Select(part => char.ToUpperInvariant(part[0])));
+
+    private async Task UploadAsync(InputFileChangeEventArgs args)
+    {
+        var file = args.File;
+        if (file.Size > ProfilePictureRules.MaxBytes || file.ContentType is not ("image/jpeg" or "image/png"))
+        {
+            Snackbar.Add(L["ProfilePictureInvalid", MaxMegabytes], Severity.Error);
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            using var buffer = new MemoryStream();
+            await using (var stream = file.OpenReadStream(ProfilePictureRules.MaxBytes))
+            {
+                await stream.CopyToAsync(buffer);
+            }
+
+            buffer.Position = 0;
+            await Auth.SetPictureAsync(buffer, file.Name);
+            await Session.RefreshAsync();
+            Snackbar.Add(L["ProfilePictureSaved"], Severity.Success);
+        }
+        catch (ApiException exception) when (exception.Code is AuthErrors.PictureInvalid or DocumentErrors.TooLarge)
+        {
+            Snackbar.Add(L["ProfilePictureInvalid", MaxMegabytes], Severity.Error);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or IOException)
+        {
+            Snackbar.Add(L["ProfilePictureFailed"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (await Dialogs.ShowMessageBoxAsync(L["ProfilePictureRemove"], L["ProfilePictureRemoveConfirm"].Value, L["ProfilePictureRemove"], L["Cancel"]) != true)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await Auth.RemovePictureAsync();
+            await Session.RefreshAsync();
+            Snackbar.Add(L["ProfilePictureRemoved"], Severity.Success);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["ProfilePictureFailed"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

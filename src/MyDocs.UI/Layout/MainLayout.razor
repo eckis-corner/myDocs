@@ -9,7 +9,7 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-@* Design wie myLife (rixio-Template): flache Kopfzeile mit Trennlinie, Seitenleiste mit Akzent in Petrol. *@
+@* Design wie myLife (rixio-Template): flache Kopfzeile mit Trennlinie, Seitenleiste mit Orange-Akzent. *@
 <a class="mydocs-skip-link" href="@SkipTarget">@L["SkipToContent"]</a>
 
 <MudLayout Class="@(_isDarkMode ? "mydocs-rixio mydocs-rixio-dark" : "mydocs-rixio mydocs-rixio-light")">
@@ -82,6 +82,7 @@
                     <MudNavGroup Title="@L["NavAccount"]" Icon="@Icons.Material.Outlined.AccountCircle" Expanded="false" data-testid="nav-account">
                         <MudNavLink Href="account/notifications" Icon="@Icons.Material.Outlined.NotificationsActive" data-testid="nav-notifications">@L["NotificationsTitle"]</MudNavLink>
                         <MudNavLink Href="account/security" Icon="@Icons.Material.Outlined.Security" data-testid="nav-security">@L["SecurityTitle"]</MudNavLink>
+                        <MudNavLink Href="account/profile" Icon="@Icons.Material.Outlined.Badge" data-testid="nav-profile">@L["ProfileTitle"]</MudNavLink>
                         <MudNavLink Href="account/devices" Icon="@Icons.Material.Outlined.Devices" data-testid="nav-devices">@L["DevicesTitle"]</MudNavLink>
                         <MudNavLink Href="account/mylife" Icon="@Icons.Material.Outlined.Shield" data-testid="nav-mylife">@L["MyLifeTitle"]</MudNavLink>
                         <MudNavLink OnClick="LogoutAsync" Icon="@Icons.Material.Filled.Logout" data-testid="nav-logout">@L["Logout"]</MudNavLink>

@@ -117,7 +117,8 @@
         _persons = await Persons.GetAllAsync();
         _sender = Session.Me?.PersonId;
         _recipients = await Templates.RecipientsAsync(ObjectId);
-        if (_formats.FirstOrDefault() is { } first)
+        // Vorbelegt ist das Kapiteldokument (md); fehlt es, das erste Format.
+        if ((_formats.FirstOrDefault(f => f.Extension == "md") ?? _formats.FirstOrDefault()) is { } first)
         {
             FormatChanged(first.Extension);
         }

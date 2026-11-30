@@ -95,6 +95,30 @@ public sealed class TemplatePageTests : BunitContext
     }
 
     [Fact]
+    public async Task NewDocumentPreselectsTheChapterDocument()
+    {
+        var now = DateTimeOffset.UtcNow;
+        _api.OnJson("GET /api/formats", new List<FormatDto>
+            {
+                new("docx", null, FormatGroups.Microsoft, EditModes.Checkout, true, false, 2),
+                new("md", null, FormatGroups.Text, EditModes.Chapters, true, false, 1),
+            })
+            .OnJson("GET /api/templates", new List<TemplateDto>
+            {
+                new(Guid.NewGuid(), TemplateKinds.File, "Leer", null, "docx", null, true, true, false, false, 1, "Leer.docx", now) { BuiltInKey = "blank-docx" },
+                new(Guid.NewGuid(), TemplateKinds.Chapter, "Leer", null, "md", null, true, true, false, false, 1, "Leer.md", now) { BuiltInKey = "blank-md" },
+            });
+        var provider = Render<MudDialogProvider>();
+        Render<MudPopoverProvider>();
+        var dialogs = Services.GetRequiredService<IDialogService>();
+        await provider.InvokeAsync(() => dialogs.ShowAsync<NewDocumentDialog>("Neu"));
+
+        provider.WaitForAssertion(() => Assert.Equal(2, provider.FindAll("[data-testid=new-document-format]").Count));
+        // Die Vorlagenauswahl zeigt die Kapitelvorlage, also ist das Format md vorbelegt.
+        Assert.Contains("Leeres Kapiteldokument", provider.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TemplatesPageListsTemplatesOfTheSelectedKindAndWarnsAboutUnknownPlaceholders()
     {
         var page = Render<TemplatesPage>();

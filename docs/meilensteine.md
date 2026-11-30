@@ -218,14 +218,13 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 
 ## Als Nächstes
 
-1. Abnahme auf der DS1520+ nach [abnahme.md](betrieb/abnahme.md): M1 bis M6 (Teil 1–20), Zusatztypen und Steuern (Teil 22), M7 (Teil 21, vorher gern lokal). Erst danach echte Daten (67).
-2. Dabei, was bisher nur in Tests lief:
-   - M3: Mail-Eingang mit einem echten IMAP-Server
-   - M4: Desktop-Client auf Windows und Linux, Bedienung im Fenster (Anmeldung über den Browser, Bearbeiten mit Office), Benachrichtigungen, Ordnerdialog
-   - M5: myDocs und myLife zusammen im echten Browser (CORS, CSP), Merge und Release von myLife
-   - M6: Zuordnungsvorschläge mit echtem OCR-Text eines Scans
-   - M7: Zeiten des PDF-Wegs auf der DS1520+ (amd64), Kapitel-Editor im Desktop-Client auf Windows und Linux
-3. Danach entscheiden, was als Nächstes kommt: die offenen Punkte im [Entscheidungsprotokoll](entscheidungen.md#offen) (Dokumentnummer, Korrespondenz und Schule / Ausbildung, Meldungen an Administratoren, Desktop-Client signiert und mit Aktualisierung) oder die Liste „Später“.
+1. ~~Abnahme auf der DS1520+~~ **erledigt (30.11.2026):** myDocs läuft auf der Synology.
+2. Ausbau aus dem [Entscheidungsprotokoll](entscheidungen.md#offen):
+   - **Dokumentnummer ✅ (30.11.2026, 234, 235):** D-000123 für alle Dokumente, in Liste, Suche, Mitgeltenden, Platzhalter und Links.
+   - Korrespondenz und Schule / Ausbildung (Zusatztypen)
+   - Meldungen an Administratoren
+   - Desktop-Client signiert, mit Installer und automatischer Aktualisierung
+3. Danach die Liste „Später“.
 
 ## Später
 

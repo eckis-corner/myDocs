@@ -326,6 +326,7 @@
   <data name="DocumentMoveTo" xml:space="preserve"><value>To</value></data>
   <data name="DocumentMoved" xml:space="preserve"><value>“{0}” now belongs to {1}.</value></data>
   <data name="DocumentNewVersion" xml:space="preserve"><value>Upload new version</value></data>
+  <data name="DocumentNumber" xml:space="preserve"><value>Document number</value></data>
   <data name="DocumentPdfDownload" xml:space="preserve"><value>Download as PDF</value></data>
   <data name="DocumentPdfFreeze" xml:space="preserve"><value>File the PDF as a document of its own</value></data>
   <data name="DocumentPdfFrozen" xml:space="preserve"><value>“{0}” filed.</value></data>

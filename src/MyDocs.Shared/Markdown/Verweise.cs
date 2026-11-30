@@ -264,6 +264,7 @@ public static partial class Felder
         new("Datum", "Dokument", "Das Datum der Fassung."),
         new("Autor", "Dokument", "Wer die Fassung gespeichert hat."),
         new("Fassung", "Dokument", "Die Nummer der Fassung."),
+        new("Dokumentnummer", "Dokument", "Die Nummer des Dokuments, etwa D-000123."),
         new("Betreff", "Brief", "Der Betreff."),
         new("Absender.Name", "Brief", "Name des Absenders."),
         new("Absender.Adresse", "Brief", "Anschrift des Absenders."),

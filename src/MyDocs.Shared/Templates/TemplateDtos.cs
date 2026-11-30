@@ -104,7 +104,7 @@ public static class PlaceholderNames
 
     public static IReadOnlyList<string> Known { get; } =
     [
-        "Titel", "Untertitel", "Datum", "Autor", "Fassung", Content, "Betreff",
+        "Titel", "Untertitel", "Datum", "Autor", "Fassung", "Dokumentnummer", Content, "Betreff",
         "Absender.Name", "Absender.Adresse", "Absender.Zeile", "Empfänger.Name", "Empfänger.Adresse", "Eintrag.Titel",
     ];
 

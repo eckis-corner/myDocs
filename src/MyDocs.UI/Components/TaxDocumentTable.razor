@@ -34,7 +34,7 @@ else
                                     <MudLink Href="@Links.Download(document.Id)" OnClick="() => Links.IsDesktop ? Links.OpenAsync(document.Id, null, document.FileName) : Task.CompletedTask">@document.Title</MudLink>
                                 }
                                 <MudText Typo="Typo.caption" Class="mydocs-muted">
-                                    @(document.Kind is { } documentKind ? L[$"DocumentKind_{documentKind}"].Value : string.Empty)@(document.Kind is not null && document.DocumentDate is not null ? " · " : string.Empty)@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture))
+                                    @document.Number@(document.Kind is not null || document.DocumentDate is not null ? " · " : string.Empty)@(document.Kind is { } documentKind ? L[$"DocumentKind_{documentKind}"].Value : string.Empty)@(document.Kind is not null && document.DocumentDate is not null ? " · " : string.Empty)@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture))
                                     @if (document.ViaEntry)
                                     {
                                         <span data-testid="tax-via-entry"> · @L["TaxViaEntry"]</span>

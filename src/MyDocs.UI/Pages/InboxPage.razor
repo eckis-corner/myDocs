@@ -82,7 +82,7 @@
                             <MudStack Spacing="0" Class="flex-grow-1" Style="min-width: 0">
                                 <MudText Typo="Typo.body2" Style="overflow-wrap: anywhere"><b>@item.Title</b></MudText>
                                 <MudText Typo="Typo.caption" Class="mydocs-muted">
-                                    @L[$"DocumentSource_{item.Source}"] · @L["InboxReceived", item.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]
+                                    <span data-testid="inbox-number">@item.Number</span> · @L[$"DocumentSource_{item.Source}"] · @L["InboxReceived", item.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]
                                 </MudText>
                                 @if (item.Current.Processing == ProcessingStates.Pending)
                                 {

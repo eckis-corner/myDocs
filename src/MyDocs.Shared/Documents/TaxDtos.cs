@@ -94,6 +94,9 @@ public sealed record TaxOverviewDto(int Year, IReadOnlyList<int> Years, IReadOnl
 public sealed record TaxDocumentDto(Guid Id, string Title, string? Kind, DateOnly? DocumentDate, string Category, Guid? ObjectId, string? ObjectTitle,
     string? ObjectTypeKey, string FileName, string ContentType, string? PreviewType, bool ViaEntry)
 {
+    /// <summary>Dokumentnummer (234) wie <c>D-000123</c>.</summary>
+    public string? Number { get; init; }
+
     /// <summary>Bei Vorschlägen: das Stichwort, an dem er erkannt wurde, etwa „Lohnsteuerbescheinigung“.</summary>
     public string? Hint { get; init; }
 

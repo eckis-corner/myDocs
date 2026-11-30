@@ -476,11 +476,17 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 233 | Design | Zu 79: Das Design von myLife wird **vollständig** übernommen (rixio, gemeinsames `EckisTheme`, 55, 71), **auch die Akzentfarbe: riXio-Orange #FAA500** statt Petrol (`AppAccent.MyLife`), mit denselben Bernstein-Tönen für Schrift im hellen Modus. Das Logo behält seine Form (zwei Blätter, Schriftzug „my“ im Akzent und „Docs“ in der Textfarbe); die Zeilen auf dem Blatt sind jetzt orange. Ergänzt sind die Stile für das Profilbild (rund, Initialen ohne Bild) und das Bild in der Kopfzeile, wie in myLife. |
 | 234 | Layoutvorlage in Orange | Zu 190: Auch die mitgelieferte Layoutvorlage **„myDocs Standard“** nimmt das Orange (Linien und Tabellenkopf #FAA500 mit dunkler Schrift, Titel, Kopfzeile und Links in #8A5800, Tabellenstreifen #FFF5E0). Sie kommt als **Revision 2**: Bestehende Installationen bekommen beim Start eine neue Version der Vorlage. Kapiteldokumente, die an die alte Layoutversion gebunden sind, bleiben in Petrol, bis man **PDF mit aktueller Vorlage neu erzeugen** wählt (189); eigene Layoutvorlagen bleiben unverändert. |
 
+## Runde 39 (30.11.2026, Dokumentnummer)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 234 | Dokumentnummer | Jedes Dokument hat eine feste Nummer **D-000123**: ein Zähler über alle Dokumente und Jahre (Sequenz `document_numbers` in PostgreSQL), sechs Stellen, danach einfach mehr. Vergeben beim Anlegen, gleich über welchen Kanal, auch im Posteingang; nie geändert und nie neu vergeben, auch nicht nach dem Löschen. Bestehende Dokumente bekommen sie bei der Migration **nach dem Anlagedatum**, gelöschte im Papierkorb eingeschlossen. Nach einer Rücksicherung läuft der Zähler hinter der höchsten Nummer der Sicherung weiter; nur die Nummer eines Dokuments, das schon vor der Sicherung endgültig gelöscht war und die höchste hatte, kann dann noch einmal vorkommen. Angezeigt in der Dokumentliste vor dem Dateinamen, im Dialog **Bearbeiten**, im Posteingang, bei den Steuern und in der Suche. Die Suche findet `D-000123`, `d-123` und `D123` direkt, mit den üblichen Rechten. |
+| 235 | Nummer in Kapiteldokumenten | Zu 195, 196, 201: Links gehen auch per Nummer, `[[dokument:D-000123\|Text]]`; der Dialog „Verweis einfügen“ schreibt weiter die Kennung. **Mitgeltende Dokumente** haben die Spalte **Nr.** (die Nummer steht im Vorspann der Fassung, Fassungen von davor bleiben ohne Spalte). Ein Link per Nummer auf ein Dokument, das die speichernde Person nicht sieht, erscheint nur mit Nummer und Linktext, nie mit Titel; ein Link auf das Dokument selbst zählt nicht. Neuer Platzhalter `{{Dokumentnummer}}` in Kapitel- und Layoutvorlagen sowie in Word- und LibreOffice-Vorlagen; bei Dateivorlagen wird die Nummer vor dem Anlegen vergeben, damit sie in der Datei steht. |
+
 ## Offen
 
 | Thema | Was fehlt |
 | --- | --- |
-| Dokumentnummer | Fortlaufende Nummer für **alle** Dokumente (eigene Anforderung). Danach Spalte „Nr.“ in den Mitgeltenden (196), Platzhalter `{{Dokumentnummer}}`, Links auch per Nummer |
 | Zusatztypen (7) | Umgesetzt: Anschaffung, Rechnung / Beleg, Arzt / Behandlung, Arztrechnung (176–179), Steuerjahr (182). Offen: Korrespondenz, Schule / Ausbildung |
 | Meldungen an Administratoren | Fehlgeschlagene Sicherung, unzustellbare Mails, Fehler im Mail-Eingang oder fehlgeschlagene Verarbeitung per Mail melden (bisher: Seiten „Sicherung“ und „Einstellungen“, Protokoll) |
 | Korrespondenz (21) | Typ für Dokumente ohne passenden Eintrag; gehört zu den Zusatztypen (7) |

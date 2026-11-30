@@ -89,6 +89,31 @@ public sealed class SearchTests(ServerFixture server) : IClassFixture<ServerFixt
     }
 
     [Fact]
+    public async Task FindsDocumentsByTheirNumberButNotOthersPrivateOnes()
+    {
+        var objectId = await CreateAsync(_admin, "contract", "Wasservertrag", new() { ["contractKind"] = "water", ["provider"] = "Wasserwerk" }, null, _adminPerson);
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(Encoding.UTF8.GetBytes("%PDF"));
+        file.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        form.Add(file, "file", "zaehlerstand.pdf");
+        var document = (await (await _admin.PostAsync(new Uri($"/api/objects/{objectId}/documents", UriKind.Relative), form, Ct)).Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
+        Assert.True(DocumentNumbers.TryParse(document.Number, out var number));
+
+        var first = (await SearchAsync(_member, document.Number!))[0];
+        Assert.Equal((document.Id, document.Number), (first.Id, first.Number));
+        Assert.Equal(document.Id, (await SearchAsync(_member, $"d{number}"))[0].Id);
+
+        // Ein privates Dokument findet über die Nummer nur, wer es sehen darf.
+        var mine = await CreateAsync(_member, "insurance", "BU privat", new() { ["insuranceKind"] = "disability", ["insurer"] = "Alte Leipziger" }, _memberPerson, null);
+        using var privateForm = new MultipartFormDataContent();
+        var privateFile = new ByteArrayContent(Encoding.UTF8.GetBytes("%PDF"));
+        privateFile.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        privateForm.Add(privateFile, "file", "bu.pdf");
+        var hidden = (await (await _member.PostAsync(new Uri($"/api/objects/{mine}/documents", UriKind.Relative), privateForm, Ct)).Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
+        Assert.DoesNotContain(await SearchAsync(_admin, hidden.Number!), h => h.Id == hidden.Id);
+    }
+
+    [Fact]
     public async Task PrivateEntriesOfOthersAreNeverFound()
     {
         var marker = "Geheimwort" + Guid.NewGuid().ToString("N")[..6];

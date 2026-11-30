@@ -337,6 +337,16 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Eine Zeile in der `docker-compose.yml` ändern → das Skript zeigt den Unterschied; mit `nein` bleibt sie, mit `ja` liegt die alte als `.bak` daneben
 - [ ] Nach dem Update „Fertig: alt → neu“; Anmeldung, Dokument öffnen und Vorschau (Worker) gehen
 
+## 26. Dokumentnummer (234, 235, als B)
+
+- [ ] Nach dem Update: jedes Dokument zeigt in der Liste vor dem Dateinamen eine Nummer D-…; die ältesten haben die kleinsten, keine kommt doppelt vor
+- [ ] Ein neues Dokument (Upload, Posteingang, Vorlage) bekommt die nächste Nummer; ein Dokument löschen und eins hochladen → die gelöschte Nummer kommt nicht wieder
+- [ ] **Bearbeiten** am Dokument zeigt oben „Dokumentnummer: D-…“
+- [ ] Suche nach `D-000001` und nach `d1` findet genau dieses Dokument; das private Dokument von C findet B auch mit der Nummer nicht
+- [ ] Word-Vorlage mit `{{Dokumentnummer}}` → das neue Dokument enthält seine eigene Nummer
+- [ ] Kapiteldokument mit `[[dokument:D-…|Text]]` im Markdown-Modus, Fassung speichern → PDF mit „Mitgeltende Dokumente“ und Spalte **Nr.**
+- [ ] Nach einer Rücksicherung bekommt ein neues Dokument eine höhere Nummer als alle zurückgeholten
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

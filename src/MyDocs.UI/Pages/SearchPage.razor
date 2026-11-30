@@ -71,7 +71,7 @@
                 @foreach (var hit in _hits)
                 {
                     <MudListItem T="SearchHitDto" Icon="@Icon(hit)" Href="@Link(hit)">
-                        <MudText><b>@hit.Title</b> <span class="mydocs-muted">· @Kind(hit)</span></MudText>
+                        <MudText><b>@hit.Title</b> <span class="mydocs-muted">· @Kind(hit)@(hit.Number is { } number ? $" · {number}" : string.Empty)</span></MudText>
                         @if (hit.Snippet is { } snippet)
                         {
                             <MudText Typo="Typo.body2" Class="mydocs-muted">@snippet</MudText>

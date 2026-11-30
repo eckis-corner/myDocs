@@ -6,8 +6,15 @@ public sealed record ChapterDto(string Key, string Title, int Level, string Body
 /// <summary>Eintrag im Änderungsverzeichnis (200): aus den Fassungen.</summary>
 public sealed record ChangeLogEntryDto(int Number, DateOnly Date, string Person, string? Note);
 
-/// <summary>Ein verlinktes Dokument für „Mitgeltende Dokumente“ (196), beim Speichern der Fassung festgehalten.</summary>
-public sealed record RelatedDocumentDto(Guid Id, string Title, DateOnly? Date);
+/// <summary>
+/// Ein verlinktes Dokument für „Mitgeltende Dokumente“ (196), beim Speichern der Fassung festgehalten. <see cref="Guid.Empty"/>
+/// bei einem Link per Nummer auf ein Dokument, das die speichernde Person nicht sieht.
+/// </summary>
+public sealed record RelatedDocumentDto(Guid Id, string Title, DateOnly? Date)
+{
+    /// <summary>Dokumentnummer (234) wie <c>D-000123</c>; fehlt in Fassungen von davor.</summary>
+    public string? Number { get; init; }
+}
 
 /// <summary>Angaben für Briefe (199 Brief-Modus, 201, 202).</summary>
 public sealed record LetterDto

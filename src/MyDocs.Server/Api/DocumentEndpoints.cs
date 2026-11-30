@@ -554,6 +554,7 @@ internal static class DocumentEndpoints
         return new DocumentDto(document.Id, document.Title, document.DocumentDate, document.Note, versions, objects,
             !document.IsDeleted && await CanEditAsync(document.Id, caller, access, db, ct), document.UpdatedAt, document.DeletedAt)
         {
+            Number = DocumentNumbers.Format(document.Number),
             Kind = document.Kind,
             HasMacros = document.HasMacros,
             LockedByName = lockedBy,

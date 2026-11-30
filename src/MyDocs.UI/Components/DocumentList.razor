@@ -90,7 +90,7 @@
                                 {
                                     <MudLink Href="@Links.Download(document.Id)" OnClick="() => OpenAsync(document, null)">@document.Title</MudLink>
                                 }
-                                <MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere">@document.Current.FileName</MudText>
+                                <MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere"><span data-testid="document-number">@document.Number</span> · @document.Current.FileName</MudText>
                                 @if (OtherObjects(document) is { Count: > 0 } others)
                                 {
                                     @* Dasselbe Dokument steht auch bei diesen Einträgen (228); keiner ist der Haupteintrag. *@

@@ -220,7 +220,8 @@ internal static class TaxEndpoints
                 : linked.GetValueOrDefault(document.Id);
             var preview = pdfs.Contains(version.BlobHash) ? "application/pdf" : Previews.InlineTypes.Contains(version.ContentType) ? version.ContentType : null;
             return new TaxDocumentDto(document.Id, document.Title, document.Kind, document.DocumentDate, category, link?.Id, link?.Title, link?.TypeKey,
-                version.FileName, version.ContentType, preview, viaEntry);
+                version.FileName, version.ContentType, preview, viaEntry)
+            { Number = DocumentNumbers.Format(document.Number) };
         }
 
         var order = TaxCategories.All.ToList();

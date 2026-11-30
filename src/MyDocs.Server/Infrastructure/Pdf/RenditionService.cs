@@ -102,6 +102,8 @@ public sealed class RenditionService(MyDocsDbContext db, BlobStore blobs, IDocum
             ["Datum"] = PlaceholderValues.FormatDate(version.Date),
             ["Autor"] = version.Author,
             ["Fassung"] = version.Number.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["Dokumentnummer"] = await db.Documents.Where(d => d.Id == documentId).Select(d => (long?)d.Number).FirstOrDefaultAsync(ct) is { } number
+                ? MyDocs.Shared.Documents.DocumentNumbers.Format(number) : null,
         };
         if (file.Front.Letter is { } letter)
         {
@@ -231,7 +233,7 @@ public static class LayoutCheck
             new("detail", "Detail", 4, "Text."),
             new("zweites", "Zweites Kapitel", 1, "Ende."),
         ];
-        var values = new PlaceholderValues { ["Titel"] = "Probe", ["Datum"] = "01.01.2026", ["Autor"] = "myDocs", ["Fassung"] = "1" };
+        var values = new PlaceholderValues { ["Titel"] = "Probe", ["Datum"] = "01.01.2026", ["Autor"] = "myDocs", ["Fassung"] = "1", ["Dokumentnummer"] = "D-000001" };
         values.SetSender("Absender", "Straße 1\n12345 Ort");
         values.SetRecipient("Empfänger", "Weg 2\n54321 Stadt");
         return new RenditionInput("Probe", new ChapterFrontDto { Subtitle = "Prüfung der Layoutvorlage" }, chapters, PdfSettingsDto.Defaults, values.Resolve, _ => null);

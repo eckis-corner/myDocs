@@ -21,6 +21,9 @@ public sealed class Document
 {
     public Guid Id { get; set; }
 
+    /// <summary>Dokumentnummer (234) aus der Sequenz <c>document_numbers</c>, von der Datenbank vergeben.</summary>
+    public long Number { get; set; }
+
     public string Title { get; set; } = string.Empty;
 
     public DateOnly? DocumentDate { get; set; }

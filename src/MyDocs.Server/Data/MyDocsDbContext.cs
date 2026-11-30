@@ -72,6 +72,7 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
     {
         base.OnModelCreating(builder);
         builder.HasPostgresExtension("pg_trgm");
+        builder.HasSequence<long>("document_numbers");
         builder.HasDbFunction(typeof(Infrastructure.Search.SearchFunctions).GetMethod(nameof(Infrastructure.Search.SearchFunctions.WordSimilarity))!)
             .HasName("word_similarity").IsBuiltIn();
         builder.Entity<AppUser>(entity =>
@@ -155,6 +156,9 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
         builder.Entity<Document>(entity =>
         {
             entity.ToTable("documents");
+            // Dokumentnummer (234): eigene Sequenz, damit gelöschte Nummern nie wiederkommen.
+            entity.Property(x => x.Number).HasDefaultValueSql("nextval('document_numbers')").ValueGeneratedOnAdd();
+            entity.HasIndex(x => x.Number).IsUnique();
             entity.Property(x => x.ToMyLife).HasColumnName("to_mylife");
             entity.Property(x => x.Title).HasMaxLength(200);
             entity.Property(x => x.Note).HasMaxLength(2000);

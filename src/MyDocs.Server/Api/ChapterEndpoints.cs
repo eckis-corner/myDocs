@@ -219,13 +219,27 @@ internal static partial class ChapterEndpoints
                 new ChangeLogEntryDto(number, DateOnly.FromDateTime(now.UtcDateTime), name, note)],
         };
         // Mitgeltende Dokumente (196): Titel und Datum mit den Rechten dessen, der speichert, festgehalten.
+        // Links per Nummer (234) gehen über die Kennung; wer das Dokument nicht sieht, bekommt nur die Nummer zurück, die
+        // ohnehin im Text steht, und den Text des Links.
         var related = new List<RelatedDocumentDto>();
-        foreach (var (linkedId, text) in ChapterMarkdown.DocumentLinks(chapters))
+        foreach (var (target, text) in ChapterMarkdown.DocumentLinks(chapters))
         {
-            var linked = linkedId == id ? null : await DocumentEndpoints.FindVisibleAsync(linkedId, caller, access, db, ct);
+            var linkedId = target.Id ?? await db.Documents.Where(d => d.Number == target.Number).Select(d => d.Id).FirstOrDefaultAsync(ct);
+            var linked = linkedId == id || linkedId == Guid.Empty ? null : await DocumentEndpoints.FindVisibleAsync(linkedId, caller, access, db, ct);
             if (linked is { IsDeleted: false })
             {
-                related.Add(new RelatedDocumentDto(linkedId, linked.Title, linked.DocumentDate));
+                if (related.All(r => r.Id != linked.Id))
+                {
+                    related.Add(new RelatedDocumentDto(linked.Id, linked.Title, linked.DocumentDate) { Number = DocumentNumbers.Format(linked.Number) });
+                }
+            }
+            else if (linkedId == id)
+            {
+                continue;
+            }
+            else if (target.Number is { } linkedNumber)
+            {
+                related.Add(new RelatedDocumentDto(Guid.Empty, string.IsNullOrWhiteSpace(text) ? string.Empty : text, null) { Number = DocumentNumbers.Format(linkedNumber) });
             }
             else if (!string.IsNullOrWhiteSpace(text))
             {

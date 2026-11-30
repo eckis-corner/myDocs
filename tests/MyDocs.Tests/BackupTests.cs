@@ -79,6 +79,18 @@ public sealed class BackupTests(ServerFixture server) : IClassFixture<ServerFixt
         // Und der Inhalt lässt sich wieder entschlüsseln.
         using var again = await TestAccounts.AdminAsync(server);
         Assert.Equal(content, await again.GetByteArrayAsync(new Uri($"/api/documents/{document.Id}/content", UriKind.Relative), Ct));
+
+        // Die Dokumentnummer (234) bleibt, und das nächste Dokument bekommt eine höhere, keine doppelte.
+        Assert.Equal(document.Number, (await again.GetFromJsonAsync<DocumentDto>($"/api/documents/{document.Id}", Ct))!.Number);
+        using var next = new MultipartFormDataContent();
+        var nextFile = new ByteArrayContent("%PDF"u8.ToArray());
+        nextFile.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        next.Add(nextFile, "file", "danach.pdf");
+        var upload = await again.PostAsync(new Uri($"/api/objects/{item.Id}/documents", UriKind.Relative), next, Ct);
+        Assert.Equal(HttpStatusCode.OK, upload.StatusCode);
+        Assert.True(DocumentNumbers.TryParse(document.Number, out var before));
+        Assert.True(DocumentNumbers.TryParse((await upload.Content.ReadFromJsonAsync<DocumentDto>(Ct))!.Number, out var after));
+        Assert.True(after > before);
     }
 
     [Fact]

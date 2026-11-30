@@ -584,6 +584,7 @@ public static partial class HelpContent
                 [
                     "The list then shows \"keep until …\" or \"keep permanently\".",
                     "Invoices and receipts on a purchase are kept for as long as you have the item.",
+                    "Every document has a fixed **Document number** such as D-000123. The list shows it before the file name, and **Edit** shows it at the top; it never changes and is not given out again after deleting.",
                 ]),
 
             new("suche", "Searching", Icons.Material.Outlined.Search,
@@ -596,6 +597,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Parts of numbers are enough, such as the last digits of an IBAN. Small typos and plural or singular do not matter.",
+                    "A document number such as **D-000123** (or just D123) finds exactly that document.",
                     "Search does not find other people's private entries.",
                     "The address contains the term and the filters, so a search can be saved as a bookmark.",
                 ],
@@ -880,7 +882,8 @@ public static partial class HelpContent
                 [
                     "A version remembers the version of the layout template. A new logo appears only in the next version or with **Recreate the PDF with the current template**.",
                     "**Letter (DIN 5008)** lays out address, date and subject like a business letter; chapters are then only sections.",
-                    "Related documents come from the references to documents.",
+                    "Related documents come from the references to documents, with number, title and date. In Markdown, a reference also works by number: `[[dokument:D-000123|Text]]`.",
+                    "The placeholder `{{Dokumentnummer}}` shows the document's number, for example on the cover page or in the footer of a layout template.",
                 ]),
 
             new("vorlagen", "Managing templates", Icons.Material.Outlined.FileCopy,

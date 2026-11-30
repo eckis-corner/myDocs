@@ -13,6 +13,39 @@ namespace MyDocs.Tests;
 /// <summary>Format einer Fassung und die Bausteine des Editors (M7.2, 191, 192, 194, 195).</summary>
 public sealed class ChapterFormatTests
 {
+    [Theory]
+    [InlineData("D-000123", 123L)]
+    [InlineData("d-123", 123L)]
+    [InlineData(" D123 ", 123L)]
+    [InlineData("D-1234567", 1234567L)]
+    public void DocumentNumbersAreReadWithOrWithoutDashAndZeros(string text, long number)
+    {
+        Assert.True(DocumentNumbers.TryParse(text, out var parsed));
+        Assert.Equal(number, parsed);
+    }
+
+    [Theory]
+    [InlineData("123")]
+    [InlineData("D-")]
+    [InlineData("D-0")]
+    [InlineData("D-12a")]
+    [InlineData("Dach")]
+    [InlineData(null)]
+    public void OtherTextIsNoDocumentNumber(string? text) => Assert.False(DocumentNumbers.TryParse(text, out _));
+
+    [Fact]
+    public void DocumentNumbersHaveSixDigitsAndGrowBeyond() =>
+        Assert.Equal(("D-000007", "D-1234567"), (DocumentNumbers.Format(7), DocumentNumbers.Format(1234567)));
+
+    [Fact]
+    public void DocumentLinksAcceptIdOrNumber()
+    {
+        var id = Guid.NewGuid();
+        var links = ChapterMarkdown.DocumentLinks([new ChapterDto("a", "A", 1, $"[[dokument:{id}|Eins]] [[dokument:D-000005|Zwei]] [[dokument:d5]] [[dokument:Dach]]")]);
+
+        Assert.Equal([(new DocumentLinkTarget(id, null), "Eins"), (new DocumentLinkTarget(null, 5), "Zwei")], links);
+    }
+
     [Fact]
     public void AFassungSurvivesWritingAndReadingWithItsFrontMatter()
     {
@@ -24,7 +57,7 @@ public sealed class ChapterFormatTests
             LayoutVersion = 3,
             Settings = new PdfSettingsDto { ChapterOnNewPage = false, TocDepth = 2 },
             Letter = new LetterDto { SenderName = "Anna", SenderAddress = "Weg 1\n12345 Ort", Subject = "Kündigung {{Eintrag.policyNumber}}" },
-            Related = [new RelatedDocumentDto(related, "Wartungsvertrag", new DateOnly(2025, 1, 15))],
+            Related = [new RelatedDocumentDto(related, "Wartungsvertrag", new DateOnly(2025, 1, 15)) { Number = "D-000042" }, new RelatedDocumentDto(Guid.Empty, "Alt", null)],
             History = [new ChangeLogEntryDto(1, new DateOnly(2026, 11, 29), "Anna", "Erste Fassung: \"neu\"")],
         };
         ChapterDto[] chapters =
@@ -325,6 +358,34 @@ public sealed class ChapterTests(ServerFixture server) : IClassFixture<ServerFix
     }
 
     // ----- Hilfen -----
+
+    [Fact]
+    public async Task LinksByNumberBecomeRelatedDocumentsWithNumberAndHiddenOnesKeepOnlyTheNumber()
+    {
+        var target = await NewChapterDocumentAsync("Wartungsvertrag Heizung");
+        // Ein privates Dokument eines anderen im eigenen Posteingang: der Verfasser sieht es nicht.
+        var templates = (await _other.GetFromJsonAsync<List<TemplateDto>>("/api/templates", Ct))!;
+        var hidden = (await (await _other.PostAsJsonAsync("/api/documents/new", new NewDocumentRequest(templates.Single(t => t.BuiltInKey == "blank-md").Id, "Geheim Carl"), Ct))
+            .Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
+        var document = await NewChapterDocumentAsync("Hausakte");
+        await _member.PostAsync($"/api/documents/{document.Id}/editor", null, Ct);
+        var draft = (await _member.GetFromJsonAsync<ChapterDocumentDto>($"/api/documents/{document.Id}/chapters", Ct))!;
+        var lower = target.Number!.ToLowerInvariant().Replace("-", string.Empty, StringComparison.Ordinal);
+        var body = $"Siehe [[dokument:{target.Number}|Vertrag]], noch einmal [[dokument:{target.Id}|Vertrag]] und [[dokument:{lower}]], "
+            + $"dazu [[dokument:{hidden.Number}|Notiz]] und [[dokument:{document.Number}|selbst]].";
+        Assert.Equal(HttpStatusCode.OK, (await _member.PutAsJsonAsync($"/api/documents/{document.Id}/chapters",
+            new ChapterSaveRequest("Hausakte", draft.Front, [new("a", "A", 1, body)]), Ct)).StatusCode);
+
+        var committed = (await (await _member.PostAsJsonAsync($"/api/documents/{document.Id}/chapters/commit", new ChapterCommitRequest(null), Ct))
+            .Content.ReadFromJsonAsync<ChapterDocumentDto>(Ct))!;
+
+        Assert.Equal(
+            [(target.Id, "Wartungsvertrag Heizung", target.Number), (Guid.Empty, "Notiz", hidden.Number)],
+            committed.Front.Related.Select(r => (r.Id, r.Title, r.Number)).ToList());
+        var markdown = await _member.GetStringAsync($"/api/documents/{document.Id}/content?download=true", Ct);
+        Assert.Contains($"nummer: \"{target.Number}\"", markdown, StringComparison.Ordinal);
+        Assert.DoesNotContain("Geheim Carl", markdown, StringComparison.Ordinal);
+    }
 
     private async Task<DocumentDto> NewChapterDocumentAsync(string title)
     {

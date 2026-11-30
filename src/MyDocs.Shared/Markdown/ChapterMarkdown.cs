@@ -82,6 +82,7 @@ public static partial class ChapterMarkdown
             foreach (var related in front.Related)
             {
                 yaml.Append("  - id: ").Append(Quote(related.Id.ToString())).Append('\n');
+                Text(yaml, 4, "nummer", related.Number);
                 Text(yaml, 4, "titel", related.Title);
                 Text(yaml, 4, "datum", related.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             }
@@ -474,7 +475,7 @@ public static partial class ChapterMarkdown
 
         var related = (yaml.GetValueOrDefault("mitgeltende") as List<object?> ?? []).OfType<Dictionary<string, object?>>()
             .Where(m => Guid.TryParse(S(m, "id"), out _))
-            .Select(m => new RelatedDocumentDto(Guid.Parse(S(m, "id")!), S(m, "titel") ?? string.Empty, D(m, "datum"))).ToList();
+            .Select(m => new RelatedDocumentDto(Guid.Parse(S(m, "id")!), S(m, "titel") ?? string.Empty, D(m, "datum")) { Number = S(m, "nummer") }).ToList();
         var history = (yaml.GetValueOrDefault("fassungen") as List<object?> ?? []).OfType<Dictionary<string, object?>>()
             .Where(m => int.TryParse(S(m, "nummer"), NumberStyles.Integer, CultureInfo.InvariantCulture, out _) && D(m, "datum") is not null)
             .Select(m => new ChangeLogEntryDto(int.Parse(S(m, "nummer")!, CultureInfo.InvariantCulture), D(m, "datum")!.Value, S(m, "person") ?? string.Empty, S(m, "notiz"))).ToList();
@@ -491,20 +492,23 @@ public static partial class ChapterMarkdown
         };
     }
 
-    [GeneratedRegex(@"\[\[dokument:([0-9a-fA-F-]{36})(?:\|([^\]]*))?\]\]")]
+    [GeneratedRegex(@"\[\[dokument:([0-9a-fA-F-]{36}|[Dd]-?\d{1,12})(?:\|([^\]]*))?\]\]")]
     private static partial Regex DocumentLink();
 
-    /// <summary>Verlinkte Dokumente (196) in der Reihenfolge ihres ersten Auftretens, mit dem Text des Links.</summary>
-    public static IReadOnlyList<(Guid Id, string? Text)> DocumentLinks(IEnumerable<ChapterDto> chapters)
+    /// <summary>
+    /// Verlinkte Dokumente (196) in der Reihenfolge ihres ersten Auftretens, mit dem Text des Links. Das Ziel ist die
+    /// Kennung oder die Dokumentnummer (234), je nachdem, wie der Link geschrieben ist.
+    /// </summary>
+    public static IReadOnlyList<(DocumentLinkTarget Target, string? Text)> DocumentLinks(IEnumerable<ChapterDto> chapters)
     {
         ArgumentNullException.ThrowIfNull(chapters);
-        var result = new List<(Guid, string?)>();
+        var result = new List<(DocumentLinkTarget, string?)>();
         foreach (Match m in chapters.SelectMany(c => DocumentLink().Matches(c.Body)))
         {
-            var id = Guid.Parse(m.Groups[1].Value);
-            if (result.All(r => r.Item1 != id))
+            var target = DocumentLinkTarget.Parse(m.Groups[1].Value);
+            if (target is not null && result.All(r => r.Item1 != target))
             {
-                result.Add((id, m.Groups[2].Success ? m.Groups[2].Value.Trim() : null));
+                result.Add((target, m.Groups[2].Success ? m.Groups[2].Value.Trim() : null));
             }
         }
 

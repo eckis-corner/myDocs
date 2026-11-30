@@ -25,6 +25,8 @@ namespace MyDocs.Server.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("document_numbers");
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1025,6 +1027,12 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("note");
 
+                    b.Property<long>("Number")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("number")
+                        .HasDefaultValueSql("nextval('document_numbers')");
+
                     b.Property<bool>("RenderCurrentLayout")
                         .HasColumnType("boolean")
                         .HasColumnName("render_current_layout");
@@ -1111,6 +1119,10 @@ namespace MyDocs.Server.Data.Migrations
 
                     b.HasIndex("InboxPersonId")
                         .HasDatabaseName("ix_documents_inbox_person_id");
+
+                    b.HasIndex("Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_documents_number");
 
                     b.HasIndex("SearchText")
                         .HasDatabaseName("ix_documents_search_text");

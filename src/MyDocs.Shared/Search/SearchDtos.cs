@@ -7,7 +7,11 @@ public static class SearchKinds
 }
 
 /// <summary>Treffer der Suche: ein Objekt oder ein Dokument; bei Dokumenten das Objekt, über das man es öffnet.</summary>
-public sealed record SearchHitDto(string Kind, Guid Id, string Title, string? TypeKey, Guid? ObjectId, string? ObjectTitle, string? Snippet);
+public sealed record SearchHitDto(string Kind, Guid Id, string Title, string? TypeKey, Guid? ObjectId, string? ObjectTitle, string? Snippet)
+{
+    /// <summary>Bei Dokumenten die Dokumentnummer (234) wie <c>D-000123</c>.</summary>
+    public string? Number { get; init; }
+}
 
 /// <summary>Suchbegriff und Filter (180): Dokumentart, Bereich, Steuerjahr, Steuerkategorie. Mit Filter darf der Begriff fehlen.</summary>
 public sealed record SearchFilter(string? Query, string? Kind = null, int? Area = null, int? TaxYear = null, string? TaxCategory = null)

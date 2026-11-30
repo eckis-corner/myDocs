@@ -31,6 +31,9 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
 {
     public DocumentVersionDto Current => Versions[0];
 
+    /// <summary>Dokumentnummer (234) wie <c>D-000123</c>.</summary>
+    public string? Number { get; init; }
+
     /// <summary>Dokumentart (<see cref="DocumentKinds"/>).</summary>
     public string? Kind { get; init; }
 
@@ -147,6 +150,9 @@ public static class DocumentSources
 public sealed record InboxItemDto(Guid Id, string Title, string? Kind, DateOnly? DocumentDate, string Source, string? SourceDetail,
     bool Household, DateTimeOffset CreatedAt, DocumentVersionDto Current, DateTimeOffset? DeletedAt)
 {
+    /// <summary>Dokumentnummer (234) wie <c>D-000123</c>.</summary>
+    public string? Number { get; init; }
+
     public bool HasMacros { get; init; }
 
     /// <summary>Zuordnungsvorschläge aus dem erkannten Text (20, 175), der beste zuerst; nur in der Liste des Posteingangs.</summary>

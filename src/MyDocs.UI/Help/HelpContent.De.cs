@@ -584,6 +584,7 @@ public static partial class HelpContent
                 [
                     "An der Liste steht danach „aufbewahren bis …“ oder „dauerhaft aufbewahren“.",
                     "Rechnungen und Belege an einer Anschaffung bleiben, solange es den Gegenstand gibt.",
+                    "Jedes Dokument hat eine feste **Dokumentnummer** wie D-000123. Sie steht in der Liste vor dem Dateinamen und oben in **Bearbeiten**; sie ändert sich nie und wird nach dem Löschen nicht neu vergeben.",
                 ]),
 
             new("suche", "Suchen", Icons.Material.Outlined.Search,
@@ -596,6 +597,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Teile von Nummern genügen, etwa die letzten Ziffern einer IBAN. Kleine Tippfehler und Plural oder Singular stören nicht.",
+                    "Eine Dokumentnummer wie **D-000123** (oder kurz D123) findet genau dieses Dokument.",
                     "Private Einträge anderer findet die Suche nicht.",
                     "Die Adresse enthält Begriff und Filter; so lässt sich eine Suche als Lesezeichen speichern.",
                 ],
@@ -880,7 +882,8 @@ public static partial class HelpContent
                 [
                     "Eine Fassung merkt sich die Version der Layoutvorlage. Ein neues Logo erscheint erst in der nächsten Fassung oder mit **PDF mit aktueller Vorlage neu erzeugen**.",
                     "**Brief (DIN 5008)** setzt Anschrift, Datum und Betreff wie in einem Geschäftsbrief; Kapitel sind dann nur Abschnitte.",
-                    "Mitgeltende Dokumente entstehen aus den Verweisen auf Dokumente.",
+                    "Mitgeltende Dokumente entstehen aus den Verweisen auf Dokumente, mit Nummer, Titel und Datum. Im Markdown geht ein Verweis auch per Nummer: `[[dokument:D-000123|Text]]`.",
+                    "Der Platzhalter `{{Dokumentnummer}}` zeigt die Nummer des Dokuments, etwa im Deckblatt oder in der Fußzeile einer Layoutvorlage.",
                 ]),
 
             new("vorlagen", "Vorlagen verwalten", Icons.Material.Outlined.FileCopy,

@@ -122,7 +122,7 @@ public sealed class TemplateTests(ServerFixture server) : IClassFixture<ServerFi
         Assert.Equal("Maklerbüro Huber, Hans Huber", suggested.Name);
 
         // Eigene Vorlage mit Platzhaltern, in Word üblich auf mehrere Läufe verteilt
-        var template = await UploadTemplateAsync(_member, Docx(["{{Absender.Zeile}}", "{{Empfänger.Adresse}}", "Betreff: {{Betreff}}", "Datum: {{Datum}}", "{{Unbekannt}}"], splitFirst: true), "Kündigung.dotx");
+        var template = await UploadTemplateAsync(_member, Docx(["{{Absender.Zeile}}", "{{Empfänger.Adresse}}", "Betreff: {{Betreff}}", "Datum: {{Datum}}", "Nr. {{Dokumentnummer}}", "{{Unbekannt}}"], splitFirst: true), "Kündigung.dotx");
         Assert.Equal("docx", template.Format);
         Assert.Contains("Empfänger.Adresse", template.Placeholders);
         Assert.Equal(["Unbekannt"], template.UnknownPlaceholders);
@@ -146,6 +146,8 @@ public sealed class TemplateTests(ServerFixture server) : IClassFixture<ServerFi
         Assert.Contains("Maklerbüro Huber, Hans Huber|Hauptstraße 1|80331 München", text, StringComparison.Ordinal);
         Assert.Contains("Betreff: Kündigung Versicherungsnummer PHV-55443", text, StringComparison.Ordinal);
         Assert.Contains("Datum: 29.11.2026", text, StringComparison.Ordinal);
+        // Die Nummer (234) steht schon in der Datei und ist die des neuen Dokuments.
+        Assert.Contains($"Nr. {document.Number}", text, StringComparison.Ordinal);
         Assert.Contains("{{Unbekannt}}", text, StringComparison.Ordinal);
 
         // Aus einer .dotx wird ein normales Dokument.

@@ -247,6 +247,22 @@ internal static class BackupArchive
             await reset.ExecuteScalarAsync(cancellationToken);
         }
 
+        // Dokumentnummern (234) kommen aus einer eigenen Sequenz, nicht aus einer Identity-Spalte. Sicherungen vor der
+        // Migration „DocumentNumbers“ haben sie noch nicht; dort vergibt die Migration danach die Nummern. Erst prüfen,
+        // denn PostgreSQL löst den Namen der Sequenz schon beim Planen auf.
+        bool hasNumbers;
+        await using (var exists = new NpgsqlCommand("SELECT to_regclass('document_numbers') IS NOT NULL", connection))
+        {
+            hasNumbers = (bool)(await exists.ExecuteScalarAsync(cancellationToken))!;
+        }
+
+        if (hasNumbers)
+        {
+            await using var numbers = new NpgsqlCommand(
+                "SELECT setval('document_numbers', COALESCE((SELECT MAX(number) FROM documents), 0) + 1, false)", connection);
+            await numbers.ExecuteScalarAsync(cancellationToken);
+        }
+
         await db.Database.CloseConnectionAsync();
         await migrator.MigrateAsync(cancellationToken: cancellationToken);
         return manifest;

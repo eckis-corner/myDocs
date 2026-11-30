@@ -285,6 +285,7 @@ TEXTS: dict[str, tuple[str, str]] = {
     "DocumentError_invalid-kind": ("Diese Dokumentart gibt es nicht.", "This document type does not exist."),
     "DocumentError_task-title-required": ("Bitte einen Titel für den Vorgang eingeben.", "Please enter a title for the task."),
     "DocumentKind": ("Dokumentart", "Document type"),
+    "DocumentNumber": ("Dokumentnummer", "Document number"),
     "DocumentKind_invoice": ("Rechnung", "Invoice"),
     "DocumentKind_letter": ("Schreiben", "Letter"),
     "DocumentKind_contract": ("Vertrag", "Contract"),

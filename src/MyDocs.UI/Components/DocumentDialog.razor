@@ -4,6 +4,10 @@
 <MudDialog>
     <DialogContent>
         <MudStack Spacing="3">
+            @if (Document.Number is { } number)
+            {
+                <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="document-dialog-number">@L["DocumentNumber"]: @number</MudText>
+            }
             <MudTextField T="string" @bind-Value="_title" Label="@L["DocumentTitle"]" Variant="Variant.Outlined" Required MaxLength="200"
                           UserAttributes="@(new() { ["data-testid"] = "document-title" })" />
             <MudSelect T="string" @bind-Value="_kind" Label="@L["DocumentKind"]" Variant="Variant.Outlined" Clearable>

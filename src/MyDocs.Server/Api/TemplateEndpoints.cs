@@ -388,6 +388,9 @@ internal static class TemplateEndpoints
         var now = time.GetUtcNow();
         var date = request.DocumentDate ?? DateOnly.FromDateTime(now.UtcDateTime);
         var values = await ValuesAsync(request, title, date, caller, item, access, db, ct);
+        // Die Nummer (234) schon vor dem Anlegen, damit {{Dokumentnummer}} in der Datei steht.
+        var number = await DocumentNumberSequence.NextAsync(db, ct);
+        values["Dokumentnummer"] = DocumentNumbers.Format(number);
 
         using var buffer = new MemoryStream();
         await blobs.CopyToAsync(version.BlobHash, buffer, ct);
@@ -407,6 +410,7 @@ internal static class TemplateEndpoints
         var document = new Document
         {
             Id = Guid.CreateVersion7(),
+            Number = number,
             Title = title,
             Kind = request.Kind ?? template.DocumentKind,
             DocumentDate = request.DocumentDate,

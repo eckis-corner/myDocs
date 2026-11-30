@@ -168,10 +168,13 @@ public static partial class DocxBuilder
                 }
                 else
                 {
-                    var table = new StringBuilder("| Titel | Datum |\n|---|---|\n");
+                    // Spalte „Nr.“ (234), sobald ein Dokument eine Nummer hat; Fassungen von davor bleiben ohne.
+                    var numbered = input.Front.Related.Any(r => r.Number is not null);
+                    var table = new StringBuilder(numbered ? "| Nr. | Titel | Datum |\n|---|---|---|\n" : "| Titel | Datum |\n|---|---|\n");
                     foreach (var related in input.Front.Related)
                     {
-                        table.Append(CultureInfo.InvariantCulture, $"| {Cell(related.Title)} | {related.Date?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? "–"} |\n");
+                        var numberCell = numbered ? $"| {Cell(related.Number ?? "–")} " : string.Empty;
+                        table.Append(CultureInfo.InvariantCulture, $"{numberCell}| {Cell(related.Title)} | {related.Date?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? "–"} |\n");
                     }
 
                     output.AddRange(writer.Blocks(Parse(table.ToString())));

@@ -30,6 +30,8 @@ internal static class SearchEndpoints
         var query = (q ?? string.Empty).Trim();
         query = query[..Math.Min(query.Length, 200)];
         var hasQuery = query.Length >= 2;
+        // Dokumentnummer (234): „D-000123“ oder „D123“ findet genau dieses Dokument, auch ohne Treffer im Text.
+        long? documentNumber = DocumentNumbers.TryParse(query, out var parsed) ? parsed : null;
         // Filter nur für Dokumente (180): Dokumentart, Steuerjahr, Steuerkategorie. Mit Filter darf der Suchbegriff fehlen.
         var documentFilter = kind is not null || taxYear is not null || taxCategory is not null;
         if (!hasQuery && !documentFilter && area is null)
@@ -75,17 +77,18 @@ internal static class SearchEndpoints
                 && (areaTypes == null || db.DocumentObjects.Any(l => l.DocumentId == d.Id && areaObjects.Contains(l.ObjectId))));
         if (hasQuery)
         {
-            candidates = candidates.Where(d => (d.SearchText != null || d.ContentText != null)
+            candidates = candidates.Where(d => (documentNumber != null && d.Number == documentNumber) || ((d.SearchText != null || d.ContentText != null)
                 && (EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "SearchVector").Matches(EF.Functions.WebSearchToTsQuery("german", query))
                     || EF.Functions.ILike(d.SearchText!, pattern)
                     || SearchFunctions.WordSimilarity(query, d.SearchText!) > Similarity
                     || EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "ContentVector").Matches(EF.Functions.WebSearchToTsQuery("german", query))
-                    || EF.Functions.ILike(d.ContentText!, pattern)));
+                    || EF.Functions.ILike(d.ContentText!, pattern))));
         }
 
         var shaped = candidates.Select(d => new
         {
             d.Id,
+            d.Number,
             d.Title,
             d.SearchText,
             d.DocumentDate,
@@ -103,6 +106,7 @@ internal static class SearchEndpoints
                 ? EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "SearchVector").Rank(EF.Functions.WebSearchToTsQuery("german", query))
                     + SearchFunctions.WordSimilarity(query, d.SearchText ?? string.Empty)
                     + (EF.Property<NpgsqlTypes.NpgsqlTsVector>(d, "ContentVector").Rank(EF.Functions.WebSearchToTsQuery("german", query)) / 2)
+                    + (documentNumber != null && d.Number == documentNumber ? 10 : 0)
                 : 0,
         });
         // Ohne Suchbegriff die neuesten zuerst.
@@ -121,7 +125,8 @@ internal static class SearchEndpoints
 
         var hits = objects.Select(o => (o.Rank, Hit: new SearchHitDto(SearchKinds.Entry, o.Id, o.Title, o.TypeKey, null, null, hasQuery ? Snippet(o.SearchText, query) : null)))
             .Concat(documents.Select(d => (d.Rank, Hit: new SearchHitDto(SearchKinds.Document, d.Id, d.Title, null, d.ObjectId, d.ObjectTitle,
-                hasQuery ? Snippet(d.SearchText, query) ?? ContentSnippet(contents.GetValueOrDefault(d.Id), query) : null))))
+                hasQuery ? Snippet(d.SearchText, query) ?? ContentSnippet(contents.GetValueOrDefault(d.Id), query) : null)
+            { Number = DocumentNumbers.Format(d.Number) })))
             .OrderByDescending(h => h.Rank).Take(Limit).Select(h => h.Hit).ToList();
         return TypedResults.Ok(hits);
     }

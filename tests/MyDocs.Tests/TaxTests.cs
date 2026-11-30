@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Documents;
+using MyDocs.Server.Infrastructure.Processing;
 using MyDocs.Server.Infrastructure.Search;
 using MyDocs.Server.Infrastructure.Tasks;
 using MyDocs.Shared.Audit;
@@ -296,6 +297,8 @@ public sealed class TaxTests(ServerFixture server) : IClassFixture<ServerFixture
     /// <summary>Erkannter Text wie aus dem Worker; danach rechnet der Start Suchtext und Vorschlag neu.</summary>
     private async Task SetTextAsync(Guid documentId, string text)
     {
+        // Die Verarbeitung nach dem Hochladen schreibt ContentText; käme sie erst danach, wäre der Text überschrieben.
+        await server.Services.GetRequiredService<ProcessingService>().RunOnceAsync(Ct);
         using var scope = server.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<MyDocsDbContext>();
         await db.Documents.Where(d => d.Id == documentId).ExecuteUpdateAsync(u => u.SetProperty(d => d.ContentText, text).SetProperty(d => d.SearchText, (string?)null), Ct);

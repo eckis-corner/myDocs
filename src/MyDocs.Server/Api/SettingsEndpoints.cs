@@ -25,6 +25,7 @@ internal static partial class SettingsEndpoints
         admin.MapPost("/test-mail", TestMailAsync);
         admin.MapPost("/test-ntfy", TestNtfyAsync);
         admin.MapPost("/test-imap", TestImapAsync);
+        admin.MapPost("/thinning-preview", ThinningPreviewAsync);
 
         var own = app.MapGroup("/api/account/notifications").RequireAuthorization();
         own.MapGet("/", GetOwnAsync);
@@ -46,6 +47,12 @@ internal static partial class SettingsEndpoints
         await settings.SaveAsync(db, request, ct);
         return TypedResults.Ok(await settings.GetForAdminAsync(ct));
     }
+
+    /// <summary>Was das Ausdünnen (250) mit diesen, noch nicht gespeicherten Fristen jetzt entfernen würde.</summary>
+    private static async Task<IResult> ThinningPreviewAsync(VersionThinningDto request, MyDocs.Server.Infrastructure.Documents.VersionThinning thinning, CancellationToken ct) =>
+        AdminSettingsValidation.IsValid(request)
+            ? TypedResults.Ok(await thinning.ThinAsync(request, apply: false, ct))
+            : TypedResults.Problem(title: SettingsErrors.Range, detail: "thinning.days", statusCode: StatusCodes.Status400BadRequest);
 
     /// <summary>Testmail an die eigene Adresse, sofort und ohne Outbox, damit ein Fehler gleich zu sehen ist.</summary>
     private static async Task<IResult> TestMailAsync(ClaimsPrincipal principal, UserManager<AppUser> users, SettingsStore settings, IMailTransport transport,

@@ -191,6 +191,39 @@ public sealed class SettingsPageTests : BunitContext
         page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("[data-testid=nothing-configured]")));
     }
 
+    [Fact]
+    public void ThinningIsOffUntilSwitchedOnAndThePreviewUsesTheFormValues()
+    {
+        AdminSettingsDto? sent = null;
+        VersionThinningDto? asked = null;
+        _api.OnJson("GET /api/admin/settings", new AdminSettingsDto { FileSizeCeilingMegabytes = 100 })
+            .On("POST /api/admin/settings/thinning-preview", request =>
+            {
+                asked = request.Content!.ReadFromJsonAsync<VersionThinningDto>().GetAwaiter().GetResult();
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = JsonContent.Create(new VersionThinningPreviewDto(2, 7, 3 * 1024 * 1024)) };
+            })
+            .On("PUT /api/admin/settings", request =>
+            {
+                sent = request.Content!.ReadFromJsonAsync<AdminSettingsDto>().GetAwaiter().GetResult();
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = JsonContent.Create(sent!) };
+            });
+
+        var page = Render<AdminPage>();
+        page.WaitForAssertion(() => Assert.Contains("Alte Versionen ausdünnen", page.Markup, StringComparison.Ordinal));
+        page.Find("input[data-testid=thinning-daily]").Change("10");
+        page.Find("[data-testid=thinning-preview]").Click();
+        Assert.DoesNotContain("POST /api/admin/settings/thinning-preview", _api.Calls);
+
+        page.Find("input[data-testid=thinning-daily]").Change("180");
+        page.Find("[data-testid=thinning-preview]").Click();
+        page.WaitForAssertion(() => Assert.Contains("7 Versionen aus 2 Dokumenten", page.Find("[data-testid=thinning-preview-result]").TextContent, StringComparison.Ordinal));
+        Assert.Equal((30, 180), (asked!.KeepAllDays, asked.DailyUntilDays));
+
+        page.Find("input[data-testid=thinning-enabled]").Change(true);
+        page.Find("[data-testid=settings-save]").Click();
+        page.WaitForAssertion(() => Assert.True(sent?.Thinning is { Enabled: true, KeepAllDays: 30, DailyUntilDays: 180 }));
+    }
+
     private static void OpenTab(IRenderedComponent<AdminPage> page, string title) =>
         page.WaitForAssertion(() => page.FindAll(".mud-tab").First(t => t.TextContent.Trim() == title).Click());
 

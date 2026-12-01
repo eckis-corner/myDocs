@@ -394,6 +394,18 @@ Voraussetzung: Es gibt zwei Releases, etwa `v1.0.0` und `v1.0.1`, und die Synolo
 - [ ] Kaufbeleg als **Rechnung** angehängt → kein Aufbewahrungsende; Gerät auf **abgegeben** → Ende 2 Jahre danach
 - [ ] Nach dem nächsten Abgleich mit myLife: keiner der Einträge ist dort; ein verknüpftes **Gerät** unter Digitales geht wie bisher
 
+## 31. Ausdünnen alter Versionen (250, als A)
+
+Voraussetzung: Ein Word-Dokument mit vielen Versionen, etwa durch mehrmaliges Speichern im Desktop-Client über einige Tage.
+
+- [ ] **Verwaltung → Allgemein → Alte Versionen**: Der Schalter ist aus, die Fristen stehen auf 30 und 365 Tagen
+- [ ] **Je Tag eine Version bis** auf 10 Tage → **Vorschau** markiert die Fristen als Fehler; zurück auf 365 → **Vorschau** nennt eine Zahl (mit frischen Versionen meist „keine Version“)
+- [ ] Zum Ausprobieren **Alle Versionen behalten** auf 1 Tag → **Vorschau** zählt die Speicherungen von vorgestern und älter, außer der letzten je Tag
+- [ ] Einschalten, **Speichern**; am nächsten Tag hat das Dokument weniger Versionen, die erste und die aktuelle sind noch da, die Nummern haben Lücken
+- [ ] Im Protokoll des Dokuments steht „Alte Versionen ausgedünnt“ mit den Nummern
+- [ ] Ein Dokument mit Aufbewahrung **dauerhaft** und ein ausgechecktes Dokument behalten alle Versionen
+- [ ] Danach **Alle Versionen behalten** wieder auf 30 Tage stellen (oder ausschalten) und speichern
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

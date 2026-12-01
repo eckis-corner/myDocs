@@ -318,7 +318,7 @@ public static partial class HelpContent
 
             > With the **admin view** in the account menu you also see other people's private entries, read-only. Every access appears in that person's log.
             """,
-            ["installation", "benutzer", "einstellungen", "sicherung", "meldungen", "hauptschluessel", "admin-einsicht", "update"]),
+            ["installation", "benutzer", "einstellungen", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"]),
     ];
 
     private static GuidePart[] EnglishGuide() =>
@@ -1194,6 +1194,23 @@ public static partial class HelpContent
                     "Alerts name no file names, contents or recipients. Alert and resolution appear in the full log.",
                 ],
                 "admin?tab=mail", "Email"),
+
+            new("versionen-ausduennen", "Thinning out old versions", Icons.Material.Outlined.AutoDelete,
+                "Administrators",
+                "Every time a document is saved, especially when editing in the desktop client, a new version is created. So that storage and backups do not grow forever, myDocs can thin out old versions once a day. This is off by default.",
+                [
+                    "Open the **General** tab in **Administration**.",
+                    "Check the periods under **Old versions**: for the first **30 days** every version stays, up to **365 days** the last version of each day, after that the last one of each month.",
+                    "**Preview** shows how many versions these periods would remove now.",
+                    "Switch on **Thin out old versions** and **Save**. The first run comes with the next emptying of the trash, within a day at the latest.",
+                ],
+                [
+                    "The first version (the original), the current version and versions with a change note always stay.",
+                    "Documents kept permanently, checked-out documents, documents in the trash and documents from the editor, whose versions make up the change log, are not thinned out at all.",
+                    "The remaining versions keep their numbers, so some numbers are missing in the list. The document's log shows “Old versions thinned out” with the removed numbers.",
+                    "What is removed only exists in older backups. The file itself only goes once no other version uses it.",
+                ],
+                "admin?tab=general", "General"),
 
             new("sicherung", "Checking and restoring backups", Icons.Material.Outlined.Backup,
                 "Administrators, operators",

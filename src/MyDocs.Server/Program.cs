@@ -120,6 +120,7 @@ builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Files.MasterKey>();
 builder.Services.AddScoped<MyDocs.Server.Infrastructure.Files.BlobStore>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<MyDocs.Server.Infrastructure.Audit.AuditLog>();
+builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Documents.VersionThinning>();
 builder.Services.AddSingleton<TrashPurge>();
 builder.Services.AddHostedService(services => services.GetRequiredService<TrashPurge>());
 builder.Services.AddSingleton<MyDocs.Server.Infrastructure.Backup.BackupService>();

@@ -33,6 +33,35 @@
                                                  Min="1" Max="loaded.FileSizeCeilingMegabytes" Adornment="Adornment.End" AdornmentText="MB"
                                                  Error="@Has("maxFileSize")" ErrorText="@ErrorOf("maxFileSize")" UserAttributes="@TestId("max-file-size")" />
                             </MudItem>
+                            <MudItem xs="12">
+                                <MudText Typo="Typo.h6" HtmlTag="h2">@L["ThinningTitle"]</MudText>
+                                <MudText Typo="Typo.body2" Class="mydocs-muted">@L["ThinningIntro"]</MudText>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudSwitch T="bool" @bind-Value="_thinningEnabled" Color="Color.Primary" Label="@L["ThinningEnabled"]" UserAttributes="@TestId("thinning-enabled")" />
+                            </MudItem>
+                            <MudItem xs="12" sm="6">
+                                <MudNumericField @bind-Value="_keepAllDays" Label="@L["ThinningKeepAllDays"]" Variant="Variant.Outlined" Min="1" Max="365"
+                                                 Error="@Has("thinning.days")" UserAttributes="@TestId("thinning-keep-all")" />
+                            </MudItem>
+                            <MudItem xs="12" sm="6">
+                                <MudNumericField @bind-Value="_dailyUntilDays" Label="@L["ThinningDailyUntilDays"]" HelperText="@L["ThinningDailyHelp"]" Variant="Variant.Outlined" Min="1" Max="3650"
+                                                 Error="@Has("thinning.days")" ErrorText="@ErrorOf("thinning.days")" UserAttributes="@TestId("thinning-daily")" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudText Typo="Typo.body2" Class="mydocs-muted">@L["ThinningKeeps"]</MudText>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Preview" OnClick="PreviewThinningAsync" Disabled="_busy" data-testid="thinning-preview">@L["ThinningPreview"]</MudButton>
+                                    @if (_thinningPreview is { } preview)
+                                    {
+                                        <MudText Typo="Typo.body2" data-testid="thinning-preview-result">
+                                            @(preview.Versions == 0 ? L["ThinningPreviewNone"] : L["ThinningPreviewResult", preview.Versions, preview.Documents, FormatSize(preview.Bytes)])
+                                        </MudText>
+                                    }
+                                </MudStack>
+                            </MudItem>
                         </MudGrid>
                     }
                     else
@@ -258,6 +287,10 @@
     private static readonly Dictionary<string, object> NewPassword = new() { ["autocomplete"] = "new-password" };
 
     private AdminSettingsDto? _loaded;
+    private bool _thinningEnabled;
+    private int _keepAllDays = 30;
+    private int _dailyUntilDays = 365;
+    private VersionThinningPreviewDto? _thinningPreview;
     private bool _loadFailed, _ready, _isAdmin;
     private Dictionary<string, string> _errors = [];
     private bool _busy;
@@ -345,7 +378,48 @@
         _keepWeekly = settings.Backup.KeepWeekly;
         _keepMonthly = settings.Backup.KeepMonthly;
         _includeDocuments = settings.Backup.IncludeDocuments;
+        _thinningEnabled = settings.Thinning.Enabled;
+        _keepAllDays = settings.Thinning.KeepAllDays;
+        _dailyUntilDays = settings.Thinning.DailyUntilDays;
+        _thinningPreview = null;
     }
+
+    private VersionThinningDto CollectThinning() => new() { Enabled = _thinningEnabled, KeepAllDays = _keepAllDays, DailyUntilDays = _dailyUntilDays };
+
+    /// <summary>Zählt mit den Fristen im Formular, auch bevor sie gespeichert sind.</summary>
+    private async Task PreviewThinningAsync()
+    {
+        var rule = CollectThinning();
+        _errors.Remove("thinning.days");
+        if (!AdminSettingsValidation.IsValid(rule))
+        {
+            _errors["thinning.days"] = SettingsErrors.Range;
+            _thinningPreview = null;
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            _thinningPreview = await Admin.ThinningPreviewAsync(rule);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or ApiException)
+        {
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string FormatSize(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => $"{bytes / 1024d:0.#} KB",
+        < 1024L * 1024 * 1024 => $"{bytes / 1024d / 1024d:0.#} MB",
+        _ => $"{bytes / 1024d / 1024d / 1024d:0.##} GB",
+    };
 
     private static Dictionary<string, object> TestId(string id) => new() { ["data-testid"] = id };
 
@@ -403,6 +477,7 @@
         },
         MaxFileSizeMegabytes = _maxFileSize,
         Backup = new BackupSettingsDto { Hour = _backupHour, KeepDaily = _keepDaily, KeepWeekly = _keepWeekly, KeepMonthly = _keepMonthly, IncludeDocuments = _includeDocuments },
+        Thinning = CollectThinning(),
     };
 
     private async Task<bool> SaveAsync()

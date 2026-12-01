@@ -226,11 +226,11 @@ Ursprünglicher Auftrag M7.5 (196, 204):
    - **Desktop-Client mit Installer und automatischer Aktualisierung ✅ (30.11.2026, 241–243):** Velopack, folgt der Version des Servers; Signatur erst mit Zertifikaten.
    - **Technik und Netzwerk ✅ (01.12.2026, 249):** Bereich 17 mit Technikgerät und Netzwerk; MyCommon 0.6.0.
 3. Danach die Liste „Später“.
+   - **Ausdünnen alter Versionen ✅ (01.12.2026, 250):** gestaffelt (30 Tage alles, bis 365 Tage je Tag, danach je Monat), vom Administrator einzuschalten, mit Vorschau.
 
 ## Später
 
 - WebDAV als zweiter Weg für Office (17)
 - Offline lesen im Desktop-Client (38)
 - Einzelne Objekte clientseitig verschlüsseln (2)
-- Ausdünnen alter Versionen (27)
 - ClamAV, wenn RAM verfügbar ist (49)

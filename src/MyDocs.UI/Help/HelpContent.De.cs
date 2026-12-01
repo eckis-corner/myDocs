@@ -318,7 +318,7 @@ public static partial class HelpContent
 
             > Mit der **Admin-Einsicht** im Konto-Menü siehst du auch private Einträge der anderen, nur zum Lesen. Jeder Zugriff steht im Protokoll der Person.
             """,
-            ["installation", "benutzer", "einstellungen", "sicherung", "meldungen", "hauptschluessel", "admin-einsicht", "update"]),
+            ["installation", "benutzer", "einstellungen", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"]),
     ];
 
     private static GuidePart[] GermanGuide() =>
@@ -1194,6 +1194,23 @@ public static partial class HelpContent
                     "Meldungen nennen keine Dateinamen, Inhalte oder Empfänger. Meldung und Behebung stehen im gesamten Protokoll.",
                 ],
                 "admin?tab=mail", "E-Mail"),
+
+            new("versionen-ausduennen", "Alte Versionen ausdünnen", Icons.Material.Outlined.AutoDelete,
+                "Administratoren",
+                "Jede Speicherung eines Dokuments, besonders beim Bearbeiten im Desktop-Client, ist eine neue Version. Damit Speicher und Sicherungen nicht endlos wachsen, kann myDocs alte Versionen einmal täglich ausdünnen. Standardmäßig ist das aus.",
+                [
+                    "In der **Verwaltung** den Reiter **Allgemein** öffnen.",
+                    "Unter **Alte Versionen** die Fristen prüfen: In den ersten **30 Tagen** bleibt jede Version, bis **365 Tage** die letzte Version je Tag, danach die letzte je Monat.",
+                    "**Vorschau** zeigt, wie viele Versionen mit diesen Fristen jetzt wegfielen.",
+                    "**Alte Versionen ausdünnen** einschalten und **Speichern**. Der erste Lauf kommt mit dem nächsten Leeren des Papierkorbs, spätestens nach einem Tag.",
+                ],
+                [
+                    "Immer erhalten bleiben die erste Version (das Original), die aktuelle Version und Versionen mit Änderungsnotiz.",
+                    "Gar nicht ausgedünnt werden Dokumente mit dauerhafter Aufbewahrung, ausgecheckte Dokumente, Dokumente im Papierkorb und Dokumente aus dem Editor, deren Fassungen das Änderungsverzeichnis bilden.",
+                    "Die Nummern der übrigen Versionen bleiben; in der Liste fehlen dann einzelne Nummern. Am Dokument steht im Protokoll „Alte Versionen ausgedünnt“ mit den entfernten Nummern.",
+                    "Was entfernt ist, gibt es nur noch in älteren Sicherungen. Die Datei selbst verschwindet erst, wenn keine andere Version sie mehr nutzt.",
+                ],
+                "admin?tab=general", "Allgemein"),
 
             new("sicherung", "Sicherung prüfen und zurückspielen", Icons.Material.Outlined.Backup,
                 "Administratoren, Betreiber",

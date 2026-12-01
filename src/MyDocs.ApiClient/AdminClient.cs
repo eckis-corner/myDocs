@@ -39,6 +39,10 @@ public sealed class AdminClient(HttpClient http)
     /// <summary>Öffnet das IMAP-Postfach einmal; liefert die Zahl wartender Mails.</summary>
     public Task<int> TestImapAsync(CancellationToken ct = default) => http.PostForAsync<int>("api/admin/settings/test-imap", ct);
 
+    /// <summary>Was das Ausdünnen alter Versionen (250) mit diesen Fristen jetzt entfernen würde.</summary>
+    public Task<VersionThinningPreviewDto> ThinningPreviewAsync(VersionThinningDto rule, CancellationToken ct = default) =>
+        http.SendAsync<VersionThinningDto, VersionThinningPreviewDto>(HttpMethod.Post, "api/admin/settings/thinning-preview", rule, ct);
+
     public Task<ProcessingStatusDto> ProcessingStatusAsync(CancellationToken ct = default) => http.GetAsync<ProcessingStatusDto>("api/admin/processing", ct);
 
     public Task<int> RetryProcessingAsync(CancellationToken ct = default) => http.PostForAsync<int>("api/admin/processing/retry", ct);

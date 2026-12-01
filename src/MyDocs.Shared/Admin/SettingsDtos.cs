@@ -84,6 +84,22 @@ public sealed record BackupSettingsDto
     public bool IncludeDocuments { get; init; } = true;
 }
 
+/// <summary>
+/// Ausdünnen alter Dokumentversionen (27, 250): jünger als <see cref="KeepAllDays"/> bleibt alles, bis
+/// <see cref="DailyUntilDays"/> die letzte Version je Tag, danach die letzte je Monat. Standardmäßig aus.
+/// </summary>
+public sealed record VersionThinningDto
+{
+    public bool Enabled { get; init; }
+
+    public int KeepAllDays { get; init; } = 30;
+
+    public int DailyUntilDays { get; init; } = 365;
+}
+
+/// <summary>Was das Ausdünnen mit diesen Fristen jetzt entfernen würde; Bytes: Summe der Versionsgrößen, höchstens so viel wird frei.</summary>
+public sealed record VersionThinningPreviewDto(int Documents, int Versions, long Bytes);
+
 /// <summary>Einstellungen des Administrators (Verwaltung → Einstellungen).</summary>
 public sealed record AdminSettingsDto
 {
@@ -100,6 +116,8 @@ public sealed record AdminSettingsDto
     public int MaxFileSizeMegabytes { get; init; } = 100;
 
     public BackupSettingsDto Backup { get; init; } = new();
+
+    public VersionThinningDto Thinning { get; init; } = new();
 
     /// <summary>Obergrenze aus der Umgebung (<c>MyDocs__MaxFileSizeMegabytes</c>); nur zur Anzeige, wird beim Speichern ignoriert.</summary>
     public int FileSizeCeilingMegabytes { get; init; } = 100;
@@ -213,8 +231,18 @@ public static partial class AdminSettingsValidation
             errors["backup.keep"] = SettingsErrors.Range;
         }
 
+        var thinning = settings.Thinning ?? new VersionThinningDto();
+        if (!IsValid(thinning))
+        {
+            errors["thinning.days"] = SettingsErrors.Range;
+        }
+
         return errors;
     }
+
+    /// <summary>Alles behalten 1–365 Tage, je Tag bis höchstens 10 Jahre und nicht kürzer als „alles behalten“.</summary>
+    public static bool IsValid(VersionThinningDto thinning) =>
+        thinning is { KeepAllDays: >= 1 and <= 365, DailyUntilDays: <= 3650 } && thinning.DailyUntilDays >= thinning.KeepAllDays;
 
     public static bool IsEmail(string? value) =>
         !string.IsNullOrWhiteSpace(value) && value.Length <= 254 && MailAddress.TryCreate(value.Trim(), out var address) && address.Address == value.Trim();

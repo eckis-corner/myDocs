@@ -11,7 +11,7 @@ namespace MyDocs.Server.Infrastructure;
 /// Versionen, Freigaben, Historie und Suchtext. Dokumente ohne Objekt verschwinden mit, außer sie liegen im Posteingang. Eine verschlüsselte Datei wird
 /// erst entfernt, wenn keine Version mehr auf sie verweist (99). Der Eintrag im Audit-Log bleibt ohne Inhalt.
 /// </summary>
-public sealed partial class TrashPurge(IServiceProvider services, TimeProvider time, ILogger<TrashPurge> logger) : BackgroundService
+public sealed partial class TrashPurge(IServiceProvider services, TimeProvider time, Documents.VersionThinning thinning, ILogger<TrashPurge> logger) : BackgroundService
 {
     public static readonly TimeSpan RetentionPeriod = TimeSpan.FromDays(30);
 
@@ -23,6 +23,8 @@ public sealed partial class TrashPurge(IServiceProvider services, TimeProvider t
             try
             {
                 await PurgeAsync(stoppingToken);
+                // Ausdünnen (250) im selben Lauf, damit nie zwei Dienste zugleich Referenzen auf Dateien zählen.
+                await thinning.RunAsync(stoppingToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {

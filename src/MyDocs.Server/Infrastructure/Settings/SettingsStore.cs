@@ -179,6 +179,7 @@ public sealed class SettingsStore : IDisposable
             TrustedAuthServId = string.IsNullOrWhiteSpace(settings.Imap?.TrustedAuthServId) ? null : settings.Imap.TrustedAuthServId.Trim(),
         },
         Backup = settings.Backup ?? new BackupSettingsDto(),
+        Thinning = settings.Thinning ?? new VersionThinningDto(),
     };
 
     private string? Secret(string? incoming, string? currentProtected, string purpose) => incoming switch

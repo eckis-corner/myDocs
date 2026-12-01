@@ -35,6 +35,9 @@ public static class AuditActions
     public const string DeviceRevoked = "device-revoked";
     public const string AdminView = "admin-view";
     public const string TrashPurged = "trash-purged";
+
+    /// <summary>Alte Versionen ausgedünnt (250); Details: die entfernten Versionsnummern.</summary>
+    public const string DocumentVersionsThinned = "document-versions-thinned";
     public const string BackupCreated = "backup-created";
     public const string BackupFailed = "backup-failed";
     public const string MasterKeyShown = "master-key-shown";

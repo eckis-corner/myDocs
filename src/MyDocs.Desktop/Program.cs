@@ -30,6 +30,8 @@ internal static class Program
         builder.Services.AddSingleton<DeviceSession>();
         builder.Services.AddSingleton(services => new MyDocs.Desktop.Core.Checkout.CheckoutEngine(paths,
             () => services.GetRequiredService<DeviceSession>().CreateApiClient(), TimeProvider.System));
+        builder.Services.AddSingleton(services => new MyDocs.Desktop.Core.Offline.OfflineStore(paths, services.GetRequiredService<ISecretStore>(),
+            () => services.GetRequiredService<DeviceSession>().CreateApiClient(), TimeProvider.System));
         builder.Services.AddSingleton<DesktopPlatform>();
         builder.Services.AddSingleton<IDesktopPlatform>(services => services.GetRequiredService<DesktopPlatform>());
         builder.Services.AddSingleton<MyDocs.Desktop.Core.Updates.IUpdateEngine, MyDocs.Desktop.Core.Updates.VelopackEngine>();

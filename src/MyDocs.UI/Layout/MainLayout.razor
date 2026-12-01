@@ -46,6 +46,7 @@
                     @if (ServiceProvider.GetService<IDesktopPlatform>() is not null)
                     {
                         <MudNavLink Href="desktop/checkouts" Icon="@Icons.Material.Outlined.EditNote" data-testid="nav-checkouts">@L["CheckoutsTitle"]</MudNavLink>
+                        <MudNavLink Href="desktop/offline" Icon="@Icons.Material.Outlined.OfflinePin" data-testid="nav-offline">@L["OfflineTitle"]</MudNavLink>
                     }
                     @if (context.User.IsInRole(HouseholdRoles.Member))
                     {

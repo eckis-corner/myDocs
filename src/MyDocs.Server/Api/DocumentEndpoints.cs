@@ -149,11 +149,12 @@ internal static class DocumentEndpoints
         return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
     }
 
-    private static async Task<IResult> ContentAsync(Guid id, int? version, bool? download, ClaimsPrincipal principal, ObjectAccess access,
+    private static async Task<IResult> ContentAsync(Guid id, int? version, bool? download, bool? offline, ClaimsPrincipal principal, ObjectAccess access,
         MyDocsDbContext db, BlobStore blobs, AuditLog audit, HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
-        if (await OpenAsync(id, version, caller, access, db, audit, "download", ct) is not { } file)
+        // Offline-Kopie im Desktop-Client (251): im Protokoll als solche erkennbar.
+        if (await OpenAsync(id, version, caller, access, db, audit, offline == true ? "offline" : "download", ct) is not { } file)
         {
             return NotFound();
         }
@@ -212,7 +213,7 @@ internal static class DocumentEndpoints
         var linked = VisibleObjects(access, caller).Where(o => db.DocumentObjects.Any(l => l.DocumentId == id && l.ObjectId == o.Id));
         await access.RecordForeignAccessAsync(caller, await linked.ToListAsync(ct), context, ct);
         await audit.WriteAsync(AuditActions.DocumentDownloaded, caller.UserId, await OwnerAsync(db, id, ct), documentId: id, title: document.Title,
-            details: $"{file.Number}: {file.FileName}{(context == "preview" ? " (Vorschau)" : string.Empty)}", ct: ct);
+            details: $"{file.Number}: {file.FileName}{context switch { "preview" => " (Vorschau)", "offline" => " (offline)", _ => string.Empty }}", ct: ct);
         return file;
     }
 

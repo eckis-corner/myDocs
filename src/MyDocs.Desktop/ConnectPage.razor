@@ -13,36 +13,25 @@
     <MudPaper Class="pa-6" Elevation="1">
         <MudStack Spacing="3">
             <AppLogo />
-            @if (Offline)
+            <MudText Typo="Typo.h5" HtmlTag="h1">@L["DesktopConnect"]</MudText>
+            <MudText>@L["DesktopConnectText"]</MudText>
+            <MudTextField T="string" @bind-Value="_server" Label="@L["DesktopServer"]" Placeholder="https://mydocs.example.org" Variant="Variant.Outlined"
+                          Disabled="@(Session.State == ConnectionState.Connecting)" />
+            @if (_error is { } error)
             {
-                <MudText Typo="Typo.h5" HtmlTag="h1">@L["DesktopOffline"]</MudText>
-                <MudText>@L["DesktopOfflineText"]</MudText>
-                <div>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh" OnClick="Platform.Retry">@L["DesktopRetry"]</MudButton>
-                </div>
+                <MudAlert Severity="Severity.Error" Dense>@error</MudAlert>
+            }
+
+            @if (Session.State == ConnectionState.Connecting)
+            {
+                <MudAlert Severity="Severity.Info" Dense>@L["DesktopWaiting"]</MudAlert>
+                <MudProgressLinear Indeterminate Color="Color.Primary" />
             }
             else
             {
-                <MudText Typo="Typo.h5" HtmlTag="h1">@L["DesktopConnect"]</MudText>
-                <MudText>@L["DesktopConnectText"]</MudText>
-                <MudTextField T="string" @bind-Value="_server" Label="@L["DesktopServer"]" Placeholder="https://mydocs.example.org" Variant="Variant.Outlined"
-                              Disabled="@(Session.State == ConnectionState.Connecting)" />
-                @if (_error is { } error)
-                {
-                    <MudAlert Severity="Severity.Error" Dense>@error</MudAlert>
-                }
-
-                @if (Session.State == ConnectionState.Connecting)
-                {
-                    <MudAlert Severity="Severity.Info" Dense>@L["DesktopWaiting"]</MudAlert>
-                    <MudProgressLinear Indeterminate Color="Color.Primary" />
-                }
-                else
-                {
-                    <div>
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Login" OnClick="ConnectAsync">@L["DesktopSignIn"]</MudButton>
-                    </div>
-                }
+                <div>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Login" OnClick="ConnectAsync">@L["DesktopSignIn"]</MudButton>
+                </div>
             }
         </MudStack>
     </MudPaper>
@@ -52,8 +41,6 @@
     private readonly MudTheme _theme = MyDocsTheme.Create();
     private string? _server;
     private string? _error;
-
-    [Parameter] public bool Offline { get; set; }
 
     protected override void OnInitialized() => _server = Settings.Load().ServerUrl;
 

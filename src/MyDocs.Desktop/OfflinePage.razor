@@ -1,0 +1,193 @@
+@* Offline lesen (38, 251): Ist der Server nicht erreichbar, zeigt der Client die markierten Einträge aus dem verschlüsselten
+   Offline-Stand: Suche nach Titel, Datenblatt und Dokumente zum Öffnen mit der Standard-App. Nur lesen. *@
+@implements IDisposable
+@using MyDocs.Desktop.Core.Offline
+@using MyCommon.Catalog
+@using MyCommon.Ui
+@using MyDocs.Shared.Household
+@using MyDocs.Shared.Objects
+@using MyDocs.UI.Services
+@inject IStringLocalizer<SharedResource> L
+@inject DesktopPlatform Platform
+@inject CatalogText Catalog
+@inject ObjectDirectory Directory
+
+<MudThemeProvider Theme="_theme" IsDarkMode="false" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6 mb-6">
+    <MudStack Spacing="3">
+        <MudPaper Class="pa-4" Elevation="1">
+            <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="3">
+                <AppLogo />
+                <MudStack Spacing="0" Class="flex-grow-1">
+                    <MudText Typo="Typo.h5" HtmlTag="h1">@L["DesktopOffline"]</MudText>
+                    <MudText Typo="Typo.body2">@L["OfflinePageText"]</MudText>
+                    @if (Platform.OfflineSyncedAt is { } at)
+                    {
+                        <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="offline-synced">@L["OfflineSyncedAt", at.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]</MudText>
+                    }
+                </MudStack>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh" OnClick="Platform.Retry">@L["DesktopRetry"]</MudButton>
+            </MudStack>
+        </MudPaper>
+
+        @if (_entries.Count == 0)
+        {
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText data-testid="offline-none">@L["OfflinePageEmpty"]</MudText>
+            </MudPaper>
+        }
+        else
+        {
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="4">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <MudTextField T="string" @bind-Value="_query" @bind-Value:after="StateHasChanged" Immediate Label="@L["OfflineFilter"]" Variant="Variant.Outlined"
+                                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" Clearable />
+                        <MudList T="Guid" Dense Class="mt-2">
+                            @foreach (var entry in Visible)
+                            {
+                                <MudListItem T="Guid" OnClick="() => Select(entry.Id)" Class="@(entry.Id == _selected?.Id ? "mud-selected-item" : null)">
+                                    <MudText Typo="Typo.body1">@entry.Title</MudText>
+                                    <MudText Typo="Typo.caption" Class="mydocs-muted">@Catalog.Type(entry.Item.TypeKey)</MudText>
+                                </MudListItem>
+                            }
+                        </MudList>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="12" md="8">
+                    @if (_selected is { } selected)
+                    {
+                        <MudPaper Class="pa-4" Elevation="1">
+                            <MudStack Spacing="3">
+                                <MudStack Spacing="0">
+                                    <MudText Typo="Typo.h5" HtmlTag="h2">@selected.Title</MudText>
+                                    <MudText Typo="Typo.caption" Class="mydocs-muted">@Catalog.Type(selected.Item.TypeKey)</MudText>
+                                </MudStack>
+                                @if (MyDocsCatalog.Find(selected.Item.TypeKey) is { } type)
+                                {
+                                    <ObjectDatasheet Type="type" Item="selected.Item" OnOpen="Select" CanOpen="IsAvailable" />
+                                }
+                                <MudText Typo="Typo.h6" HtmlTag="h3">@L["DocumentsTitle"]</MudText>
+                                @if (selected.Documents.Count == 0)
+                                {
+                                    <MudText Class="mydocs-muted">@L["OfflineNoDocuments"]</MudText>
+                                }
+                                else
+                                {
+                                    <MudSimpleTable Dense Elevation="0">
+                                        <tbody>
+                                            @foreach (var document in selected.Documents.OrderByDescending(d => d.Date))
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <MudStack Spacing="0">
+                                                            <b>@document.Title</b>
+                                                            <MudText Typo="Typo.caption" Class="mydocs-muted">
+                                                                @string.Join(" · ", new[] { document.Number, document.Date?.ToString("d", CultureInfo.CurrentCulture), document.FileName, L["OfflineVersion", document.Version].Value }.Where(p => !string.IsNullOrEmpty(p)))
+                                                            </MudText>
+                                                        </MudStack>
+                                                    </td>
+                                                    <td style="text-align: right; white-space: nowrap">
+                                                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Outlined.OpenInNew" OnClick="() => OpenAsync(document)">@L["CheckoutOpen"]</MudButton>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </MudSimpleTable>
+                                }
+                            </MudStack>
+                        </MudPaper>
+                    }
+                </MudItem>
+            </MudGrid>
+        }
+    </MudStack>
+</MudContainer>
+
+@code {
+    private readonly MudTheme _theme = MyDocsTheme.Create();
+    private List<OfflineEntry> _entries = [];
+    private OfflineEntry? _selected;
+    private string? _query;
+
+    private IEnumerable<OfflineEntry> Visible => _entries
+        .Where(e => string.IsNullOrWhiteSpace(_query) || e.Title.Contains(_query.Trim(), StringComparison.CurrentCultureIgnoreCase))
+        .OrderBy(e => e.Title, StringComparer.CurrentCultureIgnoreCase);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Platform.OfflineChanged += OnChanged;
+        try
+        {
+            await Platform.OfflineStore.LoadAsync(CancellationToken.None);
+        }
+        catch (MyDocs.Desktop.Core.Secrets.SecretStoreUnavailableException)
+        {
+            // Ohne Schlüsselspeicher gibt es keinen Offline-Stand; die Seite zeigt dann „kein Eintrag“.
+        }
+
+        Refresh();
+    }
+
+    private void OnChanged() => _ = InvokeAsync(() =>
+    {
+        Refresh();
+        StateHasChanged();
+    });
+
+    /// <summary>Titel und Namen für das Datenblatt kommen aus dem Offline-Stand, nicht vom Server.</summary>
+    private void Refresh()
+    {
+        _entries = [.. Platform.OfflineStore.Entries];
+        var items = new Dictionary<Guid, ObjectSummaryDto>();
+        foreach (var entry in _entries)
+        {
+            foreach (var link in entry.References.Concat(entry.Incoming))
+            {
+                items.TryAdd(link.Id, new ObjectSummaryDto(link.Id, link.TypeKey, link.Title, null, null, null, default, []));
+            }
+        }
+
+        // Verweise auf einen Eintrag: als Feldwert im Verweisenden, so findet das Datenblatt sie wie online.
+        foreach (var entry in _entries)
+        {
+            foreach (var link in entry.Incoming)
+            {
+                items[link.Id].Fields[$"offline-{entry.Id:N}"] = entry.Id.ToString();
+            }
+        }
+
+        foreach (var entry in _entries)
+        {
+            items[entry.Id] = new ObjectSummaryDto(entry.Id, entry.Item.TypeKey, entry.Title, entry.Item.OwnerPersonId, entry.Item.ResponsiblePersonId,
+                entry.Item.Data.ExpiresOn, entry.Item.UpdatedAt, new Dictionary<string, string>(entry.Item.Data.Fields));
+        }
+
+        var persons = _entries.SelectMany(e => e.Persons).DistinctBy(p => p.Key).Select(p => new PersonDto(p.Key, p.Value, null, null, null));
+        Directory.Fill(items.Values, persons);
+        _selected = _selected is { } current ? _entries.FirstOrDefault(e => e.Id == current.Id) : null;
+        _selected ??= Visible.FirstOrDefault();
+    }
+
+    private bool IsAvailable(Guid id) => _entries.Any(e => e.Id == id);
+
+    private void Select(Guid id) => _selected = _entries.FirstOrDefault(e => e.Id == id) ?? _selected;
+
+    private async Task OpenAsync(OfflineDocument document)
+    {
+        try
+        {
+            await Platform.OpenOfflineAsync(document);
+        }
+        catch (Exception exception) when (exception is IOException or System.Security.Cryptography.CryptographicException or InvalidOperationException)
+        {
+            Platform.Notify?.Invoke(document.Title, L["OfflineOpenFailed"]);
+        }
+    }
+
+    public void Dispose() => Platform.OfflineChanged -= OnChanged;
+}

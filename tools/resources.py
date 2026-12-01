@@ -494,11 +494,44 @@ TEXTS: dict[str, tuple[str, str]] = {
     "DesktopSignedIn": ("Das Gerät ist angemeldet. Du kannst dieses Fenster schließen und zu myDocs zurückkehren.", "The device is signed in. You can close this window and return to myDocs."),
     "DesktopSignInFailed": ("Die Anmeldung hat nicht geklappt. Bitte im Desktop-Client erneut versuchen.", "Signing in did not work. Please try again in the desktop client."),
     "DesktopOffline": ("Keine Verbindung", "No connection"),
-    "DesktopOfflineText": (
-        "myDocs ist gerade nicht erreichbar. Ausgecheckte Dateien kannst du weiter bearbeiten; sie werden hochgeladen, sobald die Verbindung wieder steht.",
-        "myDocs cannot be reached right now. You can keep editing checked-out files; they are uploaded once the connection is back.",
-    ),
     "DesktopRetry": ("Erneut versuchen", "Try again"),
+    # Offline lesen (251)
+    "OfflineTitle": ("Offline verfügbar", "Available offline"),
+    "OfflineIntro": (
+        "Diese Einträge liegen mit Datenblatt und der aktuellen Version ihrer Dokumente verschlüsselt auf diesem Rechner, damit du sie "
+        "auch ohne Verbindung lesen kannst. Der Client gleicht sie stündlich ab; Abmelden löscht sie.",
+        "These entries are stored encrypted on this computer with their data sheet and the current version of their documents, so you "
+        "can read them without a connection. The client updates them every hour; signing out deletes them.",
+    ),
+    "OfflineEmpty": ("Noch kein Eintrag. Am Eintrag oben das Symbol „Offline verfügbar“ anklicken.",
+                     "No entry yet. Click the \"Available offline\" icon at the top of an entry."),
+    "OfflineSyncNow": ("Jetzt abgleichen", "Update now"),
+    "OfflineSyncedAt": ("Stand: {0}", "As of {0}"),
+    "OfflineNeverSynced": ("Noch nicht abgeglichen.", "Not updated yet."),
+    "OfflineSynced": ("Offline-Stand abgeglichen.", "Offline copy updated."),
+    "OfflineSyncFailed": ("Abgleich nicht möglich: Der Server ist nicht erreichbar.", "Cannot update: the server cannot be reached."),
+    "OfflineDocuments": ("{0} Dokumente, {1}", "{0} documents, {1}"),
+    "OfflineUnmark": ("Nicht mehr offline", "Remove offline copy"),
+    "OfflineMark": ("Auf diesem Rechner offline verfügbar machen", "Make available offline on this computer"),
+    "OfflineMarked": ("Offline verfügbar; zum Aufheben klicken", "Available offline; click to remove"),
+    "OfflineMarkedDone": ("Auf diesem Rechner offline verfügbar.", "Available offline on this computer."),
+    "OfflineUnmarkedDone": ("Nicht mehr offline verfügbar.", "No longer available offline."),
+    "OfflinePageText": (
+        "myDocs ist gerade nicht erreichbar. Hier stehen die Einträge, die auf diesem Rechner offline verfügbar sind, nur zum Lesen. "
+        "Ausgecheckte Dateien kannst du weiter bearbeiten; sie werden hochgeladen, sobald die Verbindung wieder steht.",
+        "myDocs cannot be reached right now. Here are the entries available offline on this computer, read-only. You can keep "
+        "editing checked-out files; they are uploaded once the connection is back.",
+    ),
+    "OfflinePageEmpty": (
+        "Auf diesem Rechner ist kein Eintrag offline verfügbar. Online lässt sich jeder Eintrag über das Symbol „Offline verfügbar“ markieren.",
+        "No entry is available offline on this computer. Online, mark any entry with the \"Available offline\" icon.",
+    ),
+    "OfflineFilter": ("Einträge filtern", "Filter entries"),
+    "OfflineNoDocuments": ("Keine Dokumente.", "No documents."),
+    "OfflineVersion": ("Version {0}", "Version {0}"),
+    "OfflineOpenFailed": ("Die Offline-Kopie ließ sich nicht öffnen.", "The offline copy could not be opened."),
+    "OfflineStoreFailed": ("Offline-Kopie nicht möglich: Schlüsselspeicher oder Datenträger nicht verfügbar.",
+                           "Offline copy not possible: key store or disk not available."),
     # Check-out (M4.2)
     "DesktopNoticeUploaded": ("Gespeichert: neue Version hochgeladen.", "Saved: new version uploaded."),
     "DesktopNoticeConflict": ("Jemand hat das Dokument inzwischen geändert. Deine Fassung liegt als Konfliktdokument daneben.",

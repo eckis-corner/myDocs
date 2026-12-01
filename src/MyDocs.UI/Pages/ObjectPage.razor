@@ -41,6 +41,15 @@ else
                 }
                 else
                 {
+                    @if (Desktop is { } desktop)
+                    {
+                        var offline = desktop.IsAvailableOffline(_item.Id);
+                        <MudTooltip Text="@(offline ? L["OfflineMarked"] : L["OfflineMark"])">
+                            <MudIconButton Icon="@(offline ? Icons.Material.Filled.OfflinePin : Icons.Material.Outlined.OfflinePin)" Color="@(offline ? Color.Primary : Color.Default)"
+                                           aria-label="@(offline ? L["OfflineMarked"] : L["OfflineMark"])" aria-pressed="@(offline ? "true" : "false")"
+                                           OnClick="ToggleOfflineAsync" Disabled="_busy" data-testid="object-offline" />
+                        </MudTooltip>
+                    }
                     @if (_item.CanEdit)
                     {
                         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Edit" OnClick="StartEdit" data-testid="object-edit">@L["Edit"]</MudButton>
@@ -190,6 +199,42 @@ else
     private List<BreadcrumbItem> _breadcrumbs = [];
     private List<TaskDto>? _tasks;
     private List<CommentDto> _comments = [];
+
+    [Inject] private IServiceProvider Services { get; set; } = default!;
+
+    private IDesktopPlatform? Desktop => Services.GetService<IDesktopPlatform>();
+
+    /// <summary>Offline lesen im Desktop-Client (251): markieren lädt Datenblatt und Dokumente sofort.</summary>
+    private async Task ToggleOfflineAsync()
+    {
+        if (Desktop is not { } desktop || _item is null)
+        {
+            return;
+        }
+
+        var mark = !desktop.IsAvailableOffline(_item.Id);
+        _busy = true;
+        try
+        {
+            await desktop.SetAvailableOfflineAsync(_item.Id, mark);
+            if (!mark)
+            {
+                Snackbar.Add(L["OfflineUnmarkedDone"], Severity.Info);
+            }
+            else if (desktop.OfflineError is null)
+            {
+                Snackbar.Add(L["OfflineMarkedDone"], Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add(L["OfflineSyncFailed"], Severity.Warning);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
 
     [Parameter] public string? TypeKey { get; set; }
 

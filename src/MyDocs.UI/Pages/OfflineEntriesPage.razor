@@ -1,0 +1,119 @@
+@page "/desktop/offline"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@* Desktop-Client (251): Einträge, die auf diesem Rechner offline verfügbar sind, mit Stand des Abgleichs. *@
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceProvider Services
+@inject CatalogText Catalog
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["AppName"] – @L["OfflineTitle"]</PageTitle>
+
+<MudStack Spacing="3">
+    <MudText Typo="Typo.h4" HtmlTag="h1">@L["OfflineTitle"]</MudText>
+    <MudText Typo="Typo.body2" Class="mydocs-muted">@L["OfflineIntro"]</MudText>
+    @if (Desktop is { } desktop)
+    {
+        <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Sync" OnClick="SyncAsync" Disabled="_busy" data-testid="offline-sync">@L["OfflineSyncNow"]</MudButton>
+            <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="offline-state">
+                @(desktop.OfflineSyncedAt is { } at ? L["OfflineSyncedAt", at.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)] : L["OfflineNeverSynced"])
+            </MudText>
+            @if (desktop.OfflineError is not null)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Warning">@L["OfflineSyncFailed"]</MudText>
+            }
+        </MudStack>
+
+        @if (desktop.OfflineEntries.Count == 0)
+        {
+            <MudText Class="mydocs-muted" data-testid="offline-empty">@L["OfflineEmpty"]</MudText>
+        }
+        else
+        {
+            <MudPaper Elevation="1">
+                <MudSimpleTable Dense Elevation="0">
+                    <tbody>
+                        @foreach (var entry in desktop.OfflineEntries.OrderBy(e => e.Title, StringComparer.CurrentCultureIgnoreCase))
+                        {
+                            <tr data-testid="offline-row">
+                                <td>
+                                    <MudStack Spacing="0">
+                                        <MudLink Href="@($"object/{entry.ObjectId}")"><b>@entry.Title</b></MudLink>
+                                        <MudText Typo="Typo.caption" Class="mydocs-muted">@Catalog.Type(entry.TypeKey) · @L["OfflineDocuments", entry.Documents, FormatSize(entry.Size)]</MudText>
+                                    </MudStack>
+                                </td>
+                                <td style="text-align: right; white-space: nowrap">
+                                    <MudButton Size="Size.Small" Color="Color.Error" StartIcon="@Icons.Material.Outlined.CloudOff" OnClick="() => UnmarkAsync(entry)" Disabled="_busy">@L["OfflineUnmark"]</MudButton>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+        }
+    }
+</MudStack>
+
+@code {
+    private bool _busy;
+
+    private IDesktopPlatform? Desktop => Services.GetService<IDesktopPlatform>();
+
+    protected override void OnInitialized()
+    {
+        if (Desktop is { } desktop)
+        {
+            desktop.OfflineChanged += OnChanged;
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    internal static string FormatSize(long bytes) => bytes switch
+    {
+        < 1024 * 1024 => $"{Math.Max(1, bytes / 1024)} KB",
+        _ => $"{bytes / 1024d / 1024d:0.#} MB",
+    };
+
+    private async Task SyncAsync()
+    {
+        _busy = true;
+        try
+        {
+            if (await Desktop!.SyncOfflineAsync())
+            {
+                Snackbar.Add(L["OfflineSynced"], Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add(L["OfflineSyncFailed"], Severity.Warning);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task UnmarkAsync(OfflineInfo entry)
+    {
+        _busy = true;
+        try
+        {
+            await Desktop!.SetAvailableOfflineAsync(entry.ObjectId, false);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        if (Desktop is { } desktop)
+        {
+            desktop.OfflineChanged -= OnChanged;
+        }
+    }
+}

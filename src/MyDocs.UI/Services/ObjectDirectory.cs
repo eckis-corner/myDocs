@@ -28,6 +28,13 @@ public sealed class ObjectDirectory(ObjectClient objects, PersonClient persons)
         _persons = (await personsTask).ToDictionary(p => p.Id);
     }
 
+    /// <summary>Ohne Server füllen, etwa aus dem Offline-Stand des Desktop-Clients (251).</summary>
+    public void Fill(IEnumerable<ObjectSummaryDto> items, IEnumerable<PersonDto> people)
+    {
+        _objects = items.DistinctBy(o => o.Id).ToDictionary(o => o.Id);
+        _persons = people.DistinctBy(p => p.Id).ToDictionary(p => p.Id);
+    }
+
     public string? TitleOf(Guid id) => _objects.TryGetValue(id, out var item) ? item.Title : null;
 
     public ObjectSummaryDto? Find(Guid id) => _objects.GetValueOrDefault(id);

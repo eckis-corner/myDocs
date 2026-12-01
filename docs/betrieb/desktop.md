@@ -40,7 +40,11 @@ Der Client merkt sich die Anmeldung im Schlüsselspeicher des Systems (Anmeldein
 
 Unter **Posteingang** einen Ordner wählen. Dateien, die dort abgelegt werden (Scan-Software, Downloads), gehen in den eigenen Posteingang und wandern danach in den Unterordner `hochgeladen`. Der Ordner wird nur beobachtet, solange der Client läuft.
 
-## 5. Wo die Daten liegen
+## 5. Offline lesen
+
+Am Eintrag oben **Offline verfügbar** anklicken. Datenblatt und die aktuelle Version jedes Dokuments liegen dann verschlüsselt auf dem Rechner und werden stündlich abgeglichen; die Seite **Offline verfügbar** zeigt alle markierten Einträge. Ist die Synology nicht erreichbar, zeigt der Client diese Einträge nur zum Lesen. Abmelden löscht die Kopien.
+
+## 6. Wo die Daten liegen
 
 | System | Ordner |
 | --- | --- |
@@ -48,8 +52,8 @@ Unter **Posteingang** einen Ordner wählen. Dateien, die dort abgelegt werden (S
 | macOS | `~/.config/myDocs` |
 | Linux | `~/.config/myDocs` |
 
-Darin `settings.json` (Adresse, Gerät, Eingangsordner; **keine** Tokens), `checkouts.json` und der Ordner `work` mit den ausgecheckten Dateien im Klartext. Der Ordner ist nur für das eigene Konto lesbar; die Festplatte sollte verschlüsselt sein (BitLocker, FileVault, LUKS). Schreibgeschützt geöffnete Kopien in `open` löscht der Client beim nächsten Start.
+Darin `settings.json` (Adresse, Gerät, Eingangsordner; **keine** Tokens), `checkouts.json` und der Ordner `work` mit den ausgecheckten Dateien im Klartext. Der Ordner ist nur für das eigene Konto lesbar; die Festplatte sollte verschlüsselt sein (BitLocker, FileVault, LUKS). Schreibgeschützt geöffnete Kopien in `open` löscht der Client beim nächsten Start. Im Ordner `offline` liegen die Offline-Kopien, verschlüsselt mit einem Schlüssel aus dem Schlüsselspeicher des Systems (Eintrag `offline-key` unter „myDocs“).
 
-## 6. Entfernen
+## 7. Entfernen
 
 Erst **Abmelden** (widerruft das Gerät), dann das Programm entfernen (Windows: **Einstellungen → Apps**; macOS: `myDocs.app` aus „Programme“ löschen; Linux: die AppImage löschen) und den Datenordner löschen. Ist der Rechner weg: in der Web-App unter **Geräte** widerrufen und ggf. als Administrator die Sperren seiner Dokumente aufheben.

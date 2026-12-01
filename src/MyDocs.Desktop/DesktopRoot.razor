@@ -1,4 +1,4 @@
-@* Wurzel des Desktop-Clients: ohne Verbindung „Verbinden“, ohne Server „Offline“, sonst die Oberfläche aus MyDocs.UI. *@
+@* Wurzel des Desktop-Clients: ohne Verbindung „Verbinden“, ohne Server die Offline-Seite (251), sonst die Oberfläche aus MyDocs.UI. *@
 @implements IDisposable
 @inject DeviceSession Session
 @inject DesktopPlatform Platform
@@ -8,9 +8,13 @@
 {
     <MyDocs.UI.Routes />
 }
+else if (Session.State == ConnectionState.Connected)
+{
+    <OfflinePage />
+}
 else
 {
-    <ConnectPage Offline="@(Session.State == ConnectionState.Connected && Platform.Offline)" />
+    <ConnectPage />
 }
 
 @code {

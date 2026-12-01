@@ -42,7 +42,29 @@ public interface IDesktopPlatform
     Task<bool> ChooseInboxFolderAsync();
 
     void ClearInboxFolder();
+
+    /// <summary>Auf diesem Gerät offline verfügbare Einträge (251).</summary>
+    IReadOnlyList<OfflineInfo> OfflineEntries { get; }
+
+    /// <summary>Letzter erfolgreicher Abgleich des Offline-Stands; null, wenn noch keiner lief.</summary>
+    DateTimeOffset? OfflineSyncedAt { get; }
+
+    /// <summary>Fehler des letzten Abgleichs (etwa kein Netz); null, wenn er geklappt hat.</summary>
+    string? OfflineError { get; }
+
+    bool IsAvailableOffline(Guid objectId);
+
+    /// <summary>Markiert einen Eintrag für dieses Gerät oder hebt die Markierung auf; markiert lädt sofort.</summary>
+    Task SetAvailableOfflineAsync(Guid objectId, bool available);
+
+    /// <summary>Jetzt abgleichen; false, wenn der Server nicht erreichbar war.</summary>
+    Task<bool> SyncOfflineAsync();
+
+    event Action? OfflineChanged;
 }
+
+/// <summary>Ein offline verfügbarer Eintrag für die Anzeige.</summary>
+public sealed record OfflineInfo(Guid ObjectId, string Title, string TypeKey, int Documents, long Size);
 
 /// <summary>Eine ausgecheckte Datei für die Anzeige.</summary>
 public sealed record CheckoutInfo(Guid DocumentId, string Title, string FileName, DateTimeOffset CheckedOutAt, bool Pending, bool Conflict, string? Error);

@@ -22,9 +22,20 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
     private readonly DesktopSettingsStore settings;
     private readonly Core.Inbox.InboxFolderWatcher inbox;
 
-    public DesktopPlatform(DeviceSession session, DesktopPaths paths, CheckoutEngine checkouts, IStringLocalizer<SharedResource> texts, DesktopSettingsStore settings)
+    public DesktopPlatform(DeviceSession session, DesktopPaths paths, CheckoutEngine checkouts, IStringLocalizer<SharedResource> texts, DesktopSettingsStore settings,
+        Core.Offline.OfflineStore offline)
     {
         this.session = session;
+        OfflineStore = offline;
+        offline.Changed += () => OfflineChanged?.Invoke();
+        // Trennen oder Widerruf (251): Der Offline-Stand gehört zur Verbindung und geht mit ihr.
+        session.Changed += () =>
+        {
+            if (session.State == ConnectionState.Disconnected)
+            {
+                _ = offline.ClearAsync(CancellationToken.None);
+            }
+        };
         this.paths = paths;
         this.checkouts = checkouts;
         this.texts = texts;
@@ -87,12 +98,60 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
 
     public Task DiscardAsync(Guid documentId) => checkouts.DiscardAsync(documentId, CancellationToken.None);
 
+    /// <summary>Offline lesen (251): markierte Einträge mit Datenblatt und Dokumenten, verschlüsselt auf diesem Rechner.</summary>
+    public Core.Offline.OfflineStore OfflineStore { get; }
+
+    public IReadOnlyList<OfflineInfo> OfflineEntries =>
+        [.. OfflineStore.Entries.Select(e => new OfflineInfo(e.Id, e.Title, e.Item.TypeKey, e.Documents.Count, e.Documents.Sum(d => d.Size)))];
+
+    public DateTimeOffset? OfflineSyncedAt => OfflineStore.LastSync;
+
+    public string? OfflineError => OfflineStore.LastError;
+
+    public bool IsAvailableOffline(Guid objectId) => OfflineStore.IsMarked(objectId);
+
+    public async Task SetAvailableOfflineAsync(Guid objectId, bool available)
+    {
+        try
+        {
+            await OfflineStore.SetMarkedAsync(objectId, available, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is Core.Secrets.SecretStoreUnavailableException or IOException or UnauthorizedAccessException)
+        {
+            Notify?.Invoke(texts["OfflineTitle"], texts["OfflineStoreFailed"]);
+        }
+    }
+
+    public Task<bool> SyncOfflineAsync() => OfflineStore.SyncAsync(CancellationToken.None);
+
+    public event Action? OfflineChanged;
+
+    /// <summary>Offline-Kopie entschlüsseln und schreibgeschützt mit der Standard-App öffnen; beim nächsten Start wieder weg.</summary>
+    public async Task OpenOfflineAsync(Core.Offline.OfflineDocument document)
+    {
+        DesktopPaths.EnsurePrivateDirectory(paths.Open);
+        var folder = Path.Combine(paths.Open, Guid.NewGuid().ToString("N"));
+        DesktopPaths.EnsurePrivateDirectory(folder);
+        var path = await OfflineStore.ExtractAsync(document, folder, CancellationToken.None);
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+        SystemShell.Open(path);
+    }
+
     /// <summary>
     /// Im Hintergrund: Eingangsordner alle 10 Sekunden durchsehen, Vorgemerktes alle 30 Sekunden nachladen, Sperren
-    /// alle 10 Minuten verlängern.
+    /// alle 10 Minuten verlängern, den Offline-Stand nach 30 Sekunden und dann stündlich abgleichen.
     /// </summary>
     public async Task RunBackgroundAsync(CancellationToken ct)
     {
+        try
+        {
+            await OfflineStore.LoadAsync(ct);
+        }
+        catch (Core.Secrets.SecretStoreUnavailableException)
+        {
+            // Ohne Schlüsselspeicher kein Offline-Stand; alles andere läuft weiter.
+        }
+
         await checkouts.ResumeAsync(ct);
         var rounds = 0;
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));
@@ -116,8 +175,13 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
                 {
                     await checkouts.RenewAllAsync(ct);
                 }
+
+                if (rounds % 360 == 3 && !Offline)
+                {
+                    await OfflineStore.SyncAsync(ct);
+                }
             }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Core.Secrets.SecretStoreUnavailableException)
             {
                 // Ordner nicht lesbar (etwa ausgehängtes Laufwerk): beim nächsten Mal.
             }

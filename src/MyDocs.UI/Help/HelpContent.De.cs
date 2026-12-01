@@ -274,7 +274,7 @@ public static partial class HelpContent
 
             > Unter **Konto → Geräte** siehst du alle angemeldeten Clients und kannst einen verlorenen Rechner sofort widerrufen.
             """,
-            ["desktop-verbinden", "office-bearbeiten", "eingangsordner", "geraete"]),
+            ["desktop-verbinden", "office-bearbeiten", "eingangsordner", "offline-lesen", "geraete"]),
 
         new("mylife", "Zusammen mit myLife", Icons.Material.Outlined.Shield,
             """
@@ -1029,6 +1029,24 @@ public static partial class HelpContent
                     "Dateien lassen sich auch einfach auf die Ablagefläche eines Eintrags ziehen.",
                 ],
                 "inbox", "Posteingang"),
+
+            new("offline-lesen", "Einträge offline lesen", Icons.Material.Outlined.OfflinePin,
+                "Alle, im Desktop-Client",
+                "Unterwegs ohne Verbindung zur Synology: Einträge, die du auf diesem Rechner offline verfügbar machst, lassen sich mit Datenblatt und Dokumenten trotzdem lesen.",
+                [
+                    "Im Client einen Eintrag öffnen und oben auf das Symbol **Offline verfügbar** klicken. Datenblatt und die aktuelle Version jedes Dokuments werden sofort geladen.",
+                    "Unter **Offline verfügbar** in der Seitenleiste stehen alle so markierten Einträge mit Größe und Stand; **Jetzt abgleichen** holt neue Versionen sofort.",
+                    "Ohne Verbindung zeigt der Client statt der Oberfläche die **Offline-Seite**: links die Einträge mit Filter, rechts Datenblatt und Dokumente. **Öffnen** zeigt ein Dokument schreibgeschützt in der Standard-App.",
+                    "**Erneut versuchen** führt zurück, sobald die Synology wieder erreichbar ist.",
+                ],
+                [
+                    "Die Kopien liegen verschlüsselt auf dem Rechner; der Schlüssel steht im Schlüsselspeicher des Systems wie die Anmeldung. Geöffnete Dokumente liegen kurz entschlüsselt im Ordner `open` und verschwinden beim nächsten Start.",
+                    "Der Client gleicht stündlich ab, solange er läuft. Wer den Eintrag nicht mehr sehen darf oder ihn löscht, verliert beim nächsten Abgleich auch die Offline-Kopie.",
+                    "Offline lässt sich nichts ändern. Ausgecheckte Dateien kannst du aber weiter bearbeiten; sie gehen hoch, sobald die Verbindung wieder steht.",
+                    "**Abmelden** oder der Widerruf des Geräts löscht alle Offline-Kopien.",
+                    "Im Protokoll steht das Laden einer Kopie als Öffnen mit dem Zusatz „(offline)“.",
+                ],
+                "desktop/offline", "Offline verfügbar"),
 
             new("geraete", "Geräte verwalten", Icons.Material.Outlined.Devices,
                 "Alle",

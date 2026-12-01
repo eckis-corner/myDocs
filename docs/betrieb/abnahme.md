@@ -406,6 +406,19 @@ Voraussetzung: Ein Word-Dokument mit vielen Versionen, etwa durch mehrmaliges Sp
 - [ ] Ein Dokument mit Aufbewahrung **dauerhaft** und ein ausgechecktes Dokument behalten alle Versionen
 - [ ] Danach **Alle Versionen behalten** wieder auf 30 Tage stellen (oder ausschalten) und speichern
 
+## 32. Offline lesen im Desktop-Client (251, als B)
+
+- [ ] Im Client einen Eintrag mit zwei Dokumenten öffnen, oben **Offline verfügbar** anklicken → Meldung „Auf diesem Rechner offline verfügbar.“, das Symbol ist gefüllt
+- [ ] **Offline verfügbar** in der Seitenleiste zeigt den Eintrag mit „2 Dokumente“ und dem Stand
+- [ ] Im Ordner `offline` des Clients (Windows `%APPDATA%\myDocs`, macOS/Linux `~/.config/myDocs`) lässt sich keine Datei öffnen oder lesen
+- [ ] WLAN aus (oder den Container stoppen), **Erneut versuchen** bzw. Client neu starten → Offline-Seite mit dem Eintrag, Datenblatt mit den Feldern, zuständiger Person und Ablageort
+- [ ] Filter mit einem Teil des Titels findet den Eintrag; ein verknüpfter Eintrag, der nicht offline ist, steht ohne Link da
+- [ ] **Öffnen** zeigt ein Dokument schreibgeschützt in der Standard-App
+- [ ] Wieder online: im Browser eine neue Version hochladen, im Client **Jetzt abgleichen**, offline öffnet sich die neue Fassung
+- [ ] Im Protokoll des Dokuments steht das Öffnen mit „(offline)“
+- [ ] Im Browser den Eintrag löschen → nach **Jetzt abgleichen** ist er aus der Liste verschwunden
+- [ ] **Abmelden** im Client → der Ordner `offline` ist weg
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

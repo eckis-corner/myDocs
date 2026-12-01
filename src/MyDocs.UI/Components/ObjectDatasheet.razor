@@ -10,9 +10,9 @@
             <tr>
                 <th scope="row">@row.Label</th>
                 <td class="@(row.Multiline ? "mydocs-multiline" : null)">
-                    @if (row.Reference is { } reference && Directory.Find(reference) is not null)
+                    @if (row.Reference is { } reference && Directory.Find(reference) is not null && Linkable(reference))
                     {
-                        <MudLink Href="@($"object/{reference}")">@row.Value</MudLink>
+                        <MudLink Href="@Href(reference)" OnClick="() => OpenAsync(reference)">@row.Value</MudLink>
                     }
                     else
                     {
@@ -41,7 +41,17 @@
                 <td>
                     @foreach (var other in _incoming)
                     {
-                        <div><MudLink Href="@($"object/{other.Id}")">@other.Title</MudLink> <span class="mydocs-muted">(@Catalog.Type(other.TypeKey))</span></div>
+                        <div>
+                            @if (Linkable(other.Id))
+                            {
+                                <MudLink Href="@Href(other.Id)" OnClick="() => OpenAsync(other.Id)">@other.Title</MudLink>
+                            }
+                            else
+                            {
+                                @other.Title
+                            }
+                            <span class="mydocs-muted">(@Catalog.Type(other.TypeKey))</span>
+                        </div>
                     }
                 </td>
             </tr>
@@ -55,6 +65,18 @@
     [Parameter, EditorRequired] public ObjectTypeDefinition Type { get; set; } = default!;
 
     [Parameter, EditorRequired] public ObjectDto Item { get; set; } = default!;
+
+    /// <summary>Statt der Adresse <c>object/{id}</c> aufrufen, etwa auf der Offline-Seite des Desktop-Clients ohne Router.</summary>
+    [Parameter] public EventCallback<Guid> OnOpen { get; set; }
+
+    /// <summary>Mit <see cref="OnOpen"/>: welche Einträge sich öffnen lassen; die übrigen stehen ohne Link da.</summary>
+    [Parameter] public Func<Guid, bool>? CanOpen { get; set; }
+
+    private bool Linkable(Guid id) => !OnOpen.HasDelegate || CanOpen?.Invoke(id) != false;
+
+    private string? Href(Guid id) => OnOpen.HasDelegate ? null : $"object/{id}";
+
+    private Task OpenAsync(Guid id) => OnOpen.HasDelegate ? OnOpen.InvokeAsync(id) : Task.CompletedTask;
 
     protected override void OnParametersSet() => _incoming = [.. Directory.ReferencesTo(Item.Id)];
 }

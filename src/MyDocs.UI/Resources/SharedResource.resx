@@ -255,7 +255,6 @@
   <data name="DesktopNoticeOffline" xml:space="preserve"><value>Keine Verbindung: Die Änderung wird hochgeladen, sobald myDocs wieder erreichbar ist.</value></data>
   <data name="DesktopNoticeUploaded" xml:space="preserve"><value>Gespeichert: neue Version hochgeladen.</value></data>
   <data name="DesktopOffline" xml:space="preserve"><value>Keine Verbindung</value></data>
-  <data name="DesktopOfflineText" xml:space="preserve"><value>myDocs ist gerade nicht erreichbar. Ausgecheckte Dateien kannst du weiter bearbeiten; sie werden hochgeladen, sobald die Verbindung wieder steht.</value></data>
   <data name="DesktopRetry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="DesktopServer" xml:space="preserve"><value>Adresse</value></data>
   <data name="DesktopServerInvalid" xml:space="preserve"><value>Bitte eine Adresse mit https:// eingeben.</value></data>
@@ -758,6 +757,27 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ObjectSummary" xml:space="preserve"><value>Angaben</value></data>
   <data name="ObjectTitle" xml:space="preserve"><value>Titel</value></data>
   <data name="ObjectType" xml:space="preserve"><value>Art</value></data>
+  <data name="OfflineDocuments" xml:space="preserve"><value>{0} Dokumente, {1}</value></data>
+  <data name="OfflineEmpty" xml:space="preserve"><value>Noch kein Eintrag. Am Eintrag oben das Symbol „Offline verfügbar“ anklicken.</value></data>
+  <data name="OfflineFilter" xml:space="preserve"><value>Einträge filtern</value></data>
+  <data name="OfflineIntro" xml:space="preserve"><value>Diese Einträge liegen mit Datenblatt und der aktuellen Version ihrer Dokumente verschlüsselt auf diesem Rechner, damit du sie auch ohne Verbindung lesen kannst. Der Client gleicht sie stündlich ab; Abmelden löscht sie.</value></data>
+  <data name="OfflineMark" xml:space="preserve"><value>Auf diesem Rechner offline verfügbar machen</value></data>
+  <data name="OfflineMarked" xml:space="preserve"><value>Offline verfügbar; zum Aufheben klicken</value></data>
+  <data name="OfflineMarkedDone" xml:space="preserve"><value>Auf diesem Rechner offline verfügbar.</value></data>
+  <data name="OfflineNeverSynced" xml:space="preserve"><value>Noch nicht abgeglichen.</value></data>
+  <data name="OfflineNoDocuments" xml:space="preserve"><value>Keine Dokumente.</value></data>
+  <data name="OfflineOpenFailed" xml:space="preserve"><value>Die Offline-Kopie ließ sich nicht öffnen.</value></data>
+  <data name="OfflinePageEmpty" xml:space="preserve"><value>Auf diesem Rechner ist kein Eintrag offline verfügbar. Online lässt sich jeder Eintrag über das Symbol „Offline verfügbar“ markieren.</value></data>
+  <data name="OfflinePageText" xml:space="preserve"><value>myDocs ist gerade nicht erreichbar. Hier stehen die Einträge, die auf diesem Rechner offline verfügbar sind, nur zum Lesen. Ausgecheckte Dateien kannst du weiter bearbeiten; sie werden hochgeladen, sobald die Verbindung wieder steht.</value></data>
+  <data name="OfflineStoreFailed" xml:space="preserve"><value>Offline-Kopie nicht möglich: Schlüsselspeicher oder Datenträger nicht verfügbar.</value></data>
+  <data name="OfflineSyncFailed" xml:space="preserve"><value>Abgleich nicht möglich: Der Server ist nicht erreichbar.</value></data>
+  <data name="OfflineSyncNow" xml:space="preserve"><value>Jetzt abgleichen</value></data>
+  <data name="OfflineSynced" xml:space="preserve"><value>Offline-Stand abgeglichen.</value></data>
+  <data name="OfflineSyncedAt" xml:space="preserve"><value>Stand: {0}</value></data>
+  <data name="OfflineTitle" xml:space="preserve"><value>Offline verfügbar</value></data>
+  <data name="OfflineUnmark" xml:space="preserve"><value>Nicht mehr offline</value></data>
+  <data name="OfflineUnmarkedDone" xml:space="preserve"><value>Nicht mehr offline verfügbar.</value></data>
+  <data name="OfflineVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
   <data name="OpenMenu" xml:space="preserve"><value>Menü öffnen</value></data>
   <data name="OwnerHousehold" xml:space="preserve"><value>Haushalt</value></data>

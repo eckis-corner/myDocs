@@ -274,7 +274,7 @@ public static partial class HelpContent
 
             > Under **Account → Devices** you see every connected client and can revoke a lost computer at once.
             """,
-            ["desktop-verbinden", "office-bearbeiten", "eingangsordner", "geraete"]),
+            ["desktop-verbinden", "office-bearbeiten", "eingangsordner", "offline-lesen", "geraete"]),
 
         new("mylife", "Together with myLife", Icons.Material.Outlined.Shield,
             """
@@ -1029,6 +1029,24 @@ public static partial class HelpContent
                     "You can also simply drag files onto the drop zone of an entry.",
                 ],
                 "inbox", "Inbox"),
+
+            new("offline-lesen", "Reading entries offline", Icons.Material.Outlined.OfflinePin,
+                "Everyone, in the desktop client",
+                "On the road without a connection to the Synology: entries you make available offline on this computer can still be read with their data sheet and documents.",
+                [
+                    "Open an entry in the client and click the **Available offline** icon at the top. The data sheet and the current version of every document are loaded right away.",
+                    "**Available offline** in the sidebar lists all marked entries with size and date; **Update now** fetches new versions immediately.",
+                    "Without a connection the client shows the **offline page** instead: entries with a filter on the left, data sheet and documents on the right. **Open** shows a document read-only in the default app.",
+                    "**Try again** goes back as soon as the Synology can be reached again.",
+                ],
+                [
+                    "The copies are stored encrypted on the computer; the key is kept in the system's key store, like the sign-in. Opened documents sit decrypted in the `open` folder for a short time and are removed at the next start.",
+                    "The client updates every hour while it is running. If you may no longer see an entry, or it is deleted, the offline copy goes at the next update too.",
+                    "Nothing can be changed offline. You can still edit checked-out files; they are uploaded once the connection is back.",
+                    "**Sign out** or revoking the device deletes all offline copies.",
+                    "The log records loading a copy as opening, marked “(offline)”.",
+                ],
+                "desktop/offline", "Available offline"),
 
             new("geraete", "Managing devices", Icons.Material.Outlined.Devices,
                 "Everyone",

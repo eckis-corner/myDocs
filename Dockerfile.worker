@@ -7,7 +7,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props .editorconfig ./
 COPY src/MyDocs.Worker/ src/MyDocs.Worker/
-ARG VERSION=1.2.0
+ARG VERSION=1.3.0
 RUN dotnet publish src/MyDocs.Worker/MyDocs.Worker.csproj -c Release -o /app \
         -p:Version=${VERSION} -p:UseAppHost=false -p:ManagePackageVersionsCentrally=false
 

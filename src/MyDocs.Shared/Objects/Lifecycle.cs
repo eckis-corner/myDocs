@@ -119,6 +119,7 @@ public static class Lifecycle
         ["cryptoWallet"] = LifecyclePattern.Asset,
         ["device"] = LifecyclePattern.Asset,
         ["purchase"] = LifecyclePattern.Asset,
+        ["techDevice"] = LifecyclePattern.Asset,
         ["taxYear"] = LifecyclePattern.TaxReturn,
         ["correspondence"] = LifecyclePattern.Matter,
     };

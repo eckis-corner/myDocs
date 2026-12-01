@@ -11,7 +11,7 @@ public static partial class HelpContent
     [
         new("willkommen", "myDocs in fünf Minuten", Icons.Material.Outlined.RocketLaunch,
             """
-            myDocs verwaltet die Unterlagen eures Haushalts: Versicherungen, Konten, Verträge, Abos, Urkunden, Anschaffungen und Arztrechnungen. Statt in Ordnern liegt alles an **Einträgen** mit ihren Dokumenten, und eine **Wiedervorlage** sorgt dafür, dass nichts liegen bleibt.
+            myDocs verwaltet die Unterlagen eures Haushalts: Versicherungen, Konten, Verträge, Abos, Urkunden, Anschaffungen, Technik und Arztrechnungen. Statt in Ordnern liegt alles an **Einträgen** mit ihren Dokumenten, und eine **Wiedervorlage** sorgt dafür, dass nichts liegen bleibt.
             """,
             """
             **So funktioniert es**
@@ -118,7 +118,7 @@ public static partial class HelpContent
 
         new("erfassen", "Die ersten Einträge", Icons.Material.Outlined.Inventory2,
             """
-            Der Bestand ist in **Bereiche** gegliedert, von „Über mich“ über Versicherungen und Verträge bis zu Anschaffungen und Gesundheit. In jedem Bereich legst du **Einträge** an. Jeder Eintrag hat ein Datenblatt mit passenden Feldern und beliebig viele **Dokumente** mit Versionen.
+            Der Bestand ist in **Bereiche** gegliedert, von „Über mich“ über Versicherungen und Verträge bis zu Anschaffungen, Gesundheit und Technik. In jedem Bereich legst du **Einträge** an. Jeder Eintrag hat ein Datenblatt mit passenden Feldern und beliebig viele **Dokumente** mit Versionen.
             """,
             """
             **Ein Beispiel: die Privathaftpflicht**
@@ -292,7 +292,7 @@ public static partial class HelpContent
             - deine eigenen Einträge und die des Haushalts, für die du zuständig bist, solange am Eintrag **In myLife führen** an ist,
             - Dokumente nur, wenn du sie im Menü am Dokument mit **Nach myLife übernehmen** markierst, höchstens 25 MB je Datei.
 
-            Anschaffungen, Rechnungen und Gesundheit bleiben immer in myDocs.
+            Anschaffungen, Rechnungen, Gesundheit sowie Technik und Netzwerk bleiben immer in myDocs.
 
             > Liegen Änderungen 30 Tage, ohne dass du sie in myLife übernimmst, bekommst du den Vorgang **myLife abgleichen**.
             """,
@@ -616,6 +616,23 @@ public static partial class HelpContent
                     "Steht das Aktenzeichen in einem Scan, schlägt der Posteingang die Angelegenheit vor.",
                     "Kommt nach „erledigt“ doch noch ein Brief, die Angelegenheit wieder auf **offen** setzen.",
                     "Gehört ein Brief auch zu einem Vertrag, ordne ihn beiden zu (**Einträge zuordnen …**).",
+                ]),
+
+            new("technik-netzwerk", "Technik und Netzwerk", Icons.Material.Outlined.DevicesOther,
+                "Mitglieder",
+                "Unter **Technik & Netzwerk** steht alles mit Strom und Netz: Fernseher, HiFi, Smart Speaker, Rechner, Router und Server. Ein **Technikgerät** ist ein Eintrag je Gerät mit Standort, Adressen im Netz, Installationen und den Kaufdaten samt Garantie. Ein **Netzwerk** beschreibt ein Netz wie das Heimnetz oder das Gastnetz. Beides gibt es nur in myDocs.",
+                [
+                    "Zuerst das Netz anlegen: **Technik & Netzwerk**, **Neu**, **Netzwerk**. Eintragen: Art, Internetanschluss (Vertrag), WLAN-Name, IP-Bereich, DHCP und DNS, Fernzugriff und Portfreigaben. Das Netzwerkdiagramm als Dokument anhängen.",
+                    "Dann je Gerät **Neu** und **Technikgerät**: Art, Marke / Modell, Seriennummer und **Standort**, etwa „Wohnzimmer, TV-Board“.",
+                    "Unter **Netzwerkanschluss** LAN oder WLAN wählen, dann erscheinen Netzwerk, Gerätename, IP- und MAC-Adresse.",
+                    "Bei Rechnern und Servern unter **Installationen & Dienste** eintragen, was darauf läuft. Konfigurationen und Anleitungen als Dokumente anhängen.",
+                    "Händler, Kaufdatum, Preis und **Garantie bis** wie bei einer Anschaffung eintragen, den Kaufbeleg anhängen.",
+                ],
+                [
+                    "Passwörter gehören nicht in myDocs. Unter **Eintrag im Passwortmanager** steht nur, wo das Passwort liegt.",
+                    "Einmal im Jahr kommt die Prüfung: Läuft das Gerät noch, ist die Firmware aktuell, stimmt die Doku? Vier Wochen vor dem Ende der Garantie kommt eine eigene Frist.",
+                    "Den Kaufbeleg hebt myDocs auf, solange das Gerät da ist. Ist es verkauft oder entsorgt, den Zustand auf **abgegeben** setzen; danach läuft die Frist für den Beleg.",
+                    "Geräte, die im Notfall wichtig sind, etwa das NAS, zusätzlich unter **Digitales** als **Gerät** anlegen und unter **Gerät für den Notfall (myLife)** verknüpfen. Nur dieser Eintrag geht nach myLife.",
                 ]),
 
             new("suche", "Suchen", Icons.Material.Outlined.Search,
@@ -1056,7 +1073,7 @@ public static partial class HelpContent
                     "In myLife den nächsten Abgleich übernehmen.",
                 ],
                 [
-                    "Anschaffungen, Rechnungen, Gesundheit und Steuern bleiben immer in myDocs.",
+                    "Anschaffungen, Rechnungen, Gesundheit, Steuern sowie Technik und Netzwerk bleiben immer in myDocs.",
                     "Dokumente gehen höchstens bis 25 MB.",
                     "Verweise auf Einträge, die nicht mitgehen, entfallen in myLife; Ablageorte kommen mit.",
                     "Liegen Änderungen 30 Tage, entsteht der Vorgang **myLife abgleichen**.",

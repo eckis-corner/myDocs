@@ -23,6 +23,8 @@ public static partial class ReviewRules
         ["bankAccount"] = 12,
         ["depot"] = 12,
         ["legalDocument"] = 24,
+        ["techDevice"] = 12,
+        ["network"] = 12,
     };
 
     /// <summary>Vorlauf vor dem Ablaufdatum, ab dem ein gültiger Eintrag „läuft ab“ (3 Monate).</summary>
@@ -44,8 +46,8 @@ public static partial class ReviewRules
 
     /// <summary>
     /// Frist aus den Feldern, frühestens heute: Versicherung (Hauptfälligkeit minus Kündigungsfrist, 6 Wochen Vorlauf),
-    /// Vertrag (Ablaufdatum minus Kündigungsfrist, 4 Wochen), Kredit (Ablaufdatum, 6 Monate), Anschaffung (das nächste
-    /// Ende von Garantie oder Gewährleistung, 4 Wochen), Steuerjahr (Abgabefrist, 6 Wochen; Einspruchsfrist, 2 Wochen). Null, wenn die Felder fehlen oder sich nicht lesen lassen.
+    /// Vertrag (Ablaufdatum minus Kündigungsfrist, 4 Wochen), Kredit (Ablaufdatum, 6 Monate), Anschaffung und Technikgerät
+    /// (das nächste Ende von Garantie oder Gewährleistung, 4 Wochen), Steuerjahr (Abgabefrist, 6 Wochen; Einspruchsfrist, 2 Wochen). Null, wenn die Felder fehlen oder sich nicht lesen lassen.
     /// </summary>
     public static Deadline? DeadlineFor(string typeKey, ObjectData data, DateOnly today)
     {
@@ -59,7 +61,7 @@ public static partial class ReviewRules
                 return new Deadline("cancellation-deadline", Subtract(end, ParsePeriod(data.Get("noticePeriod"))), 28);
             case "loan" when data.ExpiresOn is { } end:
                 return new Deadline("loan-end", end, 182);
-            case "purchase" when NextWarrantyEnd(data, today) is { } end:
+            case "purchase" or "techDevice" when NextWarrantyEnd(data, today) is { } end:
                 return new Deadline("warranty-end", end, WarrantyLeadDays);
             case "taxYear":
                 return TaxDeadline(data, today);
@@ -86,7 +88,7 @@ public static partial class ReviewRules
         DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
     /// <summary>
-    /// Das nächste Ende einer Anschaffung ab heute: Garantie (Ablaufdatum) oder Gewährleistung, je nachdem, was zuerst
+    /// Das nächste Ende einer Anschaffung oder eines Technikgeräts ab heute: Garantie (Ablaufdatum) oder Gewährleistung, je nachdem, was zuerst
     /// kommt. Ist eines vorbei, zählt das andere.
     /// </summary>
     private static DateOnly? NextWarrantyEnd(ObjectData data, DateOnly today)

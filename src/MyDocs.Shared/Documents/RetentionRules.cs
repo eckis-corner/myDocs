@@ -46,14 +46,15 @@ public static class RetentionRules
 
     /// <summary>
     /// Typen, an denen Rechnungen und Belege so lange bleiben, wie der Eintrag läuft: Der Kaufbeleg einer Anschaffung
-    /// braucht man für Garantie, Gewährleistung und Hausrat, solange man das Gerät hat (objekttypen.md, Abschnitt 6).
+    /// braucht man für Garantie, Gewährleistung und Hausrat, solange man das Gerät hat (objekttypen.md, Abschnitt 6); ebenso
+    /// beim Technikgerät (249).
     /// </summary>
-    public static IReadOnlySet<string> KeepWhileObjectRuns { get; } = new HashSet<string>(StringComparer.Ordinal) { "purchase" };
+    public static IReadOnlySet<string> KeepWhileObjectRuns { get; } = new HashSet<string>(StringComparer.Ordinal) { "purchase", "techDevice" };
 
     public static RetentionRule? For(string? kind) => kind is not null && ByKind.TryGetValue(kind, out var rule) ? rule : null;
 
     /// <summary>
-    /// Die Regel für ein Dokument an Einträgen dieser Typen: Rechnung und Beleg an einer Anschaffung zählen ab ihrem
+    /// Die Regel für ein Dokument an Einträgen dieser Typen: Rechnung und Beleg an einer Anschaffung oder einem Technikgerät zählen ab ihrem
     /// Ende statt ab dem Dokumentdatum, mit derselben Dauer.
     /// </summary>
     public static RetentionRule? For(string? kind, IEnumerable<string> linkedTypeKeys)

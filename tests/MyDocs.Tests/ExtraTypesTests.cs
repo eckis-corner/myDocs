@@ -76,9 +76,49 @@ public sealed class ExtraTypesTests(ServerFixture server) : IClassFixture<Server
     public void TheAreasComeBeforeTheStoragePlaces()
     {
         var numbers = MyDocsCatalog.Areas.Select(a => a.Number).ToList();
-        Assert.Equal([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 15, 16, 14], numbers);
+        Assert.Equal([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 15, 16, 17, 14], numbers);
         Assert.Equal(["purchase", "invoice"], MyDocsCatalog.TypesIn(15).Select(t => t.Key));
         Assert.Equal(["healthProvider", "medicalBill"], MyDocsCatalog.TypesIn(16).Select(t => t.Key));
+        Assert.Equal(["techDevice", "network"], MyDocsCatalog.TypesIn(17).Select(t => t.Key));
+    }
+
+    [Fact]
+    public void TechDevicesAreCheckedYearlyAndRemindBeforeTheWarrantyEnds()
+    {
+        // 249: Gerät wie eine Anschaffung (Bestand, Garantie, Kaufbeleg), dazu die jährliche Prüfung; das Netz nur mit Prüfung.
+        Assert.False(MyDocsCatalog.GoesToMyLife("techDevice"));
+        Assert.False(MyDocsCatalog.GoesToMyLife("network"));
+        Assert.Equal(LifecycleStates.Present, Lifecycle.InitialState("techDevice"));
+        Assert.Null(Lifecycle.InitialState("network"));
+        Assert.Equal((12, 12), (ReviewRules.DefaultIntervalMonths("techDevice"), ReviewRules.DefaultIntervalMonths("network")));
+
+        var today = new DateOnly(2026, 12, 1);
+        var tv = new ObjectData { ExpiresOn = new DateOnly(2028, 3, 1), Fields = new() { ["statutoryWarrantyUntil"] = "2027-03-01" } };
+        Assert.Equal(new ReviewRules.Deadline("warranty-end", new DateOnly(2027, 3, 1), ReviewRules.WarrantyLeadDays), ReviewRules.DeadlineFor("techDevice", tv, today));
+        Assert.Null(ReviewRules.DeadlineFor("network", tv, today));
+        Assert.Equal(new RetentionRule("invoice", 2, RetentionBasis.ObjectEnd), RetentionRules.For("invoice", ["techDevice"]));
+    }
+
+    [Fact]
+    public async Task ATechDeviceIsFoundByItsAddressAndStaysInItsArea()
+    {
+        var network = await CreateAsync("network", "Heimnetz", new() { ["networkKind"] = "home", ["subnet"] = "10.9.8.0/24" });
+        var nas = await CreateAsync("techDevice", "NAS", new()
+        {
+            ["techDeviceKind"] = "server", ["makeModel"] = "Synology DS920+", ["connectionKind"] = "lan", ["network"] = network.Id.ToString(),
+            ["ipAddress"] = "10.9.8.77", ["installedSoftware"] = "Paperless-Zebra (Docker)",
+        });
+        Assert.Equal(LifecycleStates.Present, nas.LifecycleState);
+        Assert.Equal(12, nas.Review!.IntervalMonths);
+        Assert.Contains((await _bea.GetFromJsonAsync<List<ObjectSummaryDto>>("/api/objects?area=17", Ct))!, o => o.Id == nas.Id);
+
+        var hits = (await _bea.GetFromJsonAsync<List<SearchHitDto>>($"/api/search?q={Uri.EscapeDataString("Paperless-Zebra")}", Ct))!;
+        Assert.Contains(hits, h => h.Id == nas.Id);
+
+        // Die Art ist Pflicht.
+        var invalid = await _bea.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("techDevice", new ObjectData { Title = "Gerät" }, _beaPerson, _beaPerson), Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Contains("techDeviceKind", await invalid.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
     }
 
     [Fact]

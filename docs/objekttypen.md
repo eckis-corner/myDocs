@@ -84,7 +84,7 @@ in Arbeit → abgegeben → beschieden → bestandskräftig → archiviert. Nach
 | Ablageort | – | ja (63) |
 | Bestattung, Organspende, Haustier, Brief, Sonstiger Wunsch, Aufgabe der Checkliste, Passwortmanager | **nur in myLife** (64) | – |
 
-## 4. Zusatztypen nur in myDocs (7, 176–179, 182)
+## 4. Zusatztypen nur in myDocs (7, 176–179, 182, 249)
 
 `MyLifeRelevant = false`. Sie stehen in `ObjectCatalog.MyDocsAreas` und `ObjectCatalog.MyDocsTypes` (my-common), nicht in den Listen, die myLife nutzt, und gehen nie nach myLife (176).
 
@@ -105,6 +105,13 @@ in Arbeit → abgegeben → beschieden → bestandskräftig → archiviert. Nach
 | 6 Urkunden & Dokumente | Korrespondenz (`correspondence`, 236) | Angelegenheit: offen → erledigt → archiviert | Gegenüber (Kontakt), Aktenzeichen / Zeichen, begonnen am, Bezug (Verweis); ein Eintrag je Angelegenheit, die Briefe als Dokumente |
 | 0 Über mich | Schule / Ausbildung (`education`, 237) | – | *Art* (Schule, Studium, Berufsausbildung, Weiterbildung / Kurs, Sonstiges), Person, Einrichtung (Kontakt), Beginn, Ende, Abschluss; ein Eintrag je Person und Station, Zeugnisse als Dokumente |
 
+**Umgesetzt (01.12.2026):**
+
+| Bereich | Typ | Muster | Felder |
+| --- | --- | --- | --- |
+| 17 Technik & Netzwerk | Technikgerät (`techDevice`, 249) | Bestand | *Art* (Fernseher / Beamer, HiFi / Audio, Smart Speaker, Streaming / Receiver, Spielkonsole, Router / Modem, Switch / Access Point / Repeater, Server / NAS, PC / Mac, Laptop, Tablet, Smartphone, Drucker / Scanner, Smart Home, Kamera, Sonstiges), Marke / Modell, Seriennummer, Standort, Netzwerkanschluss (LAN, WLAN, ohne), bei LAN/WLAN Netzwerk (Verweis), Gerätename, IP- und MAC-Adresse; Betriebssystem / Firmware, Installationen & Dienste, Eintrag im Passwortmanager, Herstellerkonto, Gerät für den Notfall (myLife); Händler, Kaufdatum, Kaufpreis, Gewährleistung bis, Zahlungskonto; Ablaufdatum = **Garantie bis** |
+| 17 Technik & Netzwerk | Netzwerk (`network`, 249) | – | *Art* (Heimnetz, Gastnetz, IoT / Smart Home, VPN, Sonstiges), Internetanschluss (Vertrag), Router (Technikgerät), WLAN-Name, Eintrag im Passwortmanager, IP-Bereich, Gateway, DHCP-Bereich, DNS-Server, VLAN-ID, Fernzugriff & Portfreigaben; Diagramm als Dokument |
+
 ## 5. Prüfregeln (13) – offen
 
 Arbeitsstand für die Standardwerte. Jedes Objekt kann sie überschreiben.
@@ -118,6 +125,8 @@ Arbeitsstand für die Standardwerte. Jedes Objekt kann sie überschreiben.
 | Ausweisdokument, Karte | – | 3 Monate vor dem Ablauf |
 | Urkunde (Vollmachten, Verfügungen) | 24 Monate | – |
 | Anschaffung | – | 4 Wochen vor dem nächsten Ende von Garantie oder Gewährleistung (177) |
+| Technikgerät | 12 Monate | wie die Anschaffung (249) |
+| Netzwerk | 12 Monate | – |
 | Steuerjahr | – | 6 Wochen vor der Abgabefrist (solange nicht abgegeben), dann 2 Wochen vor dem Ende der Einspruchsfrist (182) |
 
 ## 6. Dokumentarten und Aufbewahrung (28)

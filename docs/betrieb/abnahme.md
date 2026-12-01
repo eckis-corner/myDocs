@@ -383,6 +383,17 @@ Voraussetzung: Es gibt zwei Releases, etwa `v1.0.0` und `v1.0.1`, und die Synolo
 - [ ] Mit einer ausgecheckten Datei neu starten → sie ist danach weiter ausgecheckt, Speichern lädt weiter hoch
 - [ ] Windows: Deinstallieren über **Einstellungen → Apps** entfernt das Programm, `%APPDATA%\myDocs` bleibt
 
+## 30. Technik und Netzwerk (249, als B)
+
+- [ ] In der Navigation steht **Technik & Netzwerk** zwischen Gesundheit und Ablageorten
+- [ ] **Neu → Netzwerk** „Heimnetz“ mit Internetanschluss (Vertrag), IP-Bereich und WLAN-Name; ein Diagramm als Dokument angehängt; der Schalter „In myLife führen“ fehlt
+- [ ] **Neu → Technikgerät** ohne Art → Fehler; mit Art „Fernseher / Beamer“, Standort und Netzwerkanschluss **ohne** → keine Felder für Adressen; auf **WLAN** umgestellt → Netzwerk, Gerätename, IP- und MAC-Adresse erscheinen
+- [ ] Ein Router als Technikgerät, danach im Heimnetz als **Router** gewählt; das Datenblatt des Netzes verlinkt auf den Router
+- [ ] Die Suche nach einer IP-Adresse und nach einem Dienst aus **Installationen & Dienste** findet das Gerät
+- [ ] Ein Gerät hat die Prüfung „alle 12 Monate“; mit **Garantie bis** in drei Wochen steht die Frist „Garantie oder Gewährleistung endet“ auf dem Dashboard
+- [ ] Kaufbeleg als **Rechnung** angehängt → kein Aufbewahrungsende; Gerät auf **abgegeben** → Ende 2 Jahre danach
+- [ ] Nach dem nächsten Abgleich mit myLife: keiner der Einträge ist dort; ein verknüpftes **Gerät** unter Digitales geht wie bisher
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

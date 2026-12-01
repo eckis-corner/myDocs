@@ -337,7 +337,7 @@ internal static class TestDataCli
                 ["frequency"] = "monthly", ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "3 Monate", ["landlord"] = Ref(landlord),
                 ["deposit"] = "4050.00", ["depositAccount"] = Ref(savings),
             });
-            Add("contract", "Internet und Festnetz", new()
+            var internet = Add("contract", "Internet und Festnetz", new()
             {
                 ["contractKind"] = "internet", ["provider"] = "Telekom", ["customerNumber"] = "TK-55443322", ["cost"] = "44.95",
                 ["frequency"] = "monthly", ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "1 Monat",
@@ -405,7 +405,7 @@ internal static class TestDataCli
                 ["onlineAccountKind"] = "email", ["service"] = "Posteo", ["username"] = "vorname.nachname@example.org",
                 ["passwordManagerEntry"] = "Posteo", ["twoFactorDevice"] = "Smartphone", ["legacyContactSet"] = "false",
             }, privately: true);
-            Add("onlineAccount", "Google-Konto", new()
+            var google = Add("onlineAccount", "Google-Konto", new()
             {
                 ["onlineAccountKind"] = "cloud", ["service"] = "Google", ["username"] = "vorname.nachname@example.com",
                 ["passwordManagerEntry"] = "Google", ["legacyContactSet"] = "true",
@@ -422,7 +422,7 @@ internal static class TestDataCli
             {
                 ["deviceKind"] = "smartphone", ["deviceName"] = "iPhone 15", ["unlockEntry"] = "Passwortmanager, Eintrag „iPhone“",
             }, privately: true);
-            Add("device", "NAS", new()
+            var nasDevice = Add("device", "NAS", new()
             {
                 ["deviceKind"] = "nas", ["deviceName"] = "Synology DS920+", ["unlockEntry"] = "Passwortmanager, Eintrag „NAS Admin“",
             });
@@ -507,6 +507,53 @@ internal static class TestDataCli
                 ["reimbursedOn"] = Date(-5), ["taxRelevant"] = "true",
                 ["taxYear"] = _today.AddDays(-25).Year.ToString(System.Globalization.CultureInfo.InvariantCulture),
             }, privately: true);
+
+            // Technik & Netzwerk (17)
+            var homeNetwork = Add("network", "Heimnetz", new()
+            {
+                ["networkKind"] = "home", ["internetContract"] = Ref(internet), ["wifiName"] = "Muster-WLAN", ["passwordManagerEntry"] = "WLAN Heimnetz",
+                ["subnet"] = "192.168.178.0/24", ["gateway"] = "192.168.178.1", ["dhcpRange"] = "192.168.178.20 – 192.168.178.200",
+                ["dnsServer"] = "192.168.178.1", ["remoteAccess"] = "WireGuard-VPN über den Router\nPortfreigabe 443 → NAS (Reverse Proxy für myDocs)",
+            });
+            var iotNetwork = Add("network", "IoT-Netz", new()
+            {
+                ["networkKind"] = "iot", ["wifiName"] = "Muster-IoT", ["passwordManagerEntry"] = "WLAN IoT", ["subnet"] = "192.168.30.0/24",
+                ["gateway"] = "192.168.30.1", ["vlanId"] = "30",
+            });
+            var router = Add("techDevice", "Router", new()
+            {
+                ["techDeviceKind"] = "router", ["makeModel"] = "AVM FRITZ!Box 7590 AX", ["serialNumber"] = "A123.456.78.901.234", ["installedAt"] = "Flur, Medienverteiler",
+                ["connectionKind"] = "lan", ["network"] = Ref(homeNetwork), ["hostname"] = "fritz.box", ["ipAddress"] = "192.168.178.1",
+                ["operatingSystem"] = "FRITZ!OS 8.0", ["passwordManagerEntry"] = "FRITZ!Box Admin", ["retailer"] = "Cyberport",
+                ["purchaseDate"] = Date(-400), ["purchasePrice"] = "279.00", ["statutoryWarrantyUntil"] = Date(330), ["paymentAccount"] = Ref(checking),
+            }, expires: _today.AddDays(330));
+            homeNetwork.Fields["router"] = Ref(router);
+            iotNetwork.Fields["router"] = Ref(router);
+            Add("techDevice", "NAS", new()
+            {
+                ["techDeviceKind"] = "server", ["makeModel"] = "Synology DS920+", ["serialNumber"] = "2080ABC123456", ["installedAt"] = "Arbeitszimmer, Regal",
+                ["connectionKind"] = "lan", ["network"] = Ref(homeNetwork), ["hostname"] = "nas", ["ipAddress"] = "192.168.178.10",
+                ["macAddress"] = "00:11:32:AB:CD:EF", ["operatingSystem"] = "DSM 7.2",
+                ["installedSoftware"] = "myDocs (Docker Compose, Port 8443)\nSynology Photos\nHyper Backup → externe Platte, täglich 2 Uhr",
+                ["passwordManagerEntry"] = "NAS Admin", ["emergencyDevice"] = Ref(nasDevice), ["retailer"] = "Alternate",
+                ["purchaseDate"] = Date(-900), ["purchasePrice"] = "549.00",
+            }, expires: _today.AddDays(195));
+            Add("techDevice", "Fernseher Wohnzimmer", new()
+            {
+                ["techDeviceKind"] = "tv", ["makeModel"] = "LG OLED55C3", ["serialNumber"] = "308KRAB12345", ["installedAt"] = "Wohnzimmer, TV-Board",
+                ["connectionKind"] = "wifi", ["network"] = Ref(homeNetwork), ["ipAddress"] = "192.168.178.50", ["operatingSystem"] = "webOS 23",
+                ["retailer"] = "MediaMarkt", ["purchaseDate"] = Date(-300), ["purchasePrice"] = "1399.00", ["statutoryWarrantyUntil"] = Date(430),
+            });
+            Add("techDevice", "Smart Speaker Küche", new()
+            {
+                ["techDeviceKind"] = "smartSpeaker", ["makeModel"] = "Google Nest Mini", ["installedAt"] = "Küche, Fensterbank",
+                ["connectionKind"] = "wifi", ["network"] = Ref(iotNetwork), ["manufacturerAccount"] = Ref(google),
+            });
+            Add("techDevice", "Stereoanlage", new()
+            {
+                ["techDeviceKind"] = "audio", ["makeModel"] = "Denon PMA-600NE mit Canton GLE 50", ["installedAt"] = "Wohnzimmer, Sideboard",
+                ["connectionKind"] = "none",
+            });
         }
 
         private static string Ref(DocObject item) => item.Id.ToString();

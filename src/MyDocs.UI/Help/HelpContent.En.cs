@@ -11,7 +11,7 @@ public static partial class HelpContent
     [
         new("willkommen", "myDocs in five minutes", Icons.Material.Outlined.RocketLaunch,
             """
-            myDocs manages your household's records: insurance policies, accounts, contracts, subscriptions, certificates, purchases and medical bills. Instead of folders, everything sits on **entries** with their documents, and **follow-ups** make sure nothing gets left behind.
+            myDocs manages your household's records: insurance policies, accounts, contracts, subscriptions, certificates, purchases, tech and medical bills. Instead of folders, everything sits on **entries** with their documents, and **follow-ups** make sure nothing gets left behind.
             """,
             """
             **How it works**
@@ -118,7 +118,7 @@ public static partial class HelpContent
 
         new("erfassen", "The first entries", Icons.Material.Outlined.Inventory2,
             """
-            The records are divided into **areas**, from "About me" through insurance and contracts to purchases and health. In each area you create **entries**. Every entry has a data sheet with matching fields and any number of **documents** with versions.
+            The records are divided into **areas**, from "About me" through insurance and contracts to purchases, health and tech. In each area you create **entries**. Every entry has a data sheet with matching fields and any number of **documents** with versions.
             """,
             """
             **An example: personal liability insurance**
@@ -292,7 +292,7 @@ public static partial class HelpContent
             - your own entries and the household entries you are in charge of, as long as **Keep in myLife** is on for the entry,
             - documents only if you mark them with **Copy to myLife** in the document menu, up to 25 MB per file.
 
-            Purchases, invoices and health always stay in myDocs.
+            Purchases, invoices, health, and tech and network always stay in myDocs.
 
             > If changes wait 30 days without being taken over in myLife, you get the task **Sync myLife**.
             """,
@@ -616,6 +616,23 @@ public static partial class HelpContent
                     "If a scan contains the reference number, the inbox suggests the matter.",
                     "If another letter arrives after \"done\", set the matter back to **open**.",
                     "If a letter also belongs to a contract, assign it to both (**Assign to entries …**).",
+                ]),
+
+            new("technik-netzwerk", "Tech and network", Icons.Material.Outlined.DevicesOther,
+                "Members",
+                "**Tech & network** holds everything with a plug or a network: TVs, hi-fi, smart speakers, computers, routers and servers. A **Tech device** is one entry per device with its location, network addresses, installed software and the purchase details including the warranty. A **Network** describes one network such as the home or guest network. Both exist only in myDocs.",
+                [
+                    "Create the network first: **Tech & network**, **New**, **Network**. Fill in the type, internet contract, Wi-Fi name, IP range, DHCP and DNS, remote access and port forwarding. Attach the network diagram as a document.",
+                    "Then, for each device, **New** and **Tech device**: type, make / model, serial number and **Location**, such as \"Living room, TV stand\".",
+                    "Under **Network connection**, choose LAN or Wi-Fi; network, host name, IP and MAC address then appear.",
+                    "For computers and servers, list what runs on them under **Installed software & services**. Attach configurations and manuals as documents.",
+                    "Enter retailer, purchase date, price and **Warranty until** as for a purchase, and attach the receipt.",
+                ],
+                [
+                    "Passwords don't belong in myDocs. **Entry in password manager** only says where the password is kept.",
+                    "Once a year the check comes up: is the device still in use, is the firmware up to date, are the notes still right? Four weeks before the warranty ends there is a separate deadline.",
+                    "myDocs keeps the receipt as long as you have the device. Once it is sold or thrown away, set the state to **disposed of**; the receipt's retention period starts then.",
+                    "For devices that matter in an emergency, such as the NAS, also create a **Device** under **Digital** and link it under **Device for emergencies (myLife)**. Only that entry goes to myLife.",
                 ]),
 
             new("suche", "Searching", Icons.Material.Outlined.Search,
@@ -1056,7 +1073,7 @@ public static partial class HelpContent
                     "Take over the next sync in myLife.",
                 ],
                 [
-                    "Purchases, invoices, health and taxes always stay in myDocs.",
+                    "Purchases, invoices, health, taxes, and tech and network always stay in myDocs.",
                     "Documents go only up to 25 MB.",
                     "References to entries that do not go along are dropped in myLife; storage places come along.",
                     "If changes wait 30 days, the task **Sync myLife** appears.",

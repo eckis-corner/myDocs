@@ -239,7 +239,7 @@ docker compose -f docker-compose.yml -f compose.dev.yml up -d db   # nur die Dat
 dotnet run --project src/MyDocs.Server                             # http://localhost:5072
 ```
 
-**Testdaten** zu allen Objekttypen (66 Einträge über alle 30 Typen, mit Verweisen untereinander, Ablageorten und einigen Zuständen wie gekündigt, beendet, ersetzt, abgegeben) für ein vorhandenes Konto anlegen. Besitzer bzw. zuständig ist die Person dieses Kontos; die Einträge tragen `[Testdaten]` in der Notiz. `remove` legt sie wieder in den Papierkorb:
+**Testdaten** zu allen Objekttypen (73 Einträge über alle 32 Typen, mit Verweisen untereinander, Ablageorten und einigen Zuständen wie gekündigt, beendet, ersetzt, abgegeben) für ein vorhandenes Konto anlegen. Besitzer bzw. zuständig ist die Person dieses Kontos; die Einträge tragen `[Testdaten]` in der Notiz. `remove` legt sie wieder in den Papierkorb:
 
 ```bash
 dotnet run --project src/MyDocs.Server -- testdata create name@example.org --confirm

@@ -56,6 +56,7 @@
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Dokument vom Eintrag gelöst</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Dokument hochgeladen</value></data>
   <data name="Audit_document-version-added" xml:space="preserve"><value>Neue Version hochgeladen</value></data>
+  <data name="Audit_document-versions-thinned" xml:space="preserve"><value>Alte Versionen ausgedünnt</value></data>
   <data name="Audit_login" xml:space="preserve"><value>Angemeldet</value></data>
   <data name="Audit_login-failed" xml:space="preserve"><value>Anmeldung fehlgeschlagen</value></data>
   <data name="Audit_logout" xml:space="preserve"><value>Abgemeldet</value></data>
@@ -1157,6 +1158,16 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TemplatesTitle" xml:space="preserve"><value>Vorlagen</value></data>
   <data name="TextEditorTitle" xml:space="preserve"><value>Textdatei</value></data>
   <data name="TextUnsaved" xml:space="preserve"><value>Ungespeichert</value></data>
+  <data name="ThinningDailyHelp" xml:space="preserve"><value>Danach eine je Monat</value></data>
+  <data name="ThinningDailyUntilDays" xml:space="preserve"><value>Je Tag eine Version bis (Tage)</value></data>
+  <data name="ThinningEnabled" xml:space="preserve"><value>Alte Versionen ausdünnen</value></data>
+  <data name="ThinningIntro" xml:space="preserve"><value>Jede Speicherung eines Dokuments ist eine neue Version. Eingeschaltet dünnt myDocs einmal täglich aus: In den ersten Tagen bleibt jede Version, danach die letzte Version je Tag und nach Ablauf der zweiten Frist die letzte je Monat.</value></data>
+  <data name="ThinningKeepAllDays" xml:space="preserve"><value>Alle Versionen behalten (Tage)</value></data>
+  <data name="ThinningKeeps" xml:space="preserve"><value>Immer erhalten bleiben die erste und die aktuelle Version sowie Versionen mit Änderungsnotiz. Dokumente mit dauerhafter Aufbewahrung, ausgecheckte Dokumente und Dokumente aus dem Editor bleiben unberührt. Entfernte Versionen lassen sich nur aus einer älteren Sicherung zurückholen.</value></data>
+  <data name="ThinningPreview" xml:space="preserve"><value>Vorschau</value></data>
+  <data name="ThinningPreviewNone" xml:space="preserve"><value>Mit diesen Fristen fiele jetzt keine Version weg.</value></data>
+  <data name="ThinningPreviewResult" xml:space="preserve"><value>Mit diesen Fristen fielen jetzt {0} Versionen aus {1} Dokumenten weg, zusammen bis zu {2}.</value></data>
+  <data name="ThinningTitle" xml:space="preserve"><value>Alte Versionen</value></data>
   <data name="ToggleDarkMode" xml:space="preserve"><value>Hell/Dunkel umschalten</value></data>
   <data name="TotpCode" xml:space="preserve"><value>Code aus der Authenticator-App</value></data>
   <data name="TrashEmpty" xml:space="preserve"><value>Der Papierkorb ist leer.</value></data>
@@ -1183,15 +1194,4 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="UsersIntro" xml:space="preserve"><value>Nur du als Administrator legst Konten an. Jedes neue Konto bekommt einen Aktivierungslink, den du selbst weitergibst, etwa per Messenger. Er gilt einmal und sieben Tage.</value></data>
   <data name="UsersTitle" xml:space="preserve"><value>Benutzer</value></data>
   <data name="Yes" xml:space="preserve"><value>Ja</value></data>
-  <data name="Audit_document-versions-thinned" xml:space="preserve"><value>Alte Versionen ausgedünnt</value></data>
-  <data name="ThinningTitle" xml:space="preserve"><value>Alte Versionen</value></data>
-  <data name="ThinningIntro" xml:space="preserve"><value>Jede Speicherung eines Dokuments ist eine neue Version. Eingeschaltet dünnt myDocs einmal täglich aus: In den ersten Tagen bleibt jede Version, danach die letzte Version je Tag und nach Ablauf der zweiten Frist die letzte je Monat.</value></data>
-  <data name="ThinningKeeps" xml:space="preserve"><value>Immer erhalten bleiben die erste und die aktuelle Version sowie Versionen mit Änderungsnotiz. Dokumente mit dauerhafter Aufbewahrung, ausgecheckte Dokumente und Dokumente aus dem Editor bleiben unberührt. Entfernte Versionen lassen sich nur aus einer älteren Sicherung zurückholen.</value></data>
-  <data name="ThinningEnabled" xml:space="preserve"><value>Alte Versionen ausdünnen</value></data>
-  <data name="ThinningKeepAllDays" xml:space="preserve"><value>Alle Versionen behalten (Tage)</value></data>
-  <data name="ThinningDailyUntilDays" xml:space="preserve"><value>Je Tag eine Version bis (Tage)</value></data>
-  <data name="ThinningDailyHelp" xml:space="preserve"><value>Danach eine je Monat</value></data>
-  <data name="ThinningPreview" xml:space="preserve"><value>Vorschau</value></data>
-  <data name="ThinningPreviewResult" xml:space="preserve"><value>Mit diesen Fristen fielen jetzt {0} Versionen aus {1} Dokumenten weg, zusammen bis zu {2}.</value></data>
-  <data name="ThinningPreviewNone" xml:space="preserve"><value>Mit diesen Fristen fiele jetzt keine Version weg.</value></data>
 </root>

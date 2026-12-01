@@ -56,6 +56,7 @@
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Document removed from entry</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Document uploaded</value></data>
   <data name="Audit_document-version-added" xml:space="preserve"><value>New version uploaded</value></data>
+  <data name="Audit_document-versions-thinned" xml:space="preserve"><value>Old versions thinned out</value></data>
   <data name="Audit_login" xml:space="preserve"><value>Logged in</value></data>
   <data name="Audit_login-failed" xml:space="preserve"><value>Login failed</value></data>
   <data name="Audit_logout" xml:space="preserve"><value>Logged out</value></data>
@@ -1157,6 +1158,16 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TemplatesTitle" xml:space="preserve"><value>Templates</value></data>
   <data name="TextEditorTitle" xml:space="preserve"><value>Text file</value></data>
   <data name="TextUnsaved" xml:space="preserve"><value>Unsaved</value></data>
+  <data name="ThinningDailyHelp" xml:space="preserve"><value>After that one per month</value></data>
+  <data name="ThinningDailyUntilDays" xml:space="preserve"><value>One version per day up to (days)</value></data>
+  <data name="ThinningEnabled" xml:space="preserve"><value>Thin out old versions</value></data>
+  <data name="ThinningIntro" xml:space="preserve"><value>Every time a document is saved, a new version is created. When switched on, myDocs thins them out once a day: at first every version stays, then the last version of each day and, after the second period, the last version of each month.</value></data>
+  <data name="ThinningKeepAllDays" xml:space="preserve"><value>Keep every version (days)</value></data>
+  <data name="ThinningKeeps" xml:space="preserve"><value>The first and the current version and versions with a change note always stay. Documents kept permanently, checked-out documents and documents from the editor are left alone. Removed versions can only be recovered from an older backup.</value></data>
+  <data name="ThinningPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="ThinningPreviewNone" xml:space="preserve"><value>With these periods, no version would be removed now.</value></data>
+  <data name="ThinningPreviewResult" xml:space="preserve"><value>With these periods, {0} versions from {1} documents would be removed now, up to {2} in total.</value></data>
+  <data name="ThinningTitle" xml:space="preserve"><value>Old versions</value></data>
   <data name="ToggleDarkMode" xml:space="preserve"><value>Toggle light/dark mode</value></data>
   <data name="TotpCode" xml:space="preserve"><value>Code from the authenticator app</value></data>
   <data name="TrashEmpty" xml:space="preserve"><value>The trash is empty.</value></data>
@@ -1183,15 +1194,4 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="UsersIntro" xml:space="preserve"><value>Only you as administrator create accounts. Every new account gets an activation link that you pass on yourself, for example by messenger. It works once and for seven days.</value></data>
   <data name="UsersTitle" xml:space="preserve"><value>Users</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
-  <data name="Audit_document-versions-thinned" xml:space="preserve"><value>Old versions thinned out</value></data>
-  <data name="ThinningTitle" xml:space="preserve"><value>Old versions</value></data>
-  <data name="ThinningIntro" xml:space="preserve"><value>Every time a document is saved, a new version is created. When switched on, myDocs thins them out once a day: at first every version stays, then the last version of each day and, after the second period, the last version of each month.</value></data>
-  <data name="ThinningKeeps" xml:space="preserve"><value>The first and the current version and versions with a change note always stay. Documents kept permanently, checked-out documents and documents from the editor are left alone. Removed versions can only be recovered from an older backup.</value></data>
-  <data name="ThinningEnabled" xml:space="preserve"><value>Thin out old versions</value></data>
-  <data name="ThinningKeepAllDays" xml:space="preserve"><value>Keep every version (days)</value></data>
-  <data name="ThinningDailyUntilDays" xml:space="preserve"><value>One version per day up to (days)</value></data>
-  <data name="ThinningDailyHelp" xml:space="preserve"><value>After that one per month</value></data>
-  <data name="ThinningPreview" xml:space="preserve"><value>Preview</value></data>
-  <data name="ThinningPreviewResult" xml:space="preserve"><value>With these periods, {0} versions from {1} documents would be removed now, up to {2} in total.</value></data>
-  <data name="ThinningPreviewNone" xml:space="preserve"><value>With these periods, no version would be removed now.</value></data>
 </root>

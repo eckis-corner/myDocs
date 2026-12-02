@@ -3,6 +3,7 @@
 @using MyDocs.Shared.Admin
 @inject IStringLocalizer<SharedResource> L
 @inject CatalogText Catalog
+@inject DocumentKindDirectory Kinds
 
 <MudDialog>
     <DialogContent>
@@ -31,10 +32,10 @@
                 <MudTextField T="string" @bind-Value="_title" Label="@L["InboxRuleTitle"]" HelperText="@L["InboxRuleKeepEmpty"]" Variant="Variant.Outlined"
                               MaxLength="InboxRuleLimits.MaxTitleLength" UserAttributes="@TestId("rule-title")" />
                 <MudSelect T="string" @bind-Value="_kind" Label="@L["DocumentKind"]" HelperText="@L["InboxRuleKeepEmpty"]" Variant="Variant.Outlined" Clearable
-                           UserAttributes="@TestId("rule-kind")">
-                    @foreach (var kind in Kinds)
+                           ToStringFunc="Kinds.Name" UserAttributes="@TestId("rule-kind")">
+                    @foreach (var kind in Kinds.Selectable(Rule?.Kind))
                     {
-                        <MudSelectItem T="string" Value="@kind">@L[$"DocumentKind_{kind}"]</MudSelectItem>
+                        <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
                     }
                 </MudSelect>
                 <MudAutocomplete T="ObjectSummaryDto" @bind-Value="_object" SearchFunc="SearchObjects" ToStringFunc="Describe" Label="@L["InboxRuleObject"]"
@@ -81,8 +82,6 @@
     /// <summary>Zu ändernde Regel; null für eine neue.</summary>
     [Parameter] public InboxRuleDto? Rule { get; set; }
 
-    /// <summary>Wählbare Dokumentarten.</summary>
-    [Parameter] public IReadOnlyList<string> Kinds { get; set; } = [];
 
     /// <summary>Einträge, die der Administrator sieht.</summary>
     [Parameter] public IReadOnlyList<ObjectSummaryDto> Objects { get; set; } = [];

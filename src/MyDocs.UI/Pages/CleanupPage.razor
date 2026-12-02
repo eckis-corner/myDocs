@@ -3,6 +3,7 @@
 @* Aufräumen (28, 174): Dokumente nach Ablauf der Aufbewahrung. myDocs löscht nie selbst. *@
 @using MyDocs.Shared.Documents
 @inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
 @inject DocumentClient Documents
 @inject ObjectDirectory Directory
 @inject IDialogService Dialogs
@@ -35,7 +36,7 @@
                             <td>
                                 @item.Title
                                 <MudText Typo="Typo.caption" Class="mydocs-muted">
-                                    @(item.Kind is { } kind ? L[$"DocumentKind_{kind}"] : string.Empty)@(item.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
+                                    @(Kinds.Name(item.Kind))@(item.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
                                     · @string.Join(", ", item.ObjectIds.Select(id => Directory.TitleOf(id) ?? "?"))
                                 </MudText>
                             </td>
@@ -63,6 +64,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await Kinds.LoadAsync();
         await Directory.LoadAsync();
         _items = await Documents.CleanupAsync();
     }

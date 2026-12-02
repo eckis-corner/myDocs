@@ -4,21 +4,20 @@ using MyDocs.Shared.Objects;
 
 namespace MyDocs.Server.Infrastructure.Documents;
 
-/// <summary>Aufbewahrung eines Dokuments (28, 174): von Hand gesetzt oder nach der Regel seiner Dokumentart.</summary>
+/// <summary>Aufbewahrung eines Dokuments (28, 174): von Hand gesetzt oder nach der Regel seiner Dokumentart, wie die Verwaltung sie einstellt (253).</summary>
 internal static class Retention
 {
     /// <summary>
     /// Bis wann aufbewahren: <see cref="RetentionRules.Forever"/> dauerhaft, null ohne Frist (keine Regel, oder ein
     /// zugeordneter Eintrag läuft noch). Abgelaufen ist die Frist am Tag danach.
     /// </summary>
-    public static DateOnly? Until(Document document, IReadOnlyCollection<DocObject> linked)
-    {
-        if (document.RetainUntil is { } manual)
-        {
-            return manual;
-        }
+    public static DateOnly? Until(Document document, IReadOnlyCollection<DocObject> linked, DocumentKindCatalog kinds) =>
+        document.RetainUntil ?? ByRule(document, linked, kinds.RuleFor(document.Kind, linked.Where(o => !o.IsDeleted).Select(o => o.TypeKey)));
 
-        if (RetentionRules.For(document.Kind, linked.Where(o => !o.IsDeleted).Select(o => o.TypeKey)) is not { } rule)
+    /// <summary>Bis wann nach einer Regel, ohne die Frist von Hand; null ohne Regel oder solange ein Eintrag läuft.</summary>
+    public static DateOnly? ByRule(Document document, IReadOnlyCollection<DocObject> linked, RetentionRule? rule)
+    {
+        if (rule is null)
         {
             return null;
         }

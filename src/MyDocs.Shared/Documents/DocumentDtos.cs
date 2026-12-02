@@ -144,16 +144,33 @@ public sealed record DocumentUpdateRequest(string Title, DateOnly? DocumentDate,
     public string? TaxCategory { get; init; }
 }
 
-/// <summary>Dokumentarten (20); Texte unter <c>DocumentKind_{Schlüssel}</c>. Daran hängen die Aufbewahrungsfristen (28, <see cref="RetentionRules"/>).</summary>
+/// <summary>
+/// Eingebaute Dokumentarten (20); Texte unter <c>DocumentKind_{Schlüssel}</c>. Daran hängen die Aufbewahrungsfristen (28,
+/// <see cref="RetentionRules"/>). Name, Frist und ob aktiv stellt die Verwaltung ein, dazu eigene Arten (253,
+/// <see cref="DocumentKindCatalog"/>).
+/// </summary>
 public static class DocumentKinds
 {
-    public static IReadOnlyList<string> All { get; } =
+    public const string Other = "other";
+
+    /// <summary>Schlüssel eigener Arten beginnen so, gefolgt von 16 Hexziffern (die Spalten fassen 30 Zeichen).</summary>
+    public const string CustomPrefix = "custom-";
+
+    public const int MaxNameLength = 60;
+
+    public const int MaxYears = 30;
+
+    public static IReadOnlyList<string> BuiltIn { get; } =
     [
         "invoice", "letter", "contract", "policy", "notice", "statement", "cancellation", "certificate", "receipt", "payslip",
-        "warranty", "manual", "medicalReport", "other",
+        "warranty", "manual", "medicalReport", Other,
     ];
 
-    public static bool IsValid(string? kind) => kind is null || All.Contains(kind);
+    public static bool IsBuiltIn(string? kind) => kind is not null && BuiltIn.Contains(kind);
+
+    public static bool IsCustom(string? kind) => kind?.StartsWith(CustomPrefix, StringComparison.Ordinal) == true;
+
+    public static string NewCustomKey() => CustomPrefix + Guid.NewGuid().ToString("N")[..16];
 }
 
 /// <summary>Kamera-Upload (23): so viele Seiten höchstens in einem Dokument.</summary>

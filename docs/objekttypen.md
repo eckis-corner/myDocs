@@ -131,7 +131,7 @@ Arbeitsstand für die Standardwerte. Jedes Objekt kann sie überschreiben.
 
 ## 6. Dokumentarten und Aufbewahrung (28)
 
-Umgesetzt mit Entscheidung 174 (`RetentionRules` in `MyDocs.Shared`): Rechnung 2 Jahre ab Jahresende, Beleg 2 Jahre ab Dokumentdatum, Brief 3 Jahre, Vertrag/Police/Kündigung 3 Jahre nach dem Ende der Einträge, Bescheid und Kontoauszug 10 Jahre ab Jahresende, Urkunde und Gehaltsabrechnung dauerhaft. Mit Entscheidung 179 dazu: Garantieschein und Bedienungsanleitung bis zum Ende des Eintrags, Befund / Arztbrief dauerhaft; Rechnung und Beleg an einer Anschaffung zählen ab deren Ende. Die Tabelle unten war der Vorschlag dazu.
+Umgesetzt mit Entscheidung 174 (`RetentionRules` in `MyDocs.Shared`): Rechnung 2 Jahre ab Jahresende, Beleg 2 Jahre ab Dokumentdatum, Brief 3 Jahre, Vertrag/Police/Kündigung 3 Jahre nach dem Ende der Einträge, Bescheid und Kontoauszug 10 Jahre ab Jahresende, Urkunde und Gehaltsabrechnung dauerhaft. Mit Entscheidung 179 dazu: Garantieschein und Bedienungsanleitung bis zum Ende des Eintrags, Befund / Arztbrief dauerhaft; Rechnung und Beleg an einer Anschaffung zählen ab deren Ende. Die Tabelle unten war der Vorschlag dazu. Seit Entscheidung 253 sind das die Grundwerte: Unter **Verwaltung → Dokumentarten** lassen sich Name und Frist jeder Art ändern, Arten deaktivieren und eigene anlegen.
 
 | Dokumentart | Aufbewahrung (Vorschlag) | Bezugspunkt |
 | --- | --- | --- |

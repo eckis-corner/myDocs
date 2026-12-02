@@ -76,13 +76,14 @@ public sealed partial class VersionThinning(IServiceProvider services, SettingsS
                              where ids.Contains(l.DocumentId)
                              select new { l.DocumentId, Object = o }).ToListAsync(ct)).ToLookup(x => x.DocumentId, x => x.Object);
 
+        var kinds = await Templates.DocumentSettingsStore.KindsAsync(db, ct);
         var removed = new List<DocumentVersion>();
         var affected = new List<(Document Document, List<int> Numbers)>();
         foreach (var document in documents)
         {
             var own = versions[document.Id].ToList();
             if (own.Any(v => v.FileName.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
-                || Retention.Until(document, [.. linked[document.Id]]) == RetentionRules.Forever)
+                || Retention.Until(document, [.. linked[document.Id]], kinds) == RetentionRules.Forever)
             {
                 continue;
             }

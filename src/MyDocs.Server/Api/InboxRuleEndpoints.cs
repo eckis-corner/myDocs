@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Audit;
 using MyDocs.Server.Infrastructure.Inbox;
+using MyDocs.Server.Infrastructure.Templates;
 using MyDocs.Shared.Admin;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Documents;
@@ -30,11 +31,14 @@ internal static class InboxRuleEndpoints
             return ApiProblems.Of(InboxRuleErrors.TooMany);
         }
 
+        // Eine inzwischen deaktivierte Dokumentart darf an einer bestehenden Regel bleiben, neu wählbar sind nur aktive (253).
+        var kinds = await DocumentSettingsStore.KindsAsync(db, ct);
+        var previous = (await InboxRules.LoadAsync(db, ct)).Rules.ToDictionary(r => r.Id, r => r.Kind);
         var rules = new List<InboxRuleDto>();
         for (var index = 0; index < incoming.Count; index++)
         {
             var rule = Normalize(incoming[index]);
-            if (await ValidateAsync(rule, db, ct) is { } error)
+            if (await ValidateAsync(rule, kinds, previous.GetValueOrDefault(rule.Id), db, ct) is { } error)
             {
                 return Problem(error, index + 1);
             }
@@ -60,7 +64,7 @@ internal static class InboxRuleEndpoints
         ObjectTitle = null,
     };
 
-    private static async Task<string?> ValidateAsync(InboxRuleDto rule, MyDocsDbContext db, CancellationToken ct)
+    private static async Task<string?> ValidateAsync(InboxRuleDto rule, DocumentKindCatalog kinds, string? previousKind, MyDocsDbContext db, CancellationToken ct)
     {
         if (rule.Name.Length == 0 || rule.Name.Length > InboxRuleLimits.MaxNameLength)
         {
@@ -93,7 +97,7 @@ internal static class InboxRuleEndpoints
             return InboxRuleErrors.InvalidTitle;
         }
 
-        if (!DocumentKinds.IsValid(rule.Kind))
+        if (!kinds.CanAssign(rule.Kind, previousKind))
         {
             return InboxRuleErrors.InvalidKind;
         }

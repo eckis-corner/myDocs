@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Objects;
+using MyDocs.Server.Infrastructure.Templates;
 using MyDocs.Shared.Documents;
 
 namespace MyDocs.Server.Api;
@@ -29,16 +30,17 @@ internal static class CleanupEndpoints
         var documents = await db.Documents.Where(d => documentIds.Contains(d.Id) && !d.IsDeleted && !d.InInbox).ToListAsync(ct);
         var objects = await LinkedAsync(db, documentIds, ct);
         var today = access.Today;
+        var kinds = await DocumentSettingsStore.KindsAsync(db, ct);
         var result = new List<CleanupItemDto>();
         foreach (var document in documents)
         {
             var linked = objects.GetValueOrDefault(document.Id) ?? [];
-            if (Retention.Until(document, linked) is not { } until || !Retention.IsDue(until, today))
+            if (Retention.Until(document, linked, kinds) is not { } until || !Retention.IsDue(until, today))
             {
                 continue;
             }
 
-            var rule = RetentionRules.For(document.Kind, linked.Where(o => !o.IsDeleted).Select(o => o.TypeKey));
+            var rule = kinds.RuleFor(document.Kind, linked.Where(o => !o.IsDeleted).Select(o => o.TypeKey));
             result.Add(new CleanupItemDto(document.Id, document.Title, document.Kind, document.DocumentDate, until, document.RetainUntil is null ? rule?.Basis : null,
                 rule?.Years ?? 0, [.. links.Where(l => l.DocumentId == document.Id).Select(l => l.ObjectId)],
                 await DocumentEndpoints.CanEditAsync(document.Id, caller, access, db, ct)));

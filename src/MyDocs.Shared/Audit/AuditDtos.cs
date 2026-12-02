@@ -55,6 +55,9 @@ public static class AuditActions
     public const string TaskClosed = "task-closed";
     public const string SettingsChanged = "settings-changed";
 
+    /// <summary>Dokumentart angelegt, geändert, zurückgesetzt oder gelöscht (253); Titel ist ihr Name, Details die Änderung.</summary>
+    public const string DocumentKindChanged = "document-kind-changed";
+
     /// <summary>Regeln für den Posteingang (254) haben ein Dokument geändert; Details: Namen der Regeln.</summary>
     public const string InboxRuleApplied = "inbox-rule-applied";
     public const string MailFailed = "mail-failed";

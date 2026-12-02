@@ -1,0 +1,206 @@
+@* Verwaltung → Dokumentarten (253): Name, Frist und aktiv für alle Arten, eigene anlegen und löschen, eingebaute zurücksetzen. *@
+@inject IStringLocalizer<SharedResource> L
+@inject DocumentKindClient Client
+@inject DocumentKindDirectory Kinds
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="3" data-testid="kinds-panel">
+    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.body2" Class="mydocs-muted" Style="flex: 1 1 24rem">@L["DocumentKindsIntro"]</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="CreateAsync" Disabled="_busy || _kinds is null"
+                   data-testid="kind-create">@L["DocumentKindCreate"]</MudButton>
+    </MudStack>
+
+    @if (_failed)
+    {
+        <MudAlert Severity="Severity.Warning" Dense>@L["ErrorUnhandled"]</MudAlert>
+    }
+    else
+    {
+        <MudTable T="DocumentKindDto" Items="_kinds" Loading="_kinds is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
+                  RowsPerPage="100" LoadingProgressColor="Color.Primary" OnRowClick="args => EditAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="kinds">
+            <HeaderContent>
+                <MudTh><MudTableSortLabel T="DocumentKindDto" SortBy="k => SortKey(k)" InitialDirection="SortDirection.Ascending">@L["DocumentKindName"]</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel T="DocumentKindDto" SortBy="k => RetentionText(k)">@L["DocumentKindRetention"]</MudTableSortLabel></MudTh>
+                <MudTh Class="mydocs-number"><MudTableSortLabel T="DocumentKindDto" SortBy="k => k.Documents">@L["DocumentKindDocuments"]</MudTableSortLabel></MudTh>
+                <MudTh Class="mydocs-number"><MudTableSortLabel T="DocumentKindDto" SortBy="k => k.Templates">@L["DocumentKindTemplates"]</MudTableSortLabel></MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@L["DocumentKindName"]" data-testid="@($"kind-row-{context.Key}")">
+                    <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                        <MudText Typo="Typo.body2" Class="@(context.Active ? null : "mydocs-muted")"><b>@Kinds.Name(context)</b></MudText>
+                        @if (!context.BuiltIn)
+                        {
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">@L["DocumentKindOwn"]</MudChip>
+                        }
+                        else if (context.Customized)
+                        {
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L["DocumentKindCustomized"]</MudChip>
+                        }
+                        @if (!context.Active)
+                        {
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Warning" data-testid="kind-inactive">@L["DocumentKindInactive"]</MudChip>
+                        }
+                    </MudStack>
+                    @if (context is { BuiltIn: true, Name: not null })
+                    {
+                        <MudText Typo="Typo.caption" Class="mydocs-muted">@L["DocumentKindBuiltInName", L[$"DocumentKind_{context.Key}"]]</MudText>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["DocumentKindRetention"]">@RetentionText(context)</MudTd>
+                <MudTd DataLabel="@L["DocumentKindDocuments"]" Class="mydocs-number">@context.Documents</MudTd>
+                <MudTd DataLabel="@L["DocumentKindTemplates"]" Class="mydocs-number">@context.Templates</MudTd>
+                <MudTd Style="text-align: right" @onclick:stopPropagation="true">
+                    <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Disabled="_busy"
+                             data-testid="@($"kind-actions-{context.Key}")">
+                        <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(context)">@L["Edit"]</MudMenuItem>
+                        <MudMenuItem Icon="@(context.Active ? Icons.Material.Outlined.ToggleOff : Icons.Material.Outlined.ToggleOn)" OnClick="() => ToggleAsync(context)"
+                                     data-testid="kind-toggle">@(context.Active ? L["DocumentKindDeactivate"] : L["DocumentKindActivate"])</MudMenuItem>
+                        @if (context is { BuiltIn: true, Customized: true })
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Restore" OnClick="() => ResetAsync(context)" data-testid="kind-reset">@L["DocumentKindReset"]</MudMenuItem>
+                        }
+                        @if (!context.BuiltIn)
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" Disabled="@(context.Documents > 0 || context.Templates > 0)"
+                                         OnClick="() => DeleteAsync(context)" data-testid="kind-delete">@L["Delete"]</MudMenuItem>
+                        }
+                    </MudMenu>
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2" Class="pa-4">@L["DocumentKindsEmpty"]</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    }
+</MudStack>
+
+@code {
+    private List<DocumentKindDto>? _kinds;
+    private bool _busy, _failed;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _kinds = [.. Kinds.Sorted(await Client.AdminListAsync())];
+            _failed = false;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _failed = true;
+        }
+    }
+
+    /// <summary>„Sonstiges“ sortiert ans Ende, sonst nach Namen.</summary>
+    private string SortKey(DocumentKindDto kind) => (kind.Key == DocumentKinds.Other ? "1" : "0") + Kinds.Name(kind).ToLowerInvariant();
+
+    private string RetentionText(DocumentKindDto kind) => kind.Basis switch
+    {
+        null => L["DocumentKindNoRetention"],
+        RetentionBasis.ObjectEnd when kind.Years == 0 => L["RetentionBasis_ObjectEndOnly"],
+        { } basis => L[$"RetentionBasis_{basis}", kind.Years],
+    };
+
+    private async Task CreateAsync()
+    {
+        var dialog = await Dialogs.ShowAsync<DocumentKindDialog>(L["DocumentKindCreate"], new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false, Data: DocumentKindRequest request })
+        {
+            await RunAsync(() => Client.CreateAsync(request));
+        }
+    }
+
+    private async Task EditAsync(DocumentKindDto kind)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        var parameters = new DialogParameters<DocumentKindDialog> { { d => d.Kind, kind } };
+        var dialog = await Dialogs.ShowAsync<DocumentKindDialog>(Kinds.Name(kind), parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false, Data: DocumentKindRequest request })
+        {
+            await SaveAsync(kind, request);
+        }
+    }
+
+    private Task ToggleAsync(DocumentKindDto kind) =>
+        RunAsync(() => Client.UpdateAsync(kind.Key, new DocumentKindRequest(kind.Name, !kind.Active, kind.Basis, kind.Years)));
+
+    /// <summary>Ändert sich die Frist, zuerst fragen, wenn dadurch Dokumente sofort fällig werden (253).</summary>
+    private async Task SaveAsync(DocumentKindDto kind, DocumentKindRequest request)
+    {
+        if ((request.Basis != kind.Basis || request.Years != kind.Years) && !await ConfirmImpactAsync(kind, request))
+        {
+            return;
+        }
+
+        await RunAsync(() => Client.UpdateAsync(kind.Key, request));
+    }
+
+    private async Task ResetAsync(DocumentKindDto kind)
+    {
+        var standard = DocumentKindCatalog.Standard(kind.Key);
+        if (await Dialogs.ShowMessageBoxAsync(L["DocumentKindReset"], L["DocumentKindResetConfirm", Kinds.Name(kind)].Value, L["DocumentKindReset"], L["Cancel"]) != true
+            || ((standard.Basis != kind.Basis || standard.Years != kind.Years)
+                && !await ConfirmImpactAsync(kind, new DocumentKindRequest(null, true, standard.Basis, standard.Years))))
+        {
+            return;
+        }
+
+        await RunAsync(() => Client.ResetAsync(kind.Key));
+    }
+
+    private async Task DeleteAsync(DocumentKindDto kind)
+    {
+        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["DocumentKindDeleteConfirm", Kinds.Name(kind)].Value, L["Delete"], L["Cancel"]) == true)
+        {
+            await RunAsync(() => Client.DeleteAsync(kind.Key));
+        }
+    }
+
+    private async Task<bool> ConfirmImpactAsync(DocumentKindDto kind, DocumentKindRequest request)
+    {
+        try
+        {
+            var impact = await Client.ImpactAsync(kind.Key, request);
+            return impact.DueNow == 0
+                || await Dialogs.ShowMessageBoxAsync(L["DocumentKindImpactTitle"], L["DocumentKindImpact", impact.DueNow].Value, L["DocumentKindImpactConfirm"], L["Cancel"]) == true;
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"DocumentKindError_{exception.Code}"], Severity.Error);
+            return false;
+        }
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+            Snackbar.Add(L["Saved"], Severity.Success);
+            await LoadAsync();
+            await Kinds.ReloadAsync();
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"DocumentKindError_{exception.Code}"], Severity.Error);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

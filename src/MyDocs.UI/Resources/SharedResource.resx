@@ -52,6 +52,7 @@
   <data name="Audit_document-created" xml:space="preserve"><value>Dokument angelegt</value></data>
   <data name="Audit_document-deleted" xml:space="preserve"><value>Dokument gelöscht</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Dokument geöffnet</value></data>
+  <data name="Audit_document-kind-changed" xml:space="preserve"><value>Dokumentart geändert</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Dokument wiederhergestellt</value></data>
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Dokument vom Eintrag gelöst</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Dokument hochgeladen</value></data>
@@ -336,6 +337,41 @@
   <data name="DocumentError_webdav-type" xml:space="preserve"><value>Dieses Format lässt sich nicht in Office bearbeiten.</value></data>
   <data name="DocumentHasMacros" xml:space="preserve"><value>Enthält Makros: nur öffnen, wenn du dem Absender vertraust.</value></data>
   <data name="DocumentKind" xml:space="preserve"><value>Dokumentart</value></data>
+  <data name="DocumentKindActivate" xml:space="preserve"><value>Aktivieren</value></data>
+  <data name="DocumentKindActive" xml:space="preserve"><value>Aktiv: in den Auswahllisten anbieten</value></data>
+  <data name="DocumentKindBasis_DocumentDate" xml:space="preserve"><value>Jahre ab Dokumentdatum</value></data>
+  <data name="DocumentKindBasis_EndOfYear" xml:space="preserve"><value>Jahre ab Jahresende</value></data>
+  <data name="DocumentKindBasis_Forever" xml:space="preserve"><value>dauerhaft</value></data>
+  <data name="DocumentKindBasis_ObjectEnd" xml:space="preserve"><value>Jahre nach dem Ende des Eintrags</value></data>
+  <data name="DocumentKindBuiltInName" xml:space="preserve"><value>eingebaut: {0}</value></data>
+  <data name="DocumentKindCreate" xml:space="preserve"><value>Neue Dokumentart</value></data>
+  <data name="DocumentKindCustomized" xml:space="preserve"><value>angepasst</value></data>
+  <data name="DocumentKindDeactivate" xml:space="preserve"><value>Deaktivieren</value></data>
+  <data name="DocumentKindDeleteConfirm" xml:space="preserve"><value>Dokumentart „{0}“ löschen?</value></data>
+  <data name="DocumentKindDocuments" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="DocumentKindError_kind-built-in" xml:space="preserve"><value>Eingebaute Dokumentarten lassen sich nicht löschen, nur deaktivieren.</value></data>
+  <data name="DocumentKindError_kind-in-use" xml:space="preserve"><value>Die Dokumentart wird noch von Dokumenten oder Vorlagen verwendet. Deaktiviere sie stattdessen.</value></data>
+  <data name="DocumentKindError_kind-invalid-retention" xml:space="preserve"><value>Die Frist ist ungültig (0 bis 30 Jahre).</value></data>
+  <data name="DocumentKindError_kind-name-required" xml:space="preserve"><value>Bitte einen Namen mit höchstens 60 Zeichen eingeben.</value></data>
+  <data name="DocumentKindError_kind-name-taken" xml:space="preserve"><value>Eine Dokumentart mit diesem Namen gibt es schon.</value></data>
+  <data name="DocumentKindError_kind-not-found" xml:space="preserve"><value>Die Dokumentart gibt es nicht mehr.</value></data>
+  <data name="DocumentKindImpact" xml:space="preserve"><value>Dadurch werden {0} Dokumente sofort zum Aufräumen fällig. Gelöscht wird nichts automatisch.</value></data>
+  <data name="DocumentKindImpactConfirm" xml:space="preserve"><value>Trotzdem speichern</value></data>
+  <data name="DocumentKindImpactTitle" xml:space="preserve"><value>Frist ändern</value></data>
+  <data name="DocumentKindInactive" xml:space="preserve"><value>deaktiviert</value></data>
+  <data name="DocumentKindInactiveHelp" xml:space="preserve"><value>Deaktiviert erscheint die Art nicht mehr in den Auswahllisten. Vorhandene Dokumente behalten sie, und ihre Frist gilt weiter.</value></data>
+  <data name="DocumentKindInactiveTemplateHint" xml:space="preserve"><value>Diese Dokumentart ist deaktiviert. Die Vorlage setzt sie beim Anlegen trotzdem.</value></data>
+  <data name="DocumentKindName" xml:space="preserve"><value>Name</value></data>
+  <data name="DocumentKindNameHelp" xml:space="preserve"><value>Leer lassen für den eingebauten Namen auf Deutsch und Englisch. Ein eigener Name gilt für beide Sprachen.</value></data>
+  <data name="DocumentKindNameRequired" xml:space="preserve"><value>Bitte einen Namen eingeben.</value></data>
+  <data name="DocumentKindNoRetention" xml:space="preserve"><value>keine Frist</value></data>
+  <data name="DocumentKindOwn" xml:space="preserve"><value>eigene</value></data>
+  <data name="DocumentKindReset" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="DocumentKindResetConfirm" xml:space="preserve"><value>„{0}“ auf Name und Frist des Grundbestands zurücksetzen und wieder aktivieren?</value></data>
+  <data name="DocumentKindRetention" xml:space="preserve"><value>Aufbewahrung</value></data>
+  <data name="DocumentKindTemplates" xml:space="preserve"><value>Vorlagen</value></data>
+  <data name="DocumentKindYears" xml:space="preserve"><value>Jahre</value></data>
+  <data name="DocumentKindYearsObjectEndHelp" xml:space="preserve"><value>0 heißt: bis zum Ende des Eintrags.</value></data>
   <data name="DocumentKind_cancellation" xml:space="preserve"><value>Kündigung / Bestätigung</value></data>
   <data name="DocumentKind_certificate" xml:space="preserve"><value>Urkunde / Nachweis</value></data>
   <data name="DocumentKind_contract" xml:space="preserve"><value>Vertrag</value></data>
@@ -350,6 +386,9 @@
   <data name="DocumentKind_receipt" xml:space="preserve"><value>Beleg / Quittung</value></data>
   <data name="DocumentKind_statement" xml:space="preserve"><value>Abrechnung / Kontoauszug</value></data>
   <data name="DocumentKind_warranty" xml:space="preserve"><value>Garantieschein</value></data>
+  <data name="DocumentKindsEmpty" xml:space="preserve"><value>Keine Dokumentarten.</value></data>
+  <data name="DocumentKindsIntro" xml:space="preserve"><value>Name, Aufbewahrungsfrist und Auswahl der Dokumentarten für alle im Haushalt. Eingebaute Arten lassen sich deaktivieren und zurücksetzen, eigene anlegen und löschen, solange sie niemand verwendet. Fristen sind Vorschläge, keine Rechtsberatung; gelöscht wird nie automatisch.</value></data>
+  <data name="DocumentKindsTitle" xml:space="preserve"><value>Dokumentarten</value></data>
   <data name="DocumentLockedBy" xml:space="preserve"><value>In Bearbeitung von {0} seit {1}</value></data>
   <data name="DocumentLockedByMe" xml:space="preserve"><value>Von dir ausgecheckt seit {0}</value></data>
   <data name="DocumentMove" xml:space="preserve"><value>Verschieben …</value></data>

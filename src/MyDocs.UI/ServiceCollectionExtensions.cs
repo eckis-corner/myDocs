@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CultureService>();
         services.AddScoped<SessionService>();
         services.AddScoped<ObjectDirectory>();
+        services.AddScoped<DocumentKindDirectory>();
         services.AddScoped<AdminViewService>();
         services.AddScoped<WebAuthnService>();
         services.AddScoped<DocumentLinks>();

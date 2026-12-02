@@ -186,7 +186,7 @@ sequenceDiagram
 
 ### 6.5 Aufbewahrung und Aufräumen (28, 174)
 
-- Je Dokumentart eine vorgeschlagene Frist mit Bezugspunkt (Dokumentdatum, Jahresende, Ende der Einträge, dauerhaft), von Hand je Dokument überschreibbar (`documents.retain_until`).
+- Je Dokumentart eine vorgeschlagene Frist mit Bezugspunkt (Dokumentdatum, Jahresende, Ende der Einträge, dauerhaft), von Hand je Dokument überschreibbar (`documents.retain_until`). Name, Frist und aktiv stellt die Verwaltung je Art ein, dazu eigene Arten (253, `DocumentKindCatalog`, Einstellung `documents:kinds`).
 - Ist die Frist abgelaufen, legt der Wiedervorlage-Dienst je Person einen Vorgang „Aufräumen“ an; die Seite **Aufräumen** zeigt die Dokumente mit „In den Papierkorb“, „1 Jahr länger“, „Dauerhaft behalten“. **Nie automatisch löschen.**
 
 ### 6.6 Zahlungen (62, 173)

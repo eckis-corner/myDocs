@@ -203,4 +203,28 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         Assert.Empty((await ItemAsync(_bea, item.Id)).Suggestions);
         Assert.Equal(hidden, Assert.Single((await ItemAsync(_carl, item.Id)).Suggestions).ObjectId);
     }
+
+    /// <summary>Nur aktive Dokumentarten (253): neu nicht wählbar, an einer bestehenden Regel erlaubt, aber ohne Wirkung.</summary>
+    [Fact]
+    public async Task DeactivatedKindsStayOnExistingRulesButAreNotApplied()
+    {
+        var saved = await SaveAsync(new InboxRuleDto { Name = "Briefe", Keywords = ["Okapibrief"], Kind = "warranty", Title = "Brief vom Okapi" });
+        var standard = DocumentKindCatalog.Standard("warranty");
+        var deactivate = await _admin.PutAsJsonAsync("/api/admin/document-kinds/warranty", new DocumentKindRequest(null, false, standard.Basis, standard.Years), Ct);
+        Assert.Equal(HttpStatusCode.OK, deactivate.StatusCode);
+        try
+        {
+            Assert.Equal(InboxRuleErrors.InvalidKind, (await RejectedAsync(saved.Rules[0], new InboxRuleDto { Name = "Neu", Keywords = ["Okapi"], Kind = "warranty" })).Code);
+            await SaveAsync(saved.Rules[0] with { Title = "Brief vom Okapi (geändert)" });
+
+            var item = await UploadAsync(_bea, "%PDF-1.4 egal", "Okapibrief.pdf", household: false);
+
+            Assert.Equal("Brief vom Okapi (geändert)", item.Title);
+            Assert.Null(item.Kind);
+        }
+        finally
+        {
+            await _admin.PostAsync(new Uri("/api/admin/document-kinds/warranty/reset", UriKind.Relative), null, Ct);
+        }
+    }
 }

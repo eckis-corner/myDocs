@@ -234,7 +234,7 @@ internal static class TemplateEndpoints
             return ApiProblems.Of(TemplateErrors.NameRequired);
         }
 
-        if (!DocumentKinds.IsValid(request.DocumentKind))
+        if (!(await DocumentSettingsStore.KindsAsync(db, ct)).CanAssign(request.DocumentKind, template.DocumentKind))
         {
             return ApiProblems.Of(TemplateErrors.InvalidKind);
         }
@@ -347,15 +347,16 @@ internal static class TemplateEndpoints
             return ApiProblems.Of(TemplateErrors.TitleRequired);
         }
 
-        if (!DocumentKinds.IsValid(request.Kind))
-        {
-            return ApiProblems.Of(TemplateErrors.InvalidKind);
-        }
-
         if (await TemplateAccess.Visible(db, caller).FirstOrDefaultAsync(t => t.Id == request.TemplateId && t.Kind != TemplateKinds.Layout, ct) is not { } template
             || await CurrentAsync(db, template.Id, ct) is not { } version)
         {
             return NotFound();
+        }
+
+        // Die Art der Vorlage setzt sie auch, wenn sie inzwischen deaktiviert ist (253).
+        if (!(await DocumentSettingsStore.KindsAsync(db, ct)).CanAssign(request.Kind, template.DocumentKind))
+        {
+            return ApiProblems.Of(TemplateErrors.InvalidKind);
         }
 
         DocObject? item = null;

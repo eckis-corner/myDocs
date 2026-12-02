@@ -56,7 +56,9 @@ public static class InboxRules
             applied.Add(titled.Name);
         }
 
-        if (matching.FirstOrDefault(r => r.Kind is not null) is { } kinded && document.Kind != kinded.Kind)
+        // Nur aktive Dokumentarten (253); eine deaktivierte oder gelöschte Art an einer Regel bleibt wirkungslos.
+        var kinds = await DocumentSettingsStore.KindsAsync(db, ct);
+        if (matching.FirstOrDefault(r => r.Kind is not null && kinds.CanAssign(r.Kind)) is { } kinded && document.Kind != kinded.Kind)
         {
             document.Kind = kinded.Kind;
             applied.Add(kinded.Name);

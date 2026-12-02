@@ -1,5 +1,6 @@
 @* Steuerlich relevante Dokumente eines Jahres (180), nach Steuerkategorie gegliedert; auf der Seite „Steuern“ und beim Eintrag „Steuerjahr“. *@
 @inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
 @inject CatalogText Catalog
 @inject DocumentLinks Links
 @inject IDialogService Dialogs
@@ -34,7 +35,7 @@ else
                                     <MudLink Href="@Links.Download(document.Id)" OnClick="() => Links.IsDesktop ? Links.OpenAsync(document.Id, null, document.FileName) : Task.CompletedTask">@document.Title</MudLink>
                                 }
                                 <MudText Typo="Typo.caption" Class="mydocs-muted">
-                                    @document.Number@(document.Kind is not null || document.DocumentDate is not null ? " · " : string.Empty)@(document.Kind is { } documentKind ? L[$"DocumentKind_{documentKind}"].Value : string.Empty)@(document.Kind is not null && document.DocumentDate is not null ? " · " : string.Empty)@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture))
+                                    @document.Number@(document.Kind is not null || document.DocumentDate is not null ? " · " : string.Empty)@(Kinds.Name(document.Kind))@(document.Kind is not null && document.DocumentDate is not null ? " · " : string.Empty)@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture))
                                     @if (document.ViaEntry)
                                     {
                                         <span data-testid="tax-via-entry"> · @L["TaxViaEntry"]</span>
@@ -66,6 +67,8 @@ else
 }
 
 @code {
+    protected override Task OnInitializedAsync() => Kinds.LoadAsync();
+
     [Parameter, EditorRequired] public IReadOnlyList<TaxDocumentDto> Documents { get; set; } = [];
 
     [Parameter] public int Year { get; set; }

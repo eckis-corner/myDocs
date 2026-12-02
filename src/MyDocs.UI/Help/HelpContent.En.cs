@@ -882,6 +882,7 @@ public static partial class HelpContent
                 [
                     "When there is something to clean up, the task **Clean up** appears with a link to the page; it closes once the list is empty.",
                     "Policies and contracts only count from the end of their entry; certificates, payslips and medical reports are kept permanently.",
+                    "Administrators set the name and period of each type under **Administration → Document types**, add their own types and deactivate those not needed. A new period also applies to existing documents; myDocs first shows how many become due. A deactivated type stays on its documents.",
                 ],
                 "cleanup", "Clean up"),
         ]),

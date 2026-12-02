@@ -145,11 +145,12 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
         // (wer für den Eintrag zuständig ist bzw. ihn besitzt); sind alle erledigt, schließt der Dienst ihn wieder.
         var documents = await db.Documents.Where(d => !d.IsDeleted && !d.InInbox && (d.Kind != null || d.RetainUntil != null)).ToListAsync(ct);
         var documentLinks = await Api.CleanupEndpoints.LinkedAsync(db, [.. documents.Select(d => d.Id)], ct);
+        var kinds = await Templates.DocumentSettingsStore.KindsAsync(db, ct);
         var cleanupDue = new Dictionary<Guid, DateOnly>();
         foreach (var document in documents)
         {
             var items = documentLinks.GetValueOrDefault(document.Id) ?? [];
-            var until = Documents.Retention.Until(document, items);
+            var until = Documents.Retention.Until(document, items, kinds);
             if (!Documents.Retention.IsDue(until, today) || items.Where(o => !o.IsDeleted).Select(o => o.OwnerPersonId ?? o.ResponsiblePersonId).FirstOrDefault(p => p is not null) is not { } person)
             {
                 continue;

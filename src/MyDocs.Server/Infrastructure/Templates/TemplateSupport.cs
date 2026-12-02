@@ -4,15 +4,17 @@ using Microsoft.EntityFrameworkCore;
 using MyCommon.Catalog;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Objects;
+using MyDocs.Shared.Documents;
 using MyDocs.Shared.Objects;
 using MyDocs.Shared.Templates;
 
 namespace MyDocs.Server.Infrastructure.Templates;
 
-/// <summary>Einstellungen zu Formaten (186) und PDF (199) als JSON in <c>system_settings</c>.</summary>
+/// <summary>Einstellungen zu Formaten (186), PDF (199) und Dokumentarten (253) als JSON in <c>system_settings</c>.</summary>
 public static class DocumentSettingsStore
 {
     internal const string FormatsKey = "documents:formats";
+    internal const string KindsKey = "documents:kinds";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public static async Task<FormatSettingsDto> FormatsAsync(MyDocsDbContext db, CancellationToken ct) =>
@@ -20,6 +22,16 @@ public static class DocumentSettingsStore
 
     public static Task SaveFormatsAsync(MyDocsDbContext db, FormatSettingsDto value, DateTimeOffset now, CancellationToken ct) =>
         WriteAsync(db, FormatsKey, value, now, ct);
+
+    /// <summary>Die Dokumentarten, wie sie gelten (253).</summary>
+    public static async Task<DocumentKindCatalog> KindsAsync(MyDocsDbContext db, CancellationToken ct) =>
+        new(await KindSettingsAsync(db, ct));
+
+    public static async Task<DocumentKindSettingsDto> KindSettingsAsync(MyDocsDbContext db, CancellationToken ct) =>
+        await ReadAsync<DocumentKindSettingsDto>(db, KindsKey, ct) ?? new DocumentKindSettingsDto();
+
+    public static Task SaveKindsAsync(MyDocsDbContext db, DocumentKindSettingsDto value, DateTimeOffset now, CancellationToken ct) =>
+        WriteAsync(db, KindsKey, value, now, ct);
 
     internal static async Task<T?> ReadAsync<T>(MyDocsDbContext db, string key, CancellationToken ct)
     {

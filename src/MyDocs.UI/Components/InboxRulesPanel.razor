@@ -5,7 +5,7 @@
 @inject AdminClient Admin
 @inject ObjectClient ObjectsApi
 @inject PersonClient PersonsApi
-@inject CatalogText Catalog
+@inject DocumentKindDirectory Kinds
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 
@@ -84,6 +84,7 @@
     {
         try
         {
+            await Kinds.LoadAsync();
             _rules = (await Admin.InboxRulesAsync()).Rules;
             _objects = await ObjectsApi.ListAsync();
             _persons = [.. (await PersonsApi.GetAllAsync()).Where(p => p.UserId is not null).OrderBy(p => p.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
@@ -122,7 +123,7 @@
 
         if (rule.Kind is { } kind)
         {
-            yield return (L[$"DocumentKind_{kind}"], Color.Default);
+            yield return (Kinds.Name(kind), Kinds.Find(kind) is { Active: true } ? Color.Default : Color.Warning);
         }
 
         if (rule.ObjectId is not null)
@@ -141,7 +142,6 @@
         var parameters = new DialogParameters<InboxRuleDialog>
         {
             { d => d.Rule, rule },
-            { d => d.Kinds, DocumentKinds.All },
             { d => d.Objects, _objects },
             { d => d.Persons, _persons },
         };

@@ -17,21 +17,38 @@ public sealed partial class TrashPurge(IServiceProvider services, TimeProvider t
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await Task.Delay(TimeSpan.FromMinutes(1), time, stoppingToken);
-        while (!stoppingToken.IsCancellationRequested)
+        var delay = TimeSpan.FromMinutes(1);
+        while (await WaitAsync(delay, stoppingToken))
         {
+            delay = TimeSpan.FromHours(24);
             try
             {
                 await PurgeAsync(stoppingToken);
                 // Ausdünnen (250) im selben Lauf, damit nie zwei Dienste zugleich Referenzen auf Dateien zählen.
                 await thinning.RunAsync(stoppingToken);
             }
-            catch (Exception exception) when (exception is not OperationCanceledException)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception exception)
             {
                 LogFailed(logger, exception);
             }
+        }
+    }
 
-            await Task.Delay(TimeSpan.FromHours(24), time, stoppingToken);
+    /// <summary>Wartet; beim Herunterfahren false statt einer Ausnahme.</summary>
+    private async Task<bool> WaitAsync(TimeSpan delay, CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(delay, time, ct);
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
         }
     }
 

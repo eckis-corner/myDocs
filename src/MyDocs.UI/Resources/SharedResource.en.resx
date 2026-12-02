@@ -32,7 +32,6 @@
   <data name="AppName" xml:space="preserve"><value>myDocs</value></data>
   <data name="AreaEmpty" xml:space="preserve"><value>No entries yet.</value></data>
   <data name="AreaNotAvailable" xml:space="preserve"><value>myDocs does not keep this area.</value></data>
-  <data name="Audit_inbox-rule-applied" xml:space="preserve"><value>Inbox rule applied</value></data>
   <data name="AuditAction" xml:space="preserve"><value>What</value></data>
   <data name="AuditActor" xml:space="preserve"><value>Who</value></data>
   <data name="AuditAt" xml:space="preserve"><value>Time</value></data>
@@ -58,6 +57,7 @@
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Document uploaded</value></data>
   <data name="Audit_document-version-added" xml:space="preserve"><value>New version uploaded</value></data>
   <data name="Audit_document-versions-thinned" xml:space="preserve"><value>Old versions thinned out</value></data>
+  <data name="Audit_inbox-rule-applied" xml:space="preserve"><value>Inbox rule applied</value></data>
   <data name="Audit_login" xml:space="preserve"><value>Logged in</value></data>
   <data name="Audit_login-failed" xml:space="preserve"><value>Login failed</value></data>
   <data name="Audit_logout" xml:space="preserve"><value>Logged out</value></data>
@@ -520,49 +520,6 @@
   <data name="HouseholdRole" xml:space="preserve"><value>Role in the household</value></data>
   <data name="HouseholdRoleHelp" xml:space="preserve"><value>Members read and change the shared records, guests only read.</value></data>
   <data name="HouseholdTitle" xml:space="preserve"><value>Household</value></data>
-  <data name="InboxRuleActionObject" xml:space="preserve"><value>Entry: {0}</value></data>
-  <data name="InboxRuleActionPerson" xml:space="preserve"><value>Inbox: {0}</value></data>
-  <data name="InboxRuleActions" xml:space="preserve"><value>Then</value></data>
-  <data name="InboxRuleActionTitle" xml:space="preserve"><value>Title: {0}</value></data>
-  <data name="InboxRuleAllKeywords" xml:space="preserve"><value>All keywords must occur</value></data>
-  <data name="InboxRuleAnd" xml:space="preserve"><value> and </value></data>
-  <data name="InboxRuleAnyKeyword" xml:space="preserve"><value>Any keyword is enough</value></data>
-  <data name="InboxRuleConditions" xml:space="preserve"><value>If</value></data>
-  <data name="InboxRuleCreate" xml:space="preserve"><value>New rule</value></data>
-  <data name="InboxRuleDelete" xml:space="preserve"><value>Delete rule</value></data>
-  <data name="InboxRuleDeleteConfirm" xml:space="preserve"><value>Delete the rule “{0}”? Documents already processed stay as they are.</value></data>
-  <data name="InboxRuleDown" xml:space="preserve"><value>Move down</value></data>
-  <data name="InboxRuleEnabled" xml:space="preserve"><value>Active</value></data>
-  <data name="InboxRuleError_invalid-keyword" xml:space="preserve"><value>Keywords: at most 20, each 3 to 100 characters.</value></data>
-  <data name="InboxRuleError_invalid-kind" xml:space="preserve"><value>Unknown document type.</value></data>
-  <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>The entry no longer exists.</value></data>
-  <data name="InboxRuleError_invalid-person" xml:space="preserve"><value>The person has no inbox (not a member with an account).</value></data>
-  <data name="InboxRuleError_invalid-source" xml:space="preserve"><value>Unknown channel.</value></data>
-  <data name="InboxRuleError_invalid-title" xml:space="preserve"><value>The title may have at most 200 characters.</value></data>
-  <data name="InboxRuleError_name-required" xml:space="preserve"><value>Please enter a name (at most 100 characters).</value></data>
-  <data name="InboxRuleError_needs-action" xml:space="preserve"><value>Please choose at least one action: title, document type, entry or inbox.</value></data>
-  <data name="InboxRuleError_needs-condition" xml:space="preserve"><value>Please choose a channel or enter at least one keyword.</value></data>
-  <data name="InboxRuleError_too-many" xml:space="preserve"><value>At most 100 rules.</value></data>
-  <data name="InboxRuleErrorAt" xml:space="preserve"><value>Rule {0}: {1}</value></data>
-  <data name="InboxRuleKeepEmpty" xml:space="preserve"><value>Leave empty to keep it unchanged.</value></data>
-  <data name="InboxRuleKeywords" xml:space="preserve"><value>Keywords</value></data>
-  <data name="InboxRuleKeywordsHelp" xml:space="preserve"><value>Separated by commas. Searched in title, mail subject, file names and recognized text, ignoring case; at least 3 characters per keyword.</value></data>
-  <data name="InboxRuleName" xml:space="preserve"><value>Name</value></data>
-  <data name="InboxRuleObject" xml:space="preserve"><value>Suggest entry</value></data>
-  <data name="InboxRuleObjectHelp" xml:space="preserve"><value>Preselected when assigning, if the person can see the entry.</value></data>
-  <data name="InboxRuleObjectMissing" xml:space="preserve"><value>(entry deleted)</value></data>
-  <data name="InboxRuleOr" xml:space="preserve"><value> or </value></data>
-  <data name="InboxRuleOrder" xml:space="preserve"><value>Order</value></data>
-  <data name="InboxRulePerson" xml:space="preserve"><value>Move to the inbox of</value></data>
-  <data name="InboxRulePersonHelp" xml:space="preserve"><value>Only for documents in the household inbox; private inboxes stay private.</value></data>
-  <data name="InboxRulesEmpty" xml:space="preserve"><value>No rules yet.</value></data>
-  <data name="InboxRulesIntro" xml:space="preserve"><value>Rules process inbox documents automatically: on arrival and again once the text is recognized. From top to bottom, the first matching rule sets the title, document type and inbox; suggested entries are preselected when assigning. Assigning itself stays manual.</value></data>
-  <data name="InboxRuleSource" xml:space="preserve"><value>Channel</value></data>
-  <data name="InboxRuleSourceAny" xml:space="preserve"><value>All channels</value></data>
-  <data name="InboxRulesTitle" xml:space="preserve"><value>Inbox rules</value></data>
-  <data name="InboxRuleTitle" xml:space="preserve"><value>Set title</value></data>
-  <data name="InboxRuleUp" xml:space="preserve"><value>Move up</value></data>
-  <data name="InboxSuggestionRule" xml:space="preserve"><value>rule “{0}”</value></data>
   <data name="InTrash" xml:space="preserve"><value>In the trash</value></data>
   <data name="InboxAssign" xml:space="preserve"><value>Assign</value></data>
   <data name="InboxAssigned" xml:space="preserve"><value>“{0}” has been assigned.</value></data>
@@ -585,8 +542,51 @@
   <data name="InboxPrivate" xml:space="preserve"><value>Private</value></data>
   <data name="InboxReceived" xml:space="preserve"><value>Received {0}</value></data>
   <data name="InboxRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="InboxRuleActionObject" xml:space="preserve"><value>Entry: {0}</value></data>
+  <data name="InboxRuleActionPerson" xml:space="preserve"><value>Inbox: {0}</value></data>
+  <data name="InboxRuleActionTitle" xml:space="preserve"><value>Title: {0}</value></data>
+  <data name="InboxRuleActions" xml:space="preserve"><value>Then</value></data>
+  <data name="InboxRuleAllKeywords" xml:space="preserve"><value>All keywords must occur</value></data>
+  <data name="InboxRuleAnd" xml:space="preserve"><value> and </value></data>
+  <data name="InboxRuleAnyKeyword" xml:space="preserve"><value>Any keyword is enough</value></data>
+  <data name="InboxRuleConditions" xml:space="preserve"><value>If</value></data>
+  <data name="InboxRuleCreate" xml:space="preserve"><value>New rule</value></data>
+  <data name="InboxRuleDelete" xml:space="preserve"><value>Delete rule</value></data>
+  <data name="InboxRuleDeleteConfirm" xml:space="preserve"><value>Delete the rule “{0}”? Documents already processed stay as they are.</value></data>
+  <data name="InboxRuleDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="InboxRuleEnabled" xml:space="preserve"><value>Active</value></data>
+  <data name="InboxRuleErrorAt" xml:space="preserve"><value>Rule {0}: {1}</value></data>
+  <data name="InboxRuleError_invalid-keyword" xml:space="preserve"><value>Keywords: at most 20, each 3 to 100 characters.</value></data>
+  <data name="InboxRuleError_invalid-kind" xml:space="preserve"><value>Unknown document type.</value></data>
+  <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>The entry no longer exists.</value></data>
+  <data name="InboxRuleError_invalid-person" xml:space="preserve"><value>The person has no inbox (not a member with an account).</value></data>
+  <data name="InboxRuleError_invalid-source" xml:space="preserve"><value>Unknown channel.</value></data>
+  <data name="InboxRuleError_invalid-title" xml:space="preserve"><value>The title may have at most 200 characters.</value></data>
+  <data name="InboxRuleError_name-required" xml:space="preserve"><value>Please enter a name (at most 100 characters).</value></data>
+  <data name="InboxRuleError_needs-action" xml:space="preserve"><value>Please choose at least one action: title, document type, entry or inbox.</value></data>
+  <data name="InboxRuleError_needs-condition" xml:space="preserve"><value>Please choose a channel or enter at least one keyword.</value></data>
+  <data name="InboxRuleError_too-many" xml:space="preserve"><value>At most 100 rules.</value></data>
+  <data name="InboxRuleKeepEmpty" xml:space="preserve"><value>Leave empty to keep it unchanged.</value></data>
+  <data name="InboxRuleKeywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="InboxRuleKeywordsHelp" xml:space="preserve"><value>Separated by commas. Searched in title, mail subject, file names and recognized text, ignoring case; at least 3 characters per keyword.</value></data>
+  <data name="InboxRuleName" xml:space="preserve"><value>Name</value></data>
+  <data name="InboxRuleObject" xml:space="preserve"><value>Suggest entry</value></data>
+  <data name="InboxRuleObjectHelp" xml:space="preserve"><value>Preselected when assigning, if the person can see the entry.</value></data>
+  <data name="InboxRuleObjectMissing" xml:space="preserve"><value>(entry deleted)</value></data>
+  <data name="InboxRuleOr" xml:space="preserve"><value> or </value></data>
+  <data name="InboxRuleOrder" xml:space="preserve"><value>Order</value></data>
+  <data name="InboxRulePerson" xml:space="preserve"><value>Move to the inbox of</value></data>
+  <data name="InboxRulePersonHelp" xml:space="preserve"><value>Only for documents in the household inbox; private inboxes stay private.</value></data>
+  <data name="InboxRuleSource" xml:space="preserve"><value>Channel</value></data>
+  <data name="InboxRuleSourceAny" xml:space="preserve"><value>All channels</value></data>
+  <data name="InboxRuleTitle" xml:space="preserve"><value>Set title</value></data>
+  <data name="InboxRuleUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="InboxRulesEmpty" xml:space="preserve"><value>No rules yet.</value></data>
+  <data name="InboxRulesIntro" xml:space="preserve"><value>Rules process inbox documents automatically: on arrival and again once the text is recognized. From top to bottom, the first matching rule sets the title, document type and inbox; suggested entries are preselected when assigning. Assigning itself stays manual.</value></data>
+  <data name="InboxRulesTitle" xml:space="preserve"><value>Inbox rules</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Select a document.</value></data>
   <data name="InboxShowDiscarded" xml:space="preserve"><value>Discarded</value></data>
+  <data name="InboxSuggestionRule" xml:space="preserve"><value>rule “{0}”</value></data>
   <data name="InboxSuggestions" xml:space="preserve"><value>Suggestions:</value></data>
   <data name="InboxTakeOver" xml:space="preserve"><value>Take it over</value></data>
   <data name="InboxTaskDue" xml:space="preserve"><value>Due on</value></data>

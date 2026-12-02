@@ -32,7 +32,6 @@
   <data name="AppName" xml:space="preserve"><value>myDocs</value></data>
   <data name="AreaEmpty" xml:space="preserve"><value>Noch keine Einträge.</value></data>
   <data name="AreaNotAvailable" xml:space="preserve"><value>Diesen Bereich führt myDocs nicht.</value></data>
-  <data name="Audit_inbox-rule-applied" xml:space="preserve"><value>Regel für den Posteingang angewendet</value></data>
   <data name="AuditAction" xml:space="preserve"><value>Was</value></data>
   <data name="AuditActor" xml:space="preserve"><value>Wer</value></data>
   <data name="AuditAt" xml:space="preserve"><value>Zeitpunkt</value></data>
@@ -58,6 +57,7 @@
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Dokument hochgeladen</value></data>
   <data name="Audit_document-version-added" xml:space="preserve"><value>Neue Version hochgeladen</value></data>
   <data name="Audit_document-versions-thinned" xml:space="preserve"><value>Alte Versionen ausgedünnt</value></data>
+  <data name="Audit_inbox-rule-applied" xml:space="preserve"><value>Regel für den Posteingang angewendet</value></data>
   <data name="Audit_login" xml:space="preserve"><value>Angemeldet</value></data>
   <data name="Audit_login-failed" xml:space="preserve"><value>Anmeldung fehlgeschlagen</value></data>
   <data name="Audit_logout" xml:space="preserve"><value>Abgemeldet</value></data>
@@ -520,49 +520,6 @@
   <data name="HouseholdRole" xml:space="preserve"><value>Rolle im Haushalt</value></data>
   <data name="HouseholdRoleHelp" xml:space="preserve"><value>Mitglieder lesen und ändern den gemeinsamen Bestand, Gäste lesen nur.</value></data>
   <data name="HouseholdTitle" xml:space="preserve"><value>Haushalt</value></data>
-  <data name="InboxRuleActionObject" xml:space="preserve"><value>Eintrag: {0}</value></data>
-  <data name="InboxRuleActionPerson" xml:space="preserve"><value>Posteingang: {0}</value></data>
-  <data name="InboxRuleActions" xml:space="preserve"><value>Dann</value></data>
-  <data name="InboxRuleActionTitle" xml:space="preserve"><value>Titel: {0}</value></data>
-  <data name="InboxRuleAllKeywords" xml:space="preserve"><value>Alle Stichwörter müssen vorkommen</value></data>
-  <data name="InboxRuleAnd" xml:space="preserve"><value> und </value></data>
-  <data name="InboxRuleAnyKeyword" xml:space="preserve"><value>Ein Stichwort genügt</value></data>
-  <data name="InboxRuleConditions" xml:space="preserve"><value>Wenn</value></data>
-  <data name="InboxRuleCreate" xml:space="preserve"><value>Neue Regel</value></data>
-  <data name="InboxRuleDelete" xml:space="preserve"><value>Regel löschen</value></data>
-  <data name="InboxRuleDeleteConfirm" xml:space="preserve"><value>Die Regel „{0}“ löschen? Bereits bearbeitete Dokumente bleiben, wie sie sind.</value></data>
-  <data name="InboxRuleDown" xml:space="preserve"><value>Nach unten</value></data>
-  <data name="InboxRuleEnabled" xml:space="preserve"><value>Aktiv</value></data>
-  <data name="InboxRuleError_invalid-keyword" xml:space="preserve"><value>Stichwörter: höchstens 20, je 3 bis 100 Zeichen.</value></data>
-  <data name="InboxRuleError_invalid-kind" xml:space="preserve"><value>Unbekannte Dokumentart.</value></data>
-  <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>Den Eintrag gibt es nicht mehr.</value></data>
-  <data name="InboxRuleError_invalid-person" xml:space="preserve"><value>Die Person hat keinen Posteingang (kein Mitglied mit Konto).</value></data>
-  <data name="InboxRuleError_invalid-source" xml:space="preserve"><value>Unbekannter Eingangskanal.</value></data>
-  <data name="InboxRuleError_invalid-title" xml:space="preserve"><value>Der Titel darf höchstens 200 Zeichen haben.</value></data>
-  <data name="InboxRuleError_name-required" xml:space="preserve"><value>Bitte einen Namen angeben (höchstens 100 Zeichen).</value></data>
-  <data name="InboxRuleError_needs-action" xml:space="preserve"><value>Bitte mindestens eine Wirkung angeben: Titel, Dokumentart, Eintrag oder Posteingang.</value></data>
-  <data name="InboxRuleError_needs-condition" xml:space="preserve"><value>Bitte einen Eingangskanal oder mindestens ein Stichwort angeben.</value></data>
-  <data name="InboxRuleError_too-many" xml:space="preserve"><value>Höchstens 100 Regeln.</value></data>
-  <data name="InboxRuleErrorAt" xml:space="preserve"><value>Regel {0}: {1}</value></data>
-  <data name="InboxRuleKeepEmpty" xml:space="preserve"><value>Leer lassen, um nichts zu ändern.</value></data>
-  <data name="InboxRuleKeywords" xml:space="preserve"><value>Stichwörter</value></data>
-  <data name="InboxRuleKeywordsHelp" xml:space="preserve"><value>Durch Komma getrennt. Gesucht wird in Titel, Mail-Betreff, Dateinamen und erkanntem Text, ohne Groß-/Kleinschreibung; mindestens 3 Zeichen je Stichwort.</value></data>
-  <data name="InboxRuleName" xml:space="preserve"><value>Name</value></data>
-  <data name="InboxRuleObject" xml:space="preserve"><value>Eintrag vorschlagen</value></data>
-  <data name="InboxRuleObjectHelp" xml:space="preserve"><value>Beim Zuordnen schon ausgewählt, wenn die Person den Eintrag sieht.</value></data>
-  <data name="InboxRuleObjectMissing" xml:space="preserve"><value>(Eintrag gelöscht)</value></data>
-  <data name="InboxRuleOr" xml:space="preserve"><value> oder </value></data>
-  <data name="InboxRuleOrder" xml:space="preserve"><value>Reihenfolge</value></data>
-  <data name="InboxRulePerson" xml:space="preserve"><value>In den Posteingang von</value></data>
-  <data name="InboxRulePersonHelp" xml:space="preserve"><value>Nur für Dokumente im Posteingang des Haushalts; private Posteingänge bleiben privat.</value></data>
-  <data name="InboxRulesEmpty" xml:space="preserve"><value>Noch keine Regeln.</value></data>
-  <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge sind beim Zuordnen schon ausgewählt. Zugeordnet wird weiter von Hand.</value></data>
-  <data name="InboxRuleSource" xml:space="preserve"><value>Eingangskanal</value></data>
-  <data name="InboxRuleSourceAny" xml:space="preserve"><value>Alle Kanäle</value></data>
-  <data name="InboxRulesTitle" xml:space="preserve"><value>Posteingangsregeln</value></data>
-  <data name="InboxRuleTitle" xml:space="preserve"><value>Titel setzen</value></data>
-  <data name="InboxRuleUp" xml:space="preserve"><value>Nach oben</value></data>
-  <data name="InboxSuggestionRule" xml:space="preserve"><value>Regel „{0}“</value></data>
   <data name="InTrash" xml:space="preserve"><value>Im Papierkorb</value></data>
   <data name="InboxAssign" xml:space="preserve"><value>Zuordnen</value></data>
   <data name="InboxAssigned" xml:space="preserve"><value>„{0}“ ist zugeordnet.</value></data>
@@ -585,8 +542,51 @@
   <data name="InboxPrivate" xml:space="preserve"><value>Privat</value></data>
   <data name="InboxReceived" xml:space="preserve"><value>Eingang {0}</value></data>
   <data name="InboxRestore" xml:space="preserve"><value>Zurückholen</value></data>
+  <data name="InboxRuleActionObject" xml:space="preserve"><value>Eintrag: {0}</value></data>
+  <data name="InboxRuleActionPerson" xml:space="preserve"><value>Posteingang: {0}</value></data>
+  <data name="InboxRuleActionTitle" xml:space="preserve"><value>Titel: {0}</value></data>
+  <data name="InboxRuleActions" xml:space="preserve"><value>Dann</value></data>
+  <data name="InboxRuleAllKeywords" xml:space="preserve"><value>Alle Stichwörter müssen vorkommen</value></data>
+  <data name="InboxRuleAnd" xml:space="preserve"><value> und </value></data>
+  <data name="InboxRuleAnyKeyword" xml:space="preserve"><value>Ein Stichwort genügt</value></data>
+  <data name="InboxRuleConditions" xml:space="preserve"><value>Wenn</value></data>
+  <data name="InboxRuleCreate" xml:space="preserve"><value>Neue Regel</value></data>
+  <data name="InboxRuleDelete" xml:space="preserve"><value>Regel löschen</value></data>
+  <data name="InboxRuleDeleteConfirm" xml:space="preserve"><value>Die Regel „{0}“ löschen? Bereits bearbeitete Dokumente bleiben, wie sie sind.</value></data>
+  <data name="InboxRuleDown" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="InboxRuleEnabled" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="InboxRuleErrorAt" xml:space="preserve"><value>Regel {0}: {1}</value></data>
+  <data name="InboxRuleError_invalid-keyword" xml:space="preserve"><value>Stichwörter: höchstens 20, je 3 bis 100 Zeichen.</value></data>
+  <data name="InboxRuleError_invalid-kind" xml:space="preserve"><value>Unbekannte Dokumentart.</value></data>
+  <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>Den Eintrag gibt es nicht mehr.</value></data>
+  <data name="InboxRuleError_invalid-person" xml:space="preserve"><value>Die Person hat keinen Posteingang (kein Mitglied mit Konto).</value></data>
+  <data name="InboxRuleError_invalid-source" xml:space="preserve"><value>Unbekannter Eingangskanal.</value></data>
+  <data name="InboxRuleError_invalid-title" xml:space="preserve"><value>Der Titel darf höchstens 200 Zeichen haben.</value></data>
+  <data name="InboxRuleError_name-required" xml:space="preserve"><value>Bitte einen Namen angeben (höchstens 100 Zeichen).</value></data>
+  <data name="InboxRuleError_needs-action" xml:space="preserve"><value>Bitte mindestens eine Wirkung angeben: Titel, Dokumentart, Eintrag oder Posteingang.</value></data>
+  <data name="InboxRuleError_needs-condition" xml:space="preserve"><value>Bitte einen Eingangskanal oder mindestens ein Stichwort angeben.</value></data>
+  <data name="InboxRuleError_too-many" xml:space="preserve"><value>Höchstens 100 Regeln.</value></data>
+  <data name="InboxRuleKeepEmpty" xml:space="preserve"><value>Leer lassen, um nichts zu ändern.</value></data>
+  <data name="InboxRuleKeywords" xml:space="preserve"><value>Stichwörter</value></data>
+  <data name="InboxRuleKeywordsHelp" xml:space="preserve"><value>Durch Komma getrennt. Gesucht wird in Titel, Mail-Betreff, Dateinamen und erkanntem Text, ohne Groß-/Kleinschreibung; mindestens 3 Zeichen je Stichwort.</value></data>
+  <data name="InboxRuleName" xml:space="preserve"><value>Name</value></data>
+  <data name="InboxRuleObject" xml:space="preserve"><value>Eintrag vorschlagen</value></data>
+  <data name="InboxRuleObjectHelp" xml:space="preserve"><value>Beim Zuordnen schon ausgewählt, wenn die Person den Eintrag sieht.</value></data>
+  <data name="InboxRuleObjectMissing" xml:space="preserve"><value>(Eintrag gelöscht)</value></data>
+  <data name="InboxRuleOr" xml:space="preserve"><value> oder </value></data>
+  <data name="InboxRuleOrder" xml:space="preserve"><value>Reihenfolge</value></data>
+  <data name="InboxRulePerson" xml:space="preserve"><value>In den Posteingang von</value></data>
+  <data name="InboxRulePersonHelp" xml:space="preserve"><value>Nur für Dokumente im Posteingang des Haushalts; private Posteingänge bleiben privat.</value></data>
+  <data name="InboxRuleSource" xml:space="preserve"><value>Eingangskanal</value></data>
+  <data name="InboxRuleSourceAny" xml:space="preserve"><value>Alle Kanäle</value></data>
+  <data name="InboxRuleTitle" xml:space="preserve"><value>Titel setzen</value></data>
+  <data name="InboxRuleUp" xml:space="preserve"><value>Nach oben</value></data>
+  <data name="InboxRulesEmpty" xml:space="preserve"><value>Noch keine Regeln.</value></data>
+  <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge sind beim Zuordnen schon ausgewählt. Zugeordnet wird weiter von Hand.</value></data>
+  <data name="InboxRulesTitle" xml:space="preserve"><value>Posteingangsregeln</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Wähle ein Dokument aus.</value></data>
   <data name="InboxShowDiscarded" xml:space="preserve"><value>Verworfene</value></data>
+  <data name="InboxSuggestionRule" xml:space="preserve"><value>Regel „{0}“</value></data>
   <data name="InboxSuggestions" xml:space="preserve"><value>Vorschläge:</value></data>
   <data name="InboxTakeOver" xml:space="preserve"><value>Selbst übernehmen</value></data>
   <data name="InboxTaskDue" xml:space="preserve"><value>Fällig am</value></data>

@@ -38,9 +38,8 @@
                         <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
                     }
                 </MudSelect>
-                <MudAutocomplete T="ObjectSummaryDto" @bind-Value="_object" SearchFunc="SearchObjects" ToStringFunc="Describe" Label="@L["InboxRuleObject"]"
-                                 HelperText="@L["InboxRuleObjectHelp"]" Variant="Variant.Outlined" Clearable ResetValueOnEmptyText CoerceText="false" MaxItems="20"
-                                 data-testid="rule-object" />
+                <ObjectPicker @bind-Value="_object" Search="SearchObjects" Label="@L["InboxRuleObject"]" HelperText="@L["InboxRuleObjectHelp"]" Clearable
+                              data-testid="rule-object" />
                 <MudSelect T="Guid?" @bind-Value="_person" Label="@L["InboxRulePerson"]" HelperText="@L["InboxRulePersonHelp"]" Variant="Variant.Outlined" Clearable
                            ToStringFunc="PersonName" UserAttributes="@TestId("rule-person")">
                     @foreach (var person in Persons)
@@ -115,8 +114,7 @@
         return Task.FromResult(Objects.Where(o => words.All(w => Describe(o).Contains(w, StringComparison.CurrentCultureIgnoreCase))));
     }
 
-    private string Describe(ObjectSummaryDto? item) =>
-        item is null ? string.Empty : item.TypeKey.Length == 0 ? item.Title : $"{item.Title} ({Catalog.Type(item.TypeKey)})";
+    private string Describe(ObjectSummaryDto? item) => ObjectPicker.Describe(item, Catalog);
 
     private string PersonName(Guid? id) => Persons.FirstOrDefault(p => p.Id == id)?.DisplayName ?? string.Empty;
 

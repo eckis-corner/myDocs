@@ -841,6 +841,8 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ObjectLinkedFrom" xml:space="preserve"><value>Verweise von</value></data>
   <data name="ObjectOwner" xml:space="preserve"><value>Gehört</value></data>
   <data name="ObjectOwnerHelp" xml:space="preserve"><value>Haushalt: alle sehen den Eintrag, Mitglieder ändern ihn. Privat: nur du und wem du ihn freigibst.</value></data>
+  <data name="ObjectPickerHint" xml:space="preserve"><value>Suchen und mehrere ankreuzen</value></data>
+  <data name="ObjectPickerNothingFound" xml:space="preserve"><value>Keine passenden Einträge.</value></data>
   <data name="ObjectResponsible" xml:space="preserve"><value>Zuständig</value></data>
   <data name="ObjectRestored" xml:space="preserve"><value>Wiederhergestellt.</value></data>
   <data name="ObjectSaved" xml:space="preserve"><value>Gespeichert.</value></data>

@@ -865,3 +865,29 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .mydocs-help-part,
 .mydocs-help-topics { border: 1px solid var(--mud-palette-lines-default); }
 .mydocs-help-search { max-width: 480px; }
+
+/* Auswahl eines Eintrags: Art als Überschrift, Einträge eingerückt darunter. */
+.mydocs-object-picker .mud-list-item-disabled {
+    color: var(--mud-palette-text-secondary) !important;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    padding-top: 10px;
+    padding-bottom: 2px;
+}
+
+.mydocs-object-picker-entry {
+    padding-left: 16px;
+}
+
+.mydocs-object-picker .mydocs-object-picker-group {
+    color: var(--mud-palette-text-secondary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    padding-top: 10px;
+    padding-bottom: 2px;
+}
+
+.mydocs-object-picker .mydocs-object-picker-option {
+    padding-left: 32px;
+}

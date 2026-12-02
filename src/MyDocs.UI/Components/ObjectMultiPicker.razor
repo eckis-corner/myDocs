@@ -1,0 +1,136 @@
+@* Mehrere Einträge auf einmal: Suchfeld und eine Liste zum Ankreuzen, nach Art gruppiert; die Liste bleibt beim Ankreuzen offen. *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+
+<div class="mydocs-object-multipicker" @onclick="OpenAsync" @onkeydown="KeyDownAsync" @attributes="Attributes">
+    <MudTextField T="string" Value="_text" ValueChanged="TextChangedAsync" Immediate DebounceInterval="250" Label="@Label" HelperText="@HelperText"
+                  Placeholder="@L["ObjectPickerHint"]" Variant="Variant.Outlined" Adornment="Adornment.End"
+                  AdornmentIcon="@(_open ? Icons.Material.Filled.ArrowDropUp : Icons.Material.Filled.ArrowDropDown)" OnAdornmentClick="ToggleAsync"
+                  UserAttributes="@(new() { ["data-testid"] = "object-picker-search", ["autocomplete"] = "off" })" />
+    <MudPopover Open="_open" AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" RelativeWidth="DropdownWidth.Relative" MaxHeight="360"
+                Class="mydocs-object-picker">
+        @if (_items is null)
+        {
+            <MudProgressLinear Indeterminate Color="Color.Primary" />
+        }
+        else if (_items.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Class="pa-3 mydocs-muted">@L["ObjectPickerNothingFound"]</MudText>
+        }
+        else
+        {
+            <MudList T="Guid" Dense>
+                @foreach (var item in _items)
+                {
+                    if (ObjectPicker.IsGroup(item))
+                    {
+                        <MudListSubheader Class="mydocs-object-picker-group">@item.Title</MudListSubheader>
+                    }
+                    else
+                    {
+                        var chosen = IsChosen(item);
+                        <MudListItem T="Guid" Value="item.Id" OnClick="() => ToggleItemAsync(item)" Class="mydocs-object-picker-option"
+                                     Icon="@(chosen ? Icons.Material.Filled.CheckBox : Icons.Material.Outlined.CheckBoxOutlineBlank)"
+                                     IconColor="@(chosen ? Color.Primary : Color.Default)" data-testid="object-picker-option">@item.Title</MudListItem>
+                    }
+                }
+            </MudList>
+        }
+    </MudPopover>
+</div>
+@* Außerhalb des Rahmens, damit der Klick zum Schließen die Liste nicht gleich wieder öffnet. *@
+<MudOverlay Visible="_open" AutoClose OnClosed="Close" LockScroll="false" />
+
+@code {
+    private string? _text;
+    private bool _open;
+    private IReadOnlyList<ObjectSummaryDto>? _items;
+    private CancellationTokenSource? _search;
+
+    /// <summary>Die angekreuzten Einträge.</summary>
+    [Parameter] public IReadOnlyList<ObjectSummaryDto> Selected { get; set; } = [];
+
+    [Parameter] public EventCallback<IReadOnlyList<ObjectSummaryDto>> SelectedChanged { get; set; }
+
+    /// <summary>Die passenden Einträge zum eingegebenen Text, angekreuzte eingeschlossen; sortiert und gruppiert wird hier.</summary>
+    [Parameter, EditorRequired] public Func<string?, CancellationToken, Task<IEnumerable<ObjectSummaryDto>>> Search { get; set; } = default!;
+
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public string? HelperText { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    private bool IsChosen(ObjectSummaryDto item) => Selected.Any(s => s.Id == item.Id);
+
+    private async Task OpenAsync()
+    {
+        if (!_open)
+        {
+            _open = true;
+            await LoadAsync();
+        }
+    }
+
+    private async Task ToggleAsync()
+    {
+        if (_open)
+        {
+            Close();
+        }
+        else
+        {
+            await OpenAsync();
+        }
+    }
+
+    private void Close() => _open = false;
+
+    private async Task KeyDownAsync(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "Escape" or "Tab":
+                Close();
+                break;
+            case "ArrowDown":
+                await OpenAsync();
+                break;
+            case "Enter" when _items?.Where(i => !ObjectPicker.IsGroup(i)).ToList() is [var only]:
+                // Bleibt nach der Suche genau ein Eintrag übrig, kreuzt Enter ihn an.
+                await ToggleItemAsync(only);
+                break;
+        }
+    }
+
+    private async Task TextChangedAsync(string? text)
+    {
+        _text = text;
+        _open = true;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _search?.Cancel();
+        _search = new CancellationTokenSource();
+        var token = _search.Token;
+        try
+        {
+            var found = ObjectPicker.Group(await Search(_text, token), Catalog);
+            if (!token.IsCancellationRequested)
+            {
+                _items = found;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private async Task ToggleItemAsync(ObjectSummaryDto item)
+    {
+        List<ObjectSummaryDto> next = IsChosen(item) ? [.. Selected.Where(s => s.Id != item.Id)] : [.. Selected, item];
+        await SelectedChanged.InvokeAsync(next);
+    }
+}

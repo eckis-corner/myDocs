@@ -841,6 +841,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ObjectLinkedFrom" xml:space="preserve"><value>Referenced by</value></data>
   <data name="ObjectOwner" xml:space="preserve"><value>Belongs to</value></data>
   <data name="ObjectOwnerHelp" xml:space="preserve"><value>Household: everyone sees the entry, members change it. Private: only you and whoever you share it with.</value></data>
+  <data name="ObjectPickerHint" xml:space="preserve"><value>Search and tick several</value></data>
+  <data name="ObjectPickerNothingFound" xml:space="preserve"><value>No matching entries.</value></data>
   <data name="ObjectResponsible" xml:space="preserve"><value>Responsible</value></data>
   <data name="ObjectRestored" xml:space="preserve"><value>Restored.</value></data>
   <data name="ObjectSaved" xml:space="preserve"><value>Saved.</value></data>

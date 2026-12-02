@@ -1,0 +1,71 @@
+@* Auswahl eines Eintrags: die Treffer nach Art gruppiert, die Art als Überschrift, ihre Einträge eingerückt darunter. *@
+@inject CatalogText Catalog
+
+<MudAutocomplete T="ObjectSummaryDto" Value="Value" ValueChanged="ValueChanged" SearchFunc="SearchAsync" ToStringFunc="Describe"
+                 ItemDisabledFunc="IsGroup" Label="@Label" HelperText="@HelperText" Variant="Variant.Outlined" Clearable="Clearable" Required="Required"
+                 ResetValueOnEmptyText CoerceText="false" MaxItems="null" PopoverClass="mydocs-object-picker" @attributes="Attributes">
+    <ItemTemplate>
+        <span class="mydocs-object-picker-entry">@context.Title</span>
+    </ItemTemplate>
+    <ItemDisabledTemplate>
+        <span class="mydocs-object-picker-group">@Catalog.Type(context.TypeKey)</span>
+    </ItemDisabledTemplate>
+</MudAutocomplete>
+
+@code {
+    /// <summary>Höchstens so viele Einträge in der Liste; die Überschriften zählen nicht mit.</summary>
+    private const int MaxEntries = 50;
+
+    [Parameter] public ObjectSummaryDto? Value { get; set; }
+
+    [Parameter] public EventCallback<ObjectSummaryDto?> ValueChanged { get; set; }
+
+    /// <summary>Die passenden Einträge zum eingegebenen Text; sortiert und gruppiert wird hier.</summary>
+    [Parameter, EditorRequired] public Func<string?, CancellationToken, Task<IEnumerable<ObjectSummaryDto>>> Search { get; set; } = default!;
+
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public string? HelperText { get; set; }
+
+    [Parameter] public bool Clearable { get; set; }
+
+    [Parameter] public bool Required { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    /// <summary>Wie Einträge im Feld und in Chips heißen: Titel und Art.</summary>
+    public static string Describe(ObjectSummaryDto? item, CatalogText catalog) =>
+        item is null ? string.Empty : item.TypeKey.Length == 0 ? item.Title : $"{item.Title} ({catalog.Type(item.TypeKey)})";
+
+    private string Describe(ObjectSummaryDto? item) => Describe(item, Catalog);
+
+    /// <summary>Überschriften tragen keine Id; sie lassen sich nicht auswählen.</summary>
+    public static bool IsGroup(ObjectSummaryDto item) => item.Id == Guid.Empty;
+
+    private async Task<IEnumerable<ObjectSummaryDto>> SearchAsync(string? text, CancellationToken ct) => Group(await Search(text, ct), Catalog);
+
+    /// <summary>Sortiert nach Art und Titel und setzt vor jede Art eine Überschrift (Id leer).</summary>
+    public static IReadOnlyList<ObjectSummaryDto> Group(IEnumerable<ObjectSummaryDto> items, CatalogText catalog)
+    {
+        var entries = items
+            .Select(o => (Group: catalog.Type(o.TypeKey), Item: o))
+            .OrderBy(e => e.Group, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(e => e.Item.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Take(MaxEntries);
+
+        var list = new List<ObjectSummaryDto>();
+        string? group = null;
+        foreach (var (name, item) in entries)
+        {
+            if (name != group)
+            {
+                group = name;
+                list.Add(new ObjectSummaryDto(Guid.Empty, item.TypeKey, name, null, null, null, default, []));
+            }
+
+            list.Add(item);
+        }
+
+        return list;
+    }
+}

@@ -391,6 +391,8 @@ TEXTS: dict[str, tuple[str, str]] = {
     "InboxNoPreview": ("Keine Vorschau. Die Datei lässt sich herunterladen.", "No preview. The file can be downloaded."),
     "InboxEntries": ("Einträge", "Entries"),
     "InboxEntriesHelp": ("Mindestens ein Eintrag, zu dem das Dokument gehört.", "At least one entry the document belongs to."),
+    "ObjectPickerNothingFound": ("Keine passenden Einträge.", "No matching entries."),
+    "ObjectPickerHint": ("Suchen und mehrere ankreuzen", "Search and tick several"),
     "InboxCreateTask": ("Vorgang dazu anlegen", "Create a task for it"),
     "InboxTaskTitle": ("Was ist zu tun?", "What needs to be done?"),
     "InboxTaskDue": ("Fällig am", "Due on"),

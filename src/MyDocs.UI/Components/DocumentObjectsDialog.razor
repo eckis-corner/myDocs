@@ -11,9 +11,7 @@
                 <MudText Typo="Typo.body2" Class="mydocs-muted">@L["DocumentMoveHelp"]</MudText>
                 <MudTextField T="string" Value="@Describe(_from)" Label="@L["DocumentMoveFrom"]" Variant="Variant.Outlined" ReadOnly
                               UserAttributes="@(new() { ["data-testid"] = "document-move-from" })" />
-                <MudAutocomplete T="ObjectSummaryDto" @bind-Value="_target" SearchFunc="SearchAsync" ToStringFunc="Describe"
-                                 Label="@L["DocumentMoveTo"]" Variant="Variant.Outlined" CoerceText="false" ResetValueOnEmptyText MaxItems="20" Required
-                                 data-testid="document-move-to" />
+                <ObjectPicker @bind-Value="_target" Search="SearchAsync" Label="@L["DocumentMoveTo"]" Required data-testid="document-move-to" />
             }
             else
             {
@@ -31,9 +29,7 @@
                 {
                     <MudAlert Severity="Severity.Warning" Dense data-testid="document-assign-empty">@L["DocumentError_needs-object"]</MudAlert>
                 }
-                <MudAutocomplete T="ObjectSummaryDto" Value="_pick" ValueChanged="Add" SearchFunc="SearchAsync" ToStringFunc="Describe"
-                                 Label="@L["DocumentAssignAdd"]" Variant="Variant.Outlined" CoerceText="false" ResetValueOnEmptyText MaxItems="20"
-                                 data-testid="document-assign-add" />
+                <ObjectMultiPicker Selected="_chosen" SelectedChanged="SetChosen" Search="SearchAsync" Label="@L["DocumentAssignAdd"]" data-testid="document-assign-add" />
             }
         </MudStack>
     </DialogContent>
@@ -51,7 +47,6 @@
 
     private List<ObjectSummaryDto>? _objects;
     private readonly List<ObjectSummaryDto> _chosen = [];
-    private ObjectSummaryDto? _pick;
     private ObjectSummaryDto? _target;
     private ObjectSummaryDto? _from;
 
@@ -73,26 +68,21 @@
 
     private static ObjectSummaryDto Summary(DocumentObjectRefDto item) => new(item.Id, item.TypeKey, item.Title, null, null, null, default, []);
 
-    /// <summary>Alle sichtbaren Einträge ohne die, zu denen das Dokument schon gehört; jedes Wort muss im Titel oder Typ stehen.</summary>
+    /// <summary>Alle sichtbaren Einträge, beim Verschieben ohne die, zu denen das Dokument schon gehört; jedes Wort muss im Titel oder Typ stehen.</summary>
     private async Task<IEnumerable<ObjectSummaryDto>> SearchAsync(string? text, CancellationToken ct)
     {
         _objects ??= await Objects.ListAsync(ct: ct);
-        var taken = Move ? Document.Objects.Select(o => o.Id).ToHashSet() : _chosen.Select(o => o.Id).ToHashSet();
+        var taken = Move ? Document.Objects.Select(o => o.Id).ToHashSet() : [];
         var words = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return _objects.Where(o => !taken.Contains(o.Id) && words.All(w => Describe(o).Contains(w, StringComparison.CurrentCultureIgnoreCase)))
-            .OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase);
+        return _objects.Where(o => !taken.Contains(o.Id) && words.All(w => Describe(o).Contains(w, StringComparison.CurrentCultureIgnoreCase)));
     }
 
-    private string Describe(ObjectSummaryDto? item) => item is null ? string.Empty : $"{item.Title} ({Catalog.Type(item.TypeKey)})";
+    private string Describe(ObjectSummaryDto? item) => ObjectPicker.Describe(item, Catalog);
 
-    private void Add(ObjectSummaryDto? item)
+    private void SetChosen(IReadOnlyList<ObjectSummaryDto> items)
     {
-        if (item is not null && _chosen.All(c => c.Id != item.Id))
-        {
-            _chosen.Add(item);
-        }
-
-        _pick = null;
+        _chosen.Clear();
+        _chosen.AddRange(items);
     }
 
     private void Remove(MudChip<Guid> chip) => _chosen.RemoveAll(c => c.Id == chip.Value);

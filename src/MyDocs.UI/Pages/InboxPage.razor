@@ -181,9 +181,8 @@
                                         </MudText>
                                     }
                                 </MudStack>
-                                <MudAutocomplete T="ObjectSummaryDto" Value="_pick" ValueChanged="AddObject" SearchFunc="SearchObjectsAsync" ToStringFunc="Describe"
-                                                 Label="@L["InboxEntries"]" HelperText="@L["InboxEntriesHelp"]" Variant="Variant.Outlined" ResetValueOnEmptyText CoerceText="false"
-                                                 MaxItems="20" data-testid="inbox-objects" />
+                                <ObjectMultiPicker Selected="_chosen" SelectedChanged="SetChosen" Search="SearchObjectsAsync" Label="@L["InboxEntries"]" HelperText="@L["InboxEntriesHelp"]"
+                                              data-testid="inbox-objects" />
                                 @if (_selected?.Suggestions is { Count: > 0 } suggestions)
                                 {
                                     @* Vorschläge aus dem erkannten Text (175): ein Klick übernimmt den Eintrag. *@
@@ -253,7 +252,6 @@
     private bool _taxRelevant;
     private int? _taxYear;
     private DateTime? _date, _taskDue;
-    private ObjectSummaryDto? _pick;
     private readonly List<ObjectSummaryDto> _chosen = [];
     private int _maxMb = 100;
 
@@ -328,7 +326,6 @@
         _taxYear = item?.TaxSuggestion?.Year;
         _taxCategory = item?.TaxSuggestion?.Category;
         _chosen.Clear();
-        _pick = null;
         _withTask = false;
         _taskTitle = null;
         _taskDue = null;
@@ -351,11 +348,10 @@
     {
         _objects ??= await Objects.ListAsync(ct: ct);
         var words = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return _objects.Where(o => _chosen.All(c => c.Id != o.Id)
-            && words.All(w => Describe(o).Contains(w, StringComparison.CurrentCultureIgnoreCase)));
+        return _objects.Where(o => words.All(w => Describe(o).Contains(w, StringComparison.CurrentCultureIgnoreCase)));
     }
 
-    private string Describe(ObjectSummaryDto? item) => item is null ? string.Empty : $"{item.Title} ({Catalog.Type(item.TypeKey)})";
+    private string Describe(ObjectSummaryDto? item) => ObjectPicker.Describe(item, Catalog);
 
     private void AddObject(ObjectSummaryDto? item)
     {
@@ -363,8 +359,12 @@
         {
             _chosen.Add(item);
         }
+    }
 
-        _pick = null;
+    private void SetChosen(IReadOnlyList<ObjectSummaryDto> items)
+    {
+        _chosen.Clear();
+        _chosen.AddRange(items);
     }
 
     private void AddSuggestion(InboxSuggestionDto suggestion) =>

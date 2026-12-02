@@ -126,6 +126,11 @@
             yield return (Kinds.Name(kind), Kinds.Find(kind) is { Active: true } ? Color.Default : Color.Warning);
         }
 
+        if (rule.TaxCategory is { } category)
+        {
+            yield return (L["InboxRuleActionTax", L[$"TaxCategory_{category}"]], Color.Default);
+        }
+
         foreach (var id in rule.ObjectIds)
         {
             var objectTitle = rule.ObjectTitles.GetValueOrDefault(id);

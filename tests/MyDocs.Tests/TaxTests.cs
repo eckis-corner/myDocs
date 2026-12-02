@@ -336,6 +336,17 @@ public sealed class TaxTests(ServerFixture server) : IClassFixture<ServerFixture
     public void TitleAndFileNameCountToo() =>
         Assert.Equal(TaxCategories.Donations, TaxSuggestions.For("Spendenquittung Tierheim", [], null, Now, Now)!.Category);
 
+    /// <summary>Posteingangsregel (255): Kategorie aus der Regel, Jahr aus dem Text oder nach der Regel der Kategorie.</summary>
+    [Theory]
+    [InlineData(TaxCategories.Assessment, "", "2026-09-01", 2025)]
+    [InlineData(TaxCategories.Capital, "", "2026-03-01", 2025)]
+    [InlineData(TaxCategories.Capital, "", "2026-09-01", 2026)]
+    [InlineData(TaxCategories.Other, "", "2026-02-01", 2026)]
+    [InlineData(TaxCategories.Other, "Abrechnung für das Jahr 2024", "2026-02-01", 2024)]
+    public void ARuleGivesTheCategoryAndTheYearFollowsTheCategory(string category, string text, string date, int year) =>
+        Assert.Equal(new TaxSuggestionDto(year, category, "Regel") { ByRule = true },
+            TaxSuggestions.ForRule("Regel", category, null, [], text, DateOnly.Parse(date, CultureInfo.InvariantCulture), Now));
+
     [Fact]
     public async Task ASuggestionCanBeAcceptedOrRejected()
     {

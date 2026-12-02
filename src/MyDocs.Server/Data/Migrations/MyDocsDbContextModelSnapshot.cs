@@ -1109,14 +1109,18 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("source_detail");
 
+                    b.Property<bool>("SuggestedTaxByRule")
+                        .HasColumnType("boolean")
+                        .HasColumnName("suggested_tax_by_rule");
+
                     b.Property<string>("SuggestedTaxCategory")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
                         .HasColumnName("suggested_tax_category");
 
                     b.Property<string>("SuggestedTaxHint")
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("suggested_tax_hint");
 
                     b.Property<int?>("SuggestedTaxYear")

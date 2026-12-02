@@ -97,8 +97,11 @@ public sealed class Document
 
     public string? SuggestedTaxCategory { get; set; }
 
-    /// <summary>Stichwort des Vorschlags, etwa „Lohnsteuerbescheinigung“.</summary>
+    /// <summary>Stichwort des Vorschlags, etwa „Lohnsteuerbescheinigung“, oder der Name der Posteingangsregel (255).</summary>
     public string? SuggestedTaxHint { get; set; }
+
+    /// <summary>Der Vorschlag stammt aus einer Posteingangsregel (255), nicht aus den Stichwörtern.</summary>
+    public bool SuggestedTaxByRule { get; set; }
 
     /// <summary>Jemand hat den Vorschlag abgelehnt; er kommt nicht wieder.</summary>
     public bool TaxSuggestionDismissed { get; set; }

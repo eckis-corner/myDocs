@@ -1,5 +1,5 @@
 @* Regel für den Posteingang (254) anlegen oder ändern: Name, Bedingungen (Kanal, Stichwörter) und Wirkungen
-   (Titel, Dokumentart, Eintrag, Posteingang einer Person). Geprüft wird beim Speichern der Liste auf dem Server. *@
+   (Titel, Dokumentart, Steuerkategorie, Eintrag, Posteingang einer Person). Geprüft wird beim Speichern der Liste auf dem Server. *@
 @using MyDocs.Shared.Admin
 @inject IStringLocalizer<SharedResource> L
 @inject CatalogText Catalog
@@ -36,6 +36,13 @@
                     @foreach (var kind in Kinds.Selectable(Rule?.Kind))
                     {
                         <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="string" @bind-Value="_taxCategory" Label="@L["InboxRuleTaxCategory"]" HelperText="@L["InboxRuleTaxCategoryHelp"]" Variant="Variant.Outlined" Clearable
+                           ToStringFunc="@(c => c is null ? string.Empty : L[$"TaxCategory_{c}"].Value)" UserAttributes="@TestId("rule-tax-category")">
+                    @foreach (var category in TaxCategories.All)
+                    {
+                        <MudSelectItem T="string" Value="@category">@L[$"TaxCategory_{category}"]</MudSelectItem>
                     }
                 </MudSelect>
                 <ObjectMultiPicker Selected="_objects" SelectedChanged="SetObjects" Search="SearchObjects" Label="@L["InboxRuleObject"]"
@@ -83,6 +90,7 @@
     private bool _allKeywords = true;
     private string? _title;
     private string? _kind;
+    private string? _taxCategory;
     private readonly List<ObjectSummaryDto> _objects = [];
     private Guid? _person;
 
@@ -102,7 +110,8 @@
     {
         if (Rule is { } rule)
         {
-            (_name, _enabled, _source, _allKeywords, _title, _kind, _person) = (rule.Name, rule.Enabled, rule.Source, rule.AllKeywords, rule.Title, rule.Kind, rule.PersonId);
+            (_name, _enabled, _source, _allKeywords, _title, _kind, _taxCategory, _person) =
+                (rule.Name, rule.Enabled, rule.Source, rule.AllKeywords, rule.Title, rule.Kind, rule.TaxCategory, rule.PersonId);
             _keywords = string.Join(", ", rule.Keywords);
             // Gelöschte Einträge bleiben sichtbar (ohne Art, in Warnfarbe), bis sie abgewählt sind.
             _objects.AddRange(rule.WithObjectIds().ObjectIds.Select(id => Objects.FirstOrDefault(o => o.Id == id)
@@ -115,7 +124,7 @@
     /// <summary>Was vor dem Speichern noch fehlt; die übrigen Prüfungen macht der Server.</summary>
     private string? Problem =>
         _source is null && KeywordList.Count == 0 ? L["InboxRuleError_needs-condition"].Value
-        : string.IsNullOrWhiteSpace(_title) && _kind is null && _objects.Count == 0 && _person is null ? L["InboxRuleError_needs-action"].Value
+        : string.IsNullOrWhiteSpace(_title) && _kind is null && _taxCategory is null && _objects.Count == 0 && _person is null ? L["InboxRuleError_needs-action"].Value
         : null;
 
     private Task<IEnumerable<ObjectSummaryDto>> SearchObjects(string? text, CancellationToken ct)
@@ -155,6 +164,7 @@
             AllKeywords = _allKeywords,
             Title = string.IsNullOrWhiteSpace(_title) ? null : _title.Trim(),
             Kind = _kind,
+            TaxCategory = _taxCategory,
             ObjectIds = [.. _objects.Select(o => o.Id)],
             ObjectTitles = _objects.ToDictionary(o => o.Id, o => o.Title),
             ObjectId = null,

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using MyDocs.Server.Data;
+using MyDocs.Shared.Admin;
 using MyDocs.Shared.Documents;
 
 namespace MyDocs.Server.Infrastructure.Documents;
@@ -8,8 +9,8 @@ namespace MyDocs.Server.Infrastructure.Documents;
 /// <summary>
 /// Vorschläge für steuerlich relevante Dokumente (207): Stichwörter in Titel, Dateinamen und erkanntem Text ergeben die
 /// Kategorie, ein Jahr im Text („Kalenderjahr 2025“, „01.01.2025 – 31.12.2025“) das Steuerjahr. Ohne Jahr im Text gilt
-/// bei Bescheinigungen, die im ersten Halbjahr kommen, das Vorjahr, sonst das Jahr des Dokuments. Nur Vorschläge:
-/// übernommen wird von Hand.
+/// bei Bescheinigungen, die im ersten Halbjahr kommen, das Vorjahr, sonst das Jahr des Dokuments. Eine passende
+/// Posteingangsregel mit Steuerkategorie (255) geht den Stichwörtern vor. Nur Vorschläge: übernommen wird von Hand.
 /// </summary>
 internal static partial class TaxSuggestions
 {
@@ -62,26 +63,42 @@ internal static partial class TaxSuggestions
     ];
 
     /// <summary>Berechnet den Vorschlag neu und legt ihn am Dokument ab (mit dem Suchtext, <see cref="Search.SearchIndex"/>).</summary>
-    public static void Update(Document document, IEnumerable<string> fileNames, DateOnly today)
+    /// <param name="rule">Erste passende Posteingangsregel mit Steuerkategorie (255), sonst null.</param>
+    public static void Update(Document document, IEnumerable<string> fileNames, DateOnly today, InboxRuleDto? rule = null)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var suggestion = For(document.Title, fileNames, document.ContentText, document.DocumentDate ?? DateOnly.FromDateTime(document.CreatedAt.UtcDateTime), today);
+        var date = document.DocumentDate ?? DateOnly.FromDateTime(document.CreatedAt.UtcDateTime);
+        var suggestion = rule is { TaxCategory: { } category }
+            ? ForRule(rule.Name, category, document.Title, fileNames, document.ContentText, date, today)
+            : For(document.Title, fileNames, document.ContentText, date, today);
         document.SuggestedTaxYear = suggestion?.Year;
         document.SuggestedTaxCategory = suggestion?.Category;
         document.SuggestedTaxHint = suggestion?.Hint;
+        document.SuggestedTaxByRule = suggestion?.ByRule ?? false;
     }
 
     /// <summary>Der Vorschlag für die Anzeige: nur ohne eigenes Steuerjahr und wenn niemand ihn abgelehnt hat.</summary>
     public static TaxSuggestionDto? Visible(Document document) =>
         document is { TaxYear: null, TaxSuggestionDismissed: false, SuggestedTaxYear: { } year, SuggestedTaxCategory: { } category }
-            ? new TaxSuggestionDto(year, category, document.SuggestedTaxHint ?? string.Empty)
+            ? new TaxSuggestionDto(year, category, document.SuggestedTaxHint ?? string.Empty) { ByRule = document.SuggestedTaxByRule }
             : null;
+
+    /// <summary>
+    /// Vorschlag aus einer Posteingangsregel (255): Kategorie aus der Regel, Hinweis ist ihr Name. Das Jahr wie bei den
+    /// Stichwörtern: genannt im Text, sonst nach der Kategorie aus dem Datum (ohne eigene Regel: das Jahr des Dokuments).
+    /// </summary>
+    public static TaxSuggestionDto? ForRule(string ruleName, string category, string? title, IEnumerable<string> fileNames, string? text, DateOnly date, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(fileNames);
+        var fallback = Rules.FirstOrDefault(r => r.Category == category)?.Fallback ?? Fallback.SameYear;
+        var year = YearIn(Haystack(title, fileNames, text), today) ?? YearFrom(fallback, date);
+        return TaxYears.IsValid(year, today) ? new TaxSuggestionDto(year, category, ruleName) { ByRule = true } : null;
+    }
 
     public static TaxSuggestionDto? For(string? title, IEnumerable<string> fileNames, string? text, DateOnly date, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(fileNames);
-        var content = text is { Length: > MaxTextLength } ? text[..MaxTextLength] : text ?? string.Empty;
-        var haystack = Normalize(string.Join('\n', new[] { title ?? string.Empty }.Concat(fileNames).Append(content)));
+        var haystack = Haystack(title, fileNames, text);
         foreach (var rule in Rules)
         {
             if (rule.Keywords.FirstOrDefault(k => Contains(haystack, k.Text)) is not { } keyword)
@@ -89,17 +106,25 @@ internal static partial class TaxSuggestions
                 continue;
             }
 
-            var year = YearIn(haystack, today) ?? rule.Fallback switch
-            {
-                Fallback.Previous => date.Year - 1,
-                Fallback.PreviousInFirstHalf when date.Month <= 6 => date.Year - 1,
-                _ => date.Year,
-            };
+            var year = YearIn(haystack, today) ?? YearFrom(rule.Fallback, date);
             return TaxYears.IsValid(year, today) ? new TaxSuggestionDto(year, rule.Category, keyword.Hint) : null;
         }
 
         return null;
     }
+
+    private static string Haystack(string? title, IEnumerable<string> fileNames, string? text)
+    {
+        var content = text is { Length: > MaxTextLength } ? text[..MaxTextLength] : text ?? string.Empty;
+        return Normalize(string.Join('\n', new[] { title ?? string.Empty }.Concat(fileNames).Append(content)));
+    }
+
+    private static int YearFrom(Fallback fallback, DateOnly date) => fallback switch
+    {
+        Fallback.Previous => date.Year - 1,
+        Fallback.PreviousInFirstHalf when date.Month <= 6 => date.Year - 1,
+        _ => date.Year,
+    };
 
     /// <summary>
     /// Kurze Stichwörter wie „goä“ oder „anlage v“ nur als ganzes Wort, damit „Anlage vom“ oder „Logoänderung“ nicht zählen.

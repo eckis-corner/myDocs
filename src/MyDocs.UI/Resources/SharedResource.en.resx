@@ -583,6 +583,7 @@
   <data name="InboxRestore" xml:space="preserve"><value>Restore</value></data>
   <data name="InboxRuleActionObject" xml:space="preserve"><value>Entry: {0}</value></data>
   <data name="InboxRuleActionPerson" xml:space="preserve"><value>Inbox: {0}</value></data>
+  <data name="InboxRuleActionTax" xml:space="preserve"><value>Tax: {0}</value></data>
   <data name="InboxRuleActionTitle" xml:space="preserve"><value>Title: {0}</value></data>
   <data name="InboxRuleActions" xml:space="preserve"><value>Then</value></data>
   <data name="InboxRuleAllKeywords" xml:space="preserve"><value>All keywords must occur</value></data>
@@ -600,9 +601,10 @@
   <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>One of the entries no longer exists, or there are more than 20.</value></data>
   <data name="InboxRuleError_invalid-person" xml:space="preserve"><value>The person has no inbox (not a member with an account).</value></data>
   <data name="InboxRuleError_invalid-source" xml:space="preserve"><value>Unknown channel.</value></data>
+  <data name="InboxRuleError_invalid-tax-category" xml:space="preserve"><value>Unknown tax category.</value></data>
   <data name="InboxRuleError_invalid-title" xml:space="preserve"><value>The title may have at most 200 characters.</value></data>
   <data name="InboxRuleError_name-required" xml:space="preserve"><value>Please enter a name (at most 100 characters).</value></data>
-  <data name="InboxRuleError_needs-action" xml:space="preserve"><value>Please choose at least one action: title, document type, entry or inbox.</value></data>
+  <data name="InboxRuleError_needs-action" xml:space="preserve"><value>Please choose at least one action: title, document type, tax category, entry or inbox.</value></data>
   <data name="InboxRuleError_needs-condition" xml:space="preserve"><value>Please choose a channel or enter at least one keyword.</value></data>
   <data name="InboxRuleError_too-many" xml:space="preserve"><value>At most 100 rules.</value></data>
   <data name="InboxRuleKeepEmpty" xml:space="preserve"><value>Leave empty to keep it unchanged.</value></data>
@@ -618,10 +620,12 @@
   <data name="InboxRulePersonHelp" xml:space="preserve"><value>Only for documents in the household inbox; private inboxes stay private.</value></data>
   <data name="InboxRuleSource" xml:space="preserve"><value>Channel</value></data>
   <data name="InboxRuleSourceAny" xml:space="preserve"><value>All channels</value></data>
+  <data name="InboxRuleTaxCategory" xml:space="preserve"><value>Suggest tax category</value></data>
+  <data name="InboxRuleTaxCategoryHelp" xml:space="preserve"><value>When assigning, “Relevant for taxes” is then switched on; the tax year comes from the text or the document date.</value></data>
   <data name="InboxRuleTitle" xml:space="preserve"><value>Set title</value></data>
   <data name="InboxRuleUp" xml:space="preserve"><value>Move up</value></data>
   <data name="InboxRulesEmpty" xml:space="preserve"><value>No rules yet.</value></data>
-  <data name="InboxRulesIntro" xml:space="preserve"><value>Rules process inbox documents automatically: on arrival and again once the text is recognized. From top to bottom, the first matching rule sets the title, document type and inbox; suggested entries are preselected when assigning. Assigning itself stays manual.</value></data>
+  <data name="InboxRulesIntro" xml:space="preserve"><value>Rules process inbox documents automatically: on arrival and again once the text is recognized. From top to bottom, the first matching rule sets the title, document type and inbox; suggested entries and the tax category are preselected when assigning. Assigning itself stays manual.</value></data>
   <data name="InboxRulesTitle" xml:space="preserve"><value>Inbox rules</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Select a document.</value></data>
   <data name="InboxShowDiscarded" xml:space="preserve"><value>Discarded</value></data>

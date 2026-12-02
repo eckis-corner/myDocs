@@ -177,7 +177,7 @@
                                     @if (_selected?.TaxSuggestion is { } taxSuggestion)
                                     {
                                         <MudText Typo="Typo.caption" Color="Color.Info" data-testid="inbox-tax-hint">
-                                            <MudIcon Icon="@Icons.Material.Outlined.AutoAwesome" Size="Size.Small" Style="vertical-align: middle" /> @L["TaxSuggestionFound", taxSuggestion.Hint]
+                                            <MudIcon Icon="@Icons.Material.Outlined.AutoAwesome" Size="Size.Small" Style="vertical-align: middle" /> @L["TaxSuggestionFound", taxSuggestion.ByRule ? L["InboxSuggestionRule", taxSuggestion.Hint] : taxSuggestion.Hint]
                                         </MudText>
                                     }
                                 </MudStack>

@@ -61,6 +61,7 @@ internal static class InboxRuleEndpoints
         Keywords = [.. (rule.Keywords ?? []).Select(k => k?.Trim() ?? string.Empty).Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)],
         Title = string.IsNullOrWhiteSpace(rule.Title) ? null : rule.Title.Trim(),
         Kind = string.IsNullOrWhiteSpace(rule.Kind) ? null : rule.Kind,
+        TaxCategory = string.IsNullOrWhiteSpace(rule.TaxCategory) ? null : rule.TaxCategory.Trim(),
         ObjectTitles = [],
     };
 
@@ -87,7 +88,7 @@ internal static class InboxRuleEndpoints
             return InboxRuleErrors.NeedsCondition;
         }
 
-        if (rule is { Title: null, Kind: null, ObjectIds.Count: 0, PersonId: null })
+        if (rule is { Title: null, Kind: null, TaxCategory: null, ObjectIds.Count: 0, PersonId: null })
         {
             return InboxRuleErrors.NeedsAction;
         }
@@ -100,6 +101,11 @@ internal static class InboxRuleEndpoints
         if (!kinds.CanAssign(rule.Kind, previousKind))
         {
             return InboxRuleErrors.InvalidKind;
+        }
+
+        if (!TaxCategories.IsValid(rule.TaxCategory))
+        {
+            return InboxRuleErrors.InvalidTaxCategory;
         }
 
         if (rule.ObjectIds.Count > InboxRuleLimits.MaxObjects

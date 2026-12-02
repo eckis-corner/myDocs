@@ -13,7 +13,8 @@ namespace MyDocs.Server.Infrastructure.Inbox;
 /// Regeln für den Posteingang (254), vom Administrator gepflegt. Sie greifen, solange ein Dokument im Posteingang liegt:
 /// beim Eingang und noch einmal, wenn der Text erkannt ist. In der Reihenfolge der Liste setzt die erste passende Regel,
 /// die etwas vorgibt, Titel, Dokumentart und Posteingang; Einträge schlagen alle passenden Regeln vor (beim Anzeigen,
-/// wie die Vorschläge aus 175). Zugeordnet wird weiter von Hand.
+/// wie die Vorschläge aus 175), die Steuerkategorie die erste passende als Steuervorschlag (255, mit dem Suchtext).
+/// Zugeordnet wird weiter von Hand.
 /// </summary>
 public static class InboxRules
 {
@@ -93,6 +94,23 @@ public static class InboxRules
         var names = fileNames.ToList();
         return [.. rules.Where(r => r is { Enabled: true, ObjectIds.Count: > 0 } && Matches(r, document, names))
             .SelectMany(r => r.ObjectIds.Select(id => (id, r.Name))).DistinctBy(s => s.id)];
+    }
+
+    /// <summary>
+    /// Die erste passende aktive Regel mit Steuerkategorie (255), solange das Dokument im Posteingang liegt; sie ersetzt
+    /// beim Steuervorschlag (207) die Stichwörter. Berechnet mit dem Suchtext, damit der Vorschlag stets dazu passt.
+    /// </summary>
+    public static InboxRuleDto? TaxRule(IReadOnlyList<InboxRuleDto> rules, Document document, IEnumerable<string> fileNames)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(document);
+        if (!document.InInbox || document.IsDeleted)
+        {
+            return null;
+        }
+
+        var names = fileNames.ToList();
+        return rules.FirstOrDefault(r => r is { Enabled: true, TaxCategory: { } category } && TaxCategories.All.Contains(category) && Matches(r, document, names));
     }
 
     /// <summary>Kanal stimmt (oder ist egal) und die Stichwörter stehen in Titel, Herkunft, Dateinamen oder Text.</summary>

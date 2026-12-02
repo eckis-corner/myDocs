@@ -4,7 +4,7 @@ namespace MyDocs.Shared.Admin;
 
 /// <summary>
 /// Regel für den Posteingang (254): Passt ein Dokument im Posteingang (Kanal und Stichwörter), setzt sie Titel,
-/// Dokumentart und den Posteingang einer Person und schlägt Einträge vor. Bedingungen gelten zusammen; leer heißt
+/// Dokumentart und den Posteingang einer Person und schlägt Einträge und eine Steuerkategorie (255) vor. Bedingungen gelten zusammen; leer heißt
 /// „egal“, aber mindestens eine Bedingung und eine Wirkung sind nötig.
 /// </summary>
 public sealed record InboxRuleDto
@@ -29,6 +29,12 @@ public sealed record InboxRuleDto
 
     /// <summary>Dokumentart; null lässt sie.</summary>
     public string? Kind { get; init; }
+
+    /// <summary>
+    /// Steuerkategorie (<see cref="MyDocs.Shared.Documents.TaxCategories"/>); null lässt sie. Wird zum Steuervorschlag (207)
+    /// mit Vorrang vor den Stichwörtern; das Jahr kommt wie dort aus dem Text oder dem Datum.
+    /// </summary>
+    public string? TaxCategory { get; init; }
 
     /// <summary>Vorgeschlagene Einträge; in der Zuordnung schon ausgewählt.</summary>
     public List<Guid> ObjectIds { get; init; } = [];
@@ -77,6 +83,7 @@ public static class InboxRuleErrors
     public const string InvalidKeyword = "invalid-keyword";
     public const string InvalidTitle = "invalid-title";
     public const string InvalidKind = "invalid-kind";
+    public const string InvalidTaxCategory = "invalid-tax-category";
     public const string InvalidObject = "invalid-object";
     public const string InvalidPerson = "invalid-person";
 }

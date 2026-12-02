@@ -241,6 +241,7 @@ internal static class TaxEndpoints
             suggestions.Add(Row(document, document.SuggestedTaxCategory!, false, null) with
             {
                 Hint = document.SuggestedTaxHint,
+                HintByRule = document.SuggestedTaxByRule,
                 CanEdit = await DocumentEndpoints.CanEditAsync(document.Id, caller, access, db, ct),
             });
         }

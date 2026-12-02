@@ -130,6 +130,7 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         Assert.Equal(InboxRuleErrors.InvalidSource, (await RejectedAsync(valid with { Source = "fax" })).Code);
         Assert.Equal(InboxRuleErrors.InvalidKind, (await RejectedAsync(valid with { Kind = "unknown" })).Code);
         Assert.Equal(InboxRuleErrors.InvalidObject, (await RejectedAsync(valid with { ObjectIds = [Guid.NewGuid()] })).Code);
+        Assert.Equal(InboxRuleErrors.InvalidTaxCategory, (await RejectedAsync(valid with { TaxCategory = "lottery" })).Code);
         // Gäste haben keinen Posteingang (142).
         Assert.Equal(InboxRuleErrors.InvalidPerson, (await RejectedAsync(valid with { PersonId = _guestPerson })).Code);
 
@@ -228,6 +229,30 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         Assert.Equal([older], loaded.ObjectIds);
         Assert.Null(loaded.ObjectId);
         Assert.Equal(InboxRuleErrors.InvalidObject, (await RejectedAsync(loaded with { ObjectIds = [older, Guid.NewGuid()] })).Code);
+    }
+
+    /// <summary>Steuerkategorie (255): als Steuervorschlag mit Vorrang vor den Stichwörtern, nur im Posteingang.</summary>
+    [Fact]
+    public async Task ARuleTaxCategoryBecomesTheTaxSuggestionAheadOfTheKeywords()
+    {
+        var saved = await SaveAsync(new InboxRuleDto { Name = "Depot Kapibara", Keywords = ["Kapibara"], TaxCategory = TaxCategories.Capital });
+        Assert.Equal(TaxCategories.Capital, Assert.Single(saved.Rules).TaxCategory);
+
+        // Das Stichwort „Lohnsteuerbescheinigung“ allein ergäbe „Arbeit“; die Regel geht vor, das Jahr steht im Namen.
+        var ruled = await UploadAsync(_bea, "%PDF-1.4 egal", "Kapibara Lohnsteuerbescheinigung für 2025.pdf", household: false);
+        var other = await UploadAsync(_bea, "%PDF-1.4 egal", "Lohnsteuerbescheinigung für 2025.pdf", household: false);
+
+        var suggestion = (await ItemAsync(_bea, ruled.Id)).TaxSuggestion;
+        Assert.NotNull(suggestion);
+        Assert.Equal((2025, TaxCategories.Capital, "Depot Kapibara", true), (suggestion.Year, suggestion.Category, suggestion.Hint, suggestion.ByRule));
+        var keyword = (await ItemAsync(_bea, other.Id)).TaxSuggestion;
+        Assert.NotNull(keyword);
+        Assert.Equal((TaxCategories.Employment, false), (keyword.Category, keyword.ByRule));
+
+        // Auf der Seite „Steuern“ steht der Vorschlag mit dem Namen der Regel.
+        var overview = (await _bea.GetFromJsonAsync<TaxOverviewDto>("/api/taxes?year=2025", Ct))!;
+        var row = Assert.Single(overview.Suggestions, s => s.Id == ruled.Id);
+        Assert.Equal((TaxCategories.Capital, "Depot Kapibara", true), (row.Category, row.Hint, row.HintByRule));
     }
 
     /// <summary>Nur aktive Dokumentarten (253): neu nicht wählbar, an einer bestehenden Regel erlaubt, aber ohne Wirkung.</summary>

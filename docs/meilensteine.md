@@ -227,6 +227,7 @@ Ursprünglicher Auftrag M7.5 (196, 204):
    - **Technik und Netzwerk ✅ (01.12.2026, 249):** Bereich 17 mit Technikgerät und Netzwerk; MyCommon 0.6.0.
 3. Danach die Liste „Später“.
    - **Dokumentarten verwalten ✅ (02.12.2026, 253):** Verwaltung → Dokumentarten mit Name, Frist und aktiv für alle Arten, eigene Arten, Zurücksetzen; neue Fristen gelten rückwirkend mit Hinweis, wie viele Dokumente fällig werden.
+   - **Steuerkategorie aus Posteingangsregeln ✅ (02.12.2026, 255):** Eine Regel kann eine Steuerkategorie vorgeben; sie wird im Posteingang zum Steuervorschlag mit Vorrang vor den Stichwörtern.
    - **PNG-Icons ✅ (02.12.2026):** favicon.ico, Apple-Touch-Icon und Manifest-Icons in 192 und 512 (auch maskierbar für Android), erzeugt von `tools/make-web-icons.sh`.
    - **WebDAV für Office ✅ (01.12.2026, 252):** im Browser „In Word/Excel/PowerPoint bearbeiten“ und LibreOffice über eine Adresse mit Schlüssel je Dokument und Person, Sperre wie beim Check-out, jede Speicherung eine Version.
    - **Offline lesen im Desktop-Client ✅ (01.12.2026, 251):** markierte Einträge mit Datenblatt und aktueller Dokumentversion, verschlüsselt auf dem Rechner, stündlicher Abgleich, eigene Offline-Seite.

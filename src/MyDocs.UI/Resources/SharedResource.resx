@@ -583,6 +583,7 @@
   <data name="InboxRestore" xml:space="preserve"><value>Zurückholen</value></data>
   <data name="InboxRuleActionObject" xml:space="preserve"><value>Eintrag: {0}</value></data>
   <data name="InboxRuleActionPerson" xml:space="preserve"><value>Posteingang: {0}</value></data>
+  <data name="InboxRuleActionTax" xml:space="preserve"><value>Steuer: {0}</value></data>
   <data name="InboxRuleActionTitle" xml:space="preserve"><value>Titel: {0}</value></data>
   <data name="InboxRuleActions" xml:space="preserve"><value>Dann</value></data>
   <data name="InboxRuleAllKeywords" xml:space="preserve"><value>Alle Stichwörter müssen vorkommen</value></data>
@@ -600,9 +601,10 @@
   <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>Einen der Einträge gibt es nicht mehr, oder es sind mehr als 20.</value></data>
   <data name="InboxRuleError_invalid-person" xml:space="preserve"><value>Die Person hat keinen Posteingang (kein Mitglied mit Konto).</value></data>
   <data name="InboxRuleError_invalid-source" xml:space="preserve"><value>Unbekannter Eingangskanal.</value></data>
+  <data name="InboxRuleError_invalid-tax-category" xml:space="preserve"><value>Unbekannte Steuerkategorie.</value></data>
   <data name="InboxRuleError_invalid-title" xml:space="preserve"><value>Der Titel darf höchstens 200 Zeichen haben.</value></data>
   <data name="InboxRuleError_name-required" xml:space="preserve"><value>Bitte einen Namen angeben (höchstens 100 Zeichen).</value></data>
-  <data name="InboxRuleError_needs-action" xml:space="preserve"><value>Bitte mindestens eine Wirkung angeben: Titel, Dokumentart, Eintrag oder Posteingang.</value></data>
+  <data name="InboxRuleError_needs-action" xml:space="preserve"><value>Bitte mindestens eine Wirkung angeben: Titel, Dokumentart, Steuerkategorie, Eintrag oder Posteingang.</value></data>
   <data name="InboxRuleError_needs-condition" xml:space="preserve"><value>Bitte einen Eingangskanal oder mindestens ein Stichwort angeben.</value></data>
   <data name="InboxRuleError_too-many" xml:space="preserve"><value>Höchstens 100 Regeln.</value></data>
   <data name="InboxRuleKeepEmpty" xml:space="preserve"><value>Leer lassen, um nichts zu ändern.</value></data>
@@ -618,10 +620,12 @@
   <data name="InboxRulePersonHelp" xml:space="preserve"><value>Nur für Dokumente im Posteingang des Haushalts; private Posteingänge bleiben privat.</value></data>
   <data name="InboxRuleSource" xml:space="preserve"><value>Eingangskanal</value></data>
   <data name="InboxRuleSourceAny" xml:space="preserve"><value>Alle Kanäle</value></data>
+  <data name="InboxRuleTaxCategory" xml:space="preserve"><value>Steuerkategorie vorschlagen</value></data>
+  <data name="InboxRuleTaxCategoryHelp" xml:space="preserve"><value>Beim Zuordnen ist „Steuerlich relevant“ dann eingeschaltet; das Steuerjahr kommt aus dem Text oder dem Dokumentdatum.</value></data>
   <data name="InboxRuleTitle" xml:space="preserve"><value>Titel setzen</value></data>
   <data name="InboxRuleUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="InboxRulesEmpty" xml:space="preserve"><value>Noch keine Regeln.</value></data>
-  <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge sind beim Zuordnen schon ausgewählt. Zugeordnet wird weiter von Hand.</value></data>
+  <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge und die Steuerkategorie sind beim Zuordnen schon ausgewählt. Zugeordnet wird weiter von Hand.</value></data>
   <data name="InboxRulesTitle" xml:space="preserve"><value>Posteingangsregeln</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Wähle ein Dokument aus.</value></data>
   <data name="InboxShowDiscarded" xml:space="preserve"><value>Verworfene</value></data>

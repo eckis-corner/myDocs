@@ -100,6 +100,9 @@ public sealed record TaxDocumentDto(Guid Id, string Title, string? Kind, DateOnl
     /// <summary>Bei Vorschlägen: das Stichwort, an dem er erkannt wurde, etwa „Lohnsteuerbescheinigung“.</summary>
     public string? Hint { get; init; }
 
+    /// <summary>Bei Vorschlägen aus einer Posteingangsregel (255): <see cref="Hint"/> ist der Name der Regel.</summary>
+    public bool HintByRule { get; init; }
+
     /// <summary>Bei Vorschlägen: Darf der Aufrufer ihn übernehmen oder ablehnen?</summary>
     public bool CanEdit { get; init; }
 }
@@ -108,7 +111,11 @@ public sealed record TaxDocumentDto(Guid Id, string Title, string? Kind, DateOnl
 /// Vorschlag (207): Nach Titel, Dateiname und erkanntem Text sieht das Dokument steuerlich relevant aus. <see cref="Hint"/>
 /// ist das Stichwort, an dem es erkannt wurde. Nur ein Vorschlag: übernommen wird von Hand.
 /// </summary>
-public sealed record TaxSuggestionDto(int Year, string Category, string Hint);
+public sealed record TaxSuggestionDto(int Year, string Category, string Hint)
+{
+    /// <summary>Aus einer Posteingangsregel (255): <see cref="Hint"/> ist dann der Name der Regel.</summary>
+    public bool ByRule { get; init; }
+}
 
 /// <summary>Vorschlag übernehmen (Steuerjahr und Kategorie wie vorgeschlagen) oder ablehnen (kommt nicht wieder).</summary>
 public sealed record TaxSuggestionDecision(bool Accept);

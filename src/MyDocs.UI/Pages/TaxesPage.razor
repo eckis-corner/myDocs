@@ -63,7 +63,7 @@
                                 <td>
                                     <MudText Typo="Typo.body2"><b>@suggestion.Title</b></MudText>
                                     <MudText Typo="Typo.caption" Class="mydocs-muted">
-                                        @L[$"TaxCategory_{suggestion.Category}"] · @L["TaxSuggestionFound", suggestion.Hint ?? string.Empty]
+                                        @L[$"TaxCategory_{suggestion.Category}"] · @L["TaxSuggestionFound", suggestion.HintByRule ? L["InboxSuggestionRule", suggestion.Hint ?? string.Empty] : suggestion.Hint ?? string.Empty]
                                         @if (suggestion.ObjectTitle is { } objectTitle)
                                         {
                                             <text> · </text><MudLink Href="@($"object/{suggestion.ObjectId}")" Typo="Typo.caption">@objectTitle</MudLink>

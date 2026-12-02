@@ -581,6 +581,7 @@ public static partial class HelpContent
                     "Office-Dateien haben als Vorschau ein PDF, die Originaldatei bleibt unverändert.",
                     "Excel- und Word-Dateien mit Makros tragen den Hinweis „Enthält Makros“.",
                     "Ein Dokument kann an mehreren Einträgen hängen, etwa eine Rechnung an Anschaffung und Versicherung; siehe „Ein Dokument an mehreren Einträgen und verschieben“.",
+                    "Ein Klick auf eine Spaltenüberschrift sortiert die Liste, ein zweiter dreht die Reihenfolge um. Das Filtersymbol rechts blendet unter den Überschriften Filter für Typ, Titel, Dokumentart und Datum ein.",
                     "Gelöschte Dokumente kommen mit allen Versionen in den Papierkorb.",
                 ]),
 

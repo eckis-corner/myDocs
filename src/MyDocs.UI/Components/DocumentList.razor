@@ -46,233 +46,288 @@
     }
     else
     {
-        <MudSimpleTable Dense Elevation="0" Hover Class="mydocs-document-table">
-            <thead>
-                <tr>
-                    <th style="width: 40px"></th>
-                    <th>@L["DocumentColumnTitle"]</th>
-                    <th class="d-none d-sm-table-cell">@L["DocumentKind"]</th>
-                    <th class="d-none d-sm-table-cell">@L["DocumentColumnDate"]</th>
-                    <th class="d-none d-sm-table-cell mydocs-number">@L["DocumentColumnSize"]</th>
-                    <th class="d-none d-md-table-cell mydocs-number">@L["DocumentColumnVersions"]</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var document in _documents)
+        <MudTable T="DocumentDto" Items="_documents" Filter="Matches" Dense Hover Elevation="0" Breakpoint="Breakpoint.None" CustomHeader
+                  Class="mydocs-document-table" RowClass="mydocs-document-row">
+            <HeaderContent>
+                <MudTHeadRow>
+                    <MudTh Style="width: 40px"><MudTableSortLabel T="DocumentDto" SortBy="d => FileTypeName(d)">@L["DocumentColumnType"]</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel T="DocumentDto" SortBy="d => d.Title">@L["DocumentColumnTitle"]</MudTableSortLabel></MudTh>
+                    <MudTh Class="d-none d-sm-table-cell"><MudTableSortLabel T="DocumentDto" SortBy="d => KindName(d)">@L["DocumentKind"]</MudTableSortLabel></MudTh>
+                    <MudTh Class="d-none d-sm-table-cell"><MudTableSortLabel T="DocumentDto" SortBy="d => d.DocumentDate ?? DateOnly.MinValue">@L["DocumentColumnDate"]</MudTableSortLabel></MudTh>
+                    <MudTh Class="d-none d-sm-table-cell mydocs-number"><MudTableSortLabel T="DocumentDto" SortBy="d => d.Current.Size">@L["DocumentColumnSize"]</MudTableSortLabel></MudTh>
+                    <MudTh Class="d-none d-md-table-cell mydocs-number"><MudTableSortLabel T="DocumentDto" SortBy="d => d.Versions.Count">@L["DocumentColumnVersions"]</MudTableSortLabel></MudTh>
+                    <MudTh Style="text-align: right">
+                        <MudTooltip Text="@L["DocumentFilterToggle"]">
+                            <MudIconButton Icon="@(_showFilters ? Icons.Material.Filled.FilterAltOff : Icons.Material.Outlined.FilterAlt)" Size="Size.Small"
+                                           Color="@(FiltersActive ? Color.Primary : Color.Default)" aria-label="@L["DocumentFilterToggle"]" aria-pressed="@(_showFilters ? "true" : "false")"
+                                           OnClick="ToggleFilters" data-testid="document-filter-toggle" />
+                        </MudTooltip>
+                    </MudTh>
+                </MudTHeadRow>
+                @if (_showFilters)
                 {
-                    var kind = FileTypeIcons.KindOf(document.Current.FileName, document.Current.ContentType);
+                    @* Spaltenfilter: wirken zusammen, jede leere Angabe lässt alles durch. *@
+                    <MudTHeadRow Class="mydocs-filter-row" data-testid="document-filters">
+                        <MudTh>
+                            <MudSelect T="string" @bind-Value="_typeFilter" Dense Clearable Margin="Margin.Dense" Placeholder="@L["DocumentFilterAll"]" Style="min-width: 110px"
+                                       ToStringFunc="@(t => t is null ? string.Empty : L[$"FileType_{t}"].Value)" aria-label="@L["DocumentColumnType"]" data-testid="document-filter-type">
+                                @foreach (var type in _documents.Select(FileType).Distinct().Order())
+                                {
+                                    <MudSelectItem T="string" Value="@type">@L[$"FileType_{type}"]</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudTh>
+                        <MudTh>
+                            <MudTextField T="string" @bind-Value="_titleFilter" Immediate Clearable Margin="Margin.Dense" Placeholder="@L["Filter"]"
+                                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" aria-label="@L["DocumentColumnTitle"]" data-testid="document-filter-title" />
+                        </MudTh>
+                        <MudTh Class="d-none d-sm-table-cell">
+                            <MudSelect T="string" @bind-Value="_kindFilter" Dense Clearable Margin="Margin.Dense" Placeholder="@L["DocumentFilterAll"]" Style="min-width: 140px"
+                                       ToStringFunc="@(k => k is null ? string.Empty : k == NoKind ? L["DocumentFilterNoKind"].Value : Kinds.Name(k))" aria-label="@L["DocumentKind"]"
+                                       data-testid="document-filter-kind">
+                                @foreach (var kind in _documents.Where(d => d.Kind is not null).Select(d => d.Kind!).Distinct().OrderBy(Kinds.Name, StringComparer.CurrentCultureIgnoreCase))
+                                {
+                                    <MudSelectItem T="string" Value="@kind">@Kinds.Name(kind)</MudSelectItem>
+                                }
+                                @if (_documents.Any(d => d.Kind is null))
+                                {
+                                    <MudSelectItem T="string" Value="@NoKind">@L["DocumentFilterNoKind"]</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudTh>
+                        <MudTh Class="d-none d-sm-table-cell">
+                            <MudTextField T="string" @bind-Value="_dateFilter" Immediate Clearable Margin="Margin.Dense" Placeholder="@L["DocumentFilterDateHint"]" Style="min-width: 110px"
+                                          aria-label="@L["DocumentColumnDate"]" data-testid="document-filter-date" />
+                        </MudTh>
+                        <MudTh Class="d-none d-sm-table-cell"></MudTh>
+                        <MudTh Class="d-none d-md-table-cell"></MudTh>
+                        <MudTh Style="text-align: right">
+                            @if (FiltersActive)
+                            {
+                                <MudTooltip Text="@L["DocumentFilterReset"]">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.ClearAll" Size="Size.Small" aria-label="@L["DocumentFilterReset"]" OnClick="ResetFilters"
+                                                   data-testid="document-filter-reset" />
+                                </MudTooltip>
+                            }
+                        </MudTh>
+                    </MudTHeadRow>
+                }
+            </HeaderContent>
+            <RowTemplate Context="document">
+                @{
+                    var kind = FileType(document);
                     var color = FileTypeIcons.Color(kind);
-                    <tr data-testid="document-row">
-                        <td>
-                            <MudTooltip Placement="Placement.Right" Arrow>
-                                <ChildContent>
-                                    <MudIcon Icon="@FileTypeIcons.Icon(kind)" Title="@L[$"FileType_{kind}"]" Class="@(color is null ? "mydocs-muted" : null)"
-                                             Style="@(color is null ? null : $"color: {color}")" data-testid="document-type" data-kind="@kind" />
-                                </ChildContent>
-                                <TooltipContent>
-                                    @if (document.Current.HasThumbnail)
-                                    {
-                                        <img src="@Links.Thumbnail(document.Id)" alt="" class="mydocs-thumbnail-preview" data-testid="document-thumbnail" />
-                                    }
-                                    else
-                                    {
-                                        @L[$"FileType_{kind}"]
-                                    }
-                                </TooltipContent>
-                            </MudTooltip>
-                        </td>
-                        <td>
-                            <MudStack Spacing="0">
-                                @if (document.Current.PreviewType is not null)
+                }
+                <MudTd>
+                    <MudTooltip Placement="Placement.Right" Arrow>
+                        <ChildContent>
+                            <MudIcon Icon="@FileTypeIcons.Icon(kind)" Title="@L[$"FileType_{kind}"]" Class="@(color is null ? "mydocs-muted" : null)"
+                                     Style="@(color is null ? null : $"color: {color}")" data-testid="document-type" data-kind="@kind" />
+                        </ChildContent>
+                        <TooltipContent>
+                            @if (document.Current.HasThumbnail)
+                            {
+                                <img src="@Links.Thumbnail(document.Id)" alt="" class="mydocs-thumbnail-preview" data-testid="document-thumbnail" />
+                            }
+                            else
+                            {
+                                @L[$"FileType_{kind}"]
+                            }
+                        </TooltipContent>
+                    </MudTooltip>
+                </MudTd>
+                <MudTd>
+                    <MudStack Spacing="0">
+                        @if (document.Current.PreviewType is not null)
+                        {
+                            <MudLink OnClick="() => PreviewAsync(document)">@document.Title</MudLink>
+                        }
+                        else
+                        {
+                            <MudLink Href="@Links.Download(document.Id)" OnClick="() => OpenAsync(document, null)">@document.Title</MudLink>
+                        }
+                        <MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere"><span data-testid="document-number">@document.Number</span> · @document.Current.FileName</MudText>
+                        @if (OtherObjects(document) is { Count: > 0 } others)
+                        {
+                            @* Dasselbe Dokument steht auch bei diesen Einträgen (228); keiner ist der Haupteintrag. *@
+                            <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="document-also">
+                                <MudIcon Icon="@Icons.Material.Outlined.Link" Size="Size.Small" Style="vertical-align: middle" /> @L["DocumentAlsoAt"]
+                                @for (var i = 0; i < others.Count; i++)
                                 {
-                                    <MudLink OnClick="() => PreviewAsync(document)">@document.Title</MudLink>
+                                    var other = others[i];
+                                    <MudLink Href="@($"object/{other.Id}")" Typo="Typo.caption" Color="Color.Primary" data-testid="document-also-link">@Describe(other)</MudLink>@(i < others.Count - 1 ? ", " : string.Empty)
                                 }
-                                else
-                                {
-                                    <MudLink Href="@Links.Download(document.Id)" OnClick="() => OpenAsync(document, null)">@document.Title</MudLink>
-                                }
-                                <MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere"><span data-testid="document-number">@document.Number</span> · @document.Current.FileName</MudText>
-                                @if (OtherObjects(document) is { Count: > 0 } others)
-                                {
-                                    @* Dasselbe Dokument steht auch bei diesen Einträgen (228); keiner ist der Haupteintrag. *@
-                                    <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="document-also">
-                                        <MudIcon Icon="@Icons.Material.Outlined.Link" Size="Size.Small" Style="vertical-align: middle" /> @L["DocumentAlsoAt"]
-                                        @for (var i = 0; i < others.Count; i++)
-                                        {
-                                            var other = others[i];
-                                            <MudLink Href="@($"object/{other.Id}")" Typo="Typo.caption" Color="Color.Primary" data-testid="document-also-link">@Describe(other)</MudLink>@(i < others.Count - 1 ? ", " : string.Empty)
-                                        }
-                                    </MudText>
-                                }
-                                @* Auf schmalen Bildschirmen fehlen die Spalten; die Angaben stehen dann hier. *@
-                                <MudText Typo="Typo.caption" Class="mydocs-muted d-sm-none">
-                                    @(document.Kind is not null ? $"{Kinds.Name(document.Kind)} · " : string.Empty)@FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
-                                    @if (document.Versions.Count > 1)
-                                    {
-                                        <text> · @L["DocumentVersions", document.Versions.Count]</text>
-                                    }
-                                </MudText>
-                                @if (document.LockedByName is { } lockedBy)
-                                {
-                                    <MudText Typo="Typo.caption" Color="@(document.LockedByMe ? Color.Primary : Color.Warning)" data-testid="document-locked">
-                                        @(document.LockedByMe
-                                            ? L["DocumentLockedByMe", document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty]
-                                            : L["DocumentLockedBy", lockedBy, document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty])
-                                    </MudText>
-                                }
-                                @if (document.TaxSuggestion is { } suggestion && CanEdit && document.CanEdit)
-                                {
-                                    @* Vorschlag aus Art und Text (207): ein Klick übernimmt oder lehnt ab. *@
-                                    <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" data-testid="document-tax-suggestion">
-                                        <MudIcon Icon="@Icons.Material.Outlined.AutoAwesome" Size="Size.Small" Color="Color.Info" />
-                                        <MudText Typo="Typo.caption" Color="Color.Info">@L["TaxSuggestion", suggestion.Year, L[$"TaxCategory_{suggestion.Category}"], suggestion.ByRule ? L["InboxSuggestionRule", suggestion.Hint] : suggestion.Hint]</MudText>
-                                        <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Disabled="_busy"
-                                                   OnClick="() => RunAsync(() => Documents.DecideTaxSuggestionAsync(document.Id, true))" data-testid="document-tax-accept">@L["TaxSuggestionAccept"]</MudButton>
-                                        <MudButton Size="Size.Small" Variant="Variant.Text" Disabled="_busy"
-                                                   OnClick="() => RunAsync(() => Documents.DecideTaxSuggestionAsync(document.Id, false))" data-testid="document-tax-reject">@L["TaxSuggestionReject"]</MudButton>
-                                    </MudStack>
-                                }
-                                @if (document.TaxYear is { } taxYear)
-                                {
-                                    <MudLink Href="@($"taxes?year={taxYear.ToString(CultureInfo.InvariantCulture)}")" Typo="Typo.caption" Color="Color.Primary" data-testid="document-tax">
-                                        @L["DocumentTax", taxYear, L[$"TaxCategory_{document.TaxCategory ?? TaxCategories.Other}"]]
-                                    </MudLink>
-                                }
-                                @if (document.RetainUntil is { } retain)
-                                {
-                                    <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="document-retention">
-                                        @(retain == MyDocs.Shared.Documents.RetentionRules.Forever ? L["RetentionForever"] : L["RetentionUntil", retain.ToString("d", CultureInfo.CurrentCulture)])
-                                    </MudText>
-                                }
-                                @if (document.ToMyLife)
-                                {
-                                    <MudText Typo="Typo.caption" Color="Color.Primary" data-testid="document-mylife">@L["DocumentToMyLife"]</MudText>
-                                }
-                                @if (document.HasMacros)
-                                {
-                                    <MudText Typo="Typo.caption" Color="Color.Warning" data-testid="document-macros">@L["DocumentHasMacros"]</MudText>
-                                }
-                                @if (document.Current.Processing == ProcessingStates.Pending)
-                                {
-                                    <MudText Typo="Typo.caption" Color="Color.Info" data-testid="document-processing">@L["DocumentProcessing"]</MudText>
-                                }
-                                else if (document.Current.Processing == ProcessingStates.Failed)
-                                {
-                                    <MudText Typo="Typo.caption" Color="Color.Warning" data-testid="document-processing-failed">@L["DocumentProcessingFailed"]</MudText>
-                                }
+                            </MudText>
+                        }
+                        @* Auf schmalen Bildschirmen fehlen die Spalten; die Angaben stehen dann hier. *@
+                        <MudText Typo="Typo.caption" Class="mydocs-muted d-sm-none">
+                            @(document.Kind is not null ? $"{Kinds.Name(document.Kind)} · " : string.Empty)@FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
+                            @if (document.Versions.Count > 1)
+                            {
+                                <text> · @L["DocumentVersions", document.Versions.Count]</text>
+                            }
+                        </MudText>
+                        @if (document.LockedByName is { } lockedBy)
+                        {
+                            <MudText Typo="Typo.caption" Color="@(document.LockedByMe ? Color.Primary : Color.Warning)" data-testid="document-locked">
+                                @(document.LockedByMe
+                                    ? L["DocumentLockedByMe", document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty]
+                                    : L["DocumentLockedBy", lockedBy, document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty])
+                            </MudText>
+                        }
+                        @if (document.TaxSuggestion is { } suggestion && CanEdit && document.CanEdit)
+                        {
+                            @* Vorschlag aus Art und Text (207): ein Klick übernimmt oder lehnt ab. *@
+                            <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" data-testid="document-tax-suggestion">
+                                <MudIcon Icon="@Icons.Material.Outlined.AutoAwesome" Size="Size.Small" Color="Color.Info" />
+                                <MudText Typo="Typo.caption" Color="Color.Info">@L["TaxSuggestion", suggestion.Year, L[$"TaxCategory_{suggestion.Category}"], suggestion.ByRule ? L["InboxSuggestionRule", suggestion.Hint] : suggestion.Hint]</MudText>
+                                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Disabled="_busy"
+                                           OnClick="() => RunAsync(() => Documents.DecideTaxSuggestionAsync(document.Id, true))" data-testid="document-tax-accept">@L["TaxSuggestionAccept"]</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Text" Disabled="_busy"
+                                           OnClick="() => RunAsync(() => Documents.DecideTaxSuggestionAsync(document.Id, false))" data-testid="document-tax-reject">@L["TaxSuggestionReject"]</MudButton>
                             </MudStack>
-                        </td>
-                        <td class="d-none d-sm-table-cell" data-testid="document-kind">@(document.Kind is not null ? Kinds.Name(document.Kind) : "–")</td>
-                        <td class="d-none d-sm-table-cell" style="white-space: nowrap">@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</td>
-                        <td class="d-none d-sm-table-cell mydocs-number">@FormatSize(document.Current.Size)</td>
-                        <td class="d-none d-md-table-cell mydocs-number">@document.Versions.Count</td>
-                        <td style="text-align: right; white-space: nowrap">
+                        }
+                        @if (document.TaxYear is { } taxYear)
+                        {
+                            <MudLink Href="@($"taxes?year={taxYear.ToString(CultureInfo.InvariantCulture)}")" Typo="Typo.caption" Color="Color.Primary" data-testid="document-tax">
+                                @L["DocumentTax", taxYear, L[$"TaxCategory_{document.TaxCategory ?? TaxCategories.Other}"]]
+                            </MudLink>
+                        }
+                        @if (document.RetainUntil is { } retain)
+                        {
+                            <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="document-retention">
+                                @(retain == MyDocs.Shared.Documents.RetentionRules.Forever ? L["RetentionForever"] : L["RetentionUntil", retain.ToString("d", CultureInfo.CurrentCulture)])
+                            </MudText>
+                        }
+                        @if (document.ToMyLife)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Primary" data-testid="document-mylife">@L["DocumentToMyLife"]</MudText>
+                        }
+                        @if (document.HasMacros)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Warning" data-testid="document-macros">@L["DocumentHasMacros"]</MudText>
+                        }
+                        @if (document.Current.Processing == ProcessingStates.Pending)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Info" data-testid="document-processing">@L["DocumentProcessing"]</MudText>
+                        }
+                        else if (document.Current.Processing == ProcessingStates.Failed)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Warning" data-testid="document-processing-failed">@L["DocumentProcessingFailed"]</MudText>
+                        }
+                    </MudStack>
+                </MudTd>
+                <MudTd Class="d-none d-sm-table-cell" data-testid="document-kind">@(document.Kind is not null ? Kinds.Name(document.Kind) : "–")</MudTd>
+                <MudTd Class="d-none d-sm-table-cell" Style="white-space: nowrap">@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
+                <MudTd Class="d-none d-sm-table-cell mydocs-number">@FormatSize(document.Current.Size)</MudTd>
+                <MudTd Class="d-none d-md-table-cell mydocs-number">@document.Versions.Count</MudTd>
+                <MudTd Style="text-align: right; white-space: nowrap">
+                    @if (CanEdit && document.CanEdit)
+                    {
+                        <InputFile id="@($"version-{document.Id}")" class="mydocs-hidden-input" OnChange="args => AddVersionAsync(document, args)" />
+                        <MudTooltip Text="@L["DocumentNewVersion"]">
+                            <MudIconButton HtmlTag="label" for="@($"version-{document.Id}")" Icon="@Icons.Material.Outlined.Upload" aria-label="@L["DocumentNewVersion"]" Size="Size.Small" />
+                        </MudTooltip>
+                    }
+                    @if (CanEdit && document.CanEdit && document.EditMode is EditModes.Chapters or EditModes.Text && (document.LockedByName is null || document.LockedByMe))
+                    {
+                        <MudTooltip Text="@L["DocumentEditInApp"]">
+                            <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEditInApp"]" Href="@EditorUrl(document)"
+                                           data-testid="document-edit-app" />
+                        </MudTooltip>
+                    }
+                    else if (Desktop is not null && CanEdit && document.CanEdit && (document.LockedByName is null || document.LockedByMe))
+                    {
+                        <MudTooltip Text="@L["DocumentEdit"]">
+                            <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEdit"]" OnClick="() => RunAsync(() => Desktop.EditAsync(document.Id))"
+                                           data-testid="document-edit" />
+                        </MudTooltip>
+                    }
+                    else if (Desktop is null && CanEdit && document.CanEdit && document.EditMode == EditModes.Checkout && WebDavApps.Supports(document.Current.FileName)
+                             && (document.LockedByName is null || document.LockedByMe))
+                    {
+                        <MudTooltip Text="@L["DocumentEditInOffice", OfficeName(document)]">
+                            <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEditInOffice", OfficeName(document)]"
+                                           OnClick="() => WebDavAsync(document, WebDavTarget.Office)" Disabled="_busy" data-testid="document-edit-office" />
+                        </MudTooltip>
+                    }
+                    <MudTooltip Text="@L["Download"]">
+                        <MudIconButton Icon="@(Links.IsDesktop ? Icons.Material.Outlined.OpenInNew : Icons.Material.Filled.Download)" Href="@Links.Download(document.Id)" OnClick="() => OpenAsync(document, null)" aria-label="@L["Download"]" Size="Size.Small" />
+                    </MudTooltip>
+                    <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense Size="Size.Small" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                        @if (CanEdit && document.CanEdit)
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(document)">@L["Edit"]</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Link" OnClick="() => AssignAsync(document)" data-testid="document-assign">@L["DocumentAssign"]</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.DriveFileMove" OnClick="() => MoveAsync(document)" data-testid="document-move">@L["DocumentMove"]</MudMenuItem>
+                            @if (Desktop is null && document.EditMode == EditModes.Checkout && WebDavApps.Supports(document.Current.FileName)
+                                 && (document.LockedByName is null || document.LockedByMe))
+                            {
+                                <MudMenuItem Icon="@Icons.Material.Outlined.EditNote" OnClick="() => WebDavAsync(document, WebDavTarget.LibreOffice)"
+                                             data-testid="document-edit-libreoffice">@L["DocumentEditInLibreOffice"]</MudMenuItem>
+                                <MudMenuItem Icon="@Icons.Material.Outlined.ContentCopy" OnClick="() => WebDavAsync(document, WebDavTarget.Copy)"
+                                             data-testid="document-webdav-copy">@L["DocumentWebDavCopy"]</MudMenuItem>
+                            }
+                        }
+                        @if (document.EditMode == EditModes.Chapters)
+                        {
+                            @if (Links.Pdf(document.Id) is { } pdfUrl && document.Current.PreviewType is not null)
+                            {
+                                <MudMenuItem Icon="@Icons.Custom.FileFormats.FilePdf" Href="@pdfUrl" data-testid="document-pdf">@L["DocumentPdfDownload"]</MudMenuItem>
+                            }
+                            @if (Links.Docx(document.Id) is { } docxUrl)
+                            {
+                                <MudMenuItem Icon="@Icons.Custom.FileFormats.FileWord" Href="@docxUrl" data-testid="document-docx">@L["DocumentDocxDownload"]</MudMenuItem>
+                            }
                             @if (CanEdit && document.CanEdit)
                             {
-                                <InputFile id="@($"version-{document.Id}")" class="mydocs-hidden-input" OnChange="args => AddVersionAsync(document, args)" />
-                                <MudTooltip Text="@L["DocumentNewVersion"]">
-                                    <MudIconButton HtmlTag="label" for="@($"version-{document.Id}")" Icon="@Icons.Material.Outlined.Upload" aria-label="@L["DocumentNewVersion"]" Size="Size.Small" />
-                                </MudTooltip>
+                                <MudMenuItem Icon="@Icons.Material.Outlined.PictureAsPdf" Disabled="@(document.Current.PreviewType is null)" OnClick="() => FreezeAsync(document)"
+                                             data-testid="document-pdf-freeze">@L["DocumentPdfFreeze"]</MudMenuItem>
+                                <MudMenuItem Icon="@Icons.Material.Outlined.Refresh" OnClick="() => RefreshPdfAsync(document)" data-testid="document-pdf-refresh">@L["DocumentPdfRefresh"]</MudMenuItem>
                             }
-                            @if (CanEdit && document.CanEdit && document.EditMode is EditModes.Chapters or EditModes.Text && (document.LockedByName is null || document.LockedByMe))
+                        }
+                        @foreach (var version in document.Versions.Skip(1))
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.History" Href="@Links.Download(document.Id, version.Number)" OnClick="() => OpenAsync(document, version)">
+                                @L["DocumentVersionDownload", version.Number, version.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), version.CreatedByName]
+                            </MudMenuItem>
+                        }
+                        @if (Desktop is not null && Desktop.Checkouts.Any(c => c.DocumentId == document.Id))
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.TaskAlt" OnClick="() => CheckInAsync(document)">@L["DocumentCheckIn"]</MudMenuItem>
+                        }
+                        else if (document.LockedByName is not null && (document.LockedByMe || _isAdmin))
+                        {
+                            <MudMenuItem Icon="@Icons.Material.Outlined.LockOpen" OnClick="() => RunAsync(() => Documents.CheckInAsync(document.Id))" data-testid="document-release">@L["DocumentReleaseLock"]</MudMenuItem>
+                        }
+                        @if (CanEdit && document.CanEdit)
+                        {
+                            @if (MyLifeAvailable || document.ToMyLife)
                             {
-                                <MudTooltip Text="@L["DocumentEditInApp"]">
-                                    <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEditInApp"]" Href="@EditorUrl(document)"
-                                                   data-testid="document-edit-app" />
-                                </MudTooltip>
+                                <MudMenuItem Icon="@(document.ToMyLife ? Icons.Material.Outlined.CloudOff : Icons.Material.Outlined.Shield)"
+                                             OnClick="() => ToggleMyLifeAsync(document)" data-testid="document-mylife-toggle">
+                                    @(document.ToMyLife ? L["DocumentToMyLifeOff"] : L["DocumentToMyLifeOn"])
+                                </MudMenuItem>
                             }
-                            else if (Desktop is not null && CanEdit && document.CanEdit && (document.LockedByName is null || document.LockedByMe))
+                            @if (document.RetentionManual)
                             {
-                                <MudTooltip Text="@L["DocumentEdit"]">
-                                    <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEdit"]" OnClick="() => RunAsync(() => Desktop.EditAsync(document.Id))"
-                                                   data-testid="document-edit" />
-                                </MudTooltip>
+                                <MudMenuItem Icon="@Icons.Material.Outlined.EventRepeat" OnClick="() => RunAsync(() => Documents.SetRetentionAsync(document.Id, null))"
+                                             data-testid="document-retention-rule">@L["RetentionByRule"]</MudMenuItem>
                             }
-                            else if (Desktop is null && CanEdit && document.CanEdit && document.EditMode == EditModes.Checkout && WebDavApps.Supports(document.Current.FileName)
-                                     && (document.LockedByName is null || document.LockedByMe))
+                            else
                             {
-                                <MudTooltip Text="@L["DocumentEditInOffice", OfficeName(document)]">
-                                    <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEditInOffice", OfficeName(document)]"
-                                                   OnClick="() => WebDavAsync(document, WebDavTarget.Office)" Disabled="_busy" data-testid="document-edit-office" />
-                                </MudTooltip>
+                                <MudMenuItem Icon="@Icons.Material.Outlined.AllInclusive" OnClick="() => RunAsync(() => Documents.SetRetentionAsync(document.Id, null, true))"
+                                             data-testid="document-retention-forever">@L["CleanupKeepForever"]</MudMenuItem>
                             }
-                            <MudTooltip Text="@L["Download"]">
-                                <MudIconButton Icon="@(Links.IsDesktop ? Icons.Material.Outlined.OpenInNew : Icons.Material.Filled.Download)" Href="@Links.Download(document.Id)" OnClick="() => OpenAsync(document, null)" aria-label="@L["Download"]" Size="Size.Small" />
-                            </MudTooltip>
-                            <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense Size="Size.Small" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
-                                @if (CanEdit && document.CanEdit)
-                                {
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(document)">@L["Edit"]</MudMenuItem>
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.Link" OnClick="() => AssignAsync(document)" data-testid="document-assign">@L["DocumentAssign"]</MudMenuItem>
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.DriveFileMove" OnClick="() => MoveAsync(document)" data-testid="document-move">@L["DocumentMove"]</MudMenuItem>
-                                    @if (Desktop is null && document.EditMode == EditModes.Checkout && WebDavApps.Supports(document.Current.FileName)
-                                         && (document.LockedByName is null || document.LockedByMe))
-                                    {
-                                        <MudMenuItem Icon="@Icons.Material.Outlined.EditNote" OnClick="() => WebDavAsync(document, WebDavTarget.LibreOffice)"
-                                                     data-testid="document-edit-libreoffice">@L["DocumentEditInLibreOffice"]</MudMenuItem>
-                                        <MudMenuItem Icon="@Icons.Material.Outlined.ContentCopy" OnClick="() => WebDavAsync(document, WebDavTarget.Copy)"
-                                                     data-testid="document-webdav-copy">@L["DocumentWebDavCopy"]</MudMenuItem>
-                                    }
-                                }
-                                @if (document.EditMode == EditModes.Chapters)
-                                {
-                                    @if (Links.Pdf(document.Id) is { } pdfUrl && document.Current.PreviewType is not null)
-                                    {
-                                        <MudMenuItem Icon="@Icons.Custom.FileFormats.FilePdf" Href="@pdfUrl" data-testid="document-pdf">@L["DocumentPdfDownload"]</MudMenuItem>
-                                    }
-                                    @if (Links.Docx(document.Id) is { } docxUrl)
-                                    {
-                                        <MudMenuItem Icon="@Icons.Custom.FileFormats.FileWord" Href="@docxUrl" data-testid="document-docx">@L["DocumentDocxDownload"]</MudMenuItem>
-                                    }
-                                    @if (CanEdit && document.CanEdit)
-                                    {
-                                        <MudMenuItem Icon="@Icons.Material.Outlined.PictureAsPdf" Disabled="@(document.Current.PreviewType is null)" OnClick="() => FreezeAsync(document)"
-                                                     data-testid="document-pdf-freeze">@L["DocumentPdfFreeze"]</MudMenuItem>
-                                        <MudMenuItem Icon="@Icons.Material.Outlined.Refresh" OnClick="() => RefreshPdfAsync(document)" data-testid="document-pdf-refresh">@L["DocumentPdfRefresh"]</MudMenuItem>
-                                    }
-                                }
-                                @foreach (var version in document.Versions.Skip(1))
-                                {
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.History" Href="@Links.Download(document.Id, version.Number)" OnClick="() => OpenAsync(document, version)">
-                                        @L["DocumentVersionDownload", version.Number, version.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), version.CreatedByName]
-                                    </MudMenuItem>
-                                }
-                                @if (Desktop is not null && Desktop.Checkouts.Any(c => c.DocumentId == document.Id))
-                                {
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.TaskAlt" OnClick="() => CheckInAsync(document)">@L["DocumentCheckIn"]</MudMenuItem>
-                                }
-                                else if (document.LockedByName is not null && (document.LockedByMe || _isAdmin))
-                                {
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.LockOpen" OnClick="() => RunAsync(() => Documents.CheckInAsync(document.Id))" data-testid="document-release">@L["DocumentReleaseLock"]</MudMenuItem>
-                                }
-                                @if (CanEdit && document.CanEdit)
-                                {
-                                    @if (MyLifeAvailable || document.ToMyLife)
-                                    {
-                                        <MudMenuItem Icon="@(document.ToMyLife ? Icons.Material.Outlined.CloudOff : Icons.Material.Outlined.Shield)"
-                                                     OnClick="() => ToggleMyLifeAsync(document)" data-testid="document-mylife-toggle">
-                                            @(document.ToMyLife ? L["DocumentToMyLifeOff"] : L["DocumentToMyLifeOn"])
-                                        </MudMenuItem>
-                                    }
-                                    @if (document.RetentionManual)
-                                    {
-                                        <MudMenuItem Icon="@Icons.Material.Outlined.EventRepeat" OnClick="() => RunAsync(() => Documents.SetRetentionAsync(document.Id, null))"
-                                                     data-testid="document-retention-rule">@L["RetentionByRule"]</MudMenuItem>
-                                    }
-                                    else
-                                    {
-                                        <MudMenuItem Icon="@Icons.Material.Outlined.AllInclusive" OnClick="() => RunAsync(() => Documents.SetRetentionAsync(document.Id, null, true))"
-                                                     data-testid="document-retention-forever">@L["CleanupKeepForever"]</MudMenuItem>
-                                    }
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(document)" data-testid="document-delete">@L["Delete"]</MudMenuItem>
-                                }
-                            </MudMenu>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(document)" data-testid="document-delete">@L["Delete"]</MudMenuItem>
+                        }
+                    </MudMenu>
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="document-filter-empty">@L["DocumentFilterEmpty"]</MudText>
+            </NoRecordsContent>
+        </MudTable>
     }
 </MudPaper>
 
@@ -639,6 +694,51 @@
             }
         }
     }
+
+    /// <summary>Wert der Spaltenfilter für Dokumente ohne Dokumentart; kein gültiger Schlüssel einer Art.</summary>
+    private const string NoKind = "~none";
+
+    private bool _showFilters;
+    private string? _typeFilter;
+    private string? _titleFilter;
+    private string? _kindFilter;
+    private string? _dateFilter;
+
+    private bool FiltersActive => _typeFilter is not null || !string.IsNullOrWhiteSpace(_titleFilter) || _kindFilter is not null || !string.IsNullOrWhiteSpace(_dateFilter);
+
+    /// <summary>Blendet die Filterzeile ein oder aus; ausgeblendet gilt kein Filter mehr, damit nichts unsichtbar weggefiltert bleibt.</summary>
+    private void ToggleFilters()
+    {
+        _showFilters = !_showFilters;
+        if (!_showFilters)
+        {
+            ResetFilters();
+        }
+    }
+
+    private void ResetFilters()
+    {
+        _typeFilter = null;
+        _titleFilter = null;
+        _kindFilter = null;
+        _dateFilter = null;
+    }
+
+    /// <summary>Alle Spaltenfilter zusammen: Typ, Titel (auch Nummer und Dateiname), Dokumentart und Datum (Text wie „2025“ oder „03.2025“).</summary>
+    private bool Matches(DocumentDto document) =>
+        (_typeFilter is null || FileType(document) == _typeFilter)
+        && (string.IsNullOrWhiteSpace(_titleFilter) || Contains(document.Title, _titleFilter) || Contains(document.Number, _titleFilter)
+            || Contains(document.Current.FileName, _titleFilter))
+        && (_kindFilter is null || (_kindFilter == NoKind ? document.Kind is null : document.Kind == _kindFilter))
+        && (string.IsNullOrWhiteSpace(_dateFilter) || Contains(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture), _dateFilter));
+
+    private static bool Contains(string? text, string filter) => text?.Contains(filter.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
+
+    private static string FileType(DocumentDto document) => FileTypeIcons.KindOf(document.Current.FileName, document.Current.ContentType);
+
+    private string FileTypeName(DocumentDto document) => L[$"FileType_{FileType(document)}"];
+
+    private string KindName(DocumentDto document) => document.Kind is null ? string.Empty : Kinds.Name(document.Kind);
 
     private static string EditorUrl(DocumentDto document) => document.EditMode == EditModes.Chapters ? $"documents/{document.Id}/edit" : $"documents/{document.Id}/text";
 

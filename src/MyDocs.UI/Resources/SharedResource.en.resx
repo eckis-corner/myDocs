@@ -307,6 +307,7 @@
   <data name="DocumentColumnDate" xml:space="preserve"><value>Date</value></data>
   <data name="DocumentColumnSize" xml:space="preserve"><value>Size</value></data>
   <data name="DocumentColumnTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="DocumentColumnType" xml:space="preserve"><value>Type</value></data>
   <data name="DocumentColumnVersions" xml:space="preserve"><value>Versions</value></data>
   <data name="DocumentDate" xml:space="preserve"><value>Document date</value></data>
   <data name="DocumentDeleteConfirm" xml:space="preserve"><value>Delete “{0}”? All versions go to the trash.</value></data>
@@ -335,6 +336,12 @@
   <data name="DocumentError_too-large" xml:space="preserve"><value>The file is too large (at most {1} MB).</value></data>
   <data name="DocumentError_too-many-pages" xml:space="preserve"><value>Too many pages for one document.</value></data>
   <data name="DocumentError_webdav-type" xml:space="preserve"><value>This format cannot be edited in Office.</value></data>
+  <data name="DocumentFilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="DocumentFilterDateHint" xml:space="preserve"><value>e.g. 2025</value></data>
+  <data name="DocumentFilterEmpty" xml:space="preserve"><value>No document matches the filters.</value></data>
+  <data name="DocumentFilterNoKind" xml:space="preserve"><value>No document type</value></data>
+  <data name="DocumentFilterReset" xml:space="preserve"><value>Reset filters</value></data>
+  <data name="DocumentFilterToggle" xml:space="preserve"><value>Show or hide column filters</value></data>
   <data name="DocumentHasMacros" xml:space="preserve"><value>Contains macros: only open it if you trust the sender.</value></data>
   <data name="DocumentKind" xml:space="preserve"><value>Document type</value></data>
   <data name="DocumentKindActivate" xml:space="preserve"><value>Activate</value></data>

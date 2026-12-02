@@ -62,12 +62,12 @@ public sealed class DocumentPageTests : BunitContext
     {
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
 
-        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("[data-testid=document-row]").Count));
+        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("tr.mydocs-document-row").Count));
         Assert.Contains("244,1 KB", list.Markup, StringComparison.Ordinal);
         Assert.Contains("2 Versionen", list.Markup, StringComparison.Ordinal);
         Assert.Contains("15.01.2026", list.Markup, StringComparison.Ordinal);
         // Office-Dateien nur als Download, keine Vorschau.
-        Assert.Contains("download=true", list.FindAll("[data-testid=document-row]")[1].InnerHtml, StringComparison.Ordinal);
+        Assert.Contains("download=true", list.FindAll("tr.mydocs-document-row")[1].InnerHtml, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class DocumentPageTests : BunitContext
     {
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
 
-        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("[data-testid=document-row]").Count));
+        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("tr.mydocs-document-row").Count));
         var kinds = list.FindAll("[data-testid=document-type]").Select(e => e.GetAttribute("data-kind")).ToList();
         Assert.Equal([FileTypeIcons.Pdf, FileTypeIcons.Excel], kinds);
     }
@@ -85,7 +85,7 @@ public sealed class DocumentPageTests : BunitContext
     {
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
 
-        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("[data-testid=document-row]").Count));
+        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("tr.mydocs-document-row").Count));
         Assert.Contains("Titel", list.Find("thead").TextContent, StringComparison.Ordinal);
         Assert.Contains("Dokumentart", list.Find("thead").TextContent, StringComparison.Ordinal);
         var kinds = list.FindAll("[data-testid=document-kind]").Select(e => e.TextContent.Trim()).ToList();
@@ -107,12 +107,61 @@ public sealed class DocumentPageTests : BunitContext
     public void FileTypeFollowsTheExtensionThenTheContentType(string fileName, string? contentType, string expected) =>
         Assert.Equal(expected, FileTypeIcons.KindOf(fileName, contentType));
 
+    private static List<string> Titles(IRenderedComponent<DocumentList> list) =>
+        [.. list.FindAll("tr.mydocs-document-row").Select(r => r.QuerySelector("a")!.TextContent.Trim())];
+
+    [Fact]
+    public void EveryColumnSortsUpAndDown()
+    {
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
+        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("tr.mydocs-document-row").Count));
+
+        Assert.Equal(6, list.FindAll("thead .mud-table-sort-label").Count);
+        list.FindAll("thead .mud-table-sort-label")[1].Click();
+        list.WaitForAssertion(() => Assert.Equal(["Haushaltsbuch", "Police 2026"], Titles(list)));
+        list.FindAll("thead .mud-table-sort-label")[1].Click();
+        list.WaitForAssertion(() => Assert.Equal(["Police 2026", "Haushaltsbuch"], Titles(list)));
+
+        // Größe: aufsteigend steht das kleine Haushaltsbuch vorn.
+        list.FindAll("thead .mud-table-sort-label")[4].Click();
+        list.WaitForAssertion(() => Assert.Equal(["Haushaltsbuch", "Police 2026"], Titles(list)));
+    }
+
+    [Fact]
+    public async Task ColumnFiltersNarrowTheListAndHidingThemShowsAllAgain()
+    {
+        var (list, popover, _) = RenderWithProviders(2);
+        Assert.Empty(list.FindAll("[data-testid=document-filters]"));
+
+        list.Find("[data-testid=document-filter-toggle]").Click();
+        list.Find("input[data-testid=document-filter-title]").Input("budget");
+        list.WaitForAssertion(() => Assert.Equal(["Haushaltsbuch"], Titles(list)));
+
+        list.Find("input[data-testid=document-filter-title]").Input(string.Empty);
+        list.Find("input[data-testid=document-filter-date]").Input("2025");
+        list.WaitForAssertion(() => Assert.NotEmpty(list.FindAll("[data-testid=document-filter-empty]")));
+        list.Find("input[data-testid=document-filter-date]").Input("2026");
+        list.WaitForAssertion(() => Assert.Equal(["Police 2026"], Titles(list)));
+
+        list.Find("[data-testid=document-filter-reset]").Click();
+        list.WaitForAssertion(() => Assert.Equal(2, Titles(list).Count));
+
+        var kindSelect = list.FindComponents<MudBlazor.MudSelect<string>>()[1];
+        await list.InvokeAsync(kindSelect.Instance.OpenMenu);
+        popover.WaitForElement(".mud-list-item").Click();
+        list.WaitForAssertion(() => Assert.Equal(["Police 2026"], Titles(list)));
+
+        list.Find("[data-testid=document-filter-toggle]").Click();
+        list.WaitForAssertion(() => Assert.Equal(2, Titles(list).Count));
+        Assert.Empty(list.FindAll("[data-testid=document-filters]"));
+    }
+
     [Fact]
     public void ReadersSeeNoUploadButton()
     {
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, false));
 
-        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("[data-testid=document-row]").Count));
+        list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("tr.mydocs-document-row").Count));
         Assert.Empty(list.FindAll("[data-testid=document-upload]"));
     }
 
@@ -122,7 +171,7 @@ public sealed class DocumentPageTests : BunitContext
         _api.OnJson($"POST /api/objects/{ObjectId}/documents", new DocumentDto(Guid.NewGuid(), "neu", null, null,
             [new(1, "neu.pdf", "application/pdf", 3, DateTimeOffset.UtcNow, "Anna")], [ObjectId], true, DateTimeOffset.UtcNow, null));
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
-        list.WaitForAssertion(() => Assert.NotEmpty(list.FindAll("[data-testid=document-row]")));
+        list.WaitForAssertion(() => Assert.NotEmpty(list.FindAll("tr.mydocs-document-row")));
 
         list.FindComponents<InputFile>()[0].UploadFiles(InputFileContent.CreateFromText("PDF", "neu.pdf", contentType: "application/pdf"));
 
@@ -183,13 +232,13 @@ public sealed class DocumentPageTests : BunitContext
         var popover = Render<MudBlazor.MudPopoverProvider>();
         var dialogs = Render<MudBlazor.MudDialogProvider>();
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
-        list.WaitForAssertion(() => Assert.Equal(rows, list.FindAll("[data-testid=document-row]").Count));
+        list.WaitForAssertion(() => Assert.Equal(rows, list.FindAll("tr.mydocs-document-row").Count));
         return (list, popover, dialogs);
     }
 
     private static void OpenMenuItem(IRenderedComponent<DocumentList> list, IRenderedComponent<MudBlazor.MudPopoverProvider> popover, string testId)
     {
-        list.Find("[data-testid=document-row] .mud-menu button").Click();
+        list.Find("tr.mydocs-document-row .mud-menu button").Click();
         popover.WaitForElement($"[data-testid={testId}]").Click();
     }
 

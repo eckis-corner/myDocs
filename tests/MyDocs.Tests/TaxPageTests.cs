@@ -178,7 +178,7 @@ public sealed class TaxPageTests : BunitContext
 
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId));
 
-        list.WaitForElement("[data-testid=document-row]");
+        list.WaitForElement("tr.mydocs-document-row");
         Assert.Empty(list.FindAll("[data-testid=document-tax-suggestion]"));
     }
 

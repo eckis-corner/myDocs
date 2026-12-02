@@ -16,7 +16,7 @@ RUN --mount=type=secret,id=nuget_auth,env=NuGetPackageSourceCredentials_eckiscor
     dotnet restore src/MyDocs.Server/MyDocs.Server.csproj
 
 COPY src/ src/
-ARG VERSION=1.4.0
+ARG VERSION=1.5.0
 RUN dotnet publish src/MyDocs.Server/MyDocs.Server.csproj \
         -c Release -o /app --no-restore \
         -p:Version=${VERSION} -p:UseAppHost=false

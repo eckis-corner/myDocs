@@ -624,7 +624,7 @@
   <data name="InboxRuleTaxCategory" xml:space="preserve"><value>Steuerkategorie vorschlagen</value></data>
   <data name="InboxRuleTaxCategoryHelp" xml:space="preserve"><value>Beim Zuordnen ist „Steuerlich relevant“ dann eingeschaltet; das Steuerjahr kommt aus dem Text oder dem Dokumentdatum.</value></data>
   <data name="InboxRuleTitle" xml:space="preserve"><value>Titel setzen</value></data>
-  <data name="InboxRuleTitleHelp" xml:space="preserve"><value>Leer lassen, um nichts zu ändern. Platzhalter für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag.</value></data>
+  <data name="InboxRuleTitleHelp" xml:space="preserve"><value>Leer lassen, um nichts zu ändern. Platzhalter für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag, {VORJAHR} Vorjahr.</value></data>
   <data name="InboxRuleUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="InboxRulesEmpty" xml:space="preserve"><value>Noch keine Regeln.</value></data>
   <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge und die Steuerkategorie sind beim Zuordnen schon ausgewählt. Zugeordnet wird weiter von Hand.</value></data>

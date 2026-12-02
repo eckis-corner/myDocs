@@ -1146,7 +1146,7 @@ TEXTS: dict[str, tuple[str, str]] = {
     "InboxRuleAnd": (" und ", " and "),
     "InboxRuleOr": (" oder ", " or "),
     "InboxRuleTitle": ("Titel setzen", "Set title"),
-    "InboxRuleTitleHelp": ("Leer lassen, um nichts zu ändern. Platzhalter für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag.", "Leave empty to keep it unchanged. Placeholders for the date of arrival: {YYYY} year, {YY} two-digit year, {MM} month, {DD} day."),
+    "InboxRuleTitleHelp": ("Leer lassen, um nichts zu ändern. Platzhalter für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag, {VORJAHR} Vorjahr.", "Leave empty to keep it unchanged. Placeholders for the date of arrival: {YYYY} year, {YY} two-digit year, {MM} month, {DD} day, {LASTYEAR} previous year."),
     "InboxRuleKeepEmpty": ("Leer lassen, um nichts zu ändern.", "Leave empty to keep it unchanged."),
     "InboxRuleObject": ("Einträge vorschlagen", "Suggest entries"),
     "InboxRuleObjectHelp": ("Beim Zuordnen schon ausgewählt, soweit die Person die Einträge sieht.", "Preselected when assigning, as far as the person can see the entries."),

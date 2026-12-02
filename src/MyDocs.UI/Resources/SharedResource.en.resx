@@ -624,7 +624,7 @@
   <data name="InboxRuleTaxCategory" xml:space="preserve"><value>Suggest tax category</value></data>
   <data name="InboxRuleTaxCategoryHelp" xml:space="preserve"><value>When assigning, “Relevant for taxes” is then switched on; the tax year comes from the text or the document date.</value></data>
   <data name="InboxRuleTitle" xml:space="preserve"><value>Set title</value></data>
-  <data name="InboxRuleTitleHelp" xml:space="preserve"><value>Leave empty to keep it unchanged. Placeholders for the date of arrival: {YYYY} year, {YY} two-digit year, {MM} month, {DD} day.</value></data>
+  <data name="InboxRuleTitleHelp" xml:space="preserve"><value>Leave empty to keep it unchanged. Placeholders for the date of arrival: {YYYY} year, {YY} two-digit year, {MM} month, {DD} day, {LASTYEAR} previous year.</value></data>
   <data name="InboxRuleUp" xml:space="preserve"><value>Move up</value></data>
   <data name="InboxRulesEmpty" xml:space="preserve"><value>No rules yet.</value></data>
   <data name="InboxRulesIntro" xml:space="preserve"><value>Rules process inbox documents automatically: on arrival and again once the text is recognized. From top to bottom, the first matching rule sets the title, document type and inbox; suggested entries and the tax category are preselected when assigning. Assigning itself stays manual.</value></data>

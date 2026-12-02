@@ -61,7 +61,8 @@ public sealed record InboxRuleSettingsDto
 
 /// <summary>
 /// Platzhalter im Titel einer Regel (256), ersetzt mit dem Datum, an dem die Regel greift: <c>{JJJJ}</c> Jahr,
-/// <c>{JJ}</c> Jahr zweistellig, <c>{MM}</c> Monat, <c>{TT}</c> Tag; dazu englisch <c>{YYYY}</c>, <c>{YY}</c>, <c>{DD}</c>.
+/// <c>{JJ}</c> Jahr zweistellig, <c>{MM}</c> Monat, <c>{TT}</c> Tag, <c>{VORJAHR}</c> das Jahr davor (257); dazu englisch
+/// <c>{YYYY}</c>, <c>{YY}</c>, <c>{DD}</c>, <c>{LASTYEAR}</c>.
 /// Groß- und Kleinschreibung egal; unbekannte Platzhalter bleiben stehen.
 /// </summary>
 public static class InboxRuleTitles
@@ -69,9 +70,10 @@ public static class InboxRuleTitles
     public static string Fill(string template, DateOnly date)
     {
         ArgumentNullException.ThrowIfNull(template);
-        return System.Text.RegularExpressions.Regex.Replace(template, @"\{(jjjj|yyyy|jj|yy|mm|tt|dd)\}", m => m.Groups[1].Value.ToLowerInvariant() switch
+        return System.Text.RegularExpressions.Regex.Replace(template, @"\{(jjjj|yyyy|jj|yy|mm|tt|dd|vorjahr|lastyear)\}", m => m.Groups[1].Value.ToLowerInvariant() switch
         {
             "jjjj" or "yyyy" => date.ToString("yyyy", System.Globalization.CultureInfo.InvariantCulture),
+            "vorjahr" or "lastyear" => (date.Year - 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
             "jj" or "yy" => date.ToString("yy", System.Globalization.CultureInfo.InvariantCulture),
             "mm" => date.ToString("MM", System.Globalization.CultureInfo.InvariantCulture),
             _ => date.ToString("dd", System.Globalization.CultureInfo.InvariantCulture),

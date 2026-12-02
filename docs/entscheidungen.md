@@ -584,6 +584,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 256 | Platzhalter und Datum aus dem Text | Zu 254: Im **Titel einer Posteingangsregel** stehen Platzhalter für das Datum, an dem die Regel greift (Ortszeit des Servers): `{JJJJ}` Jahr, `{JJ}` Jahr zweistellig, `{MM}` Monat, `{TT}` Tag, dazu englisch `{YYYY}`, `{YY}`, `{DD}`; Groß-/Kleinschreibung egal, unbekannte Platzhalter bleiben stehen. **Dokumentdatum:** Im Posteingang stehen unter dem Feld bis zu **fünf Datumsangaben aus dem erkannten Text** in ihrer Reihenfolge, ein Klick übernimmt eine; berechnet beim Anzeigen aus den ersten 20.000 Zeichen, nichts gespeichert. Erkannt werden Zahlen (`01.04.2026`, `1.4.26`, `1-4-2026`, `1/4/2026`, `2026-04-01`) und Monatsnamen deutsch und englisch, ausgeschrieben oder abgekürzt (`8. Juli 2026`, `Jan 5, 26`, `January 5th, 2026`, `5-Jan-2026`). Punkt und Bindestrich heißen Tag.Monat.Jahr; beim Schrägstrich ebenso, außer nur Monat/Tag ergibt ein Datum (`4/25/2026`). Zweistellige Jahre sind 20xx bis 20 Jahre voraus, sonst 19xx; nur Jahre ab 1990 bis zehn Jahre voraus. Übernommen wird von Hand. |
 
+## Runde 56 (02.12.2026, Platzhalter für das Vorjahr)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 257 | Platzhalter für das Vorjahr | Zu 256: `{VORJAHR}` (englisch `{LASTYEAR}`) im Titel einer Posteingangsregel ist das Jahr vor dem Datum, an dem die Regel greift, etwa „Lohnsteuerbescheinigung {VORJAHR}“ → „Lohnsteuerbescheinigung 2025“ bei Eingang im Jahr 2026. Für Bescheinigungen und Bescheide, die für das vergangene Jahr gelten. |
+
 ## Offen
 
 | Thema | Was fehlt |

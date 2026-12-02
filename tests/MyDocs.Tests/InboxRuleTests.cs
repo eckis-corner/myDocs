@@ -237,6 +237,9 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
     {
         var date = new DateOnly(2026, 7, 8);
         Assert.Equal("Stromabrechnung 2026", InboxRuleTitles.Fill("Stromabrechnung {JJJJ}", date));
+        Assert.Equal("Lohnsteuerbescheinigung 2025", InboxRuleTitles.Fill("Lohnsteuerbescheinigung {VORJAHR}", date));
+        Assert.Equal("Tax statement 2025 (2026)", InboxRuleTitles.Fill("Tax statement {lastYear} ({YYYY})", date));
+        Assert.Equal("Lohnsteuerbescheinigung 1999", InboxRuleTitles.Fill("Lohnsteuerbescheinigung {Vorjahr}", new DateOnly(2000, 1, 3)));
         Assert.Equal("Lohn 07/26 vom 08.07.2026", InboxRuleTitles.Fill("Lohn {mm}/{jj} vom {TT}.{MM}.{YYYY}", date));
         Assert.Equal("Brief {Monat} 2026-07-08", InboxRuleTitles.Fill("Brief {Monat} {yyyy}-{MM}-{DD}", date));
     }

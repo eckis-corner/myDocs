@@ -135,7 +135,8 @@ jobs:
           cache-to: type=gha,mode=max,scope=worker
 
   # Desktop-Client (M4.4, 241): Velopack-Pakete je Plattform; bei einem Tag v* zusätzlich als Release, aus dem
-  # sich installierte Clients aktualisieren.
+  # sich installierte Clients aktualisieren. Beide macOS-Pakete entstehen in einem Job (osx-x64 per
+  # Cross-Compile auf dem arm64-Runner): macOS-Runner sind knapp, und zwei Mac-Jobs je Lauf blieben oft ohne Runner.
   desktop:
     needs: build-test
     strategy:
@@ -143,13 +144,14 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            rid: win-x64
+            name: win-x64
+            rids: win-x64
           - os: macos-latest
-            rid: osx-arm64
-          - os: macos-latest
-            rid: osx-x64
+            name: osx
+            rids: osx-arm64 osx-x64
           - os: ubuntu-latest
-            rid: linux-x64
+            name: linux-x64
+            rids: linux-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -163,10 +165,13 @@ jobs:
         run: |
           echo "value=$(bash tools/ci-version.sh)" >> "$GITHUB_OUTPUT"
       - shell: bash
-        run: bash tools/package-desktop.sh ${{ matrix.rid }} ${{ steps.version.outputs.value }} out
+        run: |
+          for rid in ${{ matrix.rids }}; do
+            bash tools/package-desktop.sh "$rid" ${{ steps.version.outputs.value }} out
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: myDocs-${{ matrix.rid }}
+          name: myDocs-${{ matrix.name }}
           path: out/*
           retention-days: 30
 

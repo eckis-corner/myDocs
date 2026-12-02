@@ -99,8 +99,25 @@
                             <MudTextField T="string" @bind-Value="_dateFilter" Immediate Clearable Margin="Margin.Dense" Placeholder="@L["DocumentFilterDateHint"]" Style="min-width: 110px"
                                           aria-label="@L["DocumentColumnDate"]" data-testid="document-filter-date" />
                         </MudTh>
-                        <MudTh Class="d-none d-sm-table-cell"></MudTh>
-                        <MudTh Class="d-none d-md-table-cell"></MudTh>
+                        <MudTh Class="d-none d-sm-table-cell">
+                            @* Größe in MB, Dezimalstellen erlaubt (0,5 = 512 KB). *@
+                            <MudStack Spacing="0" Style="min-width: 90px">
+                                <MudNumericField T="double?" @bind-Value="_sizeFrom" Culture="CultureInfo.CurrentCulture" Immediate HideSpinButtons Clearable Min="0" Margin="Margin.Dense"
+                                                 Placeholder="@L["DocumentFilterFrom"]" Adornment="Adornment.End" AdornmentText="MB"
+                                                 aria-label="@L["DocumentFilterSizeFrom"]" data-testid="document-filter-size-from" />
+                                <MudNumericField T="double?" @bind-Value="_sizeTo" Culture="CultureInfo.CurrentCulture" Immediate HideSpinButtons Clearable Min="0" Margin="Margin.Dense"
+                                                 Placeholder="@L["DocumentFilterTo"]" Adornment="Adornment.End" AdornmentText="MB"
+                                                 aria-label="@L["DocumentFilterSizeTo"]" data-testid="document-filter-size-to" />
+                            </MudStack>
+                        </MudTh>
+                        <MudTh Class="d-none d-md-table-cell">
+                            <MudStack Spacing="0" Style="min-width: 70px">
+                                <MudNumericField T="int?" @bind-Value="_versionsFrom" Immediate HideSpinButtons Clearable Min="1" Margin="Margin.Dense"
+                                                 Placeholder="@L["DocumentFilterFrom"]" aria-label="@L["DocumentFilterVersionsFrom"]" data-testid="document-filter-versions-from" />
+                                <MudNumericField T="int?" @bind-Value="_versionsTo" Immediate HideSpinButtons Clearable Min="1" Margin="Margin.Dense"
+                                                 Placeholder="@L["DocumentFilterTo"]" aria-label="@L["DocumentFilterVersionsTo"]" data-testid="document-filter-versions-to" />
+                            </MudStack>
+                        </MudTh>
                         <MudTh Style="text-align: right">
                             @if (FiltersActive)
                             {
@@ -703,8 +720,13 @@
     private string? _titleFilter;
     private string? _kindFilter;
     private string? _dateFilter;
+    private double? _sizeFrom;
+    private double? _sizeTo;
+    private int? _versionsFrom;
+    private int? _versionsTo;
 
-    private bool FiltersActive => _typeFilter is not null || !string.IsNullOrWhiteSpace(_titleFilter) || _kindFilter is not null || !string.IsNullOrWhiteSpace(_dateFilter);
+    private bool FiltersActive => _typeFilter is not null || !string.IsNullOrWhiteSpace(_titleFilter) || _kindFilter is not null || !string.IsNullOrWhiteSpace(_dateFilter)
+        || _sizeFrom is not null || _sizeTo is not null || _versionsFrom is not null || _versionsTo is not null;
 
     /// <summary>Blendet die Filterzeile ein oder aus; ausgeblendet gilt kein Filter mehr, damit nichts unsichtbar weggefiltert bleibt.</summary>
     private void ToggleFilters()
@@ -722,15 +744,24 @@
         _titleFilter = null;
         _kindFilter = null;
         _dateFilter = null;
+        _sizeFrom = null;
+        _sizeTo = null;
+        _versionsFrom = null;
+        _versionsTo = null;
     }
 
-    /// <summary>Alle Spaltenfilter zusammen: Typ, Titel (auch Nummer und Dateiname), Dokumentart und Datum (Text wie „2025“ oder „03.2025“).</summary>
+    /// <summary>Alle Spaltenfilter zusammen: Typ, Titel (auch Nummer und Dateiname), Dokumentart und Datum (Text wie „2025“ oder „03.2025“), Größe in MB und Versionen von–bis.</summary>
     private bool Matches(DocumentDto document) =>
         (_typeFilter is null || FileType(document) == _typeFilter)
         && (string.IsNullOrWhiteSpace(_titleFilter) || Contains(document.Title, _titleFilter) || Contains(document.Number, _titleFilter)
             || Contains(document.Current.FileName, _titleFilter))
         && (_kindFilter is null || (_kindFilter == NoKind ? document.Kind is null : document.Kind == _kindFilter))
-        && (string.IsNullOrWhiteSpace(_dateFilter) || Contains(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture), _dateFilter));
+        && (string.IsNullOrWhiteSpace(_dateFilter) || Contains(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture), _dateFilter))
+        && InRange(document.Current.Size / 1024d / 1024d, _sizeFrom, _sizeTo)
+        && InRange(document.Versions.Count, _versionsFrom, _versionsTo);
+
+    /// <summary>Von–Bis, beide Grenzen eingeschlossen; eine leere Grenze gilt als offen.</summary>
+    private static bool InRange(double value, double? from, double? to) => (from is null || value >= from) && (to is null || value <= to);
 
     private static bool Contains(string? text, string filter) => text?.Contains(filter.Trim(), StringComparison.CurrentCultureIgnoreCase) == true;
 

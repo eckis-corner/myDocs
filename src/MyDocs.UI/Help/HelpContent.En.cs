@@ -581,7 +581,7 @@ public static partial class HelpContent
                     "Office files get a PDF as preview; the original file stays unchanged.",
                     "Excel and Word files with macros carry a warning that they contain macros.",
                     "A document can sit on several entries, such as an invoice on both a purchase and an insurance policy; see \"One document on several entries, and moving it\".",
-                    "Click a column heading to sort the list; click it again to reverse the order. The filter icon on the right shows filters for type, title, document type and date below the headings.",
+                    "Click a column heading to sort the list; click it again to reverse the order. The filter icon on the right shows filters for type, title, document type and date below the headings, and from–to ranges for size (in MB) and versions.",
                     "Deleted documents go to the trash with all their versions.",
                 ]),
 

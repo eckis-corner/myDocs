@@ -146,6 +146,22 @@ public sealed class DocumentPageTests : BunitContext
         list.Find("[data-testid=document-filter-reset]").Click();
         list.WaitForAssertion(() => Assert.Equal(2, Titles(list).Count));
 
+        // Größe in MB von–bis: die Police hat rund 0,24 MB, das Haushaltsbuch rund 0,01 MB.
+        list.Find("input[data-testid=document-filter-size-from]").Input("0,1");
+        list.WaitForAssertion(() => Assert.Equal(["Police 2026"], Titles(list)));
+        list.Find("input[data-testid=document-filter-size-from]").Input(string.Empty);
+        list.Find("input[data-testid=document-filter-size-to]").Input("0,1");
+        list.WaitForAssertion(() => Assert.Equal(["Haushaltsbuch"], Titles(list)));
+        list.Find("[data-testid=document-filter-reset]").Click();
+
+        // Versionen von–bis: nur die Police hat zwei.
+        list.Find("input[data-testid=document-filter-versions-from]").Input("2");
+        list.WaitForAssertion(() => Assert.Equal(["Police 2026"], Titles(list)));
+        list.Find("input[data-testid=document-filter-versions-to]").Input("1");
+        list.WaitForAssertion(() => Assert.NotEmpty(list.FindAll("[data-testid=document-filter-empty]")));
+        list.Find("[data-testid=document-filter-reset]").Click();
+        list.WaitForAssertion(() => Assert.Equal(2, Titles(list).Count));
+
         var kindSelect = list.FindComponents<MudBlazor.MudSelect<string>>()[1];
         await list.InvokeAsync(kindSelect.Instance.OpenMenu);
         popover.WaitForElement(".mud-list-item").Click();

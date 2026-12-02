@@ -339,9 +339,15 @@
   <data name="DocumentFilterAll" xml:space="preserve"><value>All</value></data>
   <data name="DocumentFilterDateHint" xml:space="preserve"><value>e.g. 2025</value></data>
   <data name="DocumentFilterEmpty" xml:space="preserve"><value>No document matches the filters.</value></data>
+  <data name="DocumentFilterFrom" xml:space="preserve"><value>from</value></data>
   <data name="DocumentFilterNoKind" xml:space="preserve"><value>No document type</value></data>
   <data name="DocumentFilterReset" xml:space="preserve"><value>Reset filters</value></data>
+  <data name="DocumentFilterSizeFrom" xml:space="preserve"><value>Size from (MB)</value></data>
+  <data name="DocumentFilterSizeTo" xml:space="preserve"><value>Size to (MB)</value></data>
+  <data name="DocumentFilterTo" xml:space="preserve"><value>to</value></data>
   <data name="DocumentFilterToggle" xml:space="preserve"><value>Show or hide column filters</value></data>
+  <data name="DocumentFilterVersionsFrom" xml:space="preserve"><value>Versions from</value></data>
+  <data name="DocumentFilterVersionsTo" xml:space="preserve"><value>Versions to</value></data>
   <data name="DocumentHasMacros" xml:space="preserve"><value>Contains macros: only open it if you trust the sender.</value></data>
   <data name="DocumentKind" xml:space="preserve"><value>Document type</value></data>
   <data name="DocumentKindActivate" xml:space="preserve"><value>Activate</value></data>

@@ -83,6 +83,33 @@ public sealed class InboxPageTests : BunitContext
     }
 
     [Fact]
+    public void AProcessedUploadShowsWhatWasRecognizedWithoutReloading()
+    {
+        var pending = Item("scan.pdf", household: false, null);
+        pending = pending with { Current = pending.Current with { Processing = ProcessingStates.Pending } };
+        var objectId = Guid.NewGuid();
+        var done = pending with
+        {
+            Title = "Stromrechnung 2026",
+            Current = pending.Current with { Processing = ProcessingStates.Done },
+            Suggestions = [new(objectId, "Stadtwerke", "contract", []) { Rule = "Strom" }],
+        };
+        var loads = 0;
+        _api.On("GET /api/inbox", _ => new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+        {
+            Content = System.Net.Http.Json.JsonContent.Create(new List<InboxItemDto> { Interlocked.Increment(ref loads) == 1 ? pending : done }),
+        });
+
+        var page = Render<InboxPage>(p => p.Add(i => i.ProcessingPollInterval, TimeSpan.FromMilliseconds(20)));
+
+        page.WaitForAssertion(() => Assert.Contains("Wird verarbeitet", page.Markup, StringComparison.Ordinal));
+        page.WaitForAssertion(() => Assert.DoesNotContain("Wird verarbeitet", page.Markup, StringComparison.Ordinal));
+        Assert.Equal("Stromrechnung 2026", page.Find("input[data-testid=inbox-title]").GetAttribute("value"));
+        Assert.Contains("Stadtwerke", page.Find("[data-testid=inbox-chosen]").TextContent, StringComparison.Ordinal);
+        Assert.Equal(2, loads);
+    }
+
+    [Fact]
     public void AnEmptyInboxSaysSo()
     {
         _api.OnJson("GET /api/inbox", new List<InboxItemDto>());

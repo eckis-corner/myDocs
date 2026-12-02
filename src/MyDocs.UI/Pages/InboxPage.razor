@@ -11,6 +11,7 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
+@implements IDisposable
 
 <PageTitle>@L["AppName"] – @L["InboxTitle"]</PageTitle>
 
@@ -306,16 +307,130 @@
             Snackbar.Add(L[$"DocumentError_{exception.Code}"], Severity.Error);
         }
 
+        Show(_items, select);
+    }
+
+    private void Show(List<InboxItemDto> items, Guid? select = null)
+    {
+        _items = items;
         var wanted = select ?? _selected?.Id ?? DocumentId;
-        var next = _items.FirstOrDefault(i => i.Id == wanted) ?? _items.FirstOrDefault();
+        var next = items.FirstOrDefault(i => i.Id == wanted) ?? items.FirstOrDefault();
         if (next?.Id != _selected?.Id || next is null)
         {
             Select(next);
         }
         else
         {
+            if (_selected is { } before && before.Current.Processing == ProcessingStates.Pending && next.Current.Processing != ProcessingStates.Pending)
+            {
+                TakeOverRecognized(before, next);
+            }
+
             _selected = next;
         }
+    }
+
+    /// <summary>
+    /// Ist das gewählte Dokument fertig verarbeitet, kommt in die Felder, was der Worker erkannt hat und was die Regeln
+    /// vorschlagen. Was schon von Hand geändert ist, bleibt.
+    /// </summary>
+    private void TakeOverRecognized(InboxItemDto before, InboxItemDto after)
+    {
+        if (_title == before.Title)
+        {
+            _title = after.Title;
+        }
+
+        if (_kind == before.Kind)
+        {
+            _kind = after.Kind;
+        }
+
+        if (_date == before.DocumentDate?.ToDateTime(TimeOnly.MinValue))
+        {
+            _date = after.DocumentDate?.ToDateTime(TimeOnly.MinValue);
+        }
+
+        if (!_taxRelevant && _taxYear is null && _taxCategory is null && after.TaxSuggestion is { } tax)
+        {
+            _taxRelevant = true;
+            _taxYear = tax.Year;
+            _taxCategory = tax.Category;
+        }
+
+        foreach (var suggestion in after.Suggestions.Where(s => s.Rule is not null && before.Suggestions.All(b => b.ObjectId != s.ObjectId)))
+        {
+            AddSuggestion(suggestion);
+        }
+    }
+
+    /// <summary>Erste Wartezeit, bis der Posteingang für wartende Dokumente neu geladen wird; danach doppelt so lang, höchstens 30 s.</summary>
+    [Parameter] public TimeSpan ProcessingPollInterval { get; set; } = TimeSpan.FromSeconds(2);
+
+    private static readonly TimeSpan MaxPollInterval = TimeSpan.FromSeconds(30);
+    private CancellationTokenSource? _poll;
+
+    private bool AnyPending => _items?.Any(i => i.Current.Processing == ProcessingStates.Pending) == true;
+
+    /// <summary>
+    /// Wartet ein Dokument auf den Worker, lädt den Posteingang immer wieder, bis keins mehr wartet. Erst nach dem Rendern,
+    /// damit das Vorab-Rendern auf dem Server keine Schleife startet.
+    /// </summary>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (AnyPending && _poll is null)
+        {
+            _poll = new CancellationTokenSource();
+            _ = PollAsync(_poll.Token);
+        }
+    }
+
+    private async Task PollAsync(CancellationToken ct)
+    {
+        var delay = ProcessingPollInterval;
+        try
+        {
+            while (AnyPending)
+            {
+                await Task.Delay(delay, ct);
+                delay = TimeSpan.FromTicks(Math.Min(delay.Ticks * 2, MaxPollInterval.Ticks));
+                if (_busy)
+                {
+                    // Während Hochladen oder Zuordnen lädt die Seite selbst neu.
+                    continue;
+                }
+
+                try
+                {
+                    var discarded = _discarded;
+                    var items = await Inbox.ListAsync(discarded);
+                    ct.ThrowIfCancellationRequested();
+                    if (!_busy && discarded == _discarded && _items is not null)
+                    {
+                        Show(items);
+                        await InvokeAsync(StateHasChanged);
+                    }
+                }
+                catch (Exception exception) when (exception is HttpRequestException or ApiException)
+                {
+                    // Beim nächsten Durchlauf wieder.
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        _poll?.Dispose();
+        _poll = null;
+    }
+
+    public void Dispose()
+    {
+        _poll?.Cancel();
+        _poll?.Dispose();
+        _poll = null;
     }
 
     /// <summary>Beim Einschalten das Jahr des Dokumentdatums vorschlagen, sonst das Vorjahr (180).</summary>

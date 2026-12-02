@@ -52,12 +52,19 @@ public sealed class ServerTests(ServerFixture server) : IClassFixture<ServerFixt
         Assert.DoesNotContain("Willkommen bei myDocs", html, StringComparison.Ordinal);
         Assert.Contains("_framework/blazor.web", html, StringComparison.Ordinal);
         Assert.Contains("_content/MyDocs.UI/css/app", html, StringComparison.Ordinal);
+        Assert.Contains("rel=\"apple-touch-icon\"", html, StringComparison.Ordinal);
     }
 
     [Theory]
     [InlineData("/_content/MyCommon.Ui/fonts/TitilliumWeb-Regular.ttf")]
     [InlineData("/_content/MyDocs.UI/img/icon.svg")]
     [InlineData("/_content/MyDocs.UI/js/mydocs.js")]
+    [InlineData("/favicon.ico")]
+    [InlineData("/apple-touch-icon.png")]
+    [InlineData("/icon-192.png")]
+    [InlineData("/icon-512.png")]
+    [InlineData("/icon-maskable-512.png")]
+    [InlineData("/manifest.webmanifest")]
     public async Task SharedAssetsAreServed(string path)
     {
         using var client = server.CreateClient();

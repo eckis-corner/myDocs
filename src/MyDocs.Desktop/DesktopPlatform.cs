@@ -189,6 +189,13 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
     }
     public const string Scheme = "mydocs";
 
+    /// <summary>
+    /// Adresse, unter der die WebView Inhalte über <see cref="Resource"/> lädt. WebView2 (Windows) gibt nur http(s) an
+    /// Photino weiter, ein eigenes Schema wie <c>mydocs:</c> erreicht den Handler dort nie; darum unter Windows ein
+    /// eigener Host neben dem der Oberfläche (<c>http://localhost/</c>), sonst das Schema.
+    /// </summary>
+    public static readonly string Origin = OperatingSystem.IsWindows() ? "http://mydocs.localhost/" : $"{Scheme}://local/";
+
     /// <summary>Nur diese Pfade beantwortet das Schema; alles andere bleibt leer.</summary>
     [GeneratedRegex("^(api/documents/[0-9a-fA-F-]{36}/((content|preview|thumbnail)(\\?version=[0-9]{1,6})?|chapters/preview/[0-9a-fA-F-]{36})|api/account/picture\\?v=[0-9a-f]{16})$")]
     private static partial Regex AllowedResource();
@@ -198,7 +205,7 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
 
     public event Action? Changed;
 
-    public string ResourceUrl(string apiPath) => $"{Scheme}://local/{apiPath}";
+    public string ResourceUrl(string apiPath) => Origin + apiPath;
 
     public Task OpenAsync(Guid documentId, int? version, string fileName) =>
         OpenResourceAsync($"api/documents/{documentId}/content?download=true{(version is { } v ? $"&version={v}" : string.Empty)}", fileName);
@@ -240,11 +247,11 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
         Changed?.Invoke();
     }
 
-    /// <summary>Antwort für <c>mydocs://local/api/…</c> (Vorschau, Vorschaubild); läuft aus einem Rückruf der WebView, darum synchron.</summary>
+    /// <summary>Antwort für <c>mydocs://local/api/…</c> bzw. <c>http://mydocs.localhost/api/…</c> (Vorschau, Vorschaubild); läuft aus einem Rückruf der WebView, darum synchron.</summary>
     public Stream Resource(string url, out string contentType)
     {
         contentType = "text/plain";
-        var path = url.StartsWith($"{Scheme}://local/", StringComparison.OrdinalIgnoreCase) ? url[$"{Scheme}://local/".Length..] : string.Empty;
+        var path = url.StartsWith(Origin, StringComparison.OrdinalIgnoreCase) ? url[Origin.Length..] : string.Empty;
         if (!AllowedResource().IsMatch(path) || session.State != ConnectionState.Connected)
         {
             return new MemoryStream();

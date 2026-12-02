@@ -55,8 +55,19 @@ internal static class Program
             .SetTitle("myDocs")
             .SetSize(1280, 860)
             .SetUseOsDefaultSize(false)
-            .Center()
-            .RegisterCustomSchemeHandler(DesktopPlatform.Scheme, (object sender, string scheme, string url, out string contentType) => platform.Resource(url, out contentType));
+            .Center();
+        // Vorschau und Vorschaubilder mit dem Gerätetoken; WebView2 reicht nur http(s) an Photino weiter (siehe DesktopPlatform.Origin).
+        if (OperatingSystem.IsWindows())
+        {
+            HttpSchemeSharing.Route(app.MainWindow, DesktopPlatform.Origin,
+                (object sender, string scheme, string url, out string contentType) => platform.Resource(url, out contentType),
+                app.HandleWebRequest);
+        }
+        else
+        {
+            app.MainWindow.RegisterCustomSchemeHandler(DesktopPlatform.Scheme,
+                (object sender, string scheme, string url, out string contentType) => platform.Resource(url, out contentType));
+        }
         // Fenster-Icon aus dem myDocs-Logo; Windows lädt es nur als ICO.
         var icon = Path.Combine(AppContext.BaseDirectory, "wwwroot", OperatingSystem.IsWindows() ? "icon.ico" : "icon.png");
         if (File.Exists(icon))

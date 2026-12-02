@@ -433,6 +433,38 @@ Voraussetzung: Microsoft Office auf Windows und/oder Mac, LibreOffice zum Vergle
 - [ ] Im Protokoll: „Ausgecheckt“ mit WebDAV, die Versionen mit „(WebDAV)“; im Container-Protokoll steht der Schlüssel nicht, nur `/dav/…/Datei.docx`
 - [ ] Im Desktop-Client gibt es den Knopf nicht; **Bearbeiten** checkt dort weiter aus
 
+## 34. Dokumentarten (253, als A)
+
+- [ ] **Verwaltung → Dokumentarten**: die eingebauten Arten mit Aufbewahrung und den Spalten **Dokumente** und **Vorlagen**; nach jeder Spalte sortierbar
+- [ ] „Rechnung“ anklicken, Frist von 2 auf 1 Jahr ab Jahresende → gibt es alte Rechnungen, nennt myDocs vorher ihre Zahl; **Trotzdem speichern** → sie stehen unter **Aufräumen**, gelöscht ist nichts. Danach wieder auf 2 Jahre
+- [ ] Namen von „Schreiben“ in „Brief“ ändern → in den Auswahllisten (Posteingang, Dokumentangaben) und im Englischen steht „Brief“; **Zurücksetzen** holt Name und Frist zurück, die Markierung „angepasst“ verschwindet
+- [ ] **Neue Dokumentart** „Nebenkostenabrechnung“, 3 Jahre ab Jahresende → erscheint als „eigene“ in den Auswahllisten; einem Dokument zuweisen → **Löschen** ist gesperrt
+- [ ] Eine unbenutzte eigene Art anlegen und **Löschen** → weg; eine eingebaute Art lässt sich nicht löschen
+- [ ] „Garantieschein“ **Deaktivieren** → nicht mehr in den Auswahllisten; ein Dokument mit Garantieschein zeigt die Art weiter; wieder **Aktivieren**
+- [ ] Als B: kein Reiter **Dokumentarten** in der Verwaltung
+
+## 35. Posteingangsregeln (254–257, als A und B)
+
+Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; zwei Einträge für B, etwa „Girokonto“ und „Arbeitgeber“.
+
+- [ ] Als A **Verwaltung → Posteingangsregeln → Neue Regel** ohne Bedingung oder ohne Wirkung → Hinweis, **Speichern** gesperrt
+- [ ] Regel „Gehaltsabrechnung“: Stichwörter `Gehaltsabrechnung, Entgelt`, **Ein Stichwort genügt**; **Titel setzen** `Gehaltsabrechnung {JJJJ}-{MM}`, Dokumentart „Gehaltsabrechnung“, **Steuerkategorie vorschlagen** „Arbeit & Beruf“, unter **Einträge vorschlagen** beide Einträge in der nach Art gruppierten Liste ankreuzen (die Liste bleibt offen), **In den Posteingang von** B → in der Übersicht eine Zeile mit je einem Chip pro Wirkung und Eintrag
+- [ ] Eine Gehaltsabrechnung in den Posteingang des Haushalts scannen → sie liegt im privaten Posteingang von B, mit Titel „Gehaltsabrechnung <Jahr>-<Monat>“ und Dokumentart „Gehaltsabrechnung“
+- [ ] Als B beim Zuordnen: beide Einträge unter **Vorschläge:** mit „Regel „Gehaltsabrechnung““ und schon angekreuzt; **Steuerlich relevant** ist an, Steuerjahr und Kategorie vorausgefüllt mit „erkannt: Regel „Gehaltsabrechnung““
+- [ ] Unter dem Dokumentdatum stehen unter **Im Text:** Datumsangaben aus der Abrechnung; ein Klick übernimmt eines
+- [ ] Im Protokoll des Dokuments „Regel für den Posteingang angewendet“ mit dem Namen der Regel
+- [ ] Zweite Regel „Lohnsteuerbescheinigung“ mit Eingangskanal **Mail** und Titel `Lohnsteuerbescheinigung {VORJAHR}`; eine Mail mit PDF schicken → Titel mit dem Vorjahr
+- [ ] Ein Dokument, auf das beide Regeln passen: den Titel setzt die obere; mit den Pfeilen unter **Reihenfolge** tauschen → beim nächsten passenden Dokument setzt ihn die andere
+- [ ] Regel mit **Aktiv** ausschalten → ein neues passendes Dokument bleibt unverändert
+- [ ] **In den Posteingang von** wirkt nicht auf ein Dokument, das B privat hochlädt
+- [ ] Einen vorgeschlagenen Eintrag löschen → in der Übersicht der Regel in Warnfarbe „(Eintrag gelöscht)“; eine Regel mit deaktivierter Dokumentart zeigt die Art in Warnfarbe und setzt sie nicht
+- [ ] Regel löschen → bereits bearbeitete Dokumente behalten Titel und Dokumentart
+
+## 36. Hilfe zu den neuen Funktionen (als A)
+
+- [ ] **Anleitung**: Suche nach „Posteingangsregel“ und „Dokumentart“ findet die Themen **Regeln für den Posteingang** und **Dokumentarten und Aufbewahrungsfristen**; ihre Knöpfe führen in die richtigen Reiter der Verwaltung
+- [ ] **Tutorial → Für Administratoren** verweist auf beide Themen; dasselbe auf Englisch
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

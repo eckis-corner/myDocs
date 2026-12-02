@@ -163,15 +163,15 @@ public static partial class HelpContent
 
             1. Ein Dokument links in der Liste anklicken. Rechts erscheinen Vorschau und Angaben.
             2. Titel, **Dokumentart** und **Datum des Dokuments** prüfen.
-            3. Unter **Einträge** einen oder mehrere Einträge wählen. Erkennt myDocs eine Policennummer oder IBAN aus dem Text, stehen passende Einträge unter **Vorschläge:**; ein Klick übernimmt sie.
+            3. Unter **Einträge** einen oder mehrere Einträge wählen: einen Teil des Namens eintippen und in der Liste ankreuzen, die nach Art gruppiert ist. Erkennt myDocs eine Policennummer oder IBAN aus dem Text, stehen passende Einträge unter **Vorschläge:**; ein Klick übernimmt sie.
             4. Bei Bedarf **Vorgang dazu anlegen**, etwa „Rechnung bezahlen“ mit Fälligkeit.
             5. **Zuordnen**. Das Dokument steht jetzt an allen gewählten Einträgen.
 
-            > Hat der Administrator unter **Verwaltung → Posteingangsregeln** Regeln angelegt, setzen sie Titel und Dokumentart schon beim Eingang, geben Scans aus dem Haushalt an die richtige Person und wählen den passenden Eintrag und die Steuerkategorie vor. Im Titel einer Regel stehen Platzhalter wie {JJJJ} für das aktuelle Jahr oder {VORJAHR} für das Jahr davor. Datumsangaben aus dem Text bietet myDocs unter dem Dokumentdatum zur Auswahl an. Prüfen und **Zuordnen** bleibt bei dir.
+            > Hat der Administrator unter **Verwaltung → Posteingangsregeln** Regeln angelegt, setzen sie Titel und Dokumentart schon beim Eingang, geben Scans aus dem Haushalt an die richtige Person und wählen passende Einträge und die Steuerkategorie vor. Im Titel einer Regel stehen Platzhalter wie {JJJJ} für das aktuelle Jahr oder {VORJAHR} für das Jahr davor. Datumsangaben aus dem Text bietet myDocs unter dem Dokumentdatum unter **Im Text:** zur Auswahl an. Prüfen und **Zuordnen** bleibt bei dir.
 
             > Was du hochlädst oder per Mail schickst, ist zuerst **privat**. Mit **An den Haushalt geben** sehen es die anderen Mitglieder, und jemand kann es **Selbst übernehmen**. Liegt etwas länger als eine Woche, entsteht der Vorgang **Posteingang abarbeiten**.
             """,
-            ["posteingang", "zuordnen", "kamera", "scanner", "mail-eingang"]),
+            ["posteingang", "zuordnen", "kamera", "scanner", "mail-eingang", "posteingangsregeln"]),
 
         new("wiedervorlage", "Vorgänge und Wiedervorlage", Icons.Material.Outlined.EventRepeat,
             """
@@ -249,7 +249,7 @@ public static partial class HelpContent
 
             Unter **Vorlagen** stehen drei Arten: **Dateivorlagen** für Word, Excel und andere Formate, **Kapitelvorlagen** als Gerüst für Kapiteldokumente und **Layoutvorlagen** für das Design des PDF. Eigene lädst du mit **Vorlage hochladen** hoch.
 
-            > Word- und Excel-Dateien bearbeitest du am besten im Desktop-Client: Er öffnet sie direkt in Office, und jede Speicherung wird eine Version.
+            > Word- und Excel-Dateien bearbeitest du am besten im Desktop-Client: Er öffnet sie direkt in Office, und jede Speicherung wird eine Version. Im Browser geht es mit **In Word bearbeiten** am Dokument: Word speichert direkt zurück nach myDocs.
             """,
             ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"]),
 
@@ -273,6 +273,10 @@ public static partial class HelpContent
             **Eingangsordner**
 
             Unter **Posteingang → Ordner wählen** einen Ordner bestimmen. Was dort abgelegt wird, geht in deinen Posteingang.
+
+            **Offline lesen**
+
+            Am Eintrag oben **Offline verfügbar** anklicken. Datenblatt und Dokumente liegen dann verschlüsselt auf dem Rechner und werden stündlich abgeglichen. Ist die Synology nicht erreichbar, zeigt der Client diese Einträge zum Lesen; **Abmelden** löscht die Kopien.
 
             > Unter **Konto → Geräte** siehst du alle angemeldeten Clients und kannst einen verlorenen Rechner sofort widerrufen.
             """,
@@ -311,16 +315,21 @@ public static partial class HelpContent
             2. **Verwaltung → Benutzer**: Konten für den Haushalt anlegen und die Aktivierungslinks weitergeben.
             3. **Verwaltung → Sicherung**: **Hauptschlüssel anzeigen**, ausdrucken und getrennt von der NAS aufbewahren.
             4. Optional: Mail-Eingang, Scan-Ordner und ntfy einrichten, Formate und Standard-Layoutvorlage wählen.
+            5. Optional: unter **Verwaltung → Dokumentarten** Namen und Aufbewahrungsfristen anpassen, eigene Arten anlegen und überflüssige deaktivieren.
+
+            **Den Posteingang entlasten**
+
+            Was regelmäßig kommt, etwa Gehaltsabrechnung, Kontoauszug oder Lohnsteuerbescheinigung, erkennen **Posteingangsregeln** unter **Verwaltung → Posteingangsregeln** an Eingangskanal und Stichwörtern. Sie setzen Titel und Dokumentart, legen Scans des Haushalts in den Posteingang der richtigen Person und schlagen Einträge und Steuerkategorie vor.
 
             **Regelmäßig, etwa einmal im Monat**
 
             - Die letzte Sicherung ist von heute oder gestern, ohne Fehler.
-            - Unter **Einstellungen → Verarbeitung** steht „Der Worker ist bereit.“ und nichts ist fehlgeschlagen.
-            - Updates einspielen, vorher **Jetzt sichern**.
+            - Unter **Verwaltung → Verarbeitung** steht „Der Worker ist bereit.“ und nichts ist fehlgeschlagen.
+            - Updates einspielen, am einfachsten mit `tools/update.sh`; es sichert vorher selbst.
 
             > Mit der **Admin-Einsicht** im Konto-Menü siehst du auch private Einträge der anderen, nur zum Lesen. Jeder Zugriff steht im Protokoll der Person.
             """,
-            ["installation", "benutzer", "einstellungen", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"]),
+            ["installation", "benutzer", "einstellungen", "posteingangsregeln", "dokumentarten", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"]),
     ];
 
     private static GuidePart[] GermanGuide() =>
@@ -580,7 +589,7 @@ public static partial class HelpContent
                 "Ein Dokument kann zu mehreren Einträgen gehören, etwa die Hausrat-Police zur Versicherung und zur Wohnung. Es ist dann **ein und dasselbe Dokument**, keiner der Einträge ist der Haupteintrag: Neue Versionen und geänderte Angaben gelten überall. Liegt ein Dokument am falschen Eintrag, verschiebst du es, auch in einen anderen Bereich.",
                 [
                     "Den Eintrag öffnen, bei dem das Dokument liegt.",
-                    "Im Menü am Dokument (⋮) **Einträge zuordnen …** wählen, unter **Eintrag hinzufügen** weitere Einträge suchen und **Speichern**. Mit dem Kreuz an einem Eintrag löst du das Dokument von ihm; einer muss bleiben.",
+                    "Im Menü am Dokument (⋮) **Einträge zuordnen …** wählen, unter **Eintrag hinzufügen** weitere Einträge suchen und ankreuzen, dann **Speichern**. Mit dem Kreuz an einem Eintrag löst du das Dokument von ihm; einer muss bleiben.",
                     "Zum Verschieben im Menü (⋮) **Verschieben …** wählen, unter **Nach** den richtigen Eintrag suchen und bestätigen. Das Dokument verschwindet hier und liegt mit allen Versionen dort.",
                     "Beim **Löschen** eines Dokuments, das auch zu anderen Einträgen gehört, nennt die Abfrage diese Einträge. **Überall löschen** nimmt es bei allen weg, **Nur hier entfernen** löst es nur von diesem Eintrag.",
                 ],
@@ -678,14 +687,15 @@ public static partial class HelpContent
                 "Zuordnen heißt: das Dokument an einen oder mehrere Einträge hängen, mit Dokumentart und Datum, und bei Bedarf gleich einen Vorgang anlegen.",
                 [
                     "Im Posteingang das Dokument auswählen.",
-                    "**Bezeichnung**, **Dokumentart** und **Datum des Dokuments** prüfen.",
-                    "Unter **Einträge** mindestens einen Eintrag wählen. Ein Klick auf einen der **Vorschläge:** übernimmt ihn.",
-                    "Ist es steuerlich relevant, **Steuerlich relevant** einschalten. Bei Lohnsteuerbescheinigungen oder Spendenquittungen ist das Steuerjahr schon vorausgefüllt.",
+                    "**Bezeichnung**, **Dokumentart** und **Datum des Dokuments** prüfen. Steht darunter **Im Text:**, übernimmt ein Klick ein im Dokument gefundenes Datum.",
+                    "Unter **Einträge** mindestens einen Eintrag wählen: einen Teil des Namens eintippen und in der Liste ankreuzen. Sie ist nach Art gruppiert und bleibt beim Ankreuzen offen, so wählst du mehrere auf einmal. Ein Klick auf einen der **Vorschläge:** übernimmt ihn.",
+                    "Ist es steuerlich relevant, **Steuerlich relevant** einschalten. Bei Lohnsteuerbescheinigungen oder Spendenquittungen und wenn eine Posteingangsregel eine Steuerkategorie vorschlägt, ist das schon geschehen und das Steuerjahr vorausgefüllt.",
                     "Optional **Vorgang dazu anlegen**: **Was ist zu tun?** und **Fällig am**.",
                     "**Zuordnen**.",
                 ],
                 [
                     "Vorschläge entstehen aus Policennummern, IBANs und anderen Nummern, die im Text des Dokuments stehen.",
+                    "Einträge aus einer **Posteingangsregel** stehen mit „Regel …“ unter den Vorschlägen und sind schon angekreuzt. Was nicht passt, kreuzt du einfach wieder ab.",
                     "Ein neues Dokument zu einem Brief legst du im Posteingang mit **Neues Dokument** an und ordnest es später zu.",
                 ]),
 
@@ -902,7 +912,7 @@ public static partial class HelpContent
                 [
                     "Platzhalter wie `{{Eintrag.policyNumber}}` oder `{{Empfänger.Adresse}}` füllt myDocs beim Anlegen aus.",
                     "Im Desktop-Client öffnet sich eine Office-Datei sofort zum Bearbeiten; ein Kapiteldokument öffnet sich im Editor.",
-                    "Welche Formate erscheinen, legt der Administrator unter **Einstellungen → Formate** fest.",
+                    "Welche Formate erscheinen, legt der Administrator unter **Verwaltung → Formate** fest.",
                 ]),
 
 
@@ -982,7 +992,7 @@ public static partial class HelpContent
                     "Für eine überarbeitete Fassung im Menü der Vorlage **Neue Version hochladen**.",
                 ],
                 [
-                    "Die **Standard-Layoutvorlage** für alle Kapiteldokumente wählt der Administrator unter **Einstellungen → PDF**.",
+                    "Die **Standard-Layoutvorlage** für alle Kapiteldokumente wählt der Administrator unter **Verwaltung → PDF**.",
                     "Für die Prüfung braucht myDocs den Worker; ist er nicht erreichbar, steht das in der Meldung.",
                 ],
                 "templates", "Vorlagen"),
@@ -1133,7 +1143,7 @@ public static partial class HelpContent
         ]),
 
         new(AdministrationPart, "Verwaltung",
-            "Für Administratoren: Installation, Benutzer, Einstellungen, Sicherung, Hauptschlüssel und Updates.",
+            "Für Administratoren: Installation, Benutzer, Einstellungen, Posteingangsregeln, Dokumentarten, Sicherung, Hauptschlüssel und Updates.",
         [
             new("installation", "myDocs installieren", Icons.Material.Outlined.Dns,
                 "Betreiber der Instanz",
@@ -1183,6 +1193,42 @@ public static partial class HelpContent
                     "Unter **Allgemein** steht die größte Datei (höchstens 100 MB), unter **Sicherung** Uhrzeit und Generationen der Sicherung. **Speichern** unter den Reitern speichert alle diese Angaben zusammen.",
                 ],
                 "admin?tab=mail", "E-Mail"),
+
+            new("posteingangsregeln", "Regeln für den Posteingang", Icons.Material.Outlined.Rule,
+                "Administratoren",
+                "Posteingangsregeln nehmen wiederkehrende Arbeit ab. Kommt etwa jeden Monat die Gehaltsabrechnung, setzt eine Regel Titel, Dokumentart und Steuerkategorie und schlägt die passenden Einträge vor. Zugeordnet wird weiter von Hand.",
+                [
+                    "**Verwaltung** öffnen, den Reiter **Posteingangsregeln** wählen und **Neue Regel**.",
+                    "Unter **Name** angeben, wofür die Regel ist, etwa „Gehaltsabrechnung“.",
+                    "Unter **Wenn** die Bedingung: einen **Eingangskanal** wie Scanner oder Mail (leer heißt alle Kanäle), **Stichwörter** durch Komma getrennt, oder beides. Dazu wählen: **Alle Stichwörter müssen vorkommen** oder **Ein Stichwort genügt**.",
+                    "Unter **Dann** mindestens eine Wirkung: **Titel setzen**, **Dokumentart**, **Steuerkategorie vorschlagen**, **Einträge vorschlagen** (in der Liste ankreuzen, höchstens 20) und **In den Posteingang von**.",
+                    "**Speichern**. Mit den Pfeilen unter **Reihenfolge** die Regeln ordnen; mit dem Schalter **Aktiv** eine Regel vorübergehend ausschalten.",
+                ],
+                [
+                    "Regeln greifen beim Eingang und noch einmal, wenn der Text erkannt ist. Gesucht wird in Titel, Mail-Betreff, Dateinamen und erkanntem Text, ohne Groß- und Kleinschreibung.",
+                    "Titel, Dokumentart und Posteingang setzt von oben nach unten die erste passende Regel, die dazu etwas vorgibt. Einträge schlagen alle passenden Regeln vor, die Steuerkategorie die erste; das Steuerjahr kommt aus dem Text oder dem Datum des Dokuments.",
+                    "Platzhalter im Titel stehen für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag, {VORJAHR} Vorjahr. Aus „Lohnsteuerbescheinigung {VORJAHR}“ wird im Jahr 2027 „Lohnsteuerbescheinigung 2026“.",
+                    "**In den Posteingang von** wirkt nur auf Dokumente im Posteingang des Haushalts; private Posteingänge bleiben privat. Vorgeschlagene Einträge sind nur angekreuzt, wenn die Person sie sieht.",
+                    "Was eine Regel geändert hat, steht im Protokoll als „Regel für den Posteingang angewendet“ mit ihrem Namen. Ändern oder Löschen einer Regel lässt bereits bearbeitete Dokumente, wie sie sind.",
+                ],
+                "admin?tab=inbox-rules", "Posteingangsregeln"),
+
+            new("dokumentarten", "Dokumentarten und Aufbewahrungsfristen", Icons.Material.Outlined.Category,
+                "Administratoren",
+                "Die Dokumentart, etwa „Rechnung“ oder „Police / Versicherungsschein“, bestimmt, wie lange ein Dokument aufbewahrt werden soll. Unter **Dokumentarten** passt du Namen und Fristen für den ganzen Haushalt an, legst eigene Arten an und blendest aus, was ihr nicht braucht.",
+                [
+                    "**Verwaltung** öffnen und den Reiter **Dokumentarten** wählen. Je Art stehen **Aufbewahrung** und wie viele **Dokumente** und **Vorlagen** sie verwenden.",
+                    "Eine Art anklicken und **Name** oder **Aufbewahrung** ändern, etwa „Jahre ab Jahresende“ mit der Zahl der **Jahre** oder „dauerhaft“. **Speichern**.",
+                    "Mit **Neue Dokumentart** eine eigene Art anlegen, etwa „Nebenkostenabrechnung“.",
+                    "Im Menü (⋮) **Deaktivieren**, was ihr nicht braucht. Eine geänderte eingebaute Art holt **Zurücksetzen** auf Name und Frist des Grundbestands zurück.",
+                ],
+                [
+                    "Eine neue Frist gilt auch für vorhandene Dokumente. Werden dadurch Dokumente fällig, nennt myDocs vorher ihre Zahl; **Trotzdem speichern** übernimmt die Frist. Gelöscht wird nie automatisch, nur von Hand unter **Aufräumen**.",
+                    "Eine deaktivierte Art erscheint nicht mehr in den Auswahllisten. Vorhandene Dokumente behalten sie, und ihre Frist gilt weiter; Posteingangsregeln mit dieser Art setzen sie nicht mehr.",
+                    "Eingebaute Arten lassen sich nicht löschen, nur deaktivieren. Eigene löschst du, solange kein Dokument und keine Vorlage sie verwendet.",
+                    "Ein eigener Name gilt für Deutsch und Englisch; bleibt er bei einer eingebauten Art leer, gilt ihr übersetzter Name. Die Fristen sind Vorschläge, keine Rechtsberatung.",
+                ],
+                "admin?tab=kinds", "Dokumentarten"),
 
             new("verarbeitung", "Verarbeitung, Formate und PDF", Icons.Material.Outlined.Memory,
                 "Administratoren",
@@ -1262,6 +1308,7 @@ public static partial class HelpContent
                     "Ohne den Sicherungsschlüssel lässt sich keine Sicherung zurückspielen. Bewahre ihn getrennt von der NAS auf.",
                     "Den ganzen Projektordner zusätzlich mit Hyper Backup an einen zweiten Ort sichern.",
                     "Die Rücksicherung ersetzt Datenbank, Dokumente und Schlüssel vollständig.",
+                    "Per SSH sichert `docker compose exec app dotnet MyDocs.Server.dll backup` sofort, wie **Jetzt sichern**.",
                 ],
                 "admin?tab=backup", "Sicherung"),
 
@@ -1283,13 +1330,15 @@ public static partial class HelpContent
 
             new("update", "Updates einspielen", Icons.Material.Outlined.SystemUpdateAlt,
                 "Betreiber",
-                "Updates kommen als neue Images für App und Worker. Datenbank-Migrationen laufen beim Start automatisch.",
+                "Updates kommen als neue Images für App und Worker. Datenbank-Migrationen laufen beim Start automatisch. Am einfachsten geht es mit dem Skript `tools/update.sh` aus dem Repository.",
                 [
-                    "Unter **Verwaltung → Sicherung** **Jetzt sichern**.",
-                    "Per SSH im Projektordner `docker compose pull` und `docker compose up -d`, oder im Container Manager das Projekt stoppen, die Images aktualisieren und starten.",
+                    "Das Skript `tools/update.sh` einmal in den Projektordner kopieren.",
+                    "Per SSH im Projektordner `sudo sh update.sh` ausführen und mit `ja` bestätigen. Es sichert zuerst wie **Jetzt sichern**, zeigt Änderungen an der `docker-compose.yml` und übernimmt sie nur auf Nachfrage, holt die neuen Images und wartet, bis myDocs wieder bereit ist.",
                     "Kurz anmelden und unter **Verwaltung** prüfen, dass Worker, Mailversand und Sicherung keinen Fehler zeigen.",
                 ],
                 [
+                    "Von Hand: unter **Verwaltung → Sicherung** **Jetzt sichern**, dann im Projektordner `docker compose pull` und `docker compose up -d`, oder im Container Manager das Projekt stoppen, die Images aktualisieren und starten.",
+                    "Fehlen in der `.env` neue Einstellungen aus `.env.example`, zählt das Skript sie auf. Die alte `docker-compose.yml` bleibt als `.bak` liegen.",
                     "Mit einer festen Version in `MYDOCS_VERSION` kommt ein Update nur, wenn du die Zahl änderst.",
                     "Migrationen laufen nur vorwärts. Zurück geht es mit der alten Version und der Sicherung von vor dem Update.",
                 ]),

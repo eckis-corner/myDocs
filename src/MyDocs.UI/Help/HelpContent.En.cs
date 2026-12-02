@@ -163,15 +163,15 @@ public static partial class HelpContent
 
             1. Click a document in the list on the left. The preview and details appear on the right.
             2. Check the title, **Document type** and **Document date**.
-            3. Under **Entries**, choose one or more entries. If myDocs recognises a policy number or IBAN in the text, matching entries appear under **Suggestions:**; one click takes them over.
+            3. Under **Entries**, choose one or more entries: type part of the name and tick them in the list, which is grouped by type. If myDocs recognises a policy number or IBAN in the text, matching entries appear under **Suggestions:**; one click takes them over.
             4. If needed, **Create a task for it**, such as "Pay invoice" with a due date.
             5. **Assign**. The document now sits on every entry you chose.
 
-            > If the administrator has set up rules under **Administration → Inbox rules**, they set the title and document type on arrival, hand household scans to the right person and preselect the matching entry and tax category. A rule title can contain placeholders such as {YYYY} for the current year or {LASTYEAR} for the year before. Dates found in the text are offered below the document date. Checking and **Assign** stay with you.
+            > If the administrator has set up rules under **Administration → Inbox rules**, they set the title and document type on arrival, hand household scans to the right person and preselect matching entries and the tax category. A rule title can contain placeholders such as {YYYY} for the current year or {LASTYEAR} for the year before. Dates found in the text are offered below the document date under **In the text:**. Checking and **Assign** stay with you.
 
             > What you upload or send by email is **private** at first. With **Give to the household**, the other members see it, and someone can **Take it over**. If something stays for more than a week, the task **Work through the inbox** appears.
             """,
-            ["posteingang", "zuordnen", "kamera", "scanner", "mail-eingang"]),
+            ["posteingang", "zuordnen", "kamera", "scanner", "mail-eingang", "posteingangsregeln"]),
 
         new("wiedervorlage", "Tasks and follow-ups", Icons.Material.Outlined.EventRepeat,
             """
@@ -249,7 +249,7 @@ public static partial class HelpContent
 
             **Templates** has three kinds: **File templates** for Word, Excel and other formats, **Chapter templates** as a framework for chapter documents and **Layout templates** for the PDF design. You add your own with **Upload template**.
 
-            > Word and Excel files are best edited in the desktop client: it opens them straight in Office, and every save becomes a version.
+            > Word and Excel files are best edited in the desktop client: it opens them straight in Office, and every save becomes a version. In the browser, use **Edit in Word** on the document: Word saves straight back to myDocs.
             """,
             ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"]),
 
@@ -273,6 +273,10 @@ public static partial class HelpContent
             **Inbox folder**
 
             Under **Inbox → Choose folder**, pick a folder. Whatever is saved there goes into your inbox.
+
+            **Reading offline**
+
+            Click **Available offline** at the top of an entry. Its data sheet and documents are then stored encrypted on the computer and synced every hour. When the Synology cannot be reached, the client shows these entries for reading; **Log out** deletes the copies.
 
             > Under **Account → Devices** you see every connected client and can revoke a lost computer at once.
             """,
@@ -311,16 +315,21 @@ public static partial class HelpContent
             2. **Administration → Users**: create accounts for the household and pass on the activation links.
             3. **Administration → Backup**: **Show master key**, print it and keep it away from the NAS.
             4. Optional: set up incoming mail, the scan folder and ntfy, choose formats and the default layout template.
+            5. Optional: under **Administration → Document types**, adjust names and retention periods, add your own types and deactivate the ones you do not need.
+
+            **Taking work off the inbox**
+
+            Whatever arrives regularly, such as payslips, bank statements or payroll tax certificates, is recognised by **inbox rules** under **Administration → Inbox rules**, by channel and keywords. They set title and document type, put household scans into the right person's inbox and suggest entries and a tax category.
 
             **Regularly, about once a month**
 
             - The last backup is from today or yesterday, without errors.
-            - **Settings → Processing** says "The worker is ready." and nothing has failed.
-            - Install updates, after **Back up now**.
+            - **Administration → Processing** says "The worker is ready." and nothing has failed.
+            - Install updates, most easily with `tools/update.sh`; it backs up first by itself.
 
             > With the **admin view** in the account menu you also see other people's private entries, read-only. Every access appears in that person's log.
             """,
-            ["installation", "benutzer", "einstellungen", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"]),
+            ["installation", "benutzer", "einstellungen", "posteingangsregeln", "dokumentarten", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"]),
     ];
 
     private static GuidePart[] EnglishGuide() =>
@@ -580,7 +589,7 @@ public static partial class HelpContent
                 "A document can belong to several entries, such as the household contents policy to both the insurance and the flat. It is then **one and the same document**, and none of the entries is the main one: new versions and changed details apply everywhere. If a document sits on the wrong entry, you move it, even to another area.",
                 [
                     "Open the entry the document sits on.",
-                    "In the document menu (⋮), choose **Assign to entries …**, look up more entries under **Add entry** and **Save**. The cross on an entry detaches the document from it; one has to stay.",
+                    "In the document menu (⋮), choose **Assign to entries …**, look up and tick more entries under **Add entry**, then **Save**. The cross on an entry detaches the document from it; one has to stay.",
                     "To move it, choose **Move …** in the menu (⋮), look up the right entry under **To** and confirm. The document disappears here and sits there with all its versions.",
                     "When you **Delete** a document that also belongs to other entries, the prompt names them. **Delete everywhere** removes it from all of them, **Remove here only** just detaches it from this entry.",
                 ],
@@ -678,14 +687,15 @@ public static partial class HelpContent
                 "Assigning means attaching the document to one or more entries, with document type and date, and creating a task right away if needed.",
                 [
                     "Select the document in the inbox.",
-                    "Check the **Title**, **Document type** and **Document date**.",
-                    "Under **Entries**, choose at least one entry. Clicking one of the **Suggestions:** takes it over.",
-                    "If it is relevant for taxes, turn on **Relevant for taxes**. For payroll tax certificates or donation receipts the tax year is already filled in.",
+                    "Check the **Title**, **Document type** and **Document date**. If **In the text:** appears below, one click takes over a date found in the document.",
+                    "Under **Entries**, choose at least one entry: type part of the name and tick it in the list. The list is grouped by type and stays open while you tick, so you can choose several at once. Clicking one of the **Suggestions:** takes it over.",
+                    "If it is relevant for taxes, turn on **Relevant for taxes**. For payroll tax certificates or donation receipts, and when an inbox rule suggests a tax category, this is already done and the tax year is filled in.",
                     "Optionally **Create a task for it**: **What needs to be done?** and **Due on**.",
                     "**Assign**.",
                 ],
                 [
                     "Suggestions come from policy numbers, IBANs and other numbers found in the text of the document.",
+                    "Entries from an **inbox rule** appear among the suggestions with \"rule …\" and are already ticked. If one does not fit, just untick it.",
                     "To write a reply, create one in the inbox with **New document** and assign it later.",
                 ]),
 
@@ -902,7 +912,7 @@ public static partial class HelpContent
                 [
                     "myDocs fills in placeholders such as `{{Eintrag.policyNumber}}` or `{{Empfänger.Adresse}}` when creating.",
                     "In the desktop client, an Office file opens straight away for editing; a chapter document opens in the editor.",
-                    "Which formats appear is set by the administrator under **Settings → Formats**.",
+                    "Which formats appear is set by the administrator under **Administration → Formats**.",
                 ]),
 
 
@@ -982,7 +992,7 @@ public static partial class HelpContent
                     "For a revised version, choose **Upload new version** in the template menu.",
                 ],
                 [
-                    "The administrator chooses the **Default layout template** for all chapter documents under **Settings → PDF**.",
+                    "The administrator chooses the **Default layout template** for all chapter documents under **Administration → PDF**.",
                     "The check needs the worker; if it cannot be reached, the message says so.",
                 ],
                 "templates", "Templates"),
@@ -1133,7 +1143,7 @@ public static partial class HelpContent
         ]),
 
         new(AdministrationPart, "Administration",
-            "For administrators: installation, users, settings, backup, master key and updates.",
+            "For administrators: installation, users, settings, inbox rules, document types, backup, master key and updates.",
         [
             new("installation", "Installing myDocs", Icons.Material.Outlined.Dns,
                 "Operator of the instance",
@@ -1183,6 +1193,42 @@ public static partial class HelpContent
                     "**General** holds the largest file size (at most 100 MB), **Backup** the time and generations of the backup. **Save** below the tabs saves all of these together.",
                 ],
                 "admin?tab=mail", "Email"),
+
+            new("posteingangsregeln", "Rules for the inbox", Icons.Material.Outlined.Rule,
+                "Administrators",
+                "Inbox rules take recurring work off your hands. If the payslip arrives every month, a rule sets its title, document type and tax category and suggests the matching entries. Assigning is still done by hand.",
+                [
+                    "Open **Administration**, choose the **Inbox rules** tab and **New rule**.",
+                    "Under **Name**, say what the rule is for, such as \"Payslip\".",
+                    "Under **If**, the condition: a **Channel** such as Scanner or Email (empty means all channels), **Keywords** separated by commas, or both. Then choose **All keywords must occur** or **Any keyword is enough**.",
+                    "Under **Then**, at least one effect: **Set title**, **Document type**, **Suggest tax category**, **Suggest entries** (tick them in the list, at most 20) and **Move to the inbox of**.",
+                    "**Save**. Use the arrows under **Order** to arrange the rules; the **Active** switch turns a rule off for a while.",
+                ],
+                [
+                    "Rules apply on arrival and once more when the text has been recognised. They search the title, email subject, file names and recognised text, ignoring case.",
+                    "Title, document type and inbox are set by the first matching rule from the top that specifies them. Entries are suggested by every matching rule, the tax category by the first; the tax year comes from the text or the document date.",
+                    "Placeholders in the title stand for the date of arrival: {YYYY} year, {YY} two-digit year, {MM} month, {DD} day, {LASTYEAR} previous year. In 2027, \"Payroll tax certificate {LASTYEAR}\" becomes \"Payroll tax certificate 2026\".",
+                    "**Move to the inbox of** only affects documents in the household inbox; private inboxes stay private. Suggested entries are only ticked if the person can see them.",
+                    "What a rule changed appears in the log as \"Inbox rule applied\" with its name. Changing or deleting a rule leaves documents already handled as they are.",
+                ],
+                "admin?tab=inbox-rules", "Inbox rules"),
+
+            new("dokumentarten", "Document types and retention periods", Icons.Material.Outlined.Category,
+                "Administrators",
+                "The document type, such as \"Invoice\" or \"Policy\", decides how long a document should be kept. Under **Document types** you adjust names and periods for the whole household, add your own types and hide the ones you do not need.",
+                [
+                    "Open **Administration** and choose the **Document types** tab. Each type shows its **Retention** and how many **Documents** and **Templates** use it.",
+                    "Click a type and change **Name** or **Retention**, such as \"years from the end of the year\" with the number of **Years**, or \"permanently\". **Save**.",
+                    "Use **New document type** to add your own, such as \"Service charge statement\".",
+                    "In the menu (⋮), **Deactivate** what you do not need. **Reset** brings a changed built-in type back to the name and period it came with.",
+                ],
+                [
+                    "A new period also applies to existing documents. If documents become due as a result, myDocs tells you how many first; **Save anyway** applies the period. Nothing is ever deleted automatically, only by hand under **Clean up**.",
+                    "A deactivated type no longer appears in selection lists. Existing documents keep it and its period still applies; inbox rules with this type no longer set it.",
+                    "Built-in types cannot be deleted, only deactivated. You can delete your own as long as no document or template uses them.",
+                    "A name of your own applies in German and English; if you leave it empty for a built-in type, its translated name applies. The periods are suggestions, not legal advice.",
+                ],
+                "admin?tab=kinds", "Document types"),
 
             new("verarbeitung", "Processing, formats and PDF", Icons.Material.Outlined.Memory,
                 "Administrators",
@@ -1262,6 +1308,7 @@ public static partial class HelpContent
                     "Without the backup key no backup can be restored. Keep it away from the NAS.",
                     "Also back up the whole project folder to a second place, for example with Hyper Backup.",
                     "A restore replaces database, documents and keys completely.",
+                    "Over SSH, `docker compose exec app dotnet MyDocs.Server.dll backup` backs up at once, like **Back up now**.",
                 ],
                 "admin?tab=backup", "Backup"),
 
@@ -1283,13 +1330,15 @@ public static partial class HelpContent
 
             new("update", "Installing updates", Icons.Material.Outlined.SystemUpdateAlt,
                 "Operators",
-                "Updates come as new images for app and worker. Database migrations run automatically on start.",
+                "Updates come as new images for app and worker. Database migrations run automatically on start. The easiest way is the script `tools/update.sh` from the repository.",
                 [
-                    "Under **Administration → Backup**, choose **Back up now**.",
-                    "Over SSH in the project folder, run `docker compose pull` and `docker compose up -d`, or in Container Manager stop the project, update the images and start it.",
+                    "Copy the script `tools/update.sh` into the project folder once.",
+                    "Over SSH in the project folder, run `sudo sh update.sh` and confirm with `ja`. It first backs up like **Back up now**, shows changes to `docker-compose.yml` and only takes them over when you agree, pulls the new images and waits until myDocs is ready again.",
                     "Log in briefly and check under **Administration** that worker, email and backup show no errors.",
                 ],
                 [
+                    "By hand: under **Administration → Backup**, choose **Back up now**, then run `docker compose pull` and `docker compose up -d` in the project folder, or in Container Manager stop the project, update the images and start it.",
+                    "If the `.env` lacks new settings from `.env.example`, the script lists them. The old `docker-compose.yml` stays next to it as a `.bak` file.",
                     "With a fixed version in `MYDOCS_VERSION`, an update only comes when you change the number.",
                     "Migrations only run forwards. Going back needs the old version and the backup from before the update.",
                 ]),

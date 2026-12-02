@@ -54,6 +54,9 @@ public static class AuditActions
     public const string TaskCreated = "task-created";
     public const string TaskClosed = "task-closed";
     public const string SettingsChanged = "settings-changed";
+
+    /// <summary>Regeln für den Posteingang (254) haben ein Dokument geändert; Details: Namen der Regeln.</summary>
+    public const string InboxRuleApplied = "inbox-rule-applied";
     public const string MailFailed = "mail-failed";
 
     /// <summary>Problem an die Administratoren gemeldet bzw. behoben (238); Details: Art.</summary>

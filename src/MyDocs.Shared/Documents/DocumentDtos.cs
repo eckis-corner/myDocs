@@ -191,8 +191,15 @@ public sealed record InboxItemDto(Guid Id, string Title, string? Kind, DateOnly?
     public TaxSuggestionDto? TaxSuggestion { get; init; }
 }
 
-/// <summary>Ein Eintrag, dessen Nummern oder IBAN im Text des Dokuments stehen, mit den Feldern, die passen.</summary>
-public sealed record InboxSuggestionDto(Guid ObjectId, string Title, string TypeKey, IReadOnlyList<string> Fields);
+/// <summary>
+/// Ein Eintrag, dessen Nummern oder IBAN im Text des Dokuments stehen, mit den Feldern, die passen; oder den eine
+/// Regel für den Posteingang (254) vorschlägt, dann ohne Felder und mit dem Namen der Regel.
+/// </summary>
+public sealed record InboxSuggestionDto(Guid ObjectId, string Title, string TypeKey, IReadOnlyList<string> Fields)
+{
+    /// <summary>Name der Regel (254), die den Eintrag vorschlägt; die Zuordnung wählt ihn gleich aus.</summary>
+    public string? Rule { get; init; }
+}
 
 /// <summary>
 /// Zuordnen aus dem Posteingang: Angaben, mindestens ein Eintrag und auf Wunsch ein Vorgang dazu (zuständig ist,

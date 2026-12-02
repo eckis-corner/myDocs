@@ -47,6 +47,13 @@ public sealed class AdminClient(HttpClient http)
 
     public Task<int> RetryProcessingAsync(CancellationToken ct = default) => http.PostForAsync<int>("api/admin/processing/retry", ct);
 
+    /// <summary>Regeln für den Posteingang (254) in ihrer Reihenfolge.</summary>
+    public Task<InboxRuleSettingsDto> InboxRulesAsync(CancellationToken ct = default) => http.GetAsync<InboxRuleSettingsDto>("api/admin/inbox-rules", ct);
+
+    /// <summary>Speichert alle Regeln auf einmal; die Reihenfolge der Liste gilt.</summary>
+    public Task<InboxRuleSettingsDto> SaveInboxRulesAsync(InboxRuleSettingsDto rules, CancellationToken ct = default) =>
+        http.SendAsync<InboxRuleSettingsDto, InboxRuleSettingsDto>(HttpMethod.Put, "api/admin/inbox-rules", rules, ct);
+
     /// <summary>Bestehende Probleme (Meldungen an Administratoren, 238).</summary>
     public Task<List<AdminAlertDto>> AlertsAsync(CancellationToken ct = default) => http.GetAsync<List<AdminAlertDto>>("api/admin/alerts", ct);
 }

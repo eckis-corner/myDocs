@@ -147,7 +147,7 @@ public sealed class SettingsPageTests : BunitContext
         var page = Render<AdminPage>();
 
         page.WaitForElement("[data-testid=users-panel]");
-        Assert.Equal(["Allgemein", "E-Mail", "Mail-Eingang", "ntfy", "Verarbeitung", "Formate", "PDF", "Sicherung", "Benutzer", "Protokoll", "Papierkorb", "Gesamtes Protokoll"],
+        Assert.Equal(["Allgemein", "E-Mail", "Mail-Eingang", "Posteingangsregeln", "ntfy", "Verarbeitung", "Formate", "PDF", "Sicherung", "Benutzer", "Protokoll", "Papierkorb", "Gesamtes Protokoll"],
             page.FindAll(".mud-tab").Select(t => t.TextContent.Trim()).ToList());
         Assert.Empty(page.FindAll("[data-testid=settings-save]"));
     }
@@ -249,5 +249,34 @@ public sealed class SettingsPageTests : BunitContext
         page.Find("input[data-testid=ntfy-topic]").Change("mydocs-anna");
         page.Find("[data-testid=notifications-save]").Click();
         page.WaitForAssertion(() => Assert.Equal(("mydocs-anna", (int?)7), (sent?.NtfyTopic, sent?.DigestHour)));
+    }
+
+    /// <summary>Posteingangsregeln (254): Liste mit Bedingungen und Wirkungen; ein gelöschter Eintrag ist markiert.</summary>
+    [Fact]
+    public void TheInboxRulesTabListsRulesWithConditionsAndActions()
+    {
+        var carl = Guid.NewGuid();
+        _api.OnJson("GET /api/admin/settings", new AdminSettingsDto { FileSizeCeilingMegabytes = 100 })
+            .OnJson("GET /api/audit", new List<MyDocs.Shared.Audit.AuditEntryDto>())
+            .OnJson("GET /api/objects", new List<MyDocs.Shared.Objects.ObjectSummaryDto>())
+            .OnJson("GET /api/persons", new List<PersonDto> { new(carl, "Carl", null, Guid.NewGuid(), null) })
+            .OnJson("GET /api/admin/inbox-rules", new InboxRuleSettingsDto
+            {
+                Rules =
+                [
+                    new InboxRuleDto { Id = Guid.NewGuid(), Name = "Strom", Source = "mail", Keywords = ["Stadtwerke", "Abrechnung"], Kind = "invoice", PersonId = carl },
+                    new InboxRuleDto { Id = Guid.NewGuid(), Name = "Alt", Enabled = false, Keywords = ["Police"], ObjectId = Guid.NewGuid() },
+                ],
+            });
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("admin?tab=inbox-rules");
+
+        var page = Render<AdminPage>();
+
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("[data-testid=inbox-rules] tbody tr").Count));
+        var rows = page.FindAll("[data-testid=inbox-rules] tbody tr");
+        Assert.Contains("„Stadtwerke“ und „Abrechnung“", rows[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("Posteingang: Carl", rows[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("Rechnung", rows[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("(Eintrag gelöscht)", rows[1].TextContent, StringComparison.Ordinal);
     }
 }

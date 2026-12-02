@@ -1,0 +1,127 @@
+using Microsoft.EntityFrameworkCore;
+using MyDocs.Server.Data;
+using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Inbox;
+using MyDocs.Shared.Admin;
+using MyDocs.Shared.Audit;
+using MyDocs.Shared.Documents;
+
+namespace MyDocs.Server.Api;
+
+/// <summary>Verwaltung → Regeln (254): die Regeln für den Posteingang lesen und als Ganzes speichern (nur Administrator).</summary>
+internal static class InboxRuleEndpoints
+{
+    public static IEndpointRouteBuilder MapInboxRuleEndpoints(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/admin/inbox-rules").RequireAuthorization(Roles.Admin);
+        group.MapGet("", GetAsync);
+        group.MapPut("", SaveAsync);
+        return app;
+    }
+
+    private static async Task<IResult> GetAsync(MyDocsDbContext db, CancellationToken ct) =>
+        TypedResults.Ok(await WithTitlesAsync(db, await InboxRules.LoadAsync(db, ct), ct));
+
+    private static async Task<IResult> SaveAsync(InboxRuleSettingsDto request, MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)
+    {
+        var incoming = request?.Rules ?? [];
+        if (incoming.Count > InboxRuleLimits.MaxRules)
+        {
+            return ApiProblems.Of(InboxRuleErrors.TooMany);
+        }
+
+        var rules = new List<InboxRuleDto>();
+        for (var index = 0; index < incoming.Count; index++)
+        {
+            var rule = Normalize(incoming[index]);
+            if (await ValidateAsync(rule, db, ct) is { } error)
+            {
+                return Problem(error, index + 1);
+            }
+
+            rules.Add(rule);
+        }
+
+        var saved = new InboxRuleSettingsDto { Rules = rules };
+        audit.Add(AuditActions.SettingsChanged, details: "Regeln für den Posteingang");
+        await InboxRules.SaveAsync(db, saved, time.GetUtcNow(), ct);
+        return TypedResults.Ok(await WithTitlesAsync(db, saved, ct));
+    }
+
+    /// <summary>Getrimmt, ohne leere oder doppelte Stichwörter, ohne Anzeigewerte; neue Regeln bekommen eine Kennung.</summary>
+    private static InboxRuleDto Normalize(InboxRuleDto rule) => rule with
+    {
+        Id = rule.Id == Guid.Empty ? Guid.CreateVersion7() : rule.Id,
+        Name = rule.Name?.Trim() ?? string.Empty,
+        Source = string.IsNullOrWhiteSpace(rule.Source) ? null : rule.Source.Trim(),
+        Keywords = [.. (rule.Keywords ?? []).Select(k => k?.Trim() ?? string.Empty).Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)],
+        Title = string.IsNullOrWhiteSpace(rule.Title) ? null : rule.Title.Trim(),
+        Kind = string.IsNullOrWhiteSpace(rule.Kind) ? null : rule.Kind,
+        ObjectTitle = null,
+    };
+
+    private static async Task<string?> ValidateAsync(InboxRuleDto rule, MyDocsDbContext db, CancellationToken ct)
+    {
+        if (rule.Name.Length == 0 || rule.Name.Length > InboxRuleLimits.MaxNameLength)
+        {
+            return InboxRuleErrors.NameRequired;
+        }
+
+        if (rule.Source is not null && !InboxRules.Sources.Contains(rule.Source))
+        {
+            return InboxRuleErrors.InvalidSource;
+        }
+
+        if (rule.Keywords.Count > InboxRuleLimits.MaxKeywords
+            || rule.Keywords.Exists(k => k.Length > InboxRuleLimits.MaxKeywordLength || InboxRules.Normalize(k).Length < InboxRuleLimits.MinKeywordLength))
+        {
+            return InboxRuleErrors.InvalidKeyword;
+        }
+
+        if (rule.Source is null && rule.Keywords.Count == 0)
+        {
+            return InboxRuleErrors.NeedsCondition;
+        }
+
+        if (rule is { Title: null, Kind: null, ObjectId: null, PersonId: null })
+        {
+            return InboxRuleErrors.NeedsAction;
+        }
+
+        if (rule.Title is { Length: > InboxRuleLimits.MaxTitleLength })
+        {
+            return InboxRuleErrors.InvalidTitle;
+        }
+
+        if (!DocumentKinds.IsValid(rule.Kind))
+        {
+            return InboxRuleErrors.InvalidKind;
+        }
+
+        if (rule.ObjectId is { } objectId && !await db.Objects.AnyAsync(o => o.Id == objectId && !o.IsDeleted, ct))
+        {
+            return InboxRuleErrors.InvalidObject;
+        }
+
+        if (rule.PersonId is { } personId && !await InboxRules.IsInboxPersonAsync(db, personId, ct))
+        {
+            return InboxRuleErrors.InvalidPerson;
+        }
+
+        return null;
+    }
+
+    /// <summary>Ergänzt die Titel der vorgeschlagenen Einträge für die Anzeige; gelöschte bleiben ohne Titel.</summary>
+    private static async Task<InboxRuleSettingsDto> WithTitlesAsync(MyDocsDbContext db, InboxRuleSettingsDto settings, CancellationToken ct)
+    {
+        var ids = settings.Rules.Where(r => r.ObjectId is not null).Select(r => r.ObjectId!.Value).Distinct().ToList();
+        var titles = ids.Count == 0 ? [] : await db.Objects.Where(o => ids.Contains(o.Id) && !o.IsDeleted).ToDictionaryAsync(o => o.Id, o => o.Title, ct);
+        return settings with
+        {
+            Rules = [.. settings.Rules.Select(r => r with { ObjectTitle = r.ObjectId is { } id ? titles.GetValueOrDefault(id) : null })],
+        };
+    }
+
+    private static Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult Problem(string code, int detail) =>
+        TypedResults.Problem(title: code, detail: detail.ToString(System.Globalization.CultureInfo.InvariantCulture), statusCode: StatusCodes.Status400BadRequest);
+}

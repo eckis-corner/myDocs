@@ -13,7 +13,7 @@ namespace MyDocs.Server.Infrastructure.Processing;
 /// verschlüsselt gelesen in die Anfrage und kommt verschlüsselt geschrieben aus der Antwort.
 /// </summary>
 public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blobs, IDocumentWorker worker, Pdf.RenditionService renditions, TimeProvider time,
-    ILogger<DocumentProcessor> logger)
+    Audit.AuditLog audit, ILogger<DocumentProcessor> logger)
 {
     /// <summary>Höchstens so viel erkannter Text je Inhalt (etwa 100 Seiten); reicht für die Suche und bleibt unter der Grenze von tsvector.</summary>
     public const int MaxTextLength = 300_000;
@@ -122,6 +122,8 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
         foreach (var document in await db.Documents.Where(d => documentIds.Contains(d.Id)).ToListAsync(ct))
         {
             document.ContentText = clean.Length > 0 ? clean : null;
+            // Jetzt mit dem erkannten Text: Regeln für den Posteingang (254), solange das Dokument dort liegt.
+            await Inbox.InboxRules.ApplyAsync(db, audit, document, time.GetUtcNow(), ct);
             await Search.SearchIndex.UpdateAsync(db, document, ct);
         }
 

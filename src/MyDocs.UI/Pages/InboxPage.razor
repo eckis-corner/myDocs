@@ -192,7 +192,7 @@
                                         {
                                             <MudChip T="Guid" Value="suggestion.ObjectId" Icon="@Icons.Material.Outlined.AutoAwesome" Variant="Variant.Text" Color="Color.Info"
                                                      OnClick="() => AddSuggestion(suggestion)" data-testid="inbox-suggestion">
-                                                @suggestion.Title (@string.Join(", ", suggestion.Fields.Select(f => FieldLabel(suggestion.TypeKey, f))))
+                                                @suggestion.Title (@(suggestion.Rule is { } rule ? L["InboxSuggestionRule", rule] : string.Join(", ", suggestion.Fields.Select(f => FieldLabel(suggestion.TypeKey, f)))))
                                             </MudChip>
                                         }
                                     </MudStack>
@@ -330,6 +330,11 @@
         _withTask = false;
         _taskTitle = null;
         _taskDue = null;
+        // Was eine Regel für den Posteingang (254) vorschlägt, ist gleich ausgewählt; gespeichert wird erst mit „Zuordnen“.
+        foreach (var suggestion in item?.Suggestions.Where(s => s.Rule is not null) ?? [])
+        {
+            AddSuggestion(suggestion);
+        }
     }
 
     private async Task ShowDiscardedAsync(bool value)

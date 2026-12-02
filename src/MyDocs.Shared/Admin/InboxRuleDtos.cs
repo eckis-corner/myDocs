@@ -1,0 +1,72 @@
+namespace MyDocs.Shared.Admin;
+
+/// <summary>
+/// Regel für den Posteingang (254): Passt ein Dokument im Posteingang (Kanal und Stichwörter), setzt sie Titel,
+/// Dokumentart und den Posteingang einer Person und schlägt einen Eintrag vor. Bedingungen gelten zusammen; leer heißt
+/// „egal“, aber mindestens eine Bedingung und eine Wirkung sind nötig.
+/// </summary>
+public sealed record InboxRuleDto
+{
+    public Guid Id { get; init; }
+
+    public string Name { get; init; } = string.Empty;
+
+    public bool Enabled { get; init; } = true;
+
+    /// <summary>Eingangskanal (<see cref="MyDocs.Shared.Documents.DocumentSources"/>); null für alle.</summary>
+    public string? Source { get; init; }
+
+    /// <summary>Gesucht in Titel, Herkunft (Betreff), Dateinamen und erkanntem Text; ohne Groß-/Kleinschreibung.</summary>
+    public List<string> Keywords { get; init; } = [];
+
+    /// <summary>true: alle Stichwörter müssen vorkommen; false: eines genügt.</summary>
+    public bool AllKeywords { get; init; } = true;
+
+    /// <summary>Neuer Titel; null lässt ihn.</summary>
+    public string? Title { get; init; }
+
+    /// <summary>Dokumentart; null lässt sie.</summary>
+    public string? Kind { get; init; }
+
+    /// <summary>Vorgeschlagener Eintrag; in der Zuordnung schon ausgewählt.</summary>
+    public Guid? ObjectId { get; init; }
+
+    /// <summary>Nur zur Anzeige: Titel des Eintrags, vom Server ergänzt.</summary>
+    public string? ObjectTitle { get; init; }
+
+    /// <summary>Dokumente aus dem Posteingang des Haushalts gehen in den Posteingang dieser Person; null lässt sie.</summary>
+    public Guid? PersonId { get; init; }
+}
+
+/// <summary>Alle Regeln in ihrer Reihenfolge, als JSON in <c>system_settings</c>.</summary>
+public sealed record InboxRuleSettingsDto
+{
+    public List<InboxRuleDto> Rules { get; init; } = [];
+}
+
+public static class InboxRuleLimits
+{
+    public const int MaxRules = 100;
+    public const int MaxKeywords = 20;
+    public const int MaxKeywordLength = 100;
+    public const int MaxNameLength = 100;
+    public const int MaxTitleLength = 200;
+
+    /// <summary>Kürzere Stichwörter träfen fast jeden Brief.</summary>
+    public const int MinKeywordLength = 3;
+}
+
+/// <summary>Fehler beim Speichern der Regeln; Texte unter <c>InboxRuleError_{Code}</c>. Das Detail nennt die Regel.</summary>
+public static class InboxRuleErrors
+{
+    public const string TooMany = "too-many";
+    public const string NameRequired = "name-required";
+    public const string NeedsCondition = "needs-condition";
+    public const string NeedsAction = "needs-action";
+    public const string InvalidSource = "invalid-source";
+    public const string InvalidKeyword = "invalid-keyword";
+    public const string InvalidTitle = "invalid-title";
+    public const string InvalidKind = "invalid-kind";
+    public const string InvalidObject = "invalid-object";
+    public const string InvalidPerson = "invalid-person";
+}

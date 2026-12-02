@@ -182,6 +182,7 @@ sequenceDiagram
 - Der Scan-Ordner auf der Synology gehört zum Haushalt. Desktop-Eingangsordner, Kamera und IMAP landen privat bei der Person, von der der Eingang stammt.
 - IMAP: nur hinterlegte Absender mit bestandener SPF- und DKIM-Prüfung. Anhänge nur aus einer Positivliste, Makros werden markiert, der Mailtext wird auf Wunsch als PDF abgelegt.
 - **Zuordnungsvorschläge (175):** Beim Anzeigen des Posteingangs vergleicht der Server den erkannten Text mit Nummern, IBAN, Kennzeichen und Domains der Einträge, die die Person sieht (ohne Leerzeichen und Bindestriche, mindestens 6 Zeichen), und schlägt bis zu drei Einträge vor. Zugeordnet wird von Hand.
+- **Regeln für den Posteingang (254):** `InboxRules` wendet die Regeln des Administrators in `InboxIntake` und nach der Texterkennung im `DocumentProcessor` an (Titel, Dokumentart, Haushalt → Person); vorgeschlagene Einträge kommen beim Anzeigen dazu.
 
 ### 6.5 Aufbewahrung und Aufräumen (28, 174)
 

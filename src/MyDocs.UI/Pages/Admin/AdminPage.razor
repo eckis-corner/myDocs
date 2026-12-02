@@ -159,6 +159,10 @@
                     }
                 </MudTabPanel>
 
+                <MudTabPanel Text="@L["InboxRulesTitle"]" Icon="@Icons.Material.Outlined.Rule" ID="@TabInboxRules">
+                    <InboxRulesPanel />
+                </MudTabPanel>
+
                 <MudTabPanel Text="@L["SettingsTabNtfy"]" Icon="@Icons.Material.Outlined.NotificationsActive" ID="@TabNtfy">
                     @if (_loaded is { } loaded)
                     {
@@ -271,14 +275,14 @@
 
 @code {
     // Schlüssel der Reiter; sie stehen auch in ?tab=, etwa für Links aus der Anleitung und aus Mails.
-    public const string TabAudit = "audit", TabTrash = "trash", TabGeneral = "general", TabMail = "mail", TabInbox = "inbox", TabNtfy = "ntfy",
+    public const string TabAudit = "audit", TabTrash = "trash", TabGeneral = "general", TabMail = "mail", TabInbox = "inbox", TabInboxRules = "inbox-rules", TabNtfy = "ntfy",
         TabProcessing = "processing", TabFormats = "formats", TabPdf = "pdf", TabBackup = "backup", TabUsers = "users", TabAuditAll = "audit-all";
 
     /// <summary>Reiter für alle in der Reihenfolge der Seite.</summary>
     private static readonly string[] MemberTabs = [TabAudit, TabTrash];
 
     /// <summary>Reiter für Administratoren in der Reihenfolge der Seite: Allgemein zuerst, Protokoll und Papierkorb nach den Benutzern.</summary>
-    private static readonly string[] AdminTabs = [TabGeneral, TabMail, TabInbox, TabNtfy, TabProcessing, TabFormats, TabPdf, TabBackup, TabUsers, .. MemberTabs, TabAuditAll];
+    private static readonly string[] AdminTabs = [TabGeneral, TabMail, TabInbox, TabInboxRules, TabNtfy, TabProcessing, TabFormats, TabPdf, TabBackup, TabUsers, .. MemberTabs, TabAuditAll];
 
     /// <summary>Reiter, die zur gemeinsamen Einstellung gehören und deshalb „Speichern“ unter den Reitern zeigen.</summary>
     private static readonly HashSet<string> SharedTabs = [TabGeneral, TabMail, TabInbox, TabNtfy, TabBackup];

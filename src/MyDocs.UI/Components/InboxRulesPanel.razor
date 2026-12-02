@@ -1,0 +1,212 @@
+@* Verwaltung → Regeln (254): Regeln für den Posteingang in ihrer Reihenfolge. Jede Änderung (anlegen, bearbeiten,
+   verschieben, ein-/ausschalten, löschen) speichert die ganze Liste sofort; ein Klick auf die Zeile bearbeitet. *@
+@using MyDocs.Shared.Admin
+@inject IStringLocalizer<SharedResource> L
+@inject AdminClient Admin
+@inject ObjectClient ObjectsApi
+@inject PersonClient PersonsApi
+@inject CatalogText Catalog
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="3" data-testid="inbox-rules-panel">
+    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        <MudText Typo="Typo.body2" Class="mydocs-muted" Style="flex: 1 1 24rem">@L["InboxRulesIntro"]</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="CreateAsync" Disabled="_busy || _rules is null"
+                   data-testid="rule-create">@L["InboxRuleCreate"]</MudButton>
+    </MudStack>
+
+    @if (_failed)
+    {
+        <MudAlert Severity="Severity.Warning" Dense>@L["ErrorUnhandled"]</MudAlert>
+    }
+    else
+    {
+        <MudTable T="InboxRuleDto" Items="_rules" Loading="_rules is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
+                  LoadingProgressColor="Color.Primary" OnRowClick="args => EditAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="inbox-rules">
+            <HeaderContent>
+                <MudTh Style="width: 1%">@L["InboxRuleOrder"]</MudTh>
+                <MudTh>@L["InboxRuleName"]</MudTh>
+                <MudTh>@L["InboxRuleConditions"]</MudTh>
+                <MudTh>@L["InboxRuleActions"]</MudTh>
+                <MudTh>@L["InboxRuleEnabled"]</MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@L["InboxRuleOrder"]">
+                    <div @onclick:stopPropagation="true" style="white-space: nowrap">
+                        <MudIconButton Icon="@Icons.Material.Outlined.ArrowUpward" Size="Size.Small" aria-label="@L["InboxRuleUp"]" Disabled="_busy || IndexOf(context) == 0"
+                                       OnClick="() => MoveAsync(context, -1)" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.ArrowDownward" Size="Size.Small" aria-label="@L["InboxRuleDown"]" Disabled="_busy || IndexOf(context) == _rules!.Count - 1"
+                                       OnClick="() => MoveAsync(context, 1)" />
+                    </div>
+                </MudTd>
+                <MudTd DataLabel="@L["InboxRuleName"]"><b>@context.Name</b></MudTd>
+                <MudTd DataLabel="@L["InboxRuleConditions"]">@Conditions(context)</MudTd>
+                <MudTd DataLabel="@L["InboxRuleActions"]">
+                    <MudStack Row Wrap="Wrap.Wrap" Spacing="1">
+                        @foreach (var action in Actions(context))
+                        {
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@action.Color">@action.Text</MudChip>
+                        }
+                    </MudStack>
+                </MudTd>
+                <MudTd DataLabel="@L["InboxRuleEnabled"]">
+                    <div @onclick:stopPropagation="true">
+                        <MudSwitch T="bool" Value="context.Enabled" ValueChanged="value => ToggleAsync(context, value)" Color="Color.Primary" Disabled="_busy"
+                                   aria-label="@L["InboxRuleEnabled"]" data-testid="@($"rule-enabled-{IndexOf(context)}")" />
+                    </div>
+                </MudTd>
+                <MudTd Style="text-align: right">
+                    <div @onclick:stopPropagation="true">
+                        <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Disabled="_busy">
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(context)">@L["Edit"]</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(context)" data-testid="rule-delete">@L["Delete"]</MudMenuItem>
+                        </MudMenu>
+                    </div>
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2" Class="pa-4">@L["InboxRulesEmpty"]</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    }
+</MudStack>
+
+@code {
+    private List<InboxRuleDto>? _rules;
+    private List<ObjectSummaryDto> _objects = [];
+    private List<PersonDto> _persons = [];
+    private bool _busy;
+    private bool _failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _rules = (await Admin.InboxRulesAsync()).Rules;
+            _objects = await ObjectsApi.ListAsync();
+            _persons = [.. (await PersonsApi.GetAllAsync()).Where(p => p.UserId is not null).OrderBy(p => p.DisplayName, StringComparer.CurrentCultureIgnoreCase)];
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _failed = true;
+        }
+    }
+
+    private int IndexOf(InboxRuleDto rule) => _rules!.IndexOf(rule);
+
+    private string Conditions(InboxRuleDto rule)
+    {
+        var parts = new List<string>();
+        if (rule.Source is { } source)
+        {
+            parts.Add(L[$"DocumentSource_{source}"]);
+        }
+
+        if (rule.Keywords.Count > 0)
+        {
+            var quoted = string.Join(rule.AllKeywords ? L["InboxRuleAnd"] : L["InboxRuleOr"], rule.Keywords.Select(k => $"„{k}“"));
+            parts.Add(quoted);
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    private IEnumerable<(string Text, Color Color)> Actions(InboxRuleDto rule)
+    {
+        if (rule.Title is { } title)
+        {
+            yield return (L["InboxRuleActionTitle", title], Color.Default);
+        }
+
+        if (rule.Kind is { } kind)
+        {
+            yield return (L[$"DocumentKind_{kind}"], Color.Default);
+        }
+
+        if (rule.ObjectId is not null)
+        {
+            yield return (L["InboxRuleActionObject", rule.ObjectTitle ?? L["InboxRuleObjectMissing"]], rule.ObjectTitle is null ? Color.Warning : Color.Info);
+        }
+
+        if (rule.PersonId is { } person)
+        {
+            yield return (L["InboxRuleActionPerson", _persons.FirstOrDefault(p => p.Id == person)?.DisplayName ?? "?"], Color.Primary);
+        }
+    }
+
+    private async Task<InboxRuleDto?> ShowDialogAsync(InboxRuleDto? rule, string title)
+    {
+        var parameters = new DialogParameters<InboxRuleDialog>
+        {
+            { d => d.Rule, rule },
+            { d => d.Kinds, DocumentKinds.All },
+            { d => d.Objects, _objects },
+            { d => d.Persons, _persons },
+        };
+        var dialog = await Dialogs.ShowAsync<InboxRuleDialog>(title, parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        return await dialog.Result is { Canceled: false, Data: InboxRuleDto result } ? result : null;
+    }
+
+    private async Task CreateAsync()
+    {
+        if (await ShowDialogAsync(null, L["InboxRuleCreate"]) is { } rule)
+        {
+            await SaveAsync([.. _rules!, rule]);
+        }
+    }
+
+    private async Task EditAsync(InboxRuleDto rule)
+    {
+        if (!_busy && await ShowDialogAsync(rule, L["Edit"]) is { } changed)
+        {
+            await SaveAsync([.. _rules!.Select(r => ReferenceEquals(r, rule) ? changed : r)]);
+        }
+    }
+
+    private Task ToggleAsync(InboxRuleDto rule, bool enabled) =>
+        SaveAsync([.. _rules!.Select(r => ReferenceEquals(r, rule) ? r with { Enabled = enabled } : r)]);
+
+    private Task MoveAsync(InboxRuleDto rule, int offset)
+    {
+        var list = _rules!.ToList();
+        var index = list.IndexOf(rule);
+        list.RemoveAt(index);
+        list.Insert(Math.Clamp(index + offset, 0, list.Count), rule);
+        return SaveAsync(list);
+    }
+
+    private async Task DeleteAsync(InboxRuleDto rule)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(new MessageBoxOptions
+        {
+            Title = L["InboxRuleDelete"],
+            Message = L["InboxRuleDeleteConfirm", rule.Name],
+            YesText = L["Delete"],
+            CancelText = L["Cancel"],
+        }, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true }) == true;
+        if (confirmed)
+        {
+            await SaveAsync([.. _rules!.Where(r => !ReferenceEquals(r, rule))]);
+        }
+    }
+
+    private async Task SaveAsync(List<InboxRuleDto> rules)
+    {
+        _busy = true;
+        try
+        {
+            _rules = (await Admin.SaveInboxRulesAsync(new InboxRuleSettingsDto { Rules = rules })).Rules;
+            Snackbar.Add(L["Saved"], Severity.Success);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(exception.Detail is { } at ? L["InboxRuleErrorAt", at, L[$"InboxRuleError_{exception.Code}"]] : L[$"InboxRuleError_{exception.Code}"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

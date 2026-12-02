@@ -32,8 +32,10 @@ public static class InboxIntake
         db.DocumentVersions.Add(DocumentEndpoints.Version(document.Id, 1, new DocumentEndpoints.Upload(fileName, contentType, hash, size, null), actor, now));
         await processing.EnqueueAsync(hash, fileName, ct);
         document.ContentText = await processing.TextAsync(hash, ct);
-        await SearchIndex.UpdateAsync(db, document, ct);
         audit.Add(AuditActions.DocumentUploaded, actor, personId, documentId: document.Id, title: document.Title, details: $"{source}: {fileName}");
+        // Regeln (254) gleich mit Kanal, Dateiname und Betreff; ist der Text noch nicht erkannt, noch einmal nach der Verarbeitung.
+        await InboxRules.ApplyAsync(db, audit, document, now, ct);
+        await SearchIndex.UpdateAsync(db, document, ct);
         return document;
     }
 }

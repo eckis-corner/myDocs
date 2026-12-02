@@ -258,6 +258,7 @@ app.MapSettingsEndpoints();
 app.MapAdminProcessingEndpoints();
 app.MapAdminAlertEndpoints();
 app.MapInboxEndpoints(maxRequestBytes);
+app.MapInboxRuleEndpoints();
 app.MapDeviceEndpoints();
 app.MapCheckoutEndpoints(maxRequestBytes);
 app.MapWebDavEndpoints(maxRequestBytes);

@@ -44,12 +44,32 @@ internal static class InboxEndpoints
         var result = new List<InboxItemDto>();
         // Vorschläge (175) nur aus Einträgen, die die Person sieht und die noch laufen.
         var candidates = deleted ? [] : (await access.Visible(caller).ToListAsync(ct)).Where(Infrastructure.Tasks.ReviewPlan.IsActive).ToList();
+        // Dazu die Einträge aus den Regeln (254), vor den übrigen; auch sie nur, wenn die Person sie sieht.
+        var rules = deleted ? [] : (await InboxRules.LoadAsync(db, ct)).Rules.Where(r => r is { Enabled: true, ObjectId: not null }).ToList();
+        var ids = documents.Select(d => d.Id).ToList();
+        var versions = rules.Count == 0 ? [] : await db.DocumentVersions.Where(v => ids.Contains(v.DocumentId)).Select(v => new { v.DocumentId, v.FileName }).ToListAsync(ct);
+        var fileNames = versions.ToLookup(v => v.DocumentId, v => v.FileName);
         foreach (var document in documents)
         {
-            result.Add(await ToItemAsync(document, caller, access, db, ct) with { Suggestions = Infrastructure.Inbox.Suggestions.For(document.ContentText, candidates) });
+            var suggestions = RuleSuggestions(rules, document, fileNames[document.Id], candidates);
+            suggestions.AddRange(Infrastructure.Inbox.Suggestions.For(document.ContentText, candidates).Where(s => suggestions.TrueForAll(r => r.ObjectId != s.ObjectId)));
+            result.Add(await ToItemAsync(document, caller, access, db, ct) with { Suggestions = suggestions });
         }
 
         return TypedResults.Ok(result);
+    }
+
+    private static List<InboxSuggestionDto> RuleSuggestions(List<MyDocs.Shared.Admin.InboxRuleDto> rules, Document document, IEnumerable<string> fileNames, List<DocObject> candidates)
+    {
+        if (rules.Count == 0)
+        {
+            return [];
+        }
+
+        var visible = candidates.ToDictionary(c => c.Id);
+        return [.. InboxRules.SuggestedObjects(rules, document, fileNames)
+            .Where(s => visible.ContainsKey(s.ObjectId))
+            .Select(s => new InboxSuggestionDto(s.ObjectId, visible[s.ObjectId].Title, visible[s.ObjectId].TypeKey, []) { Rule = s.Rule })];
     }
 
     /// <summary>Hochladen ohne Eintrag: in den eigenen Posteingang oder in den des Haushalts.</summary>

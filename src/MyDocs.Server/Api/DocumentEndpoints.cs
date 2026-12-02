@@ -12,6 +12,7 @@ using MyDocs.Server.Infrastructure.Inbox;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Processing;
 using MyDocs.Server.Infrastructure.Search;
+using MyDocs.Server.Infrastructure.Templates;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Documents;
 
@@ -259,7 +260,8 @@ internal static class DocumentEndpoints
             return ApiProblems.Of(DocumentErrors.TitleRequired);
         }
 
-        if (!DocumentKinds.IsValid(request.Kind))
+        // Deaktivierte Arten nicht neu vergeben; die bisherige darf bleiben (253).
+        if (!(await DocumentSettingsStore.KindsAsync(db, ct)).CanAssign(request.Kind, document.Kind))
         {
             return ApiProblems.Of(DocumentErrors.InvalidKind);
         }
@@ -550,7 +552,7 @@ internal static class DocumentEndpoints
         var visible = VisibleObjects(access, caller).Select(o => o.Id);
         var objects = await db.DocumentObjects.Where(l => l.DocumentId == document.Id && visible.Contains(l.ObjectId)).Select(l => l.ObjectId).ToListAsync(ct);
         var linked = await db.Objects.Where(o => db.DocumentObjects.Any(l => l.DocumentId == document.Id && l.ObjectId == o.Id)).ToListAsync(ct);
-        var retainUntil = Infrastructure.Documents.Retention.Until(document, linked);
+        var retainUntil = Infrastructure.Documents.Retention.Until(document, linked, await DocumentSettingsStore.KindsAsync(db, ct));
         var lockedBy = IsLocked(document, access.Now) ? await db.Users.Where(u => u.Id == document.LockedBy).Select(u => u.DisplayName).FirstOrDefaultAsync(ct) ?? "?" : null;
         return new DocumentDto(document.Id, document.Title, document.DocumentDate, document.Note, versions, objects,
             !document.IsDeleted && await CanEditAsync(document.Id, caller, access, db, ct), document.UpdatedAt, document.DeletedAt)

@@ -51,18 +51,22 @@ public static class RetentionRules
     /// </summary>
     public static IReadOnlySet<string> KeepWhileObjectRuns { get; } = new HashSet<string>(StringComparer.Ordinal) { "purchase", "techDevice" };
 
+    /// <summary>Vorschlag des Grundbestands; was gilt, steht im <see cref="DocumentKindCatalog"/> (253).</summary>
     public static RetentionRule? For(string? kind) => kind is not null && ByKind.TryGetValue(kind, out var rule) ? rule : null;
 
+    /// <summary>Wie <see cref="Adjust"/> für den Vorschlag des Grundbestands.</summary>
+    public static RetentionRule? For(string? kind, IEnumerable<string> linkedTypeKeys) => Adjust(For(kind), linkedTypeKeys);
+
     /// <summary>
-    /// Die Regel für ein Dokument an Einträgen dieser Typen: Rechnung und Beleg an einer Anschaffung oder einem Technikgerät zählen ab ihrem
-    /// Ende statt ab dem Dokumentdatum, mit derselben Dauer.
+    /// Die Regel für ein Dokument an Einträgen dieser Typen: Was ab Dokumentdatum oder Jahresende zählt (etwa Rechnung und
+    /// Beleg), zählt an einer Anschaffung oder einem Technikgerät ab deren Ende, mit derselben Dauer. Gilt auch für eigene Arten (253).
     /// </summary>
-    public static RetentionRule? For(string? kind, IEnumerable<string> linkedTypeKeys)
+    public static RetentionRule? Adjust(RetentionRule? rule, IEnumerable<string> linkedTypeKeys)
     {
         ArgumentNullException.ThrowIfNull(linkedTypeKeys);
-        return For(kind) is { Basis: RetentionBasis.DocumentDate or RetentionBasis.EndOfYear } rule && linkedTypeKeys.Any(KeepWhileObjectRuns.Contains)
+        return rule is { Basis: RetentionBasis.DocumentDate or RetentionBasis.EndOfYear } && linkedTypeKeys.Any(KeepWhileObjectRuns.Contains)
             ? rule with { Basis = RetentionBasis.ObjectEnd }
-            : For(kind);
+            : rule;
     }
 }
 

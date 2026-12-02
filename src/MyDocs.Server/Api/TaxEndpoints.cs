@@ -11,6 +11,7 @@ using MyDocs.Server.Infrastructure.Audit;
 using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Processing;
+using MyDocs.Server.Infrastructure.Templates;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Documents;
 
@@ -80,25 +81,26 @@ internal static class TaxEndpoints
         await db.SaveChangesAsync(ct);
 
         var culture = lang is "en" ? CultureInfo.GetCultureInfo("en") : CultureInfo.GetCultureInfo("de");
+        var kinds = await DocumentSettingsStore.KindsAsync(db, ct);
         var name = $"{Text("TaxesTitle", culture)} {year.ToString(CultureInfo.InvariantCulture)}";
         var disposition = new ContentDispositionHeaderValue("attachment");
         disposition.SetHttpFileName($"{name}.zip");
         response.Headers.ContentDisposition = disposition.ToString();
         response.Headers.CacheControl = "private, no-store";
-        return TypedResults.Stream(output => WriteZipAsync(output, overview, collected.Files, blobs, culture, response.HttpContext.RequestAborted), "application/zip");
+        return TypedResults.Stream(output => WriteZipAsync(output, overview, collected.Files, blobs, culture, kinds, response.HttpContext.RequestAborted), "application/zip");
     }
 
     private static async Task WriteZipAsync(Stream output, TaxOverviewDto overview, Dictionary<Guid, FileInfo> files, BlobStore blobs, CultureInfo culture,
-        CancellationToken ct)
+        DocumentKindCatalog kinds, CancellationToken ct)
     {
         // ZipArchive schreibt Kopfzeilen teils synchron; Kestrel erlaubt das nicht. Der Puffer sammelt sie im Speicher.
         await using var buffered = new AsyncOnlyStream(output);
-        await WriteEntriesAsync(buffered, overview, files, blobs, culture, ct);
+        await WriteEntriesAsync(buffered, overview, files, blobs, culture, kinds, ct);
         await buffered.FlushAsync(ct);
     }
 
     private static async Task WriteEntriesAsync(Stream output, TaxOverviewDto overview, Dictionary<Guid, FileInfo> files, BlobStore blobs, CultureInfo culture,
-        CancellationToken ct)
+        DocumentKindCatalog kinds, CancellationToken ct)
     {
         await using var zip = await ZipArchive.CreateAsync(output, ZipArchiveMode.Create, leaveOpen: true, entryNameEncoding: Encoding.UTF8, ct);
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -115,7 +117,7 @@ internal static class TaxEndpoints
             }
 
             rows.Add(Csv([Text($"TaxCategory_{document.Category}", culture), document.Title, document.DocumentDate?.ToString("d", culture) ?? string.Empty,
-                document.Kind is { } kind ? Text($"DocumentKind_{kind}", culture) : string.Empty, document.ObjectTitle ?? string.Empty, path, string.Empty]));
+                document.Kind is { } kind ? kinds.CustomName(kind) ?? Text($"DocumentKind_{kind}", culture) : string.Empty, document.ObjectTitle ?? string.Empty, path, string.Empty]));
         }
 
         foreach (var item in overview.Entries)

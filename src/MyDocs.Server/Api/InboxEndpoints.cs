@@ -10,6 +10,7 @@ using MyDocs.Server.Infrastructure.Inbox;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Processing;
 using MyDocs.Server.Infrastructure.Search;
+using MyDocs.Server.Infrastructure.Templates;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Documents;
 using MyDocs.Shared.Household;
@@ -164,7 +165,7 @@ internal static class InboxEndpoints
             return ApiProblems.Of(DocumentErrors.TitleRequired);
         }
 
-        if (!DocumentKinds.IsValid(request.Kind))
+        if (!(await DocumentSettingsStore.KindsAsync(db, ct)).CanAssign(request.Kind, document.Kind))
         {
             return ApiProblems.Of(DocumentErrors.InvalidKind);
         }

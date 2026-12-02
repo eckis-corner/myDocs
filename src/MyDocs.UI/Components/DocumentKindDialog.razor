@@ -1,0 +1,78 @@
+@* Dokumentart anlegen oder ändern (253): Name, Frist mit Bezugspunkt und Jahren, aktiv. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudDialog>
+    <DialogContent>
+        <MudForm>
+            <MudStack Spacing="3">
+                <MudTextField T="string" @bind-Value="_name" Label="@L["DocumentKindName"]" Variant="Variant.Outlined" MaxLength="DocumentKinds.MaxNameLength" Immediate
+                              Required="@(Kind?.BuiltIn != true)" RequiredError="@L["DocumentKindNameRequired"]"
+                              Placeholder="@(Kind is { BuiltIn: true } ? L[$"DocumentKind_{Kind.Key}"].Value : null)"
+                              HelperText="@(Kind is { BuiltIn: true } ? L["DocumentKindNameHelp"].Value : null)"
+                              UserAttributes="@(new() { ["data-testid"] = "kind-name" })" />
+                <MudSelect T="string" @bind-Value="_basis" Label="@L["DocumentKindRetention"]" Variant="Variant.Outlined" data-testid="kind-basis">
+                    <MudSelectItem T="string" Value="@NoRetention">@L["DocumentKindNoRetention"]</MudSelectItem>
+                    @foreach (var basis in Enum.GetValues<RetentionBasis>())
+                    {
+                        <MudSelectItem T="string" Value="@basis.ToString()">@L[$"DocumentKindBasis_{basis}"]</MudSelectItem>
+                    }
+                </MudSelect>
+                @if (HasYears)
+                {
+                    <MudNumericField T="int" @bind-Value="_years" Label="@L["DocumentKindYears"]" Variant="Variant.Outlined" Min="0" Max="DocumentKinds.MaxYears"
+                                     HelperText="@(_basis == nameof(RetentionBasis.ObjectEnd) ? L["DocumentKindYearsObjectEndHelp"].Value : null)"
+                                     Style="max-width: 200px" UserAttributes="@(new() { ["data-testid"] = "kind-years" })" />
+                }
+                <MudSwitch T="bool" @bind-Value="_active" Color="Color.Primary" Label="@L["DocumentKindActive"]" data-testid="kind-active" />
+                @if (!_active)
+                {
+                    <MudText Typo="Typo.caption" Class="mydocs-muted">@L["DocumentKindInactiveHelp"]</MudText>
+                }
+            </MudStack>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" Disabled="!CanSave" data-testid="kind-save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private const string NoRetention = "none";
+
+    private string? _name;
+    private string _basis = NoRetention;
+    private int _years;
+    private bool _active = true;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>Die Art, die geändert wird; null legt eine neue an.</summary>
+    [Parameter] public DocumentKindDto? Kind { get; set; }
+
+    private bool HasYears => _basis is not NoRetention and not nameof(RetentionBasis.Forever);
+
+    private bool CanSave => (Kind?.BuiltIn == true || !string.IsNullOrWhiteSpace(_name)) && _years is >= 0 and <= DocumentKinds.MaxYears;
+
+    protected override void OnInitialized()
+    {
+        if (Kind is { } kind)
+        {
+            _name = kind.Name;
+            _basis = kind.Basis?.ToString() ?? NoRetention;
+            _years = kind.Years;
+            _active = kind.Active;
+        }
+        else
+        {
+            _basis = nameof(RetentionBasis.DocumentDate);
+            _years = 3;
+        }
+    }
+
+    private void Save()
+    {
+        RetentionBasis? basis = Enum.TryParse<RetentionBasis>(_basis, out var parsed) ? parsed : null;
+        Dialog.Close(DialogResult.Ok(new DocumentKindRequest(string.IsNullOrWhiteSpace(_name) ? null : _name.Trim(), _active, basis, HasYears ? _years : 0)));
+    }
+}

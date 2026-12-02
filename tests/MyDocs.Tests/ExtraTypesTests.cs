@@ -207,7 +207,7 @@ public sealed class ExtraTypesTests(ServerFixture server) : IClassFixture<Server
         Assert.Equal(RetentionBasis.Forever, RetentionRules.For("payslip", ["purchase"])!.Basis);
         Assert.Equal(RetentionBasis.Forever, RetentionRules.For("medicalReport", [])!.Basis);
         Assert.Null(RetentionRules.For("other", ["purchase"]));
-        Assert.All(DocumentKinds.All.Where(k => k != "other"), k => Assert.NotNull(RetentionRules.For(k)));
+        Assert.All(DocumentKinds.BuiltIn.Where(k => k != "other"), k => Assert.NotNull(RetentionRules.For(k)));
     }
 
     [Fact]

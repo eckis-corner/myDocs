@@ -2,6 +2,7 @@
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
 @* Posteingang (M3.3): links die Dokumente, rechts Vorschau und Zuordnen. Auf dem Handy untereinander. *@
 @inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
 @inject CatalogText Catalog
 @inject InboxClient Inbox
 @inject DocumentLinks Links
@@ -148,9 +149,9 @@
                                 <MudGrid Spacing="2">
                                     <MudItem xs="12" sm="6">
                                         <MudSelect T="string" @bind-Value="_kind" Label="@L["DocumentKind"]" Variant="Variant.Outlined" Clearable>
-                                            @foreach (var kind in DocumentKinds.All)
+                                            @foreach (var kind in Kinds.Selectable(_kind))
                                             {
-                                                <MudSelectItem T="string" Value="@kind">@L[$"DocumentKind_{kind}"]</MudSelectItem>
+                                                <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
                                             }
                                         </MudSelect>
                                     </MudItem>
@@ -272,6 +273,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await Kinds.LoadAsync();
         await LoadAsync();
         try
         {

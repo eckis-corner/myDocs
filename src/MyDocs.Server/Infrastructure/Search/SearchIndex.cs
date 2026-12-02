@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MyDocs.Server.Data;
+using MyDocs.Shared.Documents;
 
 namespace MyDocs.Server.Infrastructure.Search;
 
@@ -8,11 +9,17 @@ internal static class SearchIndex
 {
     public static void Update(DocObject item) => item.SearchText = SearchText.For(item);
 
-    public static async Task UpdateAsync(MyDocsDbContext db, Document document, CancellationToken ct)
+    /// <param name="kinds">Dokumentarten (253), wenn schon geladen; sonst aus den Einstellungen.</param>
+    public static async Task UpdateAsync(MyDocsDbContext db, Document document, CancellationToken ct, DocumentKindCatalog? kinds = null)
     {
         var names = await db.DocumentVersions.Where(v => v.DocumentId == document.Id).Select(v => v.FileName).ToListAsync(ct);
         names.AddRange(db.ChangeTracker.Entries<DocumentVersion>().Where(e => e.State == EntityState.Added && e.Entity.DocumentId == document.Id).Select(e => e.Entity.FileName));
-        document.SearchText = SearchText.For(document, names);
+        if (document.Kind is not null)
+        {
+            kinds ??= await Templates.DocumentSettingsStore.KindsAsync(db, ct);
+        }
+
+        document.SearchText = SearchText.For(document, names, kinds?.CustomName(document.Kind));
         // Vorschlag „steuerlich relevant?“ (207) mit denselben Angaben und dem erkannten Text.
         var today = DateOnly.FromDateTime((document.UpdatedAt > DateTimeOffset.UtcNow ? document.UpdatedAt : DateTimeOffset.UtcNow).UtcDateTime);
         Documents.TaxSuggestions.Update(document, names, today);
@@ -27,9 +34,21 @@ internal static class SearchIndex
             Update(item);
         }
 
+        var kinds = await Templates.DocumentSettingsStore.KindsAsync(db, ct);
         foreach (var document in await db.Documents.Where(d => d.SearchText == null).ToListAsync(ct))
         {
-            await UpdateAsync(db, document, ct);
+            await UpdateAsync(db, document, ct, kinds);
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Nach einer Umbenennung (253): Suchtext aller Dokumente dieser Art neu, auch gelöschter (sie lassen sich wiederherstellen).</summary>
+    public static async Task UpdateKindAsync(MyDocsDbContext db, string kind, DocumentKindCatalog kinds, CancellationToken ct)
+    {
+        foreach (var document in await db.Documents.Where(d => d.Kind == kind).ToListAsync(ct))
+        {
+            await UpdateAsync(db, document, ct, kinds);
         }
 
         await db.SaveChangesAsync(ct);

@@ -1,5 +1,6 @@
 @* Dokumente eines Objekts (M1.5): hochladen, neue Version, Vorschau, Download, Angaben ändern, zuordnen, verschieben, löschen (228–231). *@
 @inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
 @inject CatalogText Catalog
 @inject DocumentClient Documents
 @inject ChapterClient Chapters
@@ -106,7 +107,7 @@
                                 }
                                 @* Auf schmalen Bildschirmen fehlen die Spalten; die Angaben stehen dann hier. *@
                                 <MudText Typo="Typo.caption" Class="mydocs-muted d-sm-none">
-                                    @(document.Kind is { } shortKind ? $"{L[$"DocumentKind_{shortKind}"]} · " : string.Empty)@FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
+                                    @(document.Kind is not null ? $"{Kinds.Name(document.Kind)} · " : string.Empty)@FormatSize(document.Current.Size)@(document.DocumentDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
                                     @if (document.Versions.Count > 1)
                                     {
                                         <text> · @L["DocumentVersions", document.Versions.Count]</text>
@@ -162,7 +163,7 @@
                                 }
                             </MudStack>
                         </td>
-                        <td class="d-none d-sm-table-cell" data-testid="document-kind">@(document.Kind is { } documentKind ? L[$"DocumentKind_{documentKind}"].Value : "–")</td>
+                        <td class="d-none d-sm-table-cell" data-testid="document-kind">@(document.Kind is not null ? Kinds.Name(document.Kind) : "–")</td>
                         <td class="d-none d-sm-table-cell" style="white-space: nowrap">@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</td>
                         <td class="d-none d-sm-table-cell mydocs-number">@FormatSize(document.Current.Size)</td>
                         <td class="d-none d-md-table-cell mydocs-number">@document.Versions.Count</td>
@@ -370,6 +371,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        await Kinds.LoadAsync();
         _isAdmin = Authentication is not null && (await Authentication).User.IsInRole(HouseholdRoles.Admin);
         try
         {

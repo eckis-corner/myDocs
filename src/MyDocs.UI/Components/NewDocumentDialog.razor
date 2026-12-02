@@ -1,5 +1,6 @@
 @* Neues Dokument aus einer Vorlage (184): Format → Vorlage → Titel; bei Briefvorlagen Absender, Empfänger und Betreff (201, 202). *@
 @inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
 @inject TemplateClient Templates
 @inject PersonClient Persons
 @inject SessionService Session
@@ -39,9 +40,9 @@
                 <MudTextField T="string" @bind-Value="_title" Label="@L["DocumentTitle"]" Variant="Variant.Outlined" Required MaxLength="200" Immediate
                               UserAttributes="@(new() { ["data-testid"] = "new-document-title" })" />
                 <MudSelect T="string" @bind-Value="_kind" Label="@L["DocumentKind"]" Variant="Variant.Outlined" Clearable>
-                    @foreach (var kind in DocumentKinds.All)
+                    @foreach (var kind in Kinds.Selectable(_kind))
                     {
-                        <MudSelectItem T="string" Value="@kind">@L[$"DocumentKind_{kind}"]</MudSelectItem>
+                        <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
                     }
                 </MudSelect>
                 @if (NeedsLetter)
@@ -111,6 +112,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await Kinds.LoadAsync();
         var formats = await Templates.FormatsAsync();
         _templates = (await Templates.ListAsync()).Where(t => !t.Hidden && t.Kind != TemplateKinds.Layout).ToList();
         _formats = formats.Where(f => f.Visible && _templates.Any(t => t.Format == f.Extension)).ToList();

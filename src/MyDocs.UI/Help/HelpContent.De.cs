@@ -880,6 +880,7 @@ public static partial class HelpContent
                 [
                     "Gibt es etwas aufzuräumen, entsteht der Vorgang **Aufräumen** mit Link zur Seite; er schließt sich, wenn die Liste leer ist.",
                     "Policen und Verträge zählen erst ab dem Ende ihres Eintrags; Urkunden, Gehaltsabrechnungen und Befunde bleiben dauerhaft.",
+                    "Administratoren stellen unter **Verwaltung → Dokumentarten** Name und Frist jeder Art ein, legen eigene Arten an und deaktivieren, was nicht gebraucht wird. Eine neue Frist gilt auch für vorhandene Dokumente; vorher zeigt myDocs, wie viele dadurch fällig werden. Eine deaktivierte Art bleibt an ihren Dokumenten.",
                 ],
                 "cleanup", "Aufräumen"),
         ]),

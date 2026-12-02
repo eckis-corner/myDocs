@@ -54,6 +54,9 @@ public static class AuditActions
     public const string TaskCreated = "task-created";
     public const string TaskClosed = "task-closed";
     public const string SettingsChanged = "settings-changed";
+
+    /// <summary>Dokumentart angelegt, geändert, zurückgesetzt oder gelöscht (253); Titel ist ihr Name, Details die Änderung.</summary>
+    public const string DocumentKindChanged = "document-kind-changed";
     public const string MailFailed = "mail-failed";
 
     /// <summary>Problem an die Administratoren gemeldet bzw. behoben (238); Details: Art.</summary>

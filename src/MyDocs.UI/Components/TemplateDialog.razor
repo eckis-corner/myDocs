@@ -1,5 +1,6 @@
 @* Angaben einer Vorlage (187, 188): Name, Beschreibung, Dokumentart, Haushalt oder privat, bei Kapitelvorlagen das Layout. *@
 @inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
 
 <MudDialog>
     <DialogContent>
@@ -10,9 +11,9 @@
             @if (Template.Kind != TemplateKinds.Layout)
             {
                 <MudSelect T="string" @bind-Value="_kind" Label="@L["TemplateDocumentKind"]" Variant="Variant.Outlined" Clearable HelperText="@L["TemplateDocumentKindHelp"]">
-                    @foreach (var kind in DocumentKinds.All)
+                    @foreach (var kind in Kinds.Selectable(_kind))
                     {
-                        <MudSelectItem T="string" Value="@kind">@L[$"DocumentKind_{kind}"]</MudSelectItem>
+                        <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
                     }
                 </MudSelect>
             }
@@ -52,6 +53,8 @@
     [Parameter, EditorRequired] public TemplateDto Template { get; set; } = default!;
 
     [Parameter] public IReadOnlyList<TemplateDto> Layouts { get; set; } = [];
+
+    protected override Task OnInitializedAsync() => Kinds.LoadAsync();
 
     protected override void OnInitialized()
     {

@@ -68,12 +68,17 @@ internal static class SearchText
         return text.ToString().Trim();
     }
 
-    public static string For(Document document, IEnumerable<string> fileNames)
+    /// <param name="kindName">Eigener Name der Dokumentart (253); ersetzt die eingebaute Übersetzung.</param>
+    public static string For(Document document, IEnumerable<string> fileNames, string? kindName = null)
     {
         var text = new StringBuilder();
         Add(text, document.Title);
         Add(text, document.Note);
-        if (document.Kind is { } kind)
+        if (kindName is not null)
+        {
+            Add(text, kindName);
+        }
+        else if (document.Kind is { } kind && MyDocs.Shared.Documents.DocumentKinds.IsBuiltIn(kind))
         {
             Both(text, $"DocumentKind_{kind}");
         }

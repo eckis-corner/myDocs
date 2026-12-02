@@ -126,7 +126,7 @@ public sealed class TemplateTests(ServerFixture server) : IClassFixture<ServerFi
         Assert.Equal("docx", template.Format);
         Assert.Contains("Empfänger.Adresse", template.Placeholders);
         Assert.Equal(["Unbekannt"], template.UnknownPlaceholders);
-        Assert.Equal(HttpStatusCode.OK, (await _member.PutAsJsonAsync($"/api/templates/{template.Id}", new TemplateUpdateRequest("Kündigung", "Brief", DocumentKinds.All[6], true), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _member.PutAsJsonAsync($"/api/templates/{template.Id}", new TemplateUpdateRequest("Kündigung", "Brief", DocumentKinds.BuiltIn[6], true), Ct)).StatusCode);
 
         var created = await _member.PostAsJsonAsync("/api/documents/new", new NewDocumentRequest(template.Id, "Kündigung Haftpflicht")
         {

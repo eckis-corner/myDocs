@@ -52,6 +52,7 @@
   <data name="Audit_document-created" xml:space="preserve"><value>Document created</value></data>
   <data name="Audit_document-deleted" xml:space="preserve"><value>Document deleted</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Document opened</value></data>
+  <data name="Audit_document-kind-changed" xml:space="preserve"><value>Document type changed</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Document restored</value></data>
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Document removed from entry</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Document uploaded</value></data>
@@ -335,6 +336,41 @@
   <data name="DocumentError_webdav-type" xml:space="preserve"><value>This format cannot be edited in Office.</value></data>
   <data name="DocumentHasMacros" xml:space="preserve"><value>Contains macros: only open it if you trust the sender.</value></data>
   <data name="DocumentKind" xml:space="preserve"><value>Document type</value></data>
+  <data name="DocumentKindActivate" xml:space="preserve"><value>Activate</value></data>
+  <data name="DocumentKindActive" xml:space="preserve"><value>Active: offer in selection lists</value></data>
+  <data name="DocumentKindBasis_DocumentDate" xml:space="preserve"><value>years from the document date</value></data>
+  <data name="DocumentKindBasis_EndOfYear" xml:space="preserve"><value>years from the end of the year</value></data>
+  <data name="DocumentKindBasis_Forever" xml:space="preserve"><value>permanently</value></data>
+  <data name="DocumentKindBasis_ObjectEnd" xml:space="preserve"><value>years after the entry ends</value></data>
+  <data name="DocumentKindBuiltInName" xml:space="preserve"><value>built-in: {0}</value></data>
+  <data name="DocumentKindCreate" xml:space="preserve"><value>New document type</value></data>
+  <data name="DocumentKindCustomized" xml:space="preserve"><value>customized</value></data>
+  <data name="DocumentKindDeactivate" xml:space="preserve"><value>Deactivate</value></data>
+  <data name="DocumentKindDeleteConfirm" xml:space="preserve"><value>Delete document type “{0}”?</value></data>
+  <data name="DocumentKindDocuments" xml:space="preserve"><value>Documents</value></data>
+  <data name="DocumentKindError_kind-built-in" xml:space="preserve"><value>Built-in document types cannot be deleted, only deactivated.</value></data>
+  <data name="DocumentKindError_kind-in-use" xml:space="preserve"><value>The document type is still used by documents or templates. Deactivate it instead.</value></data>
+  <data name="DocumentKindError_kind-invalid-retention" xml:space="preserve"><value>The retention period is invalid (0 to 30 years).</value></data>
+  <data name="DocumentKindError_kind-name-required" xml:space="preserve"><value>Please enter a name of at most 60 characters.</value></data>
+  <data name="DocumentKindError_kind-name-taken" xml:space="preserve"><value>A document type with this name already exists.</value></data>
+  <data name="DocumentKindError_kind-not-found" xml:space="preserve"><value>The document type no longer exists.</value></data>
+  <data name="DocumentKindImpact" xml:space="preserve"><value>This makes {0} documents due for cleanup right away. Nothing is deleted automatically.</value></data>
+  <data name="DocumentKindImpactConfirm" xml:space="preserve"><value>Save anyway</value></data>
+  <data name="DocumentKindImpactTitle" xml:space="preserve"><value>Change retention period</value></data>
+  <data name="DocumentKindInactive" xml:space="preserve"><value>deactivated</value></data>
+  <data name="DocumentKindInactiveHelp" xml:space="preserve"><value>Once deactivated, the type no longer appears in selection lists. Existing documents keep it, and its retention period still applies.</value></data>
+  <data name="DocumentKindInactiveTemplateHint" xml:space="preserve"><value>This document type is deactivated. The template still sets it when creating a document.</value></data>
+  <data name="DocumentKindName" xml:space="preserve"><value>Name</value></data>
+  <data name="DocumentKindNameHelp" xml:space="preserve"><value>Leave empty for the built-in name in German and English. A custom name applies to both languages.</value></data>
+  <data name="DocumentKindNameRequired" xml:space="preserve"><value>Please enter a name.</value></data>
+  <data name="DocumentKindNoRetention" xml:space="preserve"><value>no retention period</value></data>
+  <data name="DocumentKindOwn" xml:space="preserve"><value>custom</value></data>
+  <data name="DocumentKindReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="DocumentKindResetConfirm" xml:space="preserve"><value>Reset “{0}” to the built-in name and retention period and activate it again?</value></data>
+  <data name="DocumentKindRetention" xml:space="preserve"><value>Retention</value></data>
+  <data name="DocumentKindTemplates" xml:space="preserve"><value>Templates</value></data>
+  <data name="DocumentKindYears" xml:space="preserve"><value>Years</value></data>
+  <data name="DocumentKindYearsObjectEndHelp" xml:space="preserve"><value>0 means: until the entry ends.</value></data>
   <data name="DocumentKind_cancellation" xml:space="preserve"><value>Cancellation / confirmation</value></data>
   <data name="DocumentKind_certificate" xml:space="preserve"><value>Certificate</value></data>
   <data name="DocumentKind_contract" xml:space="preserve"><value>Contract</value></data>
@@ -349,6 +385,9 @@
   <data name="DocumentKind_receipt" xml:space="preserve"><value>Receipt</value></data>
   <data name="DocumentKind_statement" xml:space="preserve"><value>Statement</value></data>
   <data name="DocumentKind_warranty" xml:space="preserve"><value>Warranty certificate</value></data>
+  <data name="DocumentKindsEmpty" xml:space="preserve"><value>No document types.</value></data>
+  <data name="DocumentKindsIntro" xml:space="preserve"><value>Name, retention period and availability of document types for everyone in the household. Built-in types can be deactivated and reset; your own can be added, and deleted while nothing uses them. Periods are suggestions, not legal advice; nothing is ever deleted automatically.</value></data>
+  <data name="DocumentKindsTitle" xml:space="preserve"><value>Document types</value></data>
   <data name="DocumentLockedBy" xml:space="preserve"><value>Being edited by {0} since {1}</value></data>
   <data name="DocumentLockedByMe" xml:space="preserve"><value>Checked out by you since {0}</value></data>
   <data name="DocumentMove" xml:space="preserve"><value>Move …</value></data>

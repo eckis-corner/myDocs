@@ -2,6 +2,7 @@
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
 @* Vorlagen (187–190): Datei-, Kapitel- und Layoutvorlagen des Haushalts und eigene private; mitgelieferte nur ausblenden. *@
 @inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
 @inject TemplateClient Templates
 @inject DocumentLinks Links
 @inject IDialogService Dialogs
@@ -105,7 +106,15 @@
                             </MudStack>
                         </td>
                         <td class="d-none d-sm-table-cell">@L[$"Format_{template.Format}"]</td>
-                        <td class="d-none d-md-table-cell">@(template.DocumentKind is { } kind ? L[$"DocumentKind_{kind}"].Value : "–")</td>
+                        <td class="d-none d-md-table-cell">
+                            @(template.DocumentKind is not null ? Kinds.Name(template.DocumentKind) : "–")
+                            @if (Kinds.Find(template.DocumentKind) is { Active: false })
+                            {
+                                <MudTooltip Text="@L["DocumentKindInactiveTemplateHint"]">
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Warning" data-testid="template-kind-inactive">@L["DocumentKindInactive"]</MudChip>
+                                </MudTooltip>
+                            }
+                        </td>
                         <td class="d-none d-md-table-cell mydocs-number">@template.Version</td>
                         <td style="text-align: right; white-space: nowrap">
                             @if (template.CanEdit)
@@ -154,7 +163,11 @@
 
     private IEnumerable<TemplateDto> Visible => (_templates ?? []).Where(t => t.Kind == _kind);
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        await Kinds.LoadAsync();
+        await LoadAsync();
+    }
 
     private async Task LoadAsync() => _templates = await Templates.ListAsync();
 

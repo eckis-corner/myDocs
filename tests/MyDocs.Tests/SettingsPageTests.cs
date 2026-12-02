@@ -137,6 +137,32 @@ public sealed class SettingsPageTests : BunitContext
 
     /// <summary>Wie in myLife stehen alle Punkte der Verwaltung als Reiter auf einer Seite; ?tab= öffnet einen davon.</summary>
     [Fact]
+    public void DocumentKindsAreSortedByNameWithOtherLastAndShowTheirState()
+    {
+        _api.OnJson("GET /api/admin/settings", new AdminSettingsDto { FileSizeCeilingMegabytes = 100 })
+            .OnJson("GET /api/admin/document-kinds", new List<MyDocs.Shared.Documents.DocumentKindDto>
+            {
+                new("other", null, true, true, null, 0),
+                new("invoice", null, true, true, MyDocs.Shared.Documents.RetentionBasis.EndOfYear, 3) { Customized = true, Documents = 4 },
+                new("custom-1234567890abcdef", "Abmahnung", false, false, MyDocs.Shared.Documents.RetentionBasis.DocumentDate, 1) { Templates = 1 },
+                new("letter", "Brief", true, true, MyDocs.Shared.Documents.RetentionBasis.DocumentDate, 3) { Customized = true },
+            });
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("admin?tab=kinds");
+
+        var page = Render<AdminPage>();
+
+        page.WaitForElement("[data-testid=kinds-panel] [data-testid=kind-row-other]");
+        Assert.Equal(["Abmahnung", "Brief", "Rechnung", "Sonstiges"],
+            page.FindAll("[data-testid^=kind-row-] b").Select(b => b.TextContent.Trim()).ToList());
+        var own = page.Find("[data-testid=kind-row-custom-1234567890abcdef]");
+        Assert.Contains("eigene", own.TextContent, StringComparison.Ordinal);
+        Assert.Contains("deaktiviert", own.TextContent, StringComparison.Ordinal);
+        Assert.Contains("eingebaut: Schreiben", page.Find("[data-testid=kind-row-letter]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("3 Jahre ab Jahresende", page.Markup, StringComparison.Ordinal);
+        Assert.Contains("keine Frist", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AdministratorsSeeAllPointsAsTabs()
     {
         _api.OnJson("GET /api/admin/settings", new AdminSettingsDto { FileSizeCeilingMegabytes = 100 })
@@ -147,7 +173,7 @@ public sealed class SettingsPageTests : BunitContext
         var page = Render<AdminPage>();
 
         page.WaitForElement("[data-testid=users-panel]");
-        Assert.Equal(["Allgemein", "E-Mail", "Mail-Eingang", "ntfy", "Verarbeitung", "Formate", "PDF", "Sicherung", "Benutzer", "Protokoll", "Papierkorb", "Gesamtes Protokoll"],
+        Assert.Equal(["Allgemein", "E-Mail", "Mail-Eingang", "ntfy", "Verarbeitung", "Formate", "Dokumentarten", "PDF", "Sicherung", "Benutzer", "Protokoll", "Papierkorb", "Gesamtes Protokoll"],
             page.FindAll(".mud-tab").Select(t => t.TextContent.Trim()).ToList());
         Assert.Empty(page.FindAll("[data-testid=settings-save]"));
     }

@@ -1,5 +1,6 @@
 @* Angaben eines Dokuments: Titel, Dokumentart, Datum, Steuerjahr und Steuerkategorie (180), Notiz. *@
 @inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
 
 <MudDialog>
     <DialogContent>
@@ -11,9 +12,9 @@
             <MudTextField T="string" @bind-Value="_title" Label="@L["DocumentTitle"]" Variant="Variant.Outlined" Required MaxLength="200"
                           UserAttributes="@(new() { ["data-testid"] = "document-title" })" />
             <MudSelect T="string" @bind-Value="_kind" Label="@L["DocumentKind"]" Variant="Variant.Outlined" Clearable>
-                @foreach (var kind in DocumentKinds.All)
+                @foreach (var kind in Kinds.Selectable(_kind))
                 {
-                    <MudSelectItem T="string" Value="@kind">@L[$"DocumentKind_{kind}"]</MudSelectItem>
+                    <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
                 }
             </MudSelect>
             <MudDatePicker Label="@L["DocumentDate"]" @bind-Date="_date" Variant="Variant.Outlined" Editable Clearable />
@@ -53,6 +54,8 @@
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
 
     [Parameter] public DocumentDto Document { get; set; } = default!;
+
+    protected override Task OnInitializedAsync() => Kinds.LoadAsync();
 
     protected override void OnInitialized()
     {

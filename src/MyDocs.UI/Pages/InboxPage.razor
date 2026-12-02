@@ -157,6 +157,18 @@
                                     </MudItem>
                                     <MudItem xs="12" sm="6">
                                         <MudDatePicker Label="@L["DocumentDate"]" @bind-Date="_date" Variant="Variant.Outlined" Editable Clearable />
+                                        @* Datumsangaben aus dem Text (256): ein Klick setzt das Dokumentdatum. *@
+                                        @if (_selected?.DateSuggestions.Where(d => _date is not { } current || DateOnly.FromDateTime(current) != d).ToList() is { Count: > 0 } dates)
+                                        {
+                                            <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Class="mt-1" data-testid="inbox-date-suggestions">
+                                                <MudText Typo="Typo.caption" Class="mydocs-muted">@L["InboxDateSuggestions"]</MudText>
+                                                @foreach (var date in dates)
+                                                {
+                                                    <MudChip T="DateOnly" Value="date" Size="Size.Small" Icon="@Icons.Material.Outlined.AutoAwesome" Variant="Variant.Text" Color="Color.Info"
+                                                             OnClick="() => _date = date.ToDateTime(TimeOnly.MinValue)" data-testid="inbox-date-suggestion">@date.ToString("d", System.Globalization.CultureInfo.CurrentCulture)</MudChip>
+                                                }
+                                            </MudStack>
+                                        }
                                     </MudItem>
                                 </MudGrid>
                                 @* Steuerlich relevant (180, 207): mit Vorschlag aus dem Text vorausgefüllt. *@

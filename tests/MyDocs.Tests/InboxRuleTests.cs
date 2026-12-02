@@ -231,6 +231,32 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         Assert.Equal(InboxRuleErrors.InvalidObject, (await RejectedAsync(loaded with { ObjectIds = [older, Guid.NewGuid()] })).Code);
     }
 
+    /// <summary>Platzhalter im Titel (256): mit dem Datum, an dem die Regel greift; unbekannte bleiben stehen.</summary>
+    [Fact]
+    public void TitlePlaceholdersUseTheDateTheRuleApplies()
+    {
+        var date = new DateOnly(2026, 7, 8);
+        Assert.Equal("Stromabrechnung 2026", InboxRuleTitles.Fill("Stromabrechnung {JJJJ}", date));
+        Assert.Equal("Lohn 07/26 vom 08.07.2026", InboxRuleTitles.Fill("Lohn {mm}/{jj} vom {TT}.{MM}.{YYYY}", date));
+        Assert.Equal("Brief {Monat} 2026-07-08", InboxRuleTitles.Fill("Brief {Monat} {yyyy}-{MM}-{DD}", date));
+    }
+
+    [Fact]
+    public async Task RuleTitlesFillPlaceholdersAndTheInboxOffersDatesFromTheText()
+    {
+        await SaveAsync(new InboxRuleDto { Name = "Faultier", Keywords = ["Faultierpost"], Title = "Faultierpost {JJJJ}" });
+
+        InboxItemDto item;
+        using (server.Worker.Hold())
+        {
+            item = await UploadAsync(_bea, "%PDF-1.4 SCAN Faultierpost vom 8. Juli 2026, fällig am 1.4.27", "Faultierpost.pdf", household: false);
+        }
+
+        Assert.Equal($"Faultierpost {DateTime.Now.Year}", item.Title);
+        await ProcessAsync();
+        Assert.Equal([new DateOnly(2026, 7, 8), new DateOnly(2027, 4, 1)], (await ItemAsync(_bea, item.Id)).DateSuggestions);
+    }
+
     /// <summary>Steuerkategorie (255): als Steuervorschlag mit Vorrang vor den Stichwörtern, nur im Posteingang.</summary>
     [Fact]
     public async Task ARuleTaxCategoryBecomesTheTaxSuggestionAheadOfTheKeywords()

@@ -564,6 +564,7 @@
   <data name="InboxAssigned" xml:space="preserve"><value>„{0}“ ist zugeordnet.</value></data>
   <data name="InboxCamera" xml:space="preserve"><value>Kamera</value></data>
   <data name="InboxCreateTask" xml:space="preserve"><value>Vorgang dazu anlegen</value></data>
+  <data name="InboxDateSuggestions" xml:space="preserve"><value>Im Text:</value></data>
   <data name="InboxDiscard" xml:space="preserve"><value>Verwerfen</value></data>
   <data name="InboxDiscardConfirm" xml:space="preserve"><value>„{0}“ verwerfen? Es liegt dann 30 Tage unter „Verworfene“.</value></data>
   <data name="InboxDiscardedEmpty" xml:space="preserve"><value>Nichts verworfen.</value></data>
@@ -623,6 +624,7 @@
   <data name="InboxRuleTaxCategory" xml:space="preserve"><value>Steuerkategorie vorschlagen</value></data>
   <data name="InboxRuleTaxCategoryHelp" xml:space="preserve"><value>Beim Zuordnen ist „Steuerlich relevant“ dann eingeschaltet; das Steuerjahr kommt aus dem Text oder dem Dokumentdatum.</value></data>
   <data name="InboxRuleTitle" xml:space="preserve"><value>Titel setzen</value></data>
+  <data name="InboxRuleTitleHelp" xml:space="preserve"><value>Leer lassen, um nichts zu ändern. Platzhalter für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag.</value></data>
   <data name="InboxRuleUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="InboxRulesEmpty" xml:space="preserve"><value>Noch keine Regeln.</value></data>
   <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge und die Steuerkategorie sind beim Zuordnen schon ausgewählt. Zugeordnet wird weiter von Hand.</value></data>

@@ -29,7 +29,7 @@
                 </MudRadioGroup>
 
                 <MudText Typo="Typo.subtitle2">@L["InboxRuleActions"]</MudText>
-                <MudTextField T="string" @bind-Value="_title" Label="@L["InboxRuleTitle"]" HelperText="@L["InboxRuleKeepEmpty"]" Variant="Variant.Outlined"
+                <MudTextField T="string" @bind-Value="_title" Label="@L["InboxRuleTitle"]" HelperText="@L["InboxRuleTitleHelp"]" Variant="Variant.Outlined"
                               MaxLength="InboxRuleLimits.MaxTitleLength" UserAttributes="@TestId("rule-title")" />
                 <MudSelect T="string" @bind-Value="_kind" Label="@L["DocumentKind"]" HelperText="@L["InboxRuleKeepEmpty"]" Variant="Variant.Outlined" Clearable
                            ToStringFunc="Kinds.Name" UserAttributes="@TestId("rule-kind")">

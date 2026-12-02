@@ -54,7 +54,11 @@ internal static class InboxEndpoints
         {
             var suggestions = RuleSuggestions(rules, document, fileNames[document.Id], candidates);
             suggestions.AddRange(Infrastructure.Inbox.Suggestions.For(document.ContentText, candidates).Where(s => suggestions.TrueForAll(r => r.ObjectId != s.ObjectId)));
-            result.Add(await ToItemAsync(document, caller, access, db, ct) with { Suggestions = suggestions });
+            result.Add(await ToItemAsync(document, caller, access, db, ct) with
+            {
+                Suggestions = suggestions,
+                DateSuggestions = deleted ? [] : DateSuggestions.For(document.ContentText, access.Today),
+            });
         }
 
         return TypedResults.Ok(result);

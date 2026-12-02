@@ -54,9 +54,11 @@ public static class InboxRules
         var names = await FileNamesAsync(db, document.Id, ct);
         var matching = rules.Where(r => Matches(r, document, names)).ToList();
         var applied = new List<string>();
-        if (matching.FirstOrDefault(r => r.Title is not null) is { } titled && document.Title != titled.Title)
+        // Platzhalter wie {JJJJ} (256) mit dem heutigen Datum am Ort des Servers.
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TimeZoneInfo.Local).DateTime);
+        if (matching.FirstOrDefault(r => r.Title is not null) is { } titled && InboxRuleTitles.Fill(titled.Title!, today) is var title && document.Title != title)
         {
-            document.Title = titled.Title!;
+            document.Title = title;
             applied.Add(titled.Name);
         }
 

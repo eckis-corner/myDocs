@@ -578,6 +578,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 255 | Steuerkategorie aus Posteingangsregeln | Zu 207 und 254: Eine Posteingangsregel kann als weitere Wirkung eine **Steuerkategorie** vorgeben. Sie setzt kein Steuerjahr am Dokument, sondern wird zum **Steuervorschlag** (207) und geht dort den Stichwörtern vor: Im Posteingang ist „Steuerlich relevant“ mit Jahr und Kategorie vorausgefüllt, auf der Seite „Steuern“ steht das Dokument unter den Vorschlägen. Übernommen wird weiter von Hand; wer das Steuerjahr leert, lehnt den Vorschlag ab. Es gilt die **erste passende aktive Regel mit Steuerkategorie**, nur solange das Dokument im Posteingang liegt; berechnet wird mit dem Suchtext, also beim Eingang, nach der Texterkennung und bei jeder Änderung. Das **Jahr** wie bei den Stichwörtern: ausdrücklich im Text genannt, sonst aus dem Dokumentdatum nach der Regel der Kategorie (Bescheid: Vorjahr; Lohn, Renten, Kapital, Vorsorge: Vorjahr bei Dokumenten aus dem ersten Halbjahr; sonst das Jahr des Dokuments). Als Hinweis erscheint „erkannt: Regel „…““; dafür merkt sich das Dokument, dass der Vorschlag aus einer Regel stammt (`suggested_tax_by_rule`, Hinweis bis 100 Zeichen wie der Name einer Regel). Kein Eintrag im Protokoll, weil am Dokument nichts geändert wird. |
 
+## Runde 55 (02.12.2026, Platzhalter und Datum aus dem Text)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 256 | Platzhalter und Datum aus dem Text | Zu 254: Im **Titel einer Posteingangsregel** stehen Platzhalter für das Datum, an dem die Regel greift (Ortszeit des Servers): `{JJJJ}` Jahr, `{JJ}` Jahr zweistellig, `{MM}` Monat, `{TT}` Tag, dazu englisch `{YYYY}`, `{YY}`, `{DD}`; Groß-/Kleinschreibung egal, unbekannte Platzhalter bleiben stehen. **Dokumentdatum:** Im Posteingang stehen unter dem Feld bis zu **fünf Datumsangaben aus dem erkannten Text** in ihrer Reihenfolge, ein Klick übernimmt eine; berechnet beim Anzeigen aus den ersten 20.000 Zeichen, nichts gespeichert. Erkannt werden Zahlen (`01.04.2026`, `1.4.26`, `1-4-2026`, `1/4/2026`, `2026-04-01`) und Monatsnamen deutsch und englisch, ausgeschrieben oder abgekürzt (`8. Juli 2026`, `Jan 5, 26`, `January 5th, 2026`, `5-Jan-2026`). Punkt und Bindestrich heißen Tag.Monat.Jahr; beim Schrägstrich ebenso, außer nur Monat/Tag ergibt ein Datum (`4/25/2026`). Zweistellige Jahre sind 20xx bis 20 Jahre voraus, sonst 19xx; nur Jahre ab 1990 bis zehn Jahre voraus. Übernommen wird von Hand. |
+
 ## Offen
 
 | Thema | Was fehlt |

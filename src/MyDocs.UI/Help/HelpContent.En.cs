@@ -167,7 +167,7 @@ public static partial class HelpContent
             4. If needed, **Create a task for it**, such as "Pay invoice" with a due date.
             5. **Assign**. The document now sits on every entry you chose.
 
-            > If the administrator has set up rules under **Administration → Inbox rules**, they set the title and document type on arrival, hand household scans to the right person and preselect the matching entry and tax category. Checking and **Assign** stay with you.
+            > If the administrator has set up rules under **Administration → Inbox rules**, they set the title and document type on arrival, hand household scans to the right person and preselect the matching entry and tax category. A rule title can contain placeholders such as {YYYY} for the current year. Dates found in the text are offered below the document date. Checking and **Assign** stay with you.
 
             > What you upload or send by email is **private** at first. With **Give to the household**, the other members see it, and someone can **Take it over**. If something stays for more than a week, the task **Work through the inbox** appears.
             """,

@@ -167,7 +167,7 @@ public static partial class HelpContent
             4. Bei Bedarf **Vorgang dazu anlegen**, etwa „Rechnung bezahlen“ mit Fälligkeit.
             5. **Zuordnen**. Das Dokument steht jetzt an allen gewählten Einträgen.
 
-            > Hat der Administrator unter **Verwaltung → Posteingangsregeln** Regeln angelegt, setzen sie Titel und Dokumentart schon beim Eingang, geben Scans aus dem Haushalt an die richtige Person und wählen den passenden Eintrag und die Steuerkategorie vor. Prüfen und **Zuordnen** bleibt bei dir.
+            > Hat der Administrator unter **Verwaltung → Posteingangsregeln** Regeln angelegt, setzen sie Titel und Dokumentart schon beim Eingang, geben Scans aus dem Haushalt an die richtige Person und wählen den passenden Eintrag und die Steuerkategorie vor. Im Titel einer Regel stehen Platzhalter wie {JJJJ} für das aktuelle Jahr. Datumsangaben aus dem Text bietet myDocs unter dem Dokumentdatum zur Auswahl an. Prüfen und **Zuordnen** bleibt bei dir.
 
             > Was du hochlädst oder per Mail schickst, ist zuerst **privat**. Mit **An den Haushalt geben** sehen es die anderen Mitglieder, und jemand kann es **Selbst übernehmen**. Liegt etwas länger als eine Woche, entsteht der Vorgang **Posteingang abarbeiten**.
             """,

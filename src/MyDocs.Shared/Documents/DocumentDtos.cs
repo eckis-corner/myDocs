@@ -206,6 +206,9 @@ public sealed record InboxItemDto(Guid Id, string Title, string? Kind, DateOnly?
 
     /// <summary>Steuerlich relevant? (207) Füllt beim Zuordnen Steuerjahr und Kategorie vor.</summary>
     public TaxSuggestionDto? TaxSuggestion { get; init; }
+
+    /// <summary>Datumsangaben aus dem erkannten Text (256) zur Auswahl als Dokumentdatum; nur in der Liste des Posteingangs.</summary>
+    public IReadOnlyList<DateOnly> DateSuggestions { get; init; } = [];
 }
 
 /// <summary>

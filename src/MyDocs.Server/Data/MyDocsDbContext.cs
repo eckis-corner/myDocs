@@ -47,6 +47,8 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
 
     public DbSet<AdminAlert> AdminAlerts => Set<AdminAlert>();
 
+    public DbSet<WebDavSession> WebDavSessions => Set<WebDavSession>();
+
     public DbSet<Device> Devices => Set<Device>();
 
     public DbSet<PasskeyUse> PasskeyUses => Set<PasskeyUse>();
@@ -332,6 +334,15 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.ToTable("processed_mails");
             entity.HasKey(x => x.Hash);
             entity.Property(x => x.Hash).HasMaxLength(64);
+        });
+
+        builder.Entity<WebDavSession>(entity =>
+        {
+            entity.ToTable("webdav_sessions");
+            entity.Property(x => x.TokenHash).HasMaxLength(64);
+            entity.HasIndex(x => x.TokenHash).IsUnique();
+            entity.HasIndex(x => x.DocumentId);
+            entity.HasOne<Document>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<AdminAlert>(entity =>

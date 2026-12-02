@@ -315,6 +315,8 @@
   <data name="DocumentDocxDownload" xml:space="preserve"><value>Download as Word</value></data>
   <data name="DocumentEdit" xml:space="preserve"><value>Edit</value></data>
   <data name="DocumentEditInApp" xml:space="preserve"><value>Edit in the editor</value></data>
+  <data name="DocumentEditInLibreOffice" xml:space="preserve"><value>Edit in LibreOffice</value></data>
+  <data name="DocumentEditInOffice" xml:space="preserve"><value>Edit in {0}</value></data>
   <data name="DocumentError_forbidden" xml:space="preserve"><value>You do not have permission for this.</value></data>
   <data name="DocumentError_http-413" xml:space="preserve"><value>The file is too large.</value></data>
   <data name="DocumentError_invalid-image" xml:space="preserve"><value>A page is not a readable image.</value></data>
@@ -330,6 +332,7 @@
   <data name="DocumentError_title-required" xml:space="preserve"><value>Please enter a title.</value></data>
   <data name="DocumentError_too-large" xml:space="preserve"><value>The file is too large (at most {1} MB).</value></data>
   <data name="DocumentError_too-many-pages" xml:space="preserve"><value>Too many pages for one document.</value></data>
+  <data name="DocumentError_webdav-type" xml:space="preserve"><value>This format cannot be edited in Office.</value></data>
   <data name="DocumentHasMacros" xml:space="preserve"><value>Contains macros: only open it if you trust the sender.</value></data>
   <data name="DocumentKind" xml:space="preserve"><value>Document type</value></data>
   <data name="DocumentKind_cancellation" xml:space="preserve"><value>Cancellation / confirmation</value></data>
@@ -382,6 +385,10 @@
   <data name="DocumentVersionAdded" xml:space="preserve"><value>New version saved.</value></data>
   <data name="DocumentVersionDownload" xml:space="preserve"><value>Version {0} of {1} ({2})</value></data>
   <data name="DocumentVersions" xml:space="preserve"><value>{0} versions</value></data>
+  <data name="DocumentWebDavCopied" xml:space="preserve"><value>Address copied. It is only valid for you, until 24 hours after its last use or until you finish editing.</value></data>
+  <data name="DocumentWebDavCopy" xml:space="preserve"><value>Copy address for editing</value></data>
+  <data name="DocumentWebDavCopyFailed" xml:space="preserve"><value>Could not copy. Address: {0}</value></data>
+  <data name="DocumentWebDavOpening" xml:space="preserve"><value>{0} opens the document. Every save creates a new version; closing it finishes editing.</value></data>
   <data name="DocumentsEmpty" xml:space="preserve"><value>No documents yet. Upload policies, contracts, letters or photos, up to {0} MB each.</value></data>
   <data name="DocumentsTitle" xml:space="preserve"><value>Documents</value></data>
   <data name="Download" xml:space="preserve"><value>Download</value></data>

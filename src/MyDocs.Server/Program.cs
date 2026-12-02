@@ -223,7 +223,14 @@ else
 
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseCors();
-app.UseSerilogRequestLogging();
+// Schlüssel in WebDAV-Adressen (252) erscheinen nie im Protokoll der Anfragen.
+app.UseSerilogRequestLogging(logging => logging.GetMessageTemplateProperties = (context, path, elapsed, status) =>
+[
+    new Serilog.Events.LogEventProperty("RequestMethod", new Serilog.Events.ScalarValue(context.Request.Method)),
+    new Serilog.Events.LogEventProperty("RequestPath", new Serilog.Events.ScalarValue(MyDocs.Server.Api.WebDavEndpoints.MaskPath(path))),
+    new Serilog.Events.LogEventProperty("StatusCode", new Serilog.Events.ScalarValue(status)),
+    new Serilog.Events.LogEventProperty("Elapsed", new Serilog.Events.ScalarValue(elapsed)),
+]);
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseMiddleware<CsrfHeaderMiddleware>();
 app.UseAuthentication();
@@ -253,6 +260,7 @@ app.MapAdminAlertEndpoints();
 app.MapInboxEndpoints(maxRequestBytes);
 app.MapDeviceEndpoints();
 app.MapCheckoutEndpoints(maxRequestBytes);
+app.MapWebDavEndpoints(maxRequestBytes);
 app.MapMyLifeEndpoints();
 app.MapPaymentEndpoints();
 app.MapCleanupEndpoints();

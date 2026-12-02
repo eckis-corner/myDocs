@@ -95,6 +95,35 @@ public static class LockKinds
 {
     public const string Checkout = "checkout";
     public const string Editor = "editor";
+
+    /// <summary>Bearbeiten in Office oder LibreOffice über WebDAV (252).</summary>
+    public const string WebDav = "webdav";
+}
+
+/// <summary>Adresse zum Bearbeiten über WebDAV (252): gilt nur für dieses Dokument und diese Person.</summary>
+public sealed record WebDavLinkDto(string Url, string FileName, DateTimeOffset ExpiresAt);
+
+/// <summary>Welche Dateien sich über WebDAV bearbeiten lassen und mit welchem Programm (252).</summary>
+public static class WebDavApps
+{
+    private static readonly Dictionary<string, string> Office = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".doc"] = "ms-word", [".docx"] = "ms-word", [".docm"] = "ms-word", [".dot"] = "ms-word", [".dotx"] = "ms-word", [".rtf"] = "ms-word", [".odt"] = "ms-word",
+        [".xls"] = "ms-excel", [".xlsx"] = "ms-excel", [".xlsm"] = "ms-excel", [".csv"] = "ms-excel", [".ods"] = "ms-excel",
+        [".ppt"] = "ms-powerpoint", [".pptx"] = "ms-powerpoint", [".pptm"] = "ms-powerpoint", [".odp"] = "ms-powerpoint",
+    };
+
+    public static bool Supports(string? fileName) => OfficeScheme(fileName) is not null;
+
+    /// <summary>Protokoll von Microsoft Office für die Datei (<c>ms-word</c>, <c>ms-excel</c>, <c>ms-powerpoint</c>); null, wenn keins passt.</summary>
+    public static string? OfficeScheme(string? fileName) => Office.GetValueOrDefault(Path.GetExtension(fileName ?? string.Empty));
+
+    /// <summary>Link, der Word, Excel oder PowerPoint mit der Adresse zum Bearbeiten öffnet.</summary>
+    public static string? OfficeLink(WebDavLinkDto link) =>
+        link is null ? null : OfficeScheme(link.FileName) is { } scheme ? $"{scheme}:ofe|u|{link.Url}" : null;
+
+    /// <summary>Link, der LibreOffice mit der Adresse zum Bearbeiten öffnet.</summary>
+    public static string LibreOfficeLink(WebDavLinkDto link) => $"vnd.libreoffice.command:ofe|u|{link?.Url}";
 }
 
 public static class CheckoutRules
@@ -200,6 +229,7 @@ public static class DocumentErrors
     public const string TooManyPages = "too-many-pages";
     public const string Locked = "locked";
     public const string NotLocked = "not-locked";
+    public const string WebDavType = "webdav-type";
 }
 
 /// <summary>Was der Browser direkt anzeigen darf. Alles andere nur als Download, vor allem kein SVG und kein HTML.</summary>

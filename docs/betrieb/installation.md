@@ -70,6 +70,8 @@ Beim ersten Start legt myDocs den **Hauptschlüssel** `data/app/keys/master.key`
 | SSL | *Request a new SSL Certificate* (Let's Encrypt) · *Force SSL* an · *HTTP/2 Support* an · *HSTS Enabled* an |
 | Advanced | `client_max_body_size 110m;` – Dateien sind bis 100 MB groß. Ohne diese Zeile lehnt nginx größere Uploads ab. |
 
+Für **In Word bearbeiten** (WebDAV, 252) braucht es nichts weiter: Der Proxy reicht auch die WebDAV-Methoden (PROPFIND, LOCK, PUT …) durch. Office verlangt HTTPS mit gültigem Zertifikat und eine eingetragene **Adresse der Instanz** (Verwaltung → Allgemein), sonst baut myDocs die Adresse aus der Anfrage.
+
 Die App nimmt `X-Forwarded-*`-Header nur aus privaten Netzen an (10.x, 172.16–31.x, 192.168.x). Läuft der Proxy in einem anderen Netz, dieses zusätzlich über die Umgebungsvariable `MyDocs__TrustedProxyNetworks__5=<Netz/Präfix>` in der Compose-Datei eintragen.
 
 ## 6. Ersteinrichtung

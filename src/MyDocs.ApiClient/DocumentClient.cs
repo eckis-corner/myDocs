@@ -34,6 +34,9 @@ public sealed class DocumentClient(HttpClient http)
     public Task RenewCheckoutAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Put, $"api/documents/{id}/checkout", ct);
 
     /// <summary>Einchecken bzw. Sperre aufheben (Person mit der Sperre oder Administrator).</summary>
+    /// <summary>Adresse zum Bearbeiten über WebDAV (252); sperrt das Dokument für die Person.</summary>
+    public Task<WebDavLinkDto> StartWebDavAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<WebDavLinkDto>($"api/documents/{id}/webdav", ct);
+
     public Task CheckInAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/documents/{id}/checkout", ct);
 
     public async Task<CheckoutUploadResult> UploadCheckoutAsync(Guid id, int baseVersion, Stream content, string fileName, string contentType, CancellationToken ct = default)

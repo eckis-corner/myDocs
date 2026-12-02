@@ -97,6 +97,8 @@ internal static class CheckoutEndpoints
         }
 
         var details = document.LockedBy == caller.UserId ? null : "Sperre aufgehoben";
+        // Ein Link zum Bearbeiten über WebDAV (252) endet mit der Sperre.
+        await db.WebDavSessions.Where(s => s.DocumentId == id).ExecuteDeleteAsync(ct);
         document.LockedBy = null;
         document.LockedAt = null;
         document.LockExpiresAt = null;
@@ -140,29 +142,7 @@ internal static class CheckoutEndpoints
         }
 
         // Konflikt: Jemand anderes hat inzwischen eine Version hochgeladen oder hält die Sperre. Nichts wird überschrieben.
-        var name = await db.Users.Where(u => u.Id == caller.UserId).Select(u => u.DisplayName).FirstAsync(ct);
-        var title = $"{document.Title} (Konflikt {name}, {TimeZoneInfo.ConvertTime(now, TimeZoneInfo.Local).ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)})";
-        var conflict = new Document
-        {
-            Id = Guid.CreateVersion7(),
-            Title = title.Length > 200 ? title[..200] : title,
-            Kind = document.Kind,
-            DocumentDate = document.DocumentDate,
-            Note = $"Konfliktversion zu „{document.Title}“: beim Speichern gab es dort schon Version {latest}{(lockedByOther ? ", in Bearbeitung von jemand anderem" : string.Empty)}.",
-            CreatedAt = now,
-            CreatedBy = caller.UserId,
-            UpdatedAt = now,
-            LockedBy = caller.UserId,
-            LockedAt = now,
-            LockExpiresAt = now + CheckoutRules.LockLifetime,
-        };
-        db.Documents.Add(conflict);
-        var links = await db.DocumentObjects.Where(l => l.DocumentId == id).Select(l => l.ObjectId).ToListAsync(ct);
-        db.DocumentObjects.AddRange(links.Select(o => new DocumentObject { DocumentId = conflict.Id, ObjectId = o }));
-        db.DocumentVersions.Add(DocumentEndpoints.Version(conflict.Id, 1, upload, caller.UserId, now));
-        await processing.EnqueueAsync(upload.Hash, upload.FileName, ct);
-        conflict.ContentText = await processing.TextAsync(upload.Hash, ct);
-        await SearchIndex.UpdateAsync(db, conflict, ct);
+        var conflict = await CreateConflictAsync(document, latest, lockedByOther, upload, caller.UserId, now, db, processing, ct);
         if (holder)
         {
             // Die eigene Sperre am Original ist damit erledigt.
@@ -176,8 +156,41 @@ internal static class CheckoutEndpoints
         return TypedResults.Ok(new CheckoutUploadResult(await DocumentEndpoints.ToDtoAsync(conflict, caller, access, db, ct), true, 1));
     }
 
+    /// <summary>
+    /// Konfliktdokument (158): die Fassung als eigenes Dokument „Titel (Konflikt Name, Datum)“ an denselben Einträgen,
+    /// gesperrt für die Person. Auch für WebDAV (252).
+    /// </summary>
+    internal static async Task<Document> CreateConflictAsync(Document document, int latest, bool lockedByOther, DocumentEndpoints.Upload upload, Guid userId,
+        DateTimeOffset now, MyDocsDbContext db, ProcessingScheduler processing, CancellationToken ct)
+    {
+        var name = await db.Users.Where(u => u.Id == userId).Select(u => u.DisplayName).FirstAsync(ct);
+        var title = $"{document.Title} (Konflikt {name}, {TimeZoneInfo.ConvertTime(now, TimeZoneInfo.Local).ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)})";
+        var conflict = new Document
+        {
+            Id = Guid.CreateVersion7(),
+            Title = title.Length > 200 ? title[..200] : title,
+            Kind = document.Kind,
+            DocumentDate = document.DocumentDate,
+            Note = $"Konfliktversion zu „{document.Title}“: beim Speichern gab es dort schon Version {latest}{(lockedByOther ? ", in Bearbeitung von jemand anderem" : string.Empty)}.",
+            CreatedAt = now,
+            CreatedBy = userId,
+            UpdatedAt = now,
+            LockedBy = userId,
+            LockedAt = now,
+            LockExpiresAt = now + CheckoutRules.LockLifetime,
+        };
+        db.Documents.Add(conflict);
+        var links = await db.DocumentObjects.Where(l => l.DocumentId == document.Id).Select(l => l.ObjectId).ToListAsync(ct);
+        db.DocumentObjects.AddRange(links.Select(o => new DocumentObject { DocumentId = conflict.Id, ObjectId = o }));
+        db.DocumentVersions.Add(DocumentEndpoints.Version(conflict.Id, 1, upload, userId, now));
+        await processing.EnqueueAsync(upload.Hash, upload.FileName, ct);
+        conflict.ContentText = await processing.TextAsync(upload.Hash, ct);
+        await SearchIndex.UpdateAsync(db, conflict, ct);
+        return conflict;
+    }
+
     /// <summary>Sichtbar, nicht gelöscht, zugeordnet und bearbeitbar.</summary>
-    private static async Task<Document?> EditableAsync(Guid id, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct) =>
+    internal static async Task<Document?> EditableAsync(Guid id, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct) =>
         await DocumentEndpoints.FindVisibleAsync(id, caller, access, db, ct) is { IsDeleted: false, InInbox: false } document
             && await DocumentEndpoints.CanEditAsync(id, caller, access, db, ct)
             ? document

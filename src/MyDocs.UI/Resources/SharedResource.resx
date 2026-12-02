@@ -315,6 +315,8 @@
   <data name="DocumentDocxDownload" xml:space="preserve"><value>Als Word herunterladen</value></data>
   <data name="DocumentEdit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="DocumentEditInApp" xml:space="preserve"><value>Im Editor bearbeiten</value></data>
+  <data name="DocumentEditInLibreOffice" xml:space="preserve"><value>In LibreOffice bearbeiten</value></data>
+  <data name="DocumentEditInOffice" xml:space="preserve"><value>In {0} bearbeiten</value></data>
   <data name="DocumentError_forbidden" xml:space="preserve"><value>Dafür fehlt die Berechtigung.</value></data>
   <data name="DocumentError_http-413" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
   <data name="DocumentError_invalid-image" xml:space="preserve"><value>Eine Seite ist kein lesbares Bild.</value></data>
@@ -330,6 +332,7 @@
   <data name="DocumentError_title-required" xml:space="preserve"><value>Bitte eine Bezeichnung eingeben.</value></data>
   <data name="DocumentError_too-large" xml:space="preserve"><value>Die Datei ist zu groß (höchstens {1} MB).</value></data>
   <data name="DocumentError_too-many-pages" xml:space="preserve"><value>Zu viele Seiten für ein Dokument.</value></data>
+  <data name="DocumentError_webdav-type" xml:space="preserve"><value>Dieses Format lässt sich nicht in Office bearbeiten.</value></data>
   <data name="DocumentHasMacros" xml:space="preserve"><value>Enthält Makros: nur öffnen, wenn du dem Absender vertraust.</value></data>
   <data name="DocumentKind" xml:space="preserve"><value>Dokumentart</value></data>
   <data name="DocumentKind_cancellation" xml:space="preserve"><value>Kündigung / Bestätigung</value></data>
@@ -382,6 +385,10 @@
   <data name="DocumentVersionAdded" xml:space="preserve"><value>Neue Version gespeichert.</value></data>
   <data name="DocumentVersionDownload" xml:space="preserve"><value>Version {0} vom {1} ({2})</value></data>
   <data name="DocumentVersions" xml:space="preserve"><value>{0} Versionen</value></data>
+  <data name="DocumentWebDavCopied" xml:space="preserve"><value>Adresse kopiert. Sie gilt nur für dich, bis 24 Stunden nach der letzten Nutzung oder bis du die Bearbeitung beendest.</value></data>
+  <data name="DocumentWebDavCopy" xml:space="preserve"><value>Adresse zum Bearbeiten kopieren</value></data>
+  <data name="DocumentWebDavCopyFailed" xml:space="preserve"><value>Kopieren nicht möglich. Adresse: {0}</value></data>
+  <data name="DocumentWebDavOpening" xml:space="preserve"><value>{0} öffnet das Dokument. Jedes Speichern legt eine neue Version an; Schließen beendet die Bearbeitung.</value></data>
   <data name="DocumentsEmpty" xml:space="preserve"><value>Noch keine Dokumente. Lade Policen, Verträge, Schreiben oder Fotos hoch, je bis {0} MB.</value></data>
   <data name="DocumentsTitle" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Download" xml:space="preserve"><value>Herunterladen</value></data>

@@ -249,7 +249,7 @@ public static partial class HelpContent
 
             > Word and Excel files are best edited in the desktop client: it opens them straight in Office, and every save becomes a version.
             """,
-            ["neues-dokument", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"]),
+            ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"]),
 
         new("desktop", "The desktop client", Icons.Material.Outlined.Computer,
             """
@@ -902,6 +902,22 @@ public static partial class HelpContent
                     "Which formats appear is set by the administrator under **Settings → Formats**.",
                 ]),
 
+
+            new("office-im-browser", "Editing Office files from the browser", Icons.Material.Outlined.EditNote,
+                "Members, in the browser",
+                "Without the desktop client, **Edit in Word** (or Excel, PowerPoint) opens an Office document straight from myDocs. Word saves back to myDocs, and every save is a new version. Meanwhile others see “Being edited by …”.",
+                [
+                    "Click the pencil icon **Edit in Word** on the document and confirm the browser's question whether Word may be opened.",
+                    "Make your changes in Word and **Save**. The file stays in myDocs; nothing ends up in the downloads folder.",
+                    "Close Word when you are done. That releases the document.",
+                ],
+                [
+                    "With **LibreOffice**, use the document menu: **Edit in LibreOffice**. For other programs, **Copy address for editing** copies the address, which you can enter there via **File → Open**.",
+                    "The address is only valid for you and only for this document, until 24 hours after its last use. **Release lock** ends it right away. Do not pass it on.",
+                    "If editing does not work, for example because Office on the Mac refuses the connection: check the file out with **Edit** in the desktop client, which is the more reliable way.",
+                    "If someone changed the document in the meantime, a conflict document is created next to it, as with check-out.",
+                    "The desktop client does not show this button; there **Edit** checks the file out.",
+                ]),
             new("kapiteldokument", "Editing a chapter document", Icons.Material.Outlined.EditNote,
                 "Members",
                 "You write chapter documents in the browser: an outline of chapters with text, tables, images, footnotes and references. They are stored as Markdown and output as PDF or Word.",

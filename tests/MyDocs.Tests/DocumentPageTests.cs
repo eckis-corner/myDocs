@@ -37,6 +37,27 @@ public sealed class DocumentPageTests : BunitContext
     }
 
     [Fact]
+    public void InTheBrowserOfficeFilesOpenInWordOrLibreOfficeOverWebDav()
+    {
+        var id = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        _api.OnJson($"GET /api/objects/{ObjectId}/documents", new List<DocumentDto>
+            {
+                new(id, "Brief", null, null, [new(1, "Brief.docx", "application/octet-stream", 12_000, now, "Anna")], [ObjectId], CanEdit: true, now, null)
+                    { EditMode = MyDocs.Shared.Templates.EditModes.Checkout },
+            })
+            .OnJson($"POST /api/documents/{id}/webdav", new WebDavLinkDto("https://mydocs.example.test/dav/abc/Brief.docx", "Brief.docx", now.AddDays(1)));
+        var navigation = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
+
+        var button = list.WaitForElement("[data-testid=document-edit-office]");
+        Assert.Equal("In Word bearbeiten", button.GetAttribute("aria-label"));
+        button.Click();
+        list.WaitForAssertion(() => Assert.Equal("ms-word:ofe|u|https://mydocs.example.test/dav/abc/Brief.docx", navigation.History.FirstOrDefault()?.Uri));
+        Assert.Contains($"POST /api/documents/{id}/webdav", _api.Calls);
+    }
+
+    [Fact]
     public void DocumentsShowTheirVersionsAndSizes()
     {
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));

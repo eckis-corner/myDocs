@@ -419,6 +419,20 @@ Voraussetzung: Ein Word-Dokument mit vielen Versionen, etwa durch mehrmaliges Sp
 - [ ] Im Browser den Eintrag löschen → nach **Jetzt abgleichen** ist er aus der Liste verschwunden
 - [ ] **Abmelden** im Client → der Ordner `offline` ist weg
 
+## 33. WebDAV für Office (252, als B, im Browser)
+
+Voraussetzung: Microsoft Office auf Windows und/oder Mac, LibreOffice zum Vergleich, Adresse der Instanz eingetragen.
+
+- [ ] Am Word-Dokument im Browser **In Word bearbeiten** → Rückfrage des Browsers bestätigen → Word öffnet das Dokument ohne Anmeldung
+- [ ] Im zweiten Browser als A: „In Bearbeitung von B“, kein **In Word bearbeiten** und kein Hochladen einer Version
+- [ ] In Word ändern und speichern → am Dokument Version 2 von B; nochmal speichern → Version 3
+- [ ] Word schließen → nach dem Neuladen ist das Dokument frei
+- [ ] Gleiches mit Excel (xlsx) und PowerPoint (pptx)
+- [ ] Im Menü **In LibreOffice bearbeiten** → LibreOffice öffnet und speichert zurück
+- [ ] **Adresse zum Bearbeiten kopieren**, **Sperre aufheben**, die Adresse in Word über **Datei → Öffnen** eingeben → sie geht nicht mehr
+- [ ] Im Protokoll: „Ausgecheckt“ mit WebDAV, die Versionen mit „(WebDAV)“; im Container-Protokoll steht der Schlüssel nicht, nur `/dav/…/Datei.docx`
+- [ ] Im Desktop-Client gibt es den Knopf nicht; **Bearbeiten** checkt dort weiter aus
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

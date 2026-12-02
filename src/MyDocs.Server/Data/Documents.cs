@@ -145,3 +145,26 @@ public sealed class DocumentObject
 
     public Guid ObjectId { get; set; }
 }
+
+/// <summary>
+/// Bearbeiten über WebDAV (252): ein zufälliger Schlüssel in der Adresse, nur als SHA-256 gespeichert, für ein Dokument
+/// und eine Person. Gilt 24 Stunden ab der letzten Anfrage; Aufheben der Sperre beendet ihn.
+/// </summary>
+public sealed class WebDavSession
+{
+    /// <summary>Zugleich das Sperr-Token für WebDAV (<c>opaquelocktoken:…</c>).</summary>
+    public Guid Id { get; set; }
+
+    public string TokenHash { get; set; } = string.Empty;
+
+    public Guid DocumentId { get; set; }
+
+    public Guid UserId { get; set; }
+
+    /// <summary>Version, auf der die Bearbeitung aufbaut; jede Speicherung hebt sie.</summary>
+    public int Version { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset ExpiresAt { get; set; }
+}

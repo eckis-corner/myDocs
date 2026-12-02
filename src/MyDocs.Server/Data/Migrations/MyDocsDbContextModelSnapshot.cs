@@ -1825,6 +1825,52 @@ namespace MyDocs.Server.Data.Migrations
                     b.ToTable("task_objects", (string)null);
                 });
 
+            modelBuilder.Entity("MyDocs.Server.Data.WebDavSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_webdav_sessions");
+
+                    b.HasIndex("DocumentId")
+                        .HasDatabaseName("ix_webdav_sessions_document_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_webdav_sessions_token_hash");
+
+                    b.ToTable("webdav_sessions", (string)null);
+                });
+
             modelBuilder.Entity("MyDocs.Server.Data.WorkTask", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2334,6 +2380,16 @@ namespace MyDocs.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_task_objects_tasks_task_id");
+                });
+
+            modelBuilder.Entity("MyDocs.Server.Data.WebDavSession", b =>
+                {
+                    b.HasOne("MyDocs.Server.Data.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_webdav_sessions_documents_document_id");
                 });
 
             modelBuilder.Entity("MyDocs.Server.Data.WorkTask", b =>

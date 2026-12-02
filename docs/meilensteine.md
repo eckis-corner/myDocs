@@ -226,11 +226,11 @@ Ursprünglicher Auftrag M7.5 (196, 204):
    - **Desktop-Client mit Installer und automatischer Aktualisierung ✅ (30.11.2026, 241–243):** Velopack, folgt der Version des Servers; Signatur erst mit Zertifikaten.
    - **Technik und Netzwerk ✅ (01.12.2026, 249):** Bereich 17 mit Technikgerät und Netzwerk; MyCommon 0.6.0.
 3. Danach die Liste „Später“.
+   - **WebDAV für Office ✅ (01.12.2026, 252):** im Browser „In Word/Excel/PowerPoint bearbeiten“ und LibreOffice über eine Adresse mit Schlüssel je Dokument und Person, Sperre wie beim Check-out, jede Speicherung eine Version.
    - **Offline lesen im Desktop-Client ✅ (01.12.2026, 251):** markierte Einträge mit Datenblatt und aktueller Dokumentversion, verschlüsselt auf dem Rechner, stündlicher Abgleich, eigene Offline-Seite.
    - **Ausdünnen alter Versionen ✅ (01.12.2026, 250):** gestaffelt (30 Tage alles, bis 365 Tage je Tag, danach je Monat), vom Administrator einzuschalten, mit Vorschau.
 
 ## Später
 
-- WebDAV als zweiter Weg für Office (17)
 - Einzelne Objekte clientseitig verschlüsseln (2)
 - ClamAV, wenn RAM verfügbar ist (49)

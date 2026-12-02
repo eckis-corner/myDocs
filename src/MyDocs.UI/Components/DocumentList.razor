@@ -9,6 +9,7 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
+@inject IJSRuntime Js
 @implements IDisposable
 
 <MudPaper Class="pa-4" Elevation="1" data-testid="documents">
@@ -187,6 +188,14 @@
                                                    data-testid="document-edit" />
                                 </MudTooltip>
                             }
+                            else if (Desktop is null && CanEdit && document.CanEdit && document.EditMode == EditModes.Checkout && WebDavApps.Supports(document.Current.FileName)
+                                     && (document.LockedByName is null || document.LockedByMe))
+                            {
+                                <MudTooltip Text="@L["DocumentEditInOffice", OfficeName(document)]">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEditInOffice", OfficeName(document)]"
+                                                   OnClick="() => WebDavAsync(document, WebDavTarget.Office)" Disabled="_busy" data-testid="document-edit-office" />
+                                </MudTooltip>
+                            }
                             <MudTooltip Text="@L["Download"]">
                                 <MudIconButton Icon="@(Links.IsDesktop ? Icons.Material.Outlined.OpenInNew : Icons.Material.Filled.Download)" Href="@Links.Download(document.Id)" OnClick="() => OpenAsync(document, null)" aria-label="@L["Download"]" Size="Size.Small" />
                             </MudTooltip>
@@ -196,6 +205,14 @@
                                     <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(document)">@L["Edit"]</MudMenuItem>
                                     <MudMenuItem Icon="@Icons.Material.Outlined.Link" OnClick="() => AssignAsync(document)" data-testid="document-assign">@L["DocumentAssign"]</MudMenuItem>
                                     <MudMenuItem Icon="@Icons.Material.Outlined.DriveFileMove" OnClick="() => MoveAsync(document)" data-testid="document-move">@L["DocumentMove"]</MudMenuItem>
+                                    @if (Desktop is null && document.EditMode == EditModes.Checkout && WebDavApps.Supports(document.Current.FileName)
+                                         && (document.LockedByName is null || document.LockedByMe))
+                                    {
+                                        <MudMenuItem Icon="@Icons.Material.Outlined.EditNote" OnClick="() => WebDavAsync(document, WebDavTarget.LibreOffice)"
+                                                     data-testid="document-edit-libreoffice">@L["DocumentEditInLibreOffice"]</MudMenuItem>
+                                        <MudMenuItem Icon="@Icons.Material.Outlined.ContentCopy" OnClick="() => WebDavAsync(document, WebDavTarget.Copy)"
+                                                     data-testid="document-webdav-copy">@L["DocumentWebDavCopy"]</MudMenuItem>
+                                    }
                                 }
                                 @if (document.EditMode == EditModes.Chapters)
                                 {
@@ -551,6 +568,44 @@
         catch (ApiException exception) when (exception.Code == MyDocs.Shared.MyLife.MyLifeErrors.TooLarge)
         {
             Snackbar.Add(L["MyLifeError_too-large"], Severity.Warning);
+        }
+    });
+
+    private enum WebDavTarget
+    {
+        Office,
+        LibreOffice,
+        Copy,
+    }
+
+    private static string OfficeName(DocumentDto document) => WebDavApps.OfficeScheme(document.Current.FileName) switch
+    {
+        "ms-excel" => "Excel",
+        "ms-powerpoint" => "PowerPoint",
+        _ => "Word",
+    };
+
+    /// <summary>
+    /// Bearbeiten über WebDAV (252): Der Server sperrt das Dokument und liefert eine Adresse nur für diese Person; Office
+    /// oder LibreOffice öffnen sie über ihr Protokoll, jede Speicherung ist eine neue Version.
+    /// </summary>
+    private Task WebDavAsync(DocumentDto document, WebDavTarget target) => RunAsync(async () =>
+    {
+        var link = await Documents.StartWebDavAsync(document.Id);
+        switch (target)
+        {
+            case WebDavTarget.Copy:
+                Snackbar.Add(await Js.InvokeAsync<bool>("myDocs.copyText", link.Url) ? L["DocumentWebDavCopied"] : L["DocumentWebDavCopyFailed", link.Url],
+                    Severity.Info);
+                break;
+            case WebDavTarget.LibreOffice:
+                Snackbar.Add(L["DocumentWebDavOpening", "LibreOffice"], Severity.Info);
+                Navigation.NavigateTo(WebDavApps.LibreOfficeLink(link), forceLoad: true);
+                break;
+            default:
+                Snackbar.Add(L["DocumentWebDavOpening", OfficeName(document)], Severity.Info);
+                Navigation.NavigateTo(WebDavApps.OfficeLink(link)!, forceLoad: true);
+                break;
         }
     });
 

@@ -549,6 +549,20 @@ TEXTS: dict[str, tuple[str, str]] = {
     "DocumentCheckedIn": ("„{0}“ ist eingecheckt.", "“{0}” has been checked in."),
     "DocumentError_locked": ("Jemand anderes bearbeitet das Dokument gerade.", "Someone else is editing the document right now."),
     "DocumentError_not-locked": ("Das Dokument ist nicht ausgecheckt.", "The document is not checked out."),
+    # Bearbeiten über WebDAV (252)
+    "DocumentEditInOffice": ("In {0} bearbeiten", "Edit in {0}"),
+    "DocumentEditInLibreOffice": ("In LibreOffice bearbeiten", "Edit in LibreOffice"),
+    "DocumentWebDavCopy": ("Adresse zum Bearbeiten kopieren", "Copy address for editing"),
+    "DocumentWebDavCopied": (
+        "Adresse kopiert. Sie gilt nur für dich, bis 24 Stunden nach der letzten Nutzung oder bis du die Bearbeitung beendest.",
+        "Address copied. It is only valid for you, until 24 hours after its last use or until you finish editing.",
+    ),
+    "DocumentWebDavCopyFailed": ("Kopieren nicht möglich. Adresse: {0}", "Could not copy. Address: {0}"),
+    "DocumentWebDavOpening": (
+        "{0} öffnet das Dokument. Jedes Speichern legt eine neue Version an; Schließen beendet die Bearbeitung.",
+        "{0} opens the document. Every save creates a new version; closing it finishes editing.",
+    ),
+    "DocumentError_webdav-type": ("Dieses Format lässt sich nicht in Office bearbeiten.", "This format cannot be edited in Office."),
     "CheckoutsTitle": ("In Bearbeitung", "Being edited"),
     "CheckoutsIntro": (
         "Diese Dateien sind auf diesem Rechner ausgecheckt. Jede Speicherung wird eine neue Version; „Fertig“ lädt die letzte hoch und hebt die Sperre auf.",

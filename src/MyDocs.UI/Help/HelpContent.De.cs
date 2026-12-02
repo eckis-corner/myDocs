@@ -249,7 +249,7 @@ public static partial class HelpContent
 
             > Word- und Excel-Dateien bearbeitest du am besten im Desktop-Client: Er öffnet sie direkt in Office, und jede Speicherung wird eine Version.
             """,
-            ["neues-dokument", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"]),
+            ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"]),
 
         new("desktop", "Der Desktop-Client", Icons.Material.Outlined.Computer,
             """
@@ -902,6 +902,22 @@ public static partial class HelpContent
                     "Welche Formate erscheinen, legt der Administrator unter **Einstellungen → Formate** fest.",
                 ]),
 
+
+            new("office-im-browser", "Office-Dateien aus dem Browser bearbeiten", Icons.Material.Outlined.EditNote,
+                "Mitglieder, im Browser",
+                "Ohne Desktop-Client öffnet **In Word bearbeiten** (bzw. Excel, PowerPoint) ein Office-Dokument direkt aus myDocs. Word speichert zurück nach myDocs, jede Speicherung ist eine neue Version. Andere sehen solange „In Bearbeitung von …“.",
+                [
+                    "Am Dokument auf das Stift-Symbol **In Word bearbeiten** klicken und die Rückfrage des Browsers, ob Word geöffnet werden darf, bestätigen.",
+                    "In Word ändern und **Speichern**. Die Datei bleibt dabei in myDocs, nichts landet im Download-Ordner.",
+                    "Zum Schluss Word schließen. Damit ist das Dokument wieder frei.",
+                ],
+                [
+                    "Mit **LibreOffice** geht es über das Menü am Dokument: **In LibreOffice bearbeiten**. Für andere Programme kopiert **Adresse zum Bearbeiten kopieren** die Adresse; sie lässt sich dort über **Datei → Öffnen** eingeben.",
+                    "Die Adresse gilt nur für dich und nur für dieses Dokument, bis 24 Stunden nach der letzten Nutzung. **Sperre aufheben** beendet sie sofort. Gib sie nicht weiter.",
+                    "Geht das Bearbeiten nicht, etwa weil Office auf dem Mac die Verbindung ablehnt: im Desktop-Client über **Bearbeiten** auschecken, das ist der verlässlichere Weg.",
+                    "Hat jemand das Dokument inzwischen geändert, entsteht wie beim Check-out ein Konfliktdokument daneben.",
+                    "Im Desktop-Client gibt es diesen Knopf nicht; dort checkt **Bearbeiten** aus.",
+                ]),
             new("kapiteldokument", "Ein Kapiteldokument bearbeiten", Icons.Material.Outlined.EditNote,
                 "Mitglieder",
                 "Kapiteldokumente schreibst du im Browser: eine Gliederung aus Kapiteln mit Text, Tabellen, Bildern, Fußnoten und Verweisen. Gespeichert wird als Markdown, ausgegeben als PDF oder Word.",

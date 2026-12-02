@@ -1,8 +1,10 @@
+using System.Text.Json.Serialization;
+
 namespace MyDocs.Shared.Admin;
 
 /// <summary>
 /// Regel für den Posteingang (254): Passt ein Dokument im Posteingang (Kanal und Stichwörter), setzt sie Titel,
-/// Dokumentart und den Posteingang einer Person und schlägt einen Eintrag vor. Bedingungen gelten zusammen; leer heißt
+/// Dokumentart und den Posteingang einer Person und schlägt Einträge vor. Bedingungen gelten zusammen; leer heißt
 /// „egal“, aber mindestens eine Bedingung und eine Wirkung sind nötig.
 /// </summary>
 public sealed record InboxRuleDto
@@ -28,11 +30,18 @@ public sealed record InboxRuleDto
     /// <summary>Dokumentart; null lässt sie.</summary>
     public string? Kind { get; init; }
 
-    /// <summary>Vorgeschlagener Eintrag; in der Zuordnung schon ausgewählt.</summary>
+    /// <summary>Vorgeschlagene Einträge; in der Zuordnung schon ausgewählt.</summary>
+    public List<Guid> ObjectIds { get; init; } = [];
+
+    /// <summary>Nur zur Anzeige: Titel der Einträge, vom Server ergänzt; gelöschte fehlen.</summary>
+    public Dictionary<Guid, string> ObjectTitles { get; init; } = [];
+
+    /// <summary>Älteres Format mit einem Eintrag; der Server übernimmt ihn beim Lesen in <see cref="ObjectIds"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Guid? ObjectId { get; init; }
 
-    /// <summary>Nur zur Anzeige: Titel des Eintrags, vom Server ergänzt.</summary>
-    public string? ObjectTitle { get; init; }
+    /// <summary>Die Einträge samt einem Eintrag aus dem älteren Format, ohne doppelte.</summary>
+    public InboxRuleDto WithObjectIds() => this with { ObjectIds = [.. ObjectIds.Concat(ObjectId is { } id ? [id] : []).Distinct()], ObjectId = null };
 
     /// <summary>Dokumente aus dem Posteingang des Haushalts gehen in den Posteingang dieser Person; null lässt sie.</summary>
     public Guid? PersonId { get; init; }
@@ -51,6 +60,7 @@ public static class InboxRuleLimits
     public const int MaxKeywordLength = 100;
     public const int MaxNameLength = 100;
     public const int MaxTitleLength = 200;
+    public const int MaxObjects = 20;
 
     /// <summary>Kürzere Stichwörter träfen fast jeden Brief.</summary>
     public const int MinKeywordLength = 3;

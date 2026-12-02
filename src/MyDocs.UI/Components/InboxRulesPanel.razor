@@ -126,9 +126,10 @@
             yield return (Kinds.Name(kind), Kinds.Find(kind) is { Active: true } ? Color.Default : Color.Warning);
         }
 
-        if (rule.ObjectId is not null)
+        foreach (var id in rule.ObjectIds)
         {
-            yield return (L["InboxRuleActionObject", rule.ObjectTitle ?? L["InboxRuleObjectMissing"]], rule.ObjectTitle is null ? Color.Warning : Color.Info);
+            var objectTitle = rule.ObjectTitles.GetValueOrDefault(id);
+            yield return (L["InboxRuleActionObject", objectTitle ?? L["InboxRuleObjectMissing"]], objectTitle is null ? Color.Warning : Color.Info);
         }
 
         if (rule.PersonId is { } person)

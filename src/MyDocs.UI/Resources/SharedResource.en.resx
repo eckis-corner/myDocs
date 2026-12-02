@@ -597,7 +597,7 @@
   <data name="InboxRuleErrorAt" xml:space="preserve"><value>Rule {0}: {1}</value></data>
   <data name="InboxRuleError_invalid-keyword" xml:space="preserve"><value>Keywords: at most 20, each 3 to 100 characters.</value></data>
   <data name="InboxRuleError_invalid-kind" xml:space="preserve"><value>Unknown document type.</value></data>
-  <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>The entry no longer exists.</value></data>
+  <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>One of the entries no longer exists, or there are more than 20.</value></data>
   <data name="InboxRuleError_invalid-person" xml:space="preserve"><value>The person has no inbox (not a member with an account).</value></data>
   <data name="InboxRuleError_invalid-source" xml:space="preserve"><value>Unknown channel.</value></data>
   <data name="InboxRuleError_invalid-title" xml:space="preserve"><value>The title may have at most 200 characters.</value></data>
@@ -609,8 +609,8 @@
   <data name="InboxRuleKeywords" xml:space="preserve"><value>Keywords</value></data>
   <data name="InboxRuleKeywordsHelp" xml:space="preserve"><value>Separated by commas. Searched in title, mail subject, file names and recognized text, ignoring case; at least 3 characters per keyword.</value></data>
   <data name="InboxRuleName" xml:space="preserve"><value>Name</value></data>
-  <data name="InboxRuleObject" xml:space="preserve"><value>Suggest entry</value></data>
-  <data name="InboxRuleObjectHelp" xml:space="preserve"><value>Preselected when assigning, if the person can see the entry.</value></data>
+  <data name="InboxRuleObject" xml:space="preserve"><value>Suggest entries</value></data>
+  <data name="InboxRuleObjectHelp" xml:space="preserve"><value>Preselected when assigning, as far as the person can see the entries.</value></data>
   <data name="InboxRuleObjectMissing" xml:space="preserve"><value>(entry deleted)</value></data>
   <data name="InboxRuleOr" xml:space="preserve"><value> or </value></data>
   <data name="InboxRuleOrder" xml:space="preserve"><value>Order</value></data>

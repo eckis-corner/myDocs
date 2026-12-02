@@ -38,8 +38,18 @@
                         <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
                     }
                 </MudSelect>
-                <ObjectPicker @bind-Value="_object" Search="SearchObjects" Label="@L["InboxRuleObject"]" HelperText="@L["InboxRuleObjectHelp"]" Clearable
-                              data-testid="rule-object" />
+                <ObjectMultiPicker Selected="_objects" SelectedChanged="SetObjects" Search="SearchObjects" Label="@L["InboxRuleObject"]"
+                                   HelperText="@L["InboxRuleObjectHelp"]" data-testid="rule-object" />
+                @if (_objects.Count > 0)
+                {
+                    <MudChipSet T="Guid" AllClosable OnClose="RemoveObject">
+                        @foreach (var item in _objects)
+                        {
+                            <MudChip T="Guid" Value="item.Id" Color="@(item.TypeKey.Length == 0 ? Color.Warning : Color.Primary)" Variant="Variant.Outlined"
+                                     data-testid="rule-object-chosen">@Describe(item)</MudChip>
+                        }
+                    </MudChipSet>
+                }
                 <MudSelect T="Guid?" @bind-Value="_person" Label="@L["InboxRulePerson"]" HelperText="@L["InboxRulePersonHelp"]" Variant="Variant.Outlined" Clearable
                            ToStringFunc="PersonName" UserAttributes="@TestId("rule-person")">
                     @foreach (var person in Persons)
@@ -73,7 +83,7 @@
     private bool _allKeywords = true;
     private string? _title;
     private string? _kind;
-    private ObjectSummaryDto? _object;
+    private readonly List<ObjectSummaryDto> _objects = [];
     private Guid? _person;
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
@@ -94,9 +104,9 @@
         {
             (_name, _enabled, _source, _allKeywords, _title, _kind, _person) = (rule.Name, rule.Enabled, rule.Source, rule.AllKeywords, rule.Title, rule.Kind, rule.PersonId);
             _keywords = string.Join(", ", rule.Keywords);
-            _object = rule.ObjectId is { } id
-                ? Objects.FirstOrDefault(o => o.Id == id) ?? new ObjectSummaryDto(id, string.Empty, rule.ObjectTitle ?? L["InboxRuleObjectMissing"], null, null, null, default, [])
-                : null;
+            // Gelöschte Einträge bleiben sichtbar (ohne Art, in Warnfarbe), bis sie abgewählt sind.
+            _objects.AddRange(rule.WithObjectIds().ObjectIds.Select(id => Objects.FirstOrDefault(o => o.Id == id)
+                ?? new ObjectSummaryDto(id, string.Empty, rule.ObjectTitles.GetValueOrDefault(id) ?? L["InboxRuleObjectMissing"], null, null, null, default, [])));
         }
     }
 
@@ -105,7 +115,7 @@
     /// <summary>Was vor dem Speichern noch fehlt; die übrigen Prüfungen macht der Server.</summary>
     private string? Problem =>
         _source is null && KeywordList.Count == 0 ? L["InboxRuleError_needs-condition"].Value
-        : string.IsNullOrWhiteSpace(_title) && _kind is null && _object is null && _person is null ? L["InboxRuleError_needs-action"].Value
+        : string.IsNullOrWhiteSpace(_title) && _kind is null && _objects.Count == 0 && _person is null ? L["InboxRuleError_needs-action"].Value
         : null;
 
     private Task<IEnumerable<ObjectSummaryDto>> SearchObjects(string? text, CancellationToken ct)
@@ -115,6 +125,14 @@
     }
 
     private string Describe(ObjectSummaryDto? item) => ObjectPicker.Describe(item, Catalog);
+
+    private void SetObjects(IReadOnlyList<ObjectSummaryDto> items)
+    {
+        _objects.Clear();
+        _objects.AddRange(items);
+    }
+
+    private void RemoveObject(MudChip<Guid> chip) => _objects.RemoveAll(o => o.Id == chip.Value);
 
     private string PersonName(Guid? id) => Persons.FirstOrDefault(p => p.Id == id)?.DisplayName ?? string.Empty;
 
@@ -137,8 +155,9 @@
             AllKeywords = _allKeywords,
             Title = string.IsNullOrWhiteSpace(_title) ? null : _title.Trim(),
             Kind = _kind,
-            ObjectId = _object?.Id,
-            ObjectTitle = _object?.Title,
+            ObjectIds = [.. _objects.Select(o => o.Id)],
+            ObjectTitles = _objects.ToDictionary(o => o.Id, o => o.Title),
+            ObjectId = null,
             PersonId = _person,
         }));
     }

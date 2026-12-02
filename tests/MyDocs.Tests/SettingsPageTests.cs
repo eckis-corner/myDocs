@@ -291,7 +291,7 @@ public sealed class SettingsPageTests : BunitContext
                 Rules =
                 [
                     new InboxRuleDto { Id = Guid.NewGuid(), Name = "Strom", Source = "mail", Keywords = ["Stadtwerke", "Abrechnung"], Kind = "invoice", PersonId = carl },
-                    new InboxRuleDto { Id = Guid.NewGuid(), Name = "Alt", Enabled = false, Keywords = ["Police"], ObjectId = Guid.NewGuid() },
+                    new InboxRuleDto { Id = Guid.NewGuid(), Name = "Alt", Enabled = false, Keywords = ["Police"], ObjectIds = [Guid.NewGuid()] },
                 ],
             });
         Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("admin?tab=inbox-rules");

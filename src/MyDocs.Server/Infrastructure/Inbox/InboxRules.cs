@@ -23,8 +23,11 @@ public static class InboxRules
     public static IReadOnlyList<string> Sources { get; } =
         [DocumentSources.Upload, DocumentSources.Desktop, DocumentSources.Camera, DocumentSources.Scan, DocumentSources.Mail];
 
+    /// <summary>Die gespeicherten Regeln; ein einzelner Eintrag aus dem älteren Format steht danach in <c>ObjectIds</c>.</summary>
     public static async Task<InboxRuleSettingsDto> LoadAsync(MyDocsDbContext db, CancellationToken ct) =>
-        await DocumentSettingsStore.ReadAsync<InboxRuleSettingsDto>(db, SettingsKey, ct) ?? new InboxRuleSettingsDto();
+        await DocumentSettingsStore.ReadAsync<InboxRuleSettingsDto>(db, SettingsKey, ct) is { } settings
+            ? settings with { Rules = [.. settings.Rules.Select(r => r.WithObjectIds())] }
+            : new InboxRuleSettingsDto();
 
     public static Task SaveAsync(MyDocsDbContext db, InboxRuleSettingsDto value, DateTimeOffset now, CancellationToken ct) =>
         DocumentSettingsStore.WriteAsync(db, SettingsKey, value, now, ct);
@@ -88,8 +91,8 @@ public static class InboxRules
     {
         ArgumentNullException.ThrowIfNull(rules);
         var names = fileNames.ToList();
-        return [.. rules.Where(r => r is { Enabled: true, ObjectId: not null } && Matches(r, document, names))
-            .Select(r => (r.ObjectId!.Value, r.Name)).DistinctBy(s => s.Value)];
+        return [.. rules.Where(r => r is { Enabled: true, ObjectIds.Count: > 0 } && Matches(r, document, names))
+            .SelectMany(r => r.ObjectIds.Select(id => (id, r.Name))).DistinctBy(s => s.id)];
     }
 
     /// <summary>Kanal stimmt (oder ist egal) und die Stichwörter stehen in Titel, Herkunft, Dateinamen oder Text.</summary>

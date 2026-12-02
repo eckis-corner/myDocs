@@ -129,7 +129,7 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         Assert.Equal(InboxRuleErrors.InvalidKeyword, (await RejectedAsync(valid with { Keywords = ["ab"] })).Code);
         Assert.Equal(InboxRuleErrors.InvalidSource, (await RejectedAsync(valid with { Source = "fax" })).Code);
         Assert.Equal(InboxRuleErrors.InvalidKind, (await RejectedAsync(valid with { Kind = "unknown" })).Code);
-        Assert.Equal(InboxRuleErrors.InvalidObject, (await RejectedAsync(valid with { ObjectId = Guid.NewGuid() })).Code);
+        Assert.Equal(InboxRuleErrors.InvalidObject, (await RejectedAsync(valid with { ObjectIds = [Guid.NewGuid()] })).Code);
         // Gäste haben keinen Posteingang (142).
         Assert.Equal(InboxRuleErrors.InvalidPerson, (await RejectedAsync(valid with { PersonId = _guestPerson })).Code);
 
@@ -146,9 +146,9 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         var policy = await ObjectAsync(_carl, _carlPerson, "Haftpflicht Carl");
         var saved = await SaveAsync(
             new InboxRuleDto { Name = "Aus", Enabled = false, Keywords = ["Haftpflicht"], Title = "Darf nicht greifen" },
-            new InboxRuleDto { Name = "Haftpflicht", Keywords = ["haftpflicht", "beitrag"], Title = "Beitragsrechnung Haftpflicht", Kind = "invoice", ObjectId = policy, PersonId = _carlPerson },
+            new InboxRuleDto { Name = "Haftpflicht", Keywords = ["haftpflicht", "beitrag"], Title = "Beitragsrechnung Haftpflicht", Kind = "invoice", ObjectIds = [policy], PersonId = _carlPerson },
             new InboxRuleDto { Name = "Später", Keywords = ["Haftpflicht"], Title = "Zweiter Titel", Kind = "letter" });
-        Assert.Equal("Haftpflicht Carl", saved.Rules[1].ObjectTitle);
+        Assert.Equal("Haftpflicht Carl", saved.Rules[1].ObjectTitles[policy]);
 
         var item = await UploadAsync(_bea, "%PDF-1.4 egal", "Haftpflicht-Beitrag 2026.pdf", household: true);
 
@@ -196,12 +196,38 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         var privateItem = await _carl.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("insurance",
             new ObjectData { Title = "Privat Carl", Fields = new() { ["insuranceKind"] = "liability", ["insurer"] = "HUK" } }, _carlPerson, _carlPerson), Ct);
         var hidden = (await privateItem.Content.ReadFromJsonAsync<ObjectDto>(Ct))!.Id;
-        await SaveAsync(new InboxRuleDto { Name = "Versteckt", Keywords = ["Quokkavertrag"], ObjectId = hidden });
+        await SaveAsync(new InboxRuleDto { Name = "Versteckt", Keywords = ["Quokkavertrag"], ObjectIds = [hidden] });
 
         var item = await UploadAsync(_bea, "%PDF-1.4 egal", "Quokkavertrag.pdf", household: true);
 
         Assert.Empty((await ItemAsync(_bea, item.Id)).Suggestions);
         Assert.Equal(hidden, Assert.Single((await ItemAsync(_carl, item.Id)).Suggestions).ObjectId);
+    }
+
+    [Fact]
+    public async Task ARuleSuggestsSeveralEntriesAndReadsTheOlderSingleEntryFormat()
+    {
+        var policy = await ObjectAsync(_carl, _carlPerson, "Haftpflicht Wombat");
+        var second = await ObjectAsync(_carl, _carlPerson, "Hausrat Wombat");
+        var older = await ObjectAsync(_carl, _carlPerson, "Rechtsschutz Wombat");
+        var saved = await SaveAsync(new InboxRuleDto { Name = "Wombat", Keywords = ["Wombatpost"], ObjectIds = [policy, second] });
+        Assert.Equal(["Haftpflicht Wombat", "Hausrat Wombat"], saved.Rules[0].ObjectIds.Select(id => saved.Rules[0].ObjectTitles[id]));
+
+        var item = await UploadAsync(_bea, "%PDF-1.4 egal", "Wombatpost.pdf", household: true);
+        Assert.Equal([policy, second], (await ItemAsync(_carl, item.Id)).Suggestions.Select(s => s.ObjectId));
+
+        // Gespeichert im älteren Format mit einem Eintrag: beim Lesen in der Liste.
+        await WithDbAsync(async db =>
+        {
+            await InboxRules.SaveAsync(db, new InboxRuleSettingsDto { Rules = [new InboxRuleDto { Id = Guid.NewGuid(), Name = "Alt", Keywords = ["Wombatpost"], ObjectId = older }] },
+                DateTimeOffset.UtcNow, Ct);
+            await db.SaveChangesAsync(Ct);
+            return 0;
+        });
+        var loaded = Assert.Single((await _admin.GetFromJsonAsync<InboxRuleSettingsDto>("/api/admin/inbox-rules", Ct))!.Rules);
+        Assert.Equal([older], loaded.ObjectIds);
+        Assert.Null(loaded.ObjectId);
+        Assert.Equal(InboxRuleErrors.InvalidObject, (await RejectedAsync(loaded with { ObjectIds = [older, Guid.NewGuid()] })).Code);
     }
 
     /// <summary>Nur aktive Dokumentarten (253): neu nicht wählbar, an einer bestehenden Regel erlaubt, aber ohne Wirkung.</summary>

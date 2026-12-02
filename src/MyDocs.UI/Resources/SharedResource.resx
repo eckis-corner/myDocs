@@ -597,7 +597,7 @@
   <data name="InboxRuleErrorAt" xml:space="preserve"><value>Regel {0}: {1}</value></data>
   <data name="InboxRuleError_invalid-keyword" xml:space="preserve"><value>Stichwörter: höchstens 20, je 3 bis 100 Zeichen.</value></data>
   <data name="InboxRuleError_invalid-kind" xml:space="preserve"><value>Unbekannte Dokumentart.</value></data>
-  <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>Den Eintrag gibt es nicht mehr.</value></data>
+  <data name="InboxRuleError_invalid-object" xml:space="preserve"><value>Einen der Einträge gibt es nicht mehr, oder es sind mehr als 20.</value></data>
   <data name="InboxRuleError_invalid-person" xml:space="preserve"><value>Die Person hat keinen Posteingang (kein Mitglied mit Konto).</value></data>
   <data name="InboxRuleError_invalid-source" xml:space="preserve"><value>Unbekannter Eingangskanal.</value></data>
   <data name="InboxRuleError_invalid-title" xml:space="preserve"><value>Der Titel darf höchstens 200 Zeichen haben.</value></data>
@@ -609,8 +609,8 @@
   <data name="InboxRuleKeywords" xml:space="preserve"><value>Stichwörter</value></data>
   <data name="InboxRuleKeywordsHelp" xml:space="preserve"><value>Durch Komma getrennt. Gesucht wird in Titel, Mail-Betreff, Dateinamen und erkanntem Text, ohne Groß-/Kleinschreibung; mindestens 3 Zeichen je Stichwort.</value></data>
   <data name="InboxRuleName" xml:space="preserve"><value>Name</value></data>
-  <data name="InboxRuleObject" xml:space="preserve"><value>Eintrag vorschlagen</value></data>
-  <data name="InboxRuleObjectHelp" xml:space="preserve"><value>Beim Zuordnen schon ausgewählt, wenn die Person den Eintrag sieht.</value></data>
+  <data name="InboxRuleObject" xml:space="preserve"><value>Einträge vorschlagen</value></data>
+  <data name="InboxRuleObjectHelp" xml:space="preserve"><value>Beim Zuordnen schon ausgewählt, soweit die Person die Einträge sieht.</value></data>
   <data name="InboxRuleObjectMissing" xml:space="preserve"><value>(Eintrag gelöscht)</value></data>
   <data name="InboxRuleOr" xml:space="preserve"><value> oder </value></data>
   <data name="InboxRuleOrder" xml:space="preserve"><value>Reihenfolge</value></data>

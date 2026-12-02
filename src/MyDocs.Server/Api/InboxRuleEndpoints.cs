@@ -53,7 +53,7 @@ internal static class InboxRuleEndpoints
     }
 
     /// <summary>Getrimmt, ohne leere oder doppelte Stichwörter, ohne Anzeigewerte; neue Regeln bekommen eine Kennung.</summary>
-    private static InboxRuleDto Normalize(InboxRuleDto rule) => rule with
+    private static InboxRuleDto Normalize(InboxRuleDto rule) => rule.WithObjectIds() with
     {
         Id = rule.Id == Guid.Empty ? Guid.CreateVersion7() : rule.Id,
         Name = rule.Name?.Trim() ?? string.Empty,
@@ -61,7 +61,7 @@ internal static class InboxRuleEndpoints
         Keywords = [.. (rule.Keywords ?? []).Select(k => k?.Trim() ?? string.Empty).Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)],
         Title = string.IsNullOrWhiteSpace(rule.Title) ? null : rule.Title.Trim(),
         Kind = string.IsNullOrWhiteSpace(rule.Kind) ? null : rule.Kind,
-        ObjectTitle = null,
+        ObjectTitles = [],
     };
 
     private static async Task<string?> ValidateAsync(InboxRuleDto rule, DocumentKindCatalog kinds, string? previousKind, MyDocsDbContext db, CancellationToken ct)
@@ -87,7 +87,7 @@ internal static class InboxRuleEndpoints
             return InboxRuleErrors.NeedsCondition;
         }
 
-        if (rule is { Title: null, Kind: null, ObjectId: null, PersonId: null })
+        if (rule is { Title: null, Kind: null, ObjectIds.Count: 0, PersonId: null })
         {
             return InboxRuleErrors.NeedsAction;
         }
@@ -102,7 +102,8 @@ internal static class InboxRuleEndpoints
             return InboxRuleErrors.InvalidKind;
         }
 
-        if (rule.ObjectId is { } objectId && !await db.Objects.AnyAsync(o => o.Id == objectId && !o.IsDeleted, ct))
+        if (rule.ObjectIds.Count > InboxRuleLimits.MaxObjects
+            || (rule.ObjectIds.Count > 0 && await db.Objects.CountAsync(o => rule.ObjectIds.Contains(o.Id) && !o.IsDeleted, ct) != rule.ObjectIds.Count))
         {
             return InboxRuleErrors.InvalidObject;
         }
@@ -118,11 +119,11 @@ internal static class InboxRuleEndpoints
     /// <summary>Ergänzt die Titel der vorgeschlagenen Einträge für die Anzeige; gelöschte bleiben ohne Titel.</summary>
     private static async Task<InboxRuleSettingsDto> WithTitlesAsync(MyDocsDbContext db, InboxRuleSettingsDto settings, CancellationToken ct)
     {
-        var ids = settings.Rules.Where(r => r.ObjectId is not null).Select(r => r.ObjectId!.Value).Distinct().ToList();
+        var ids = settings.Rules.SelectMany(r => r.ObjectIds).Distinct().ToList();
         var titles = ids.Count == 0 ? [] : await db.Objects.Where(o => ids.Contains(o.Id) && !o.IsDeleted).ToDictionaryAsync(o => o.Id, o => o.Title, ct);
         return settings with
         {
-            Rules = [.. settings.Rules.Select(r => r with { ObjectTitle = r.ObjectId is { } id ? titles.GetValueOrDefault(id) : null })],
+            Rules = [.. settings.Rules.Select(r => r with { ObjectTitles = r.ObjectIds.Where(titles.ContainsKey).ToDictionary(id => id, id => titles[id]) })],
         };
     }
 

@@ -46,7 +46,7 @@ internal static class InboxEndpoints
         // Vorschläge (175) nur aus Einträgen, die die Person sieht und die noch laufen.
         var candidates = deleted ? [] : (await access.Visible(caller).ToListAsync(ct)).Where(Infrastructure.Tasks.ReviewPlan.IsActive).ToList();
         // Dazu die Einträge aus den Regeln (254), vor den übrigen; auch sie nur, wenn die Person sie sieht.
-        var rules = deleted ? [] : (await InboxRules.LoadAsync(db, ct)).Rules.Where(r => r is { Enabled: true, ObjectId: not null }).ToList();
+        var rules = deleted ? [] : (await InboxRules.LoadAsync(db, ct)).Rules.Where(r => r is { Enabled: true, ObjectIds.Count: > 0 }).ToList();
         var ids = documents.Select(d => d.Id).ToList();
         var versions = rules.Count == 0 ? [] : await db.DocumentVersions.Where(v => ids.Contains(v.DocumentId)).Select(v => new { v.DocumentId, v.FileName }).ToListAsync(ct);
         var fileNames = versions.ToLookup(v => v.DocumentId, v => v.FileName);

@@ -72,12 +72,22 @@
             {
                 <MudAlert Severity="Severity.Info" Dense data-testid="payments-cancelled-sum">@L["PaymentsCancelledSum", Money(PaymentMath.Monthly(shown)), shown.Count]</MudAlert>
             }
+            var ids = shown.Select(p => p.ObjectId).Distinct().ToList();
+            <AuthorizeView Roles="@HouseholdRoles.Member">
+                <SelectionBar TKey="Guid" Selection="_selection" Visible="ids" OnChange="StateHasChanged">
+                    <BulkActions Objects="_selection.Of(ids)" OnDone="BulkDoneAsync" />
+                </SelectionBar>
+            </AuthorizeView>
             @foreach (var group in Groups(shown))
             {
                 <MudPaper Elevation="1" data-testid="payments-groupbox">
                     <MudSimpleTable Dense Elevation="0">
                         <thead>
                             <tr>
+                                @if (_selection.Active)
+                                {
+                                    <th style="width: 1%"></th>
+                                }
                                 <th>@group.Name</th>
                                 <th>@L["PaymentsAmount"]</th>
                                 <th>@L["PaymentsPerMonth"]</th>
@@ -89,6 +99,10 @@
                             @foreach (var payment in group.Payments)
                             {
                                 <tr data-testid="payment-row">
+                                    @if (_selection.Active)
+                                    {
+                                        <td><SelectionBox TKey="Guid" Selection="_selection" Key="payment.ObjectId" Title="@payment.Title" OnChange="StateHasChanged" /></td>
+                                    }
                                     <td>
                                         <MudLink Href="@($"object/{payment.ObjectId}")">@payment.Title</MudLink>
                                         <MudText Typo="Typo.caption" Class="mydocs-muted">@Catalog.Type(payment.TypeKey)</MudText>
@@ -104,6 +118,10 @@
                                 </tr>
                             }
                             <tr>
+                                @if (_selection.Active)
+                                {
+                                    <td></td>
+                                }
                                 <td><b>@L["PaymentsSum"]</b></td>
                                 <td></td>
                                 <td style="white-space: nowrap"><b>@Money(PaymentMath.Monthly(group.Payments))</b></td>
@@ -120,6 +138,14 @@
 @code {
     private List<PaymentDto>? _payments;
     private bool _mine = true;
+    private readonly ListSelection<Guid> _selection = new();
+
+    private Task BulkDoneAsync()
+    {
+        _selection.Clear();
+        return LoadAsync();
+    }
+
     private string _group = "area";
     private bool _onlyCancelled;
     private DateTime? _cancelledBy;

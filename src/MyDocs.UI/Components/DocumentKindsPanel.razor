@@ -4,6 +4,7 @@
 @inject DocumentKindDirectory Kinds
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject BulkRunner Runner
 
 <MudStack Spacing="3" data-testid="kinds-panel">
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
@@ -18,9 +19,22 @@
     }
     else
     {
+        @if (_kinds is { Count: > 0 })
+        {
+            <SelectionBar TKey="string" Selection="_selection" Visible="[.. _kinds.Select(k => k.Key)]" OnChange="StateHasChanged">
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="_busy" OnClick="() => BulkToggleAsync(true)">@L["DocumentKindActivate"]</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="_busy" OnClick="() => BulkToggleAsync(false)">@L["DocumentKindDeactivate"]</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="@(_busy || Deletable.Count == 0)"
+                           OnClick="BulkDeleteAsync" data-testid="bulk-delete">@L["Delete"]</MudButton>
+            </SelectionBar>
+        }
         <MudTable T="DocumentKindDto" Items="_kinds" Loading="_kinds is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
-                  RowsPerPage="100" LoadingProgressColor="Color.Primary" OnRowClick="args => EditAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="kinds">
+                  RowsPerPage="100" LoadingProgressColor="Color.Primary" OnRowClick="args => OpenAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="kinds">
             <HeaderContent>
+                @if (_selection.Active)
+                {
+                    <MudTh Style="width: 1%" />
+                }
                 <MudTh><MudTableSortLabel T="DocumentKindDto" SortBy="k => SortKey(k)" InitialDirection="SortDirection.Ascending">@L["DocumentKindName"]</MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel T="DocumentKindDto" SortBy="k => RetentionText(k)">@L["DocumentKindRetention"]</MudTableSortLabel></MudTh>
                 <MudTh Class="mydocs-number"><MudTableSortLabel T="DocumentKindDto" SortBy="k => k.Documents">@L["DocumentKindDocuments"]</MudTableSortLabel></MudTh>
@@ -28,6 +42,10 @@
                 <MudTh />
             </HeaderContent>
             <RowTemplate>
+                @if (_selection.Active)
+                {
+                    <MudTd><SelectionBox TKey="string" Selection="_selection" Key="@context.Key" Title="@Kinds.Name(context)" OnChange="StateHasChanged" /></MudTd>
+                }
                 <MudTd DataLabel="@L["DocumentKindName"]" data-testid="@($"kind-row-{context.Key}")">
                     <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
                         <MudText Typo="Typo.body2" Class="@(context.Active ? null : "mydocs-muted")"><b>@Kinds.Name(context)</b></MudText>
@@ -80,6 +98,45 @@
 @code {
     private List<DocumentKindDto>? _kinds;
     private bool _busy, _failed;
+    private readonly ListSelection<string> _selection = new();
+
+    private List<DocumentKindDto> Chosen => [.. (_kinds ?? []).Where(k => _selection.Contains(k.Key))];
+
+    /// <summary>Löschen lassen sich nur eigene, unbenutzte Arten.</summary>
+    private List<DocumentKindDto> Deletable => [.. Chosen.Where(k => k is { BuiltIn: false, Documents: 0, Templates: 0 })];
+
+    private Task OpenAsync(DocumentKindDto kind)
+    {
+        if (!_selection.Active)
+        {
+            return EditAsync(kind);
+        }
+
+        _selection.Toggle(kind.Key);
+        return Task.CompletedTask;
+    }
+
+    private Task BulkToggleAsync(bool active) =>
+        BulkAsync([.. Chosen.Where(k => k.Active != active)], k => Client.UpdateAsync(k.Key, new DocumentKindRequest(k.Name, active, k.Basis, k.Years)));
+
+    private async Task BulkDeleteAsync()
+    {
+        var items = Deletable;
+        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["BulkDeleteNamed", string.Join(", ", items.Select(Kinds.Name))].Value, L["Delete"], L["Cancel"]) == true)
+        {
+            await BulkAsync(items, k => Client.DeleteAsync(k.Key));
+        }
+    }
+
+    private async Task BulkAsync(List<DocumentKindDto> items, Func<DocumentKindDto, Task> action)
+    {
+        _busy = true;
+        await Runner.RunAsync(items, action, "DocumentKindError");
+        _selection.Clear();
+        await LoadAsync();
+        await Kinds.ReloadAsync();
+        _busy = false;
+    }
 
     protected override Task OnInitializedAsync() => LoadAsync();
 

@@ -538,6 +538,21 @@ public static partial class HelpContent
                 ],
                 "admin?tab=trash", "Trash"),
 
+            new("mehrfachauswahl", "Edit or delete several at once", Icons.Material.Outlined.Checklist,
+                "Members",
+                "In the lists you can tick several rows and change or delete them together: entries, documents, tasks, inbox, search, payments, taxes and clean-up.",
+                [
+                    "Turn on **Select** above the list.",
+                    "Tick the rows, or tick **All** for all visible ones.",
+                    "Choose **Edit**, tick the fields to change and fill them in, such as **Document type** or **Responsible**. Then **Save**.",
+                    "To delete, choose **Delete** and confirm.",
+                ],
+                [
+                    "Fields that are not ticked stay as they are. A ticked field left empty is cleared.",
+                    "Tasks and documents in the inbox are not deleted but discarded.",
+                    "Rows hidden by a filter are never affected.",
+                ]),
+
             new("zustand", "Changing the state of an entry", Icons.Material.Outlined.Sync,
                 "Members",
                 "Every entry has a **state**: contracts are active, cancelled or ended, identity documents valid or expired, purchases present or disposed of. A change can create follow-up tasks.",

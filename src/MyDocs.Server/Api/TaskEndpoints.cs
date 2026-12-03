@@ -129,12 +129,13 @@ internal static class TaskEndpoints
         }
 
         db.Entry(task).Property(t => t.Version).OriginalValue = request.Version;
-        Apply(task, request);
         // Von Hand geänderter Titel: kein übersetzter Text der Regel mehr.
-        if (task.TitleKey is not null && request.Title != task.Title)
+        if (task.TitleKey is not null && request.Title.Trim() != task.Title)
         {
             task.TitleKey = null;
         }
+
+        Apply(task, request);
 
         var current = await db.TaskObjects.Where(l => l.TaskId == id).ToListAsync(ct);
         var wanted = request.ObjectIds.Distinct().ToHashSet();

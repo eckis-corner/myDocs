@@ -84,6 +84,23 @@ public sealed partial class TaskTests(ServerFixture server) : IClassFixture<Serv
     }
 
     [Fact]
+    public async Task RenamingAnAutomaticTaskReplacesItsTranslatedTitle()
+    {
+        var gym = await ContractAsync(_admin, _memberPerson);
+        await ChangeAsync(_admin, gym, LifecycleStates.Cancelled, new DateOnly(2027, 3, 31));
+        var task = Assert.Single((await _member.GetFromJsonAsync<List<TaskDto>>($"/api/objects/{gym.Id}/tasks", Ct))!);
+        async Task<TaskDto> SaveAsync(TaskDto current, string title) =>
+            (await (await _member.PutAsJsonAsync($"/api/tasks/{task.Id}", new TaskSaveRequest(title, null, _memberPerson, current.DueOn, TaskPriorities.High, current.ObjectIds, current.Version), Ct))
+                .Content.ReadFromJsonAsync<TaskDto>(Ct))!;
+
+        var sameTitle = await SaveAsync(task, task.Title);
+        Assert.Equal("cancellation-confirmation", sameTitle.TitleKey);
+
+        var renamed = await SaveAsync(sameTitle, "Studio anrufen");
+        Assert.Equal(("Studio anrufen", null), (renamed.Title, renamed.TitleKey));
+    }
+
+    [Fact]
     public async Task ArchivedEntriesLeaveTheListsButNotTheArchive()
     {
         var gym = await ContractAsync(_admin, _adminPerson);

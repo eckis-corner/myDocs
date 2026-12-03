@@ -68,10 +68,18 @@
         else
         {
             <MudText Typo="Typo.body2" Class="mydocs-muted">@L["SearchHits", _hits.Count]</MudText>
+            <AuthorizeView Roles="@HouseholdRoles.Member">
+                <SelectionBar TKey="Guid" Selection="_selection" Visible="Ids(null)" OnChange="StateHasChanged">
+                    <BulkActions Documents="_selection.Of(Ids(SearchKinds.Document))" Objects="_selection.Of(Ids(SearchKinds.Entry))" OnDone="RunAsync" />
+                </SelectionBar>
+            </AuthorizeView>
             <MudList T="SearchHitDto" Dense data-testid="search-hits">
                 @foreach (var hit in _hits)
                 {
-                    <MudListItem T="SearchHitDto" Icon="@Icon(hit)" Href="@Link(hit)">
+                    @* Im Auswahlmodus kreuzt ein Klick den Treffer an, statt ihn zu öffnen. *@
+                    <MudListItem T="SearchHitDto" Icon="@(!_selection.Active ? Icon(hit) : _selection.Contains(hit.Id) ? Icons.Material.Filled.CheckBox : Icons.Material.Outlined.CheckBoxOutlineBlank)"
+                                 IconColor="@(_selection.Active && _selection.Contains(hit.Id) ? Color.Primary : Color.Inherit)"
+                                 Href="@(_selection.Active ? null : Link(hit))" OnClick="() => Select(hit)">
                         <MudText><b>@hit.Title</b> <span class="mydocs-muted">· @Kind(hit)@(hit.Number is { } number ? $" · {number}" : string.Empty)</span></MudText>
                         @if (hit.Snippet is { } snippet)
                         {
@@ -89,6 +97,17 @@
     private SearchFilter _filter = new(null);
     private List<SearchHitDto>? _hits;
     private bool _busy;
+    private readonly ListSelection<Guid> _selection = new();
+
+    private List<Guid> Ids(string? kind) => [.. (_hits ?? []).Where(h => kind is null || h.Kind == kind).Select(h => h.Id)];
+
+    private void Select(SearchHitDto hit)
+    {
+        if (_selection.Active)
+        {
+            _selection.Toggle(hit.Id);
+        }
+    }
 
     [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
 
@@ -161,6 +180,7 @@
 
     private async Task RunAsync()
     {
+        _selection.Clear();
         var query = _query?.Trim() ?? string.Empty;
         if (query.Length < 2 && !_filter.HasFilter)
         {

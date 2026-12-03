@@ -1,0 +1,69 @@
+@* Mehrere Einträge gemeinsam bearbeiten: Titel, Zuständigkeit, Ablaufdatum. *@
+@inject IStringLocalizer<SharedResource> L
+@inject ObjectDirectory Directory
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.body2" Class="mydocs-muted">@L["BulkEditIntro"]</MudText>
+            <BulkField Name="title" Label="@L["ObjectTitle"]" @bind-Active="_setTitle">
+                <MudTextField T="string" @bind-Value="_title" Immediate Variant="Variant.Outlined" MaxLength="200" HelperText="@L["BulkTitleHelp"]"
+                              UserAttributes="@(new() { ["data-testid"] = "bulk-title", ["aria-label"] = L["ObjectTitle"].Value })" />
+            </BulkField>
+            <BulkField Name="responsible" Label="@L["ObjectResponsible"]" @bind-Active="_setResponsible">
+                <MudSelect T="Guid?" @bind-Value="_responsible" Variant="Variant.Outlined" aria-label="@L["ObjectResponsible"]" data-testid="bulk-responsible">
+                    @foreach (var person in Directory.Accounts)
+                    {
+                        <MudSelectItem T="Guid?" Value="@person.Id">@person.DisplayName</MudSelectItem>
+                    }
+                </MudSelect>
+            </BulkField>
+            <BulkField Name="expires" Label="@L["Expiry_default"]" @bind-Active="_setExpires">
+                <MudDatePicker @bind-Date="_expires" Variant="Variant.Outlined" Editable Clearable aria-label="@L["Expiry_default"]" />
+            </BulkField>
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" Disabled="!Valid" data-testid="bulk-save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private bool _setTitle, _setResponsible, _setExpires;
+    private string? _title;
+    private Guid? _responsible;
+    private DateTime? _expires;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Directory.Persons.Count == 0)
+        {
+            await Directory.LoadAsync();
+        }
+    }
+
+    private bool Valid => (_setTitle || _setResponsible || _setExpires)
+        && (!_setTitle || !string.IsNullOrWhiteSpace(_title))
+        && (!_setResponsible || _responsible is not null);
+
+    private void Save() => Dialog.Close(DialogResult.Ok<Func<ObjectDto, ObjectSaveRequest>>(Apply));
+
+    private ObjectSaveRequest Apply(ObjectDto item)
+    {
+        var data = item.Data.Clone();
+        if (_setTitle)
+        {
+            data.Title = _title!;
+        }
+
+        if (_setExpires)
+        {
+            data.ExpiresOn = _expires is { } d ? DateOnly.FromDateTime(d) : null;
+        }
+
+        return new ObjectSaveRequest(item.TypeKey, data, item.OwnerPersonId, _setResponsible ? _responsible : item.ResponsiblePersonId, item.Version);
+    }
+}

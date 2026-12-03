@@ -24,15 +24,36 @@
     }
     else
     {
+        @if (Editable.Count > 0)
+        {
+            <SelectionBar TKey="Guid" Selection="_selection" Visible="Editable" OnChange="StateHasChanged">
+                <BulkActions Documents="_selection.Of(Editable)" OnDone="BulkDoneAsync" />
+            </SelectionBar>
+        }
         <MudPaper Elevation="1">
             <MudSimpleTable Dense Elevation="0" data-testid="cleanup-table">
                 <thead>
-                    <tr><th>@L["DocumentTitle"]</th><th>@L["CleanupRule"]</th><th>@L["CleanupUntil"]</th><th></th></tr>
+                    <tr>
+                        @if (_selection.Active)
+                        {
+                            <th style="width: 1%"></th>
+                        }
+                        <th>@L["DocumentTitle"]</th><th>@L["CleanupRule"]</th><th>@L["CleanupUntil"]</th><th></th>
+                    </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in _items)
                     {
                         <tr data-testid="cleanup-row">
+                            @if (_selection.Active)
+                            {
+                                <td>
+                                    @if (item.CanEdit)
+                                    {
+                                        <SelectionBox TKey="Guid" Selection="_selection" Key="item.Id" Title="@item.Title" OnChange="StateHasChanged" />
+                                    }
+                                </td>
+                            }
                             <td>
                                 @item.Title
                                 <MudText Typo="Typo.caption" Class="mydocs-muted">
@@ -61,6 +82,15 @@
 @code {
     private List<CleanupItemDto>? _items;
     private bool _busy;
+    private readonly ListSelection<Guid> _selection = new();
+
+    private List<Guid> Editable => [.. (_items ?? []).Where(i => i.CanEdit).Select(i => i.Id)];
+
+    private Task BulkDoneAsync()
+    {
+        _selection.Clear();
+        return RunAsync(() => Task.CompletedTask);
+    }
 
     protected override async Task OnInitializedAsync()
     {

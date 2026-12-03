@@ -139,6 +139,27 @@
   <data name="BuiltInTemplate_chapter-termination" xml:space="preserve"><value>Cancellation (letter)</value></data>
   <data name="BuiltInTemplate_layout-letter" xml:space="preserve"><value>Letter DIN 5008</value></data>
   <data name="BuiltInTemplate_layout-standard" xml:space="preserve"><value>myDocs standard</value></data>
+  <data name="BulkAddObjects" xml:space="preserve"><value>Assign to entries</value></data>
+  <data name="BulkDeleteDocuments" xml:space="preserve"><value>Documents to move to the trash with all versions: {0}. A document that belongs to several entries disappears from all of them.</value></data>
+  <data name="BulkDeleteNamed" xml:space="preserve"><value>Really delete: {0}?</value></data>
+  <data name="BulkDeleteObjects" xml:space="preserve"><value>Entries to move to the trash: {0}.</value></data>
+  <data name="BulkDiscardDocuments" xml:space="preserve"><value>Documents to discard: {0}. They stay under “Discarded” for 30 days.</value></data>
+  <data name="BulkDiscardTasks" xml:space="preserve"><value>Open tasks to discard: {0}.</value></data>
+  <data name="BulkDone" xml:space="preserve"><value>Done: {0}</value></data>
+  <data name="BulkEditDocuments" xml:space="preserve"><value>Edit documents ({0})</value></data>
+  <data name="BulkEditIntro" xml:space="preserve"><value>Only ticked fields change. A ticked field left empty is cleared.</value></data>
+  <data name="BulkEditObjects" xml:space="preserve"><value>Edit entries ({0})</value></data>
+  <data name="BulkEditTasks" xml:space="preserve"><value>Edit tasks ({0})</value></data>
+  <data name="BulkObjectInvalid" xml:space="preserve"><value>An entry is missing required details; please edit it on its own.</value></data>
+  <data name="BulkPartly" xml:space="preserve"><value>{0} of {1} done. {2}</value></data>
+  <data name="BulkPriority" xml:space="preserve"><value>Priority</value></data>
+  <data name="BulkSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="BulkSelectAll" xml:space="preserve"><value>All</value></data>
+  <data name="BulkSelectRow" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="BulkSelected" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="BulkTax" xml:space="preserve"><value>Tax year and tax category</value></data>
+  <data name="BulkTaxHelp" xml:space="preserve"><value>Empty: not relevant for taxes</value></data>
+  <data name="BulkTitleHelp" xml:space="preserve"><value>All selected items get the same title.</value></data>
   <data name="CameraCrop" xml:space="preserve"><value>Crop</value></data>
   <data name="CameraCropBottom" xml:space="preserve"><value>Bottom</value></data>
   <data name="CameraCropLeft" xml:space="preserve"><value>Left</value></data>

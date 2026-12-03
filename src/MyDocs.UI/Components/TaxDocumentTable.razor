@@ -11,6 +11,14 @@
 }
 else
 {
+    @if (OnChanged.HasDelegate)
+    {
+        <AuthorizeView Roles="@HouseholdRoles.Member">
+            <SelectionBar TKey="Guid" Selection="_selection" Visible="Ids" OnChange="StateHasChanged">
+                <BulkActions Documents="_selection.Of(Ids)" OnDone="BulkDoneAsync" />
+            </SelectionBar>
+        </AuthorizeView>
+    }
     @foreach (var group in Documents.GroupBy(d => d.Category))
     {
         <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="mt-3" data-testid="tax-category">@L[$"TaxCategory_{group.Key}"] <span class="mydocs-muted">(@group.Count())</span></MudText>
@@ -21,6 +29,10 @@ else
                     var kind = FileTypeIcons.KindOf(document.FileName, document.ContentType);
                     var color = FileTypeIcons.Color(kind);
                     <tr data-testid="tax-document">
+                        @if (_selection.Active)
+                        {
+                            <td style="width: 1%"><SelectionBox TKey="Guid" Selection="_selection" Key="document.Id" Title="@document.Title" OnChange="StateHasChanged" /></td>
+                        }
                         <td style="width: 40px">
                             <MudIcon Icon="@FileTypeIcons.Icon(kind)" Title="@L[$"FileType_{kind}"]" Class="@(color is null ? "mydocs-muted" : null)" Style="@(color is null ? null : $"color: {color}")" />
                         </td>
@@ -72,6 +84,19 @@ else
     [Parameter, EditorRequired] public IReadOnlyList<TaxDocumentDto> Documents { get; set; } = [];
 
     [Parameter] public int Year { get; set; }
+
+    /// <summary>Nach einer Mehrfachaktion neu laden; ohne Angabe gibt es keine Auswahl.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private readonly ListSelection<Guid> _selection = new();
+
+    private List<Guid> Ids => [.. Documents.Select(d => d.Id).Distinct()];
+
+    private Task BulkDoneAsync()
+    {
+        _selection.Clear();
+        return OnChanged.InvokeAsync();
+    }
 
     private async Task PreviewAsync(TaxDocumentDto document)
     {

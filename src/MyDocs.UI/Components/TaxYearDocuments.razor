@@ -14,7 +14,7 @@
     }
     else
     {
-        <TaxDocumentTable Documents="_overview.Documents" Year="Year" />
+        <TaxDocumentTable Documents="_overview.Documents" Year="Year" OnChanged="LoadAsync" />
     }
 </MudPaper>
 
@@ -29,14 +29,19 @@
         if (_overview is null || _loaded != Year)
         {
             _loaded = Year;
-            try
-            {
-                _overview = await Taxes.OverviewAsync(Year);
-            }
-            catch (Exception exception) when (exception is ApiException or HttpRequestException)
-            {
-                _overview = new TaxOverviewDto(Year, [], [], []);
-            }
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _overview = await Taxes.OverviewAsync(Year);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            _overview = new TaxOverviewDto(Year, [], [], []);
         }
     }
 }

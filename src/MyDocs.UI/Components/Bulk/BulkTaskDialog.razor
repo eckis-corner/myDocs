@@ -1,0 +1,59 @@
+@* Mehrere Vorgänge gemeinsam bearbeiten: Titel, Zuständigkeit, Fälligkeit, wichtig. *@
+@inject IStringLocalizer<SharedResource> L
+@inject ObjectDirectory Directory
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.body2" Class="mydocs-muted">@L["BulkEditIntro"]</MudText>
+            <BulkField Name="title" Label="@L["TaskTitle"]" @bind-Active="_setTitle">
+                <MudTextField T="string" @bind-Value="_title" Immediate Variant="Variant.Outlined" MaxLength="200" HelperText="@L["BulkTitleHelp"]"
+                              UserAttributes="@(new() { ["data-testid"] = "bulk-title", ["aria-label"] = L["TaskTitle"].Value })" />
+            </BulkField>
+            <BulkField Name="responsible" Label="@L["ObjectResponsible"]" @bind-Active="_setResponsible">
+                <MudSelect T="Guid?" @bind-Value="_responsible" Variant="Variant.Outlined" Clearable aria-label="@L["ObjectResponsible"]">
+                    @foreach (var person in Directory.Accounts)
+                    {
+                        <MudSelectItem T="Guid?" Value="@person.Id">@person.DisplayName</MudSelectItem>
+                    }
+                </MudSelect>
+            </BulkField>
+            <BulkField Name="due" Label="@L["TaskDue"]" @bind-Active="_setDue">
+                <MudDatePicker @bind-Date="_due" Variant="Variant.Outlined" Editable Clearable aria-label="@L["TaskDue"]" />
+            </BulkField>
+            <BulkField Name="priority" Label="@L["BulkPriority"]" @bind-Active="_setPriority">
+                <MudSwitch T="bool" @bind-Value="_high" Label="@L["TaskImportant"]" Color="Color.Warning" />
+            </BulkField>
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" Disabled="!Valid" data-testid="bulk-save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private bool _setTitle, _setResponsible, _setDue, _setPriority, _high;
+    private string? _title;
+    private Guid? _responsible;
+    private DateTime? _due;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Directory.Persons.Count == 0)
+        {
+            await Directory.LoadAsync();
+        }
+    }
+
+    private bool Valid => (_setTitle || _setResponsible || _setDue || _setPriority) && (!_setTitle || !string.IsNullOrWhiteSpace(_title));
+
+    private void Save() => Dialog.Close(DialogResult.Ok<Func<TaskDto, TaskSaveRequest>>(Apply));
+
+    private TaskSaveRequest Apply(TaskDto task) =>
+        new(_setTitle ? _title! : task.Title, task.Note, _setResponsible ? _responsible : task.ResponsiblePersonId,
+            _setDue ? (_due is { } d ? DateOnly.FromDateTime(d) : null) : task.DueOn,
+            _setPriority ? (_high ? TaskPriorities.High : TaskPriorities.Normal) : task.Priority, task.ObjectIds, task.Version);
+}

@@ -1,0 +1,97 @@
+@* Mehrere Dokumente gemeinsam bearbeiten: Bezeichnung, Dokumentart, Datum, Steuer, Einträge. *@
+@inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
+@inject ObjectClient Objects
+@inject CatalogText Catalog
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.body2" Class="mydocs-muted">@L["BulkEditIntro"]</MudText>
+            <BulkField Name="title" Label="@L["DocumentTitle"]" @bind-Active="_setTitle">
+                <MudTextField T="string" @bind-Value="_title" Immediate Variant="Variant.Outlined" MaxLength="200" HelperText="@L["BulkTitleHelp"]"
+                              UserAttributes="@(new() { ["data-testid"] = "bulk-title", ["aria-label"] = L["DocumentTitle"].Value })" />
+            </BulkField>
+            <BulkField Name="kind" Label="@L["DocumentKind"]" @bind-Active="_setKind">
+                <MudSelect T="string" @bind-Value="_kind" Variant="Variant.Outlined" Clearable aria-label="@L["DocumentKind"]">
+                    @foreach (var kind in Kinds.Selectable())
+                    {
+                        <MudSelectItem T="string" Value="@kind.Key">@Kinds.Name(kind)</MudSelectItem>
+                    }
+                </MudSelect>
+            </BulkField>
+            <BulkField Name="date" Label="@L["DocumentDate"]" @bind-Active="_setDate">
+                <MudDatePicker @bind-Date="_date" Variant="Variant.Outlined" Editable Clearable aria-label="@L["DocumentDate"]" />
+            </BulkField>
+            <BulkField Name="tax" Label="@L["BulkTax"]" @bind-Active="_setTax">
+                <MudStack Row Spacing="2">
+                    <MudNumericField T="int?" @bind-Value="_taxYear" Immediate Label="@L["TaxYearLabel"]" Variant="Variant.Outlined" Min="TaxYears.Min" Max="_today.Year + 1" Clearable
+                                     HideSpinButtons Style="max-width: 160px" HelperText="@L["BulkTaxHelp"]" />
+                    <MudSelect T="string" @bind-Value="_taxCategory" Label="@L["TaxCategoryLabel"]" Variant="Variant.Outlined" Clearable Disabled="_taxYear is null">
+                        @foreach (var category in TaxCategories.All)
+                        {
+                            <MudSelectItem T="string" Value="@category">@L[$"TaxCategory_{category}"]</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudStack>
+            </BulkField>
+            <BulkField Name="objects" Label="@L["BulkAddObjects"]" @bind-Active="_setObjects">
+                <ObjectMultiPicker Selected="_chosen" SelectedChanged="items => _chosen = items" Search="SearchAsync" Label="@L["InboxEntries"]" />
+                @if (_chosen.Count > 0)
+                {
+                    <MudChipSet T="Guid" AllClosable OnClose="chip => _chosen = [.. _chosen.Where(c => c.Id != chip.Value)]">
+                        @foreach (var item in _chosen)
+                        {
+                            <MudChip T="Guid" Value="item.Id" Color="Color.Primary" Variant="Variant.Outlined">@ObjectPicker.Describe(item, Catalog)</MudChip>
+                        }
+                    </MudChipSet>
+                }
+            </BulkField>
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" Disabled="!Valid" data-testid="bulk-save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private bool _setTitle, _setKind, _setDate, _setTax, _setObjects;
+    private string? _title, _kind, _taxCategory;
+    private DateTime? _date;
+    private int? _taxYear;
+    private IReadOnlyList<ObjectSummaryDto> _chosen = [];
+    private List<ObjectSummaryDto>? _objects;
+    private readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+
+    /// <summary>Neue Angaben je Dokument (null: keine) und Einträge, die dazukommen.</summary>
+    public sealed record Result(Func<DocumentDto, DocumentUpdateRequest>? Update, IReadOnlyList<Guid> AddObjectIds);
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    protected override Task OnInitializedAsync() => Kinds.LoadAsync();
+
+    private bool ChangesDetails => _setTitle || _setKind || _setDate || _setTax;
+
+    private bool Valid => (ChangesDetails || _setObjects)
+        && (!_setTitle || !string.IsNullOrWhiteSpace(_title))
+        && (!_setTax || TaxYears.IsValid(_taxYear, _today))
+        && (!_setObjects || _chosen.Count > 0);
+
+    private async Task<IEnumerable<ObjectSummaryDto>> SearchAsync(string? text, CancellationToken ct)
+    {
+        _objects ??= await Objects.ListAsync(ct: ct);
+        var words = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return _objects.Where(o => words.All(w => ObjectPicker.Describe(o, Catalog).Contains(w, StringComparison.CurrentCultureIgnoreCase)));
+    }
+
+    private void Save() => Dialog.Close(DialogResult.Ok(new Result(ChangesDetails ? Apply : null, _setObjects ? [.. _chosen.Select(c => c.Id)] : [])));
+
+    private DocumentUpdateRequest Apply(DocumentDto document) =>
+        new(_setTitle ? _title! : document.Title, _setDate ? (_date is { } d ? DateOnly.FromDateTime(d) : null) : document.DocumentDate, document.Note)
+        {
+            Kind = _setKind ? _kind : document.Kind,
+            TaxYear = _setTax ? _taxYear : document.TaxYear,
+            TaxCategory = _setTax ? (_taxYear is null ? null : _taxCategory) : document.TaxCategory,
+        };
+}

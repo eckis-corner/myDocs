@@ -38,12 +38,22 @@ else
         </MudStack>
         <MudText Typo="Typo.body2" Class="mydocs-muted">@Catalog.AreaText(Number)</MudText>
 
+        @if (_canCreate && _items is { Count: > 0 })
+        {
+            <SelectionBar TKey="Guid" Selection="_selection" Visible="Visible" OnChange="StateHasChanged">
+                <BulkActions Objects="_selection.Of(Visible)" OnDone="LoadAsync" />
+            </SelectionBar>
+        }
         <MudTable T="ObjectSummaryDto" Items="_items" Loading="_items is null" Hover Dense Filter="Matches" OnRowClick="Open" RowClass="mydocs-clickable" data-testid="objects">
             <ToolBarContent>
                 <MudTextField T="string" @bind-Value="_filter" Placeholder="@L["Filter"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
                               Immediate Clearable Class="mt-0" />
             </ToolBarContent>
             <HeaderContent>
+                @if (_selection.Active)
+                {
+                    <MudTh Style="width: 1%" />
+                }
                 <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.Title">@L["ObjectTitle"]</MudTableSortLabel></MudTh>
                 <MudTh>@L["ObjectType"]</MudTh>
                 <MudTh>@L["ObjectSummary"]</MudTh>
@@ -52,8 +62,19 @@ else
                 <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.ExpiresOn ?? DateOnly.MaxValue">@L["Expiry_default"]</MudTableSortLabel></MudTh>
             </HeaderContent>
             <RowTemplate>
+                @if (_selection.Active)
+                {
+                    <MudTd><SelectionBox TKey="Guid" Selection="_selection" Key="context.Id" Title="@context.Title" OnChange="StateHasChanged" /></MudTd>
+                }
                 <MudTd DataLabel="@L["ObjectTitle"]">
-                    <MudLink Href="@($"object/{context.Id}")">@context.Title</MudLink>
+                    @if (_selection.Active)
+                    {
+                        @context.Title
+                    }
+                    else
+                    {
+                        <MudLink Href="@($"object/{context.Id}")">@context.Title</MudLink>
+                    }
                     @if (context.OverdueSince is not null)
                     {
                         <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined" Class="ml-1">@L["TaskOverdue"]</MudChip>
@@ -80,6 +101,9 @@ else
     private List<ObjectTypeDefinition> _types = [];
     private string? _filter;
     private bool _canCreate;
+    private readonly ListSelection<Guid> _selection = new();
+
+    private List<Guid> Visible => [.. (_items ?? []).Where(Matches).Select(o => o.Id)];
 
     [Parameter] public int Number { get; set; }
 
@@ -90,8 +114,15 @@ else
     protected override async Task OnParametersSetAsync()
     {
         _items = null;
+        _selection.SetActive(false);
         _types = [.. MyDocsCatalog.TypesIn(Number)];
         _canCreate = AuthState is not null && (await AuthState).User.IsInRole(HouseholdRoles.Member);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _selection.Clear();
         await Directory.LoadAsync();
         var keys = _types.Select(t => t.Key).ToHashSet();
         _items = [.. Directory.Objects.Where(o => keys.Contains(o.TypeKey)).OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase)];
@@ -117,5 +148,16 @@ else
         || item.Title.Contains(_filter, StringComparison.CurrentCultureIgnoreCase)
         || Summary(item).Contains(_filter, StringComparison.CurrentCultureIgnoreCase);
 
-    private void Open(TableRowClickEventArgs<ObjectSummaryDto> row) => Navigation.NavigateTo($"object/{row.Item!.Id}");
+    /// <summary>Im Auswahlmodus kreuzt ein Klick auf die Zeile an, sonst öffnet er den Eintrag.</summary>
+    private void Open(TableRowClickEventArgs<ObjectSummaryDto> row)
+    {
+        if (_selection.Active)
+        {
+            _selection.Toggle(row.Item!.Id);
+        }
+        else
+        {
+            Navigation.NavigateTo($"object/{row.Item!.Id}");
+        }
+    }
 }

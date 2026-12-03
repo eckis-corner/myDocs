@@ -1,0 +1,43 @@
+@* Über einer Liste: Schalter „Auswählen“, „Alle“ und, sobald etwas angekreuzt ist, die Mehrfachaktionen. *@
+@typeparam TKey where TKey : notnull
+@inject IStringLocalizer<SharedResource> L
+
+<MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2" data-testid="selection-bar">
+    <MudSwitch T="bool" Value="Selection.Active" ValueChanged="ActiveChangedAsync" Color="Color.Primary" Size="Size.Small" Label="@L["BulkSelect"]" data-testid="select-mode" />
+    @if (Selection.Active)
+    {
+        var count = Selection.Of(Visible).Count;
+        <MudCheckBox T="bool?" Value="@(count == 0 ? false : count == Visible.Distinct().Count() ? true : null)" ValueChanged="ToggleAllAsync" Color="Color.Primary" Size="Size.Small"
+                     Disabled="Visible.Count == 0" Label="@L["BulkSelectAll"]" data-testid="select-all" />
+        @if (count > 0)
+        {
+            <MudText Typo="Typo.body2" data-testid="select-count">@L["BulkSelected", count]</MudText>
+            @ChildContent
+        }
+    }
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public ListSelection<TKey> Selection { get; set; } = default!;
+
+    /// <summary>Was sich gerade auswählen lässt: gefiltert und nur, was man ändern darf.</summary>
+    [Parameter, EditorRequired] public IReadOnlyCollection<TKey> Visible { get; set; } = [];
+
+    /// <summary>Die Liste neu zeichnen.</summary>
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    /// <summary>Mehrfachaktionen.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private Task ActiveChangedAsync(bool active)
+    {
+        Selection.SetActive(active);
+        return OnChange.InvokeAsync();
+    }
+
+    private Task ToggleAllAsync()
+    {
+        Selection.ToggleAll(Visible);
+        return OnChange.InvokeAsync();
+    }
+}

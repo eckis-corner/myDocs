@@ -10,6 +10,7 @@
 @inject AppInfoClient AppInfo
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject BulkRunner Runner
 @inject NavigationManager Navigation
 @implements IDisposable
 
@@ -69,10 +70,25 @@
         <MudGrid Spacing="3">
             <MudItem xs="12" md="4">
                 <MudStack Spacing="1">
+                    <SelectionBar TKey="Guid" Selection="_selection" Visible="Ids" OnChange="StateHasChanged">
+                        @if (_discarded)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.RestoreFromTrash" Disabled="_busy"
+                                       OnClick="BulkRestoreAsync" data-testid="bulk-restore">@L["InboxRestore"]</MudButton>
+                        }
+                        else
+                        {
+                            <BulkActions Documents="_selection.Of(Ids)" Inbox OnDone="BulkDoneAsync" />
+                        }
+                    </SelectionBar>
                     @foreach (var item in _items)
                     {
                         <MudPaper Class="@($"pa-2 d-flex gap-2 align-center mydocs-clickable{(item.Id == _selected?.Id ? " mydocs-selected" : string.Empty)}")" Elevation="0" Outlined
                                   @onclick="() => Select(item)" data-testid="inbox-item">
+                            @if (_selection.Active)
+                            {
+                                <SelectionBox TKey="Guid" Selection="_selection" Key="item.Id" Title="@item.Title" OnChange="StateHasChanged" />
+                            }
                             @if (item.Current.HasThumbnail)
                             {
                                 <img src="@Links.Thumbnail(item.Id)" alt="" loading="lazy" class="mydocs-thumbnail" />
@@ -267,6 +283,28 @@
     private DateTime? _date, _taskDue;
     private readonly List<ObjectSummaryDto> _chosen = [];
     private int _maxMb = 100;
+    private readonly ListSelection<Guid> _selection = new();
+
+    private List<Guid> Ids => [.. (_items ?? []).Select(i => i.Id)];
+
+    private Task BulkRestoreAsync() => RunAsync(async () =>
+    {
+        await Runner.RunAsync(_selection.Of(Ids), id => Inbox.RestoreAsync(id), "DocumentError");
+        await BulkDoneAsync();
+    });
+
+    /// <summary>Neu laden; das Formular rechts behält seine Eingaben, wenn sein Dokument nicht dabei war.</summary>
+    private async Task BulkDoneAsync()
+    {
+        var shown = _selected?.Id;
+        if (shown is { } id && _selection.Contains(id))
+        {
+            _selected = null;
+        }
+
+        _selection.Clear();
+        await LoadAsync(shown);
+    }
 
     [SupplyParameterFromQuery(Name = "document")] public Guid? DocumentId { get; set; }
 
@@ -466,6 +504,7 @@
     private async Task ShowDiscardedAsync(bool value)
     {
         _discarded = value;
+        _selection.SetActive(false);
         _selected = null;
         _items = null;
         await LoadAsync();

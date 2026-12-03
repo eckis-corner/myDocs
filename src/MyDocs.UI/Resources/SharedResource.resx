@@ -139,6 +139,27 @@
   <data name="BuiltInTemplate_chapter-termination" xml:space="preserve"><value>Kündigung (Brief)</value></data>
   <data name="BuiltInTemplate_layout-letter" xml:space="preserve"><value>Brief DIN 5008</value></data>
   <data name="BuiltInTemplate_layout-standard" xml:space="preserve"><value>myDocs Standard</value></data>
+  <data name="BulkAddObjects" xml:space="preserve"><value>Einträgen zuordnen</value></data>
+  <data name="BulkDeleteDocuments" xml:space="preserve"><value>Dokumente mit allen Versionen in den Papierkorb legen: {0}. Gehört eines zu mehreren Einträgen, verschwindet es bei allen.</value></data>
+  <data name="BulkDeleteNamed" xml:space="preserve"><value>Wirklich löschen: {0}?</value></data>
+  <data name="BulkDeleteObjects" xml:space="preserve"><value>Einträge in den Papierkorb legen: {0}.</value></data>
+  <data name="BulkDiscardDocuments" xml:space="preserve"><value>Dokumente verwerfen: {0}. Sie liegen dann 30 Tage unter „Verworfene“.</value></data>
+  <data name="BulkDiscardTasks" xml:space="preserve"><value>Offene Vorgänge verwerfen: {0}.</value></data>
+  <data name="BulkDone" xml:space="preserve"><value>Erledigt: {0}</value></data>
+  <data name="BulkEditDocuments" xml:space="preserve"><value>Dokumente bearbeiten ({0})</value></data>
+  <data name="BulkEditIntro" xml:space="preserve"><value>Nur angekreuzte Felder ändern sich. Ein angekreuztes, leeres Feld wird geleert.</value></data>
+  <data name="BulkEditObjects" xml:space="preserve"><value>Einträge bearbeiten ({0})</value></data>
+  <data name="BulkEditTasks" xml:space="preserve"><value>Vorgänge bearbeiten ({0})</value></data>
+  <data name="BulkObjectInvalid" xml:space="preserve"><value>Bei einem Eintrag fehlen Pflichtangaben; bitte einzeln bearbeiten.</value></data>
+  <data name="BulkPartly" xml:space="preserve"><value>{0} von {1} erledigt. {2}</value></data>
+  <data name="BulkPriority" xml:space="preserve"><value>Priorität</value></data>
+  <data name="BulkSelect" xml:space="preserve"><value>Auswählen</value></data>
+  <data name="BulkSelectAll" xml:space="preserve"><value>Alle</value></data>
+  <data name="BulkSelectRow" xml:space="preserve"><value>{0} auswählen</value></data>
+  <data name="BulkSelected" xml:space="preserve"><value>{0} ausgewählt</value></data>
+  <data name="BulkTax" xml:space="preserve"><value>Steuerjahr und Steuerkategorie</value></data>
+  <data name="BulkTaxHelp" xml:space="preserve"><value>Leer: nicht steuerlich relevant</value></data>
+  <data name="BulkTitleHelp" xml:space="preserve"><value>Alle ausgewählten bekommen denselben Titel.</value></data>
   <data name="CameraCrop" xml:space="preserve"><value>Zuschneiden</value></data>
   <data name="CameraCropBottom" xml:space="preserve"><value>Unten</value></data>
   <data name="CameraCropLeft" xml:space="preserve"><value>Links</value></data>

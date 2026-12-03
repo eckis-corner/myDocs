@@ -1,0 +1,25 @@
+@* Kontrollkästchen einer Zeile; der Klick löst den Zeilenklick nicht aus. *@
+@typeparam TKey where TKey : notnull
+@inject IStringLocalizer<SharedResource> L
+
+<div @onclick:stopPropagation="true">
+    <MudCheckBox T="bool" Value="Selection.Contains(Key)" ValueChanged="ToggleAsync" Color="Color.Primary" Size="Size.Small" Dense
+                 aria-label="@L["BulkSelectRow", Title ?? string.Empty]" data-testid="select-row" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ListSelection<TKey> Selection { get; set; } = default!;
+
+    [Parameter, EditorRequired] public TKey Key { get; set; } = default!;
+
+    /// <summary>Name der Zeile für Screenreader.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private Task ToggleAsync()
+    {
+        Selection.Toggle(Key);
+        return OnChange.InvokeAsync();
+    }
+}

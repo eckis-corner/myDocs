@@ -22,9 +22,22 @@
     }
     else
     {
+        @if (_rules is { Count: > 0 })
+        {
+            <SelectionBar TKey="int" Selection="_selection" Visible="[.. Enumerable.Range(0, _rules.Count)]" OnChange="StateHasChanged">
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="_busy" OnClick="() => BulkToggleAsync(true)">@L["DocumentKindActivate"]</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="_busy" OnClick="() => BulkToggleAsync(false)">@L["DocumentKindDeactivate"]</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="_busy" OnClick="BulkDeleteAsync"
+                           data-testid="bulk-delete">@L["Delete"]</MudButton>
+            </SelectionBar>
+        }
         <MudTable T="InboxRuleDto" Items="_rules" Loading="_rules is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
-                  LoadingProgressColor="Color.Primary" OnRowClick="args => EditAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="inbox-rules">
+                  LoadingProgressColor="Color.Primary" OnRowClick="args => OpenAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="inbox-rules">
             <HeaderContent>
+                @if (_selection.Active)
+                {
+                    <MudTh Style="width: 1%" />
+                }
                 <MudTh Style="width: 1%">@L["InboxRuleOrder"]</MudTh>
                 <MudTh>@L["InboxRuleName"]</MudTh>
                 <MudTh>@L["InboxRuleConditions"]</MudTh>
@@ -33,6 +46,10 @@
                 <MudTh />
             </HeaderContent>
             <RowTemplate>
+                @if (_selection.Active)
+                {
+                    <MudTd><SelectionBox TKey="int" Selection="_selection" Key="IndexOf(context)" Title="@context.Name" OnChange="StateHasChanged" /></MudTd>
+                }
                 <MudTd DataLabel="@L["InboxRuleOrder"]">
                     <div @onclick:stopPropagation="true" style="white-space: nowrap">
                         <MudIconButton Icon="@Icons.Material.Outlined.ArrowUpward" Size="Size.Small" aria-label="@L["InboxRuleUp"]" Disabled="_busy || IndexOf(context) == 0"
@@ -79,6 +96,31 @@
     private List<PersonDto> _persons = [];
     private bool _busy;
     private bool _failed;
+
+    /// <summary>Regeln haben keine Id; ausgewählt ist die Position. Jedes Speichern leert die Auswahl.</summary>
+    private readonly ListSelection<int> _selection = new();
+
+    private Task OpenAsync(InboxRuleDto rule)
+    {
+        if (!_selection.Active)
+        {
+            return EditAsync(rule);
+        }
+
+        _selection.Toggle(IndexOf(rule));
+        return Task.CompletedTask;
+    }
+
+    private Task BulkToggleAsync(bool enabled) => SaveAsync([.. _rules!.Select((r, i) => _selection.Contains(i) ? r with { Enabled = enabled } : r)]);
+
+    private async Task BulkDeleteAsync()
+    {
+        var names = string.Join(", ", _rules!.Where((_, i) => _selection.Contains(i)).Select(r => r.Name));
+        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["BulkDeleteNamed", names].Value, L["Delete"], L["Cancel"]) == true)
+        {
+            await SaveAsync([.. _rules!.Where((_, i) => !_selection.Contains(i))]);
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -204,6 +246,7 @@
         try
         {
             _rules = (await Admin.SaveInboxRulesAsync(new InboxRuleSettingsDto { Rules = rules })).Rules;
+            _selection.Clear();
             Snackbar.Add(L["Saved"], Severity.Success);
         }
         catch (ApiException exception)

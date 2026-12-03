@@ -1610,6 +1610,33 @@ TEXTS: dict[str, tuple[str, str]] = {
     "DocumentDeleteEverywhere": ("Überall löschen", "Delete everywhere"),
     "DocumentUnlinkHere": ("Nur hier entfernen", "Remove here only"),
     "DocumentUnlinked": ("„{0}“ gehört nicht mehr zu diesem Eintrag.", "\"{0}\" no longer belongs to this entry."),
+    # Mehrfachauswahl in Listen
+    "BulkSelect": ("Auswählen", "Select"),
+    "BulkSelectAll": ("Alle", "All"),
+    "BulkSelectRow": ("{0} auswählen", "Select {0}"),
+    "BulkSelected": ("{0} ausgewählt", "{0} selected"),
+    "BulkEditIntro": ("Nur angekreuzte Felder ändern sich. Ein angekreuztes, leeres Feld wird geleert.",
+                      "Only ticked fields change. A ticked field left empty is cleared."),
+    "BulkTitleHelp": ("Alle ausgewählten bekommen denselben Titel.", "All selected items get the same title."),
+    "BulkTax": ("Steuerjahr und Steuerkategorie", "Tax year and tax category"),
+    "BulkTaxHelp": ("Leer: nicht steuerlich relevant", "Empty: not relevant for taxes"),
+    "BulkAddObjects": ("Einträgen zuordnen", "Assign to entries"),
+    "BulkPriority": ("Priorität", "Priority"),
+    "BulkEditDocuments": ("Dokumente bearbeiten ({0})", "Edit documents ({0})"),
+    "BulkEditObjects": ("Einträge bearbeiten ({0})", "Edit entries ({0})"),
+    "BulkEditTasks": ("Vorgänge bearbeiten ({0})", "Edit tasks ({0})"),
+    "BulkDeleteObjects": ("Einträge in den Papierkorb legen: {0}.", "Entries to move to the trash: {0}."),
+    "BulkDeleteDocuments": (
+        "Dokumente mit allen Versionen in den Papierkorb legen: {0}. Gehört eines zu mehreren Einträgen, verschwindet es bei allen.",
+        "Documents to move to the trash with all versions: {0}. A document that belongs to several entries disappears from all of them.",
+    ),
+    "BulkDiscardDocuments": ("Dokumente verwerfen: {0}. Sie liegen dann 30 Tage unter „Verworfene“.",
+                             "Documents to discard: {0}. They stay under \"Discarded\" for 30 days."),
+    "BulkDiscardTasks": ("Offene Vorgänge verwerfen: {0}.", "Open tasks to discard: {0}."),
+    "BulkDeleteNamed": ("Wirklich löschen: {0}?", "Really delete: {0}?"),
+    "BulkDone": ("Erledigt: {0}", "Done: {0}"),
+    "BulkPartly": ("{0} von {1} erledigt. {2}", "{0} of {1} done. {2}"),
+    "BulkObjectInvalid": ("Bei einem Eintrag fehlen Pflichtangaben; bitte einzeln bearbeiten.", "An entry is missing required details; please edit it on its own."),
 }
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

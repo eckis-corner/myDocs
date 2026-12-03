@@ -538,6 +538,21 @@ public static partial class HelpContent
                 ],
                 "admin?tab=trash", "Papierkorb"),
 
+            new("mehrfachauswahl", "Mehrere auf einmal bearbeiten oder löschen", Icons.Material.Outlined.Checklist,
+                "Mitglieder",
+                "In den Listen lassen sich mehrere Zeilen ankreuzen und gemeinsam ändern oder löschen: Einträge, Dokumente, Vorgänge, Posteingang, Suche, Zahlungen, Steuern und Aufräumen.",
+                [
+                    "Über der Liste **Auswählen** einschalten.",
+                    "Die Zeilen ankreuzen oder mit **Alle** alle sichtbaren.",
+                    "**Bearbeiten** wählen, die Felder ankreuzen, die sich ändern sollen, und ausfüllen, etwa **Dokumentart** oder **Zuständig**. Dann **Speichern**.",
+                    "Zum Löschen **Löschen** wählen und bestätigen.",
+                ],
+                [
+                    "Nicht angekreuzte Felder bleiben, wie sie sind. Ein angekreuztes, leeres Feld wird geleert.",
+                    "Vorgänge und Dokumente im Posteingang werden nicht gelöscht, sondern verworfen.",
+                    "Was ein Filter ausblendet, ist nie mit betroffen.",
+                ]),
+
             new("zustand", "Den Zustand eines Eintrags ändern", Icons.Material.Outlined.Sync,
                 "Mitglieder",
                 "Jeder Eintrag hat einen **Zustand**: Verträge sind etwa aktiv, gekündigt oder beendet, Ausweise gültig oder abgelaufen, Anschaffungen vorhanden oder abgegeben. Ein Wechsel kann Folgevorgänge auslösen.",

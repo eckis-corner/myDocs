@@ -46,7 +46,7 @@
                                StartIcon="@Icons.Material.Outlined.FolderZip" data-testid="tax-export">@L["TaxExport"]</MudButton>
                 }
             </MudStack>
-            <TaxDocumentTable Documents="_overview.Documents" Year="_overview.Year" />
+            <TaxDocumentTable Documents="_overview.Documents" Year="_overview.Year" OnChanged="() => LoadAsync(_overview.Year)" />
         </MudPaper>
 
         @if (_overview.Suggestions.Count > 0)

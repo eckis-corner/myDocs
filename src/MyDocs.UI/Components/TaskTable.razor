@@ -3,8 +3,18 @@
 @inject ObjectDirectory Directory
 @inject IDialogService Dialogs
 
+@if (Editable.Count > 0)
+{
+    <SelectionBar TKey="Guid" Selection="_selection" Visible="Editable" OnChange="StateHasChanged">
+        <BulkActions Tasks="[.. Items!.Where(t => t.CanEdit && _selection.Contains(t.Id))]" OnDone="BulkDoneAsync" />
+    </SelectionBar>
+}
 <MudTable T="TaskDto" Items="Items" Loading="Items is null" Dense Hover OnRowClick="OpenAsync" RowClass="mydocs-clickable" data-testid="tasks">
     <HeaderContent>
+        @if (_selection.Active)
+        {
+            <MudTh Style="width: 1%" />
+        }
         <MudTh>@L["TaskDue"]</MudTh>
         <MudTh>@L["TaskTitle"]</MudTh>
         <MudTh>@L["TaskKind"]</MudTh>
@@ -12,6 +22,15 @@
         <MudTh>@L["TaskStateLabel"]</MudTh>
     </HeaderContent>
     <RowTemplate>
+        @if (_selection.Active)
+        {
+            <MudTd>
+                @if (context.CanEdit)
+                {
+                    <SelectionBox TKey="Guid" Selection="_selection" Key="context.Id" Title="@TaskView.Title(context, L)" OnChange="StateHasChanged" />
+                }
+            </MudTd>
+        }
         <MudTd DataLabel="@L["TaskDue"]" Style="white-space: nowrap" Class="@(TaskView.IsOverdue(context, _today) ? "mud-error-text" : null)">
             @(context.DueOn?.ToString("d", CultureInfo.CurrentCulture) ?? "–")
         </MudTd>
@@ -44,6 +63,10 @@
 @code {
     private readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
 
+    private readonly ListSelection<Guid> _selection = new();
+
+    private List<Guid> Editable => [.. (Items ?? []).Where(t => t.CanEdit).Select(t => t.Id)];
+
     [Parameter] public List<TaskDto>? Items { get; set; }
 
     [Parameter] public bool ShowObjects { get; set; } = true;
@@ -51,8 +74,25 @@
     /// <summary>Nach Änderungen im geöffneten Vorgang neu laden.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
 
+    private Task BulkDoneAsync()
+    {
+        _selection.Clear();
+        return OnChanged.InvokeAsync();
+    }
+
+    /// <summary>Im Auswahlmodus kreuzt ein Klick auf die Zeile an, sonst öffnet er den Vorgang.</summary>
     private async Task OpenAsync(TableRowClickEventArgs<TaskDto> row)
     {
+        if (_selection.Active)
+        {
+            if (row.Item!.CanEdit)
+            {
+                _selection.Toggle(row.Item.Id);
+            }
+
+            return;
+        }
+
         var parameters = new DialogParameters<TaskDialog> { { d => d.Task, row.Item } };
         var dialog = await Dialogs.ShowAsync<TaskDialog>(TaskView.Title(row.Item!, L), parameters, new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true });
         if (await dialog.Result is { Canceled: false, Data: true })

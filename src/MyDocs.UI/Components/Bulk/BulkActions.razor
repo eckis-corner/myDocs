@@ -1,0 +1,151 @@
+@* Mehrfachaktionen für Dokumente, Einträge und Vorgänge: gemeinsam bearbeiten und löschen. In der Suche auch gemischt. *@
+@inject IStringLocalizer<SharedResource> L
+@inject DocumentClient DocumentsApi
+@inject ObjectClient ObjectsApi
+@inject TaskClient TasksApi
+@inject BulkRunner Runner
+@inject IDialogService Dialogs
+
+@if (Documents.Count > 0)
+{
+    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" Disabled="_busy" OnClick="EditDocumentsAsync"
+               data-testid="bulk-edit">@(Objects.Count > 0 ? L["BulkEditDocuments", Documents.Count] : L["Edit"])</MudButton>
+}
+@if (Objects.Count > 0)
+{
+    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" Disabled="_busy" OnClick="EditObjectsAsync"
+               data-testid="bulk-edit-objects">@(Documents.Count > 0 ? L["BulkEditObjects", Objects.Count] : L["Edit"])</MudButton>
+}
+@if (Tasks.Count > 0)
+{
+    <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" Disabled="_busy" OnClick="EditTasksAsync"
+               data-testid="bulk-edit-tasks">@L["Edit"]</MudButton>
+}
+@if (Documents.Count + Objects.Count + OpenTasks.Count > 0)
+{
+    <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="_busy" OnClick="DeleteAsync"
+               data-testid="bulk-delete">@DeleteText</MudButton>
+}
+
+@code {
+    private bool _busy;
+
+    [Parameter] public IReadOnlyList<Guid> Documents { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<Guid> Objects { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<TaskDto> Tasks { get; set; } = [];
+
+    /// <summary>Im Posteingang heißt Löschen „Verwerfen“.</summary>
+    [Parameter] public bool Inbox { get; set; }
+
+    /// <summary>Nach einer Aktion: Auswahl leeren und neu laden.</summary>
+    [Parameter] public EventCallback OnDone { get; set; }
+
+    /// <summary>Vorgänge werden nicht gelöscht, sondern verworfen; abgeschlossene behalten ihr Ergebnis.</summary>
+    private List<TaskDto> OpenTasks => [.. Tasks.Where(t => !TaskStates.Closed.Contains(t.State))];
+
+    private string DeleteText => Inbox || Tasks.Count > 0 ? L["TaskDiscard"] : L["Delete"];
+
+    private async Task EditDocumentsAsync()
+    {
+        if (await ShowAsync<BulkDocumentDialog>(L["BulkEditDocuments", Documents.Count]) is BulkDocumentDialog.Result change)
+        {
+            await RunAsync(() => Runner.RunAsync(Documents, async id =>
+            {
+                var document = await DocumentsApi.GetAsync(id);
+                if (change.Update is { } update)
+                {
+                    await DocumentsApi.UpdateAsync(id, update(document));
+                }
+
+                if (change.AddObjectIds.Except(document.ObjectIds).Any())
+                {
+                    await DocumentsApi.SetObjectsAsync(id, [.. document.ObjectIds.Union(change.AddObjectIds)]);
+                }
+            }, "DocumentError"));
+        }
+    }
+
+    private async Task EditObjectsAsync()
+    {
+        if (await ShowAsync<BulkObjectDialog>(L["BulkEditObjects", Objects.Count]) is Func<ObjectDto, ObjectSaveRequest> change)
+        {
+            await RunAsync(() => Runner.RunAsync(Objects, async id => await ObjectsApi.UpdateAsync(id, change(await ObjectsApi.GetAsync(id))), "ObjectError"));
+        }
+    }
+
+    private async Task EditTasksAsync()
+    {
+        if (await ShowAsync<BulkTaskDialog>(L["BulkEditTasks", Tasks.Count]) is Func<TaskDto, TaskSaveRequest> change)
+        {
+            await RunAsync(() => Runner.RunAsync(Tasks, task => TasksApi.UpdateAsync(task.Id, change(task)), "TaskError"));
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        // Festhalten, was die Abfrage nennt, auch wenn sich die Liste dahinter neu lädt.
+        var (documents, objects, tasks) = (Documents, Objects, OpenTasks);
+        var parts = new List<string>();
+        if (objects.Count > 0)
+        {
+            parts.Add(L["BulkDeleteObjects", objects.Count]);
+        }
+
+        if (documents.Count > 0)
+        {
+            parts.Add(Inbox ? L["BulkDiscardDocuments", documents.Count] : L["BulkDeleteDocuments", documents.Count]);
+        }
+
+        if (tasks.Count > 0)
+        {
+            parts.Add(L["BulkDiscardTasks", tasks.Count]);
+        }
+
+        if (await Dialogs.ShowMessageBoxAsync(DeleteText, string.Join(" ", parts), DeleteText, L["Cancel"]) != true)
+        {
+            return;
+        }
+
+        await RunAsync(async () =>
+        {
+            if (documents.Count > 0)
+            {
+                await Runner.RunAsync(documents, id => DocumentsApi.DeleteAsync(id), "DocumentError");
+            }
+
+            if (objects.Count > 0)
+            {
+                await Runner.RunAsync(objects, id => ObjectsApi.DeleteAsync(id), "ObjectError");
+            }
+
+            if (tasks.Count > 0)
+            {
+                await Runner.RunAsync(tasks, t => TasksApi.SetStateAsync(t.Id, new TaskStateRequest(TaskStates.Discarded, null, null, null, t.Version)), "TaskError");
+            }
+        });
+    }
+
+    private async Task<object?> ShowAsync<TDialog>(string title)
+        where TDialog : IComponent
+    {
+        var dialog = await Dialogs.ShowAsync<TDialog>(title, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        return await dialog.Result is { Canceled: false, Data: { } data } ? data : null;
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        await OnDone.InvokeAsync();
+    }
+}

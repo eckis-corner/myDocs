@@ -7,6 +7,7 @@
 @inject DocumentLinks Links
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
+@inject BulkRunner Runner
 
 <PageTitle>@L["TemplatesTitle"] – myDocs</PageTitle>
 
@@ -41,9 +42,19 @@
     }
     else
     {
+        <SelectionBar TKey="Guid" Selection="_selection" Visible="[.. Visible.Select(t => t.Id)]" OnChange="StateHasChanged">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.VisibilityOff" Disabled="_busy" OnClick="() => BulkHideAsync(true)">@L["TemplateHide"]</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Visibility" Disabled="_busy" OnClick="() => BulkHideAsync(false)">@L["TemplateShow"]</MudButton>
+            <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="@(_busy || !Chosen.Any(t => t.CanEdit))"
+                       OnClick="BulkDeleteAsync" data-testid="bulk-delete">@L["Delete"]</MudButton>
+        </SelectionBar>
         <MudSimpleTable Dense Elevation="1" Hover>
             <thead>
                 <tr>
+                    @if (_selection.Active)
+                    {
+                        <th style="width: 1%"></th>
+                    }
                     <th style="width: 40px"></th>
                     <th>@L["TemplateName"]</th>
                     <th class="d-none d-sm-table-cell">@L["TemplateFormat"]</th>
@@ -57,6 +68,10 @@
                 {
                     var icon = FileTypeIcons.KindOf(template.FileName, string.Empty);
                     <tr data-testid="template-row" class="@(template.Hidden ? "mydocs-muted" : null)">
+                        @if (_selection.Active)
+                        {
+                            <td><SelectionBox TKey="Guid" Selection="_selection" Key="template.Id" Title="@Name(template)" OnChange="StateHasChanged" /></td>
+                        }
                         <td><MudIcon Icon="@FileTypeIcons.Icon(icon)" Style="@(FileTypeIcons.Color(icon) is { } color ? $"color: {color}" : null)" /></td>
                         <td>
                             <MudStack Spacing="0">
@@ -157,6 +172,28 @@
     private int _tab;
     private bool _private;
     private bool _busy;
+    private readonly ListSelection<Guid> _selection = new();
+
+    private List<TemplateDto> Chosen => [.. Visible.Where(t => _selection.Contains(t.Id))];
+
+    private Task BulkHideAsync(bool hidden) => BulkAsync(Chosen, t => Templates.SetHiddenAsync(t.Id, hidden));
+
+    /// <summary>Mitgelieferte Vorlagen lassen sich nur ausblenden; sie bleiben beim Löschen außen vor.</summary>
+    private async Task BulkDeleteAsync()
+    {
+        var items = Chosen.Where(t => t.CanEdit).ToList();
+        if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["BulkDeleteNamed", string.Join(", ", items.Select(Name))].Value, L["Delete"], L["Cancel"]) == true)
+        {
+            await BulkAsync(items, t => Templates.DeleteAsync(t.Id));
+        }
+    }
+
+    private Task BulkAsync(List<TemplateDto> items, Func<TemplateDto, Task> action) => RunAsync(async () =>
+    {
+        await Runner.RunAsync(items, action, "TemplateError");
+        _selection.Clear();
+    });
+
     private const long MaxBytes = 100L * 1024 * 1024;
 
     private string _kind => TemplateKinds.All[_tab];

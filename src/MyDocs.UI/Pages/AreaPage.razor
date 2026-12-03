@@ -38,61 +38,71 @@ else
         </MudStack>
         <MudText Typo="Typo.body2" Class="mydocs-muted">@Catalog.AreaText(Number)</MudText>
 
-        @if (_canCreate && _items is { Count: > 0 })
+        <ListViewSwitch View="@_view" ViewChanged="ViewChangedAsync" />
+        @if (_view != ListViews.Current)
         {
-            <SelectionBar TKey="Guid" Selection="_selection" Visible="Visible" OnChange="StateHasChanged">
-                <BulkActions Objects="_selection.Of(Visible)" OnDone="LoadAsync" />
-            </SelectionBar>
+            <EntryShelf View="@_view" Types="_types.Select(t => t.Key).ToList()" />
+            <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["DocumentsTitle"]</b></MudText>
+            <DocumentShelf View="@_view" Filter="new ShelfFilter(Area: Number)" />
         }
-        <MudTable T="ObjectSummaryDto" Items="_items" Loading="_items is null" Hover Dense Filter="Matches" OnRowClick="Open" RowClass="mydocs-clickable" data-testid="objects">
-            <ToolBarContent>
-                <MudTextField T="string" @bind-Value="_filter" Placeholder="@L["Filter"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                              Immediate Clearable Class="mt-0" />
-            </ToolBarContent>
-            <HeaderContent>
-                @if (_selection.Active)
-                {
-                    <MudTh Style="width: 1%" />
-                }
-                <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.Title">@L["ObjectTitle"]</MudTableSortLabel></MudTh>
-                <MudTh>@L["ObjectType"]</MudTh>
-                <MudTh>@L["ObjectSummary"]</MudTh>
-                <MudTh>@L["ObjectOwner"]</MudTh>
-                <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Directory.PersonName(o.ResponsiblePersonId)">@L["ObjectResponsible"]</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.ExpiresOn ?? DateOnly.MaxValue">@L["Expiry_default"]</MudTableSortLabel></MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                @if (_selection.Active)
-                {
-                    <MudTd><SelectionBox TKey="Guid" Selection="_selection" Key="context.Id" Title="@context.Title" OnChange="StateHasChanged" /></MudTd>
-                }
-                <MudTd DataLabel="@L["ObjectTitle"]">
+        else
+        {
+            @if (_canCreate && _items is { Count: > 0 })
+            {
+                <SelectionBar TKey="Guid" Selection="_selection" Visible="Visible" OnChange="StateHasChanged">
+                    <BulkActions Objects="_selection.Of(Visible)" OnDone="LoadAsync" />
+                </SelectionBar>
+            }
+            <MudTable T="ObjectSummaryDto" Items="_items" Loading="_items is null" Hover Dense Filter="Matches" OnRowClick="Open" RowClass="mydocs-clickable" data-testid="objects">
+                <ToolBarContent>
+                    <MudTextField T="string" @bind-Value="_filter" Placeholder="@L["Filter"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                                  Immediate Clearable Class="mt-0" />
+                </ToolBarContent>
+                <HeaderContent>
                     @if (_selection.Active)
                     {
-                        @context.Title
+                        <MudTh Style="width: 1%" />
                     }
-                    else
+                    <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.Title">@L["ObjectTitle"]</MudTableSortLabel></MudTh>
+                    <MudTh>@L["ObjectType"]</MudTh>
+                    <MudTh>@L["ObjectSummary"]</MudTh>
+                    <MudTh>@L["ObjectOwner"]</MudTh>
+                    <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Directory.PersonName(o.ResponsiblePersonId)">@L["ObjectResponsible"]</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.ExpiresOn ?? DateOnly.MaxValue">@L["Expiry_default"]</MudTableSortLabel></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    @if (_selection.Active)
                     {
-                        <MudLink Href="@($"object/{context.Id}")">@context.Title</MudLink>
+                        <MudTd><SelectionBox TKey="Guid" Selection="_selection" Key="context.Id" Title="@context.Title" OnChange="StateHasChanged" /></MudTd>
                     }
-                    @if (context.OverdueSince is not null)
-                    {
-                        <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined" Class="ml-1">@L["TaskOverdue"]</MudChip>
-                    }
-                    @if (context.LifecycleState is { } state && state != LifecycleStates.Active && state != LifecycleStates.Valid && state != LifecycleStates.Present)
-                    {
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ml-1">@L[$"Lifecycle_{state}"]</MudChip>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
-                <MudTd DataLabel="@L["ObjectSummary"]" Class="mydocs-muted">@Summary(context)</MudTd>
-                <MudTd DataLabel="@L["ObjectOwner"]">@(context.OwnerPersonId is null ? L["OwnerHousehold"] : Directory.PersonName(context.OwnerPersonId))</MudTd>
-                <MudTd DataLabel="@L["ObjectResponsible"]" data-testid="object-row-responsible">@(Directory.PersonName(context.ResponsiblePersonId) ?? "–")</MudTd>
-                <MudTd DataLabel="@L["Expiry_default"]">@(context.ExpiresOn?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
-            </RowTemplate>
-            <NoRecordsContent><MudText>@L["AreaEmpty"]</MudText></NoRecordsContent>
-            <PagerContent><MudTablePager PageSizeOptions="[25, 50, 100]" RowsPerPageString="@L["RowsPerPage"]" /></PagerContent>
-        </MudTable>
+                    <MudTd DataLabel="@L["ObjectTitle"]">
+                        @if (_selection.Active)
+                        {
+                            @context.Title
+                        }
+                        else
+                        {
+                            <MudLink Href="@($"object/{context.Id}")">@context.Title</MudLink>
+                        }
+                        @if (context.OverdueSince is not null)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined" Class="ml-1">@L["TaskOverdue"]</MudChip>
+                        }
+                        @if (context.LifecycleState is { } state && state != LifecycleStates.Active && state != LifecycleStates.Valid && state != LifecycleStates.Present)
+                        {
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ml-1">@L[$"Lifecycle_{state}"]</MudChip>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
+                    <MudTd DataLabel="@L["ObjectSummary"]" Class="mydocs-muted">@Summary(context)</MudTd>
+                    <MudTd DataLabel="@L["ObjectOwner"]">@(context.OwnerPersonId is null ? L["OwnerHousehold"] : Directory.PersonName(context.OwnerPersonId))</MudTd>
+                    <MudTd DataLabel="@L["ObjectResponsible"]" data-testid="object-row-responsible">@(Directory.PersonName(context.ResponsiblePersonId) ?? "–")</MudTd>
+                    <MudTd DataLabel="@L["Expiry_default"]">@(context.ExpiresOn?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
+                </RowTemplate>
+                <NoRecordsContent><MudText>@L["AreaEmpty"]</MudText></NoRecordsContent>
+                <PagerContent><MudTablePager PageSizeOptions="[25, 50, 100]" RowsPerPageString="@L["RowsPerPage"]" /></PagerContent>
+            </MudTable>
+        }
     </MudStack>
 }
 
@@ -101,6 +111,7 @@ else
     private List<ObjectTypeDefinition> _types = [];
     private string? _filter;
     private bool _canCreate;
+    private string _view = ListViews.Current;
     private readonly ListSelection<Guid> _selection = new();
 
     private List<Guid> Visible => [.. (_items ?? []).Where(Matches).Select(o => o.Id)];
@@ -114,10 +125,22 @@ else
     protected override async Task OnParametersSetAsync()
     {
         _items = null;
+        _view = ListViews.Current;
         _selection.SetActive(false);
         _types = [.. MyDocsCatalog.TypesIn(Number)];
         _canCreate = AuthState is not null && (await AuthState).User.IsInRole(HouseholdRoles.Member);
         await LoadAsync();
+    }
+
+    /// <summary>Zurück in der Liste neu laden: Vielleicht ist etwas wiederhergestellt.</summary>
+    private async Task ViewChangedAsync(string view)
+    {
+        _view = view;
+        _selection.SetActive(false);
+        if (view == ListViews.Current)
+        {
+            await LoadAsync();
+        }
     }
 
     private async Task LoadAsync()

@@ -48,12 +48,14 @@
   <data name="Audit_backup-failed" xml:space="preserve"><value>Sicherung fehlgeschlagen</value></data>
   <data name="Audit_device-added" xml:space="preserve"><value>Gerät angemeldet</value></data>
   <data name="Audit_device-revoked" xml:space="preserve"><value>Gerät widerrufen</value></data>
+  <data name="Audit_document-archived" xml:space="preserve"><value>Dokument archiviert</value></data>
   <data name="Audit_document-assigned" xml:space="preserve"><value>Dokument zugeordnet</value></data>
   <data name="Audit_document-created" xml:space="preserve"><value>Dokument angelegt</value></data>
   <data name="Audit_document-deleted" xml:space="preserve"><value>Dokument gelöscht</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Dokument geöffnet</value></data>
   <data name="Audit_document-kind-changed" xml:space="preserve"><value>Dokumentart geändert</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Dokument wiederhergestellt</value></data>
+  <data name="Audit_document-unarchived" xml:space="preserve"><value>Dokument aus dem Archiv geholt</value></data>
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Dokument vom Eintrag gelöst</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Dokument hochgeladen</value></data>
   <data name="Audit_document-version-added" xml:space="preserve"><value>Neue Version hochgeladen</value></data>
@@ -87,6 +89,7 @@
   <data name="Audit_template-changed" xml:space="preserve"><value>Vorlage geändert</value></data>
   <data name="Audit_template-created" xml:space="preserve"><value>Vorlage hochgeladen</value></data>
   <data name="Audit_template-deleted" xml:space="preserve"><value>Vorlage gelöscht</value></data>
+  <data name="Audit_template-restored" xml:space="preserve"><value>Vorlage wiederhergestellt</value></data>
   <data name="Audit_trash-purged" xml:space="preserve"><value>Papierkorb geleert</value></data>
   <data name="Audit_user-changed" xml:space="preserve"><value>Konto geändert</value></data>
   <data name="Audit_user-created" xml:space="preserve"><value>Konto angelegt</value></data>
@@ -149,7 +152,7 @@
   <data name="BulkDeleteDocuments" xml:space="preserve"><value>Dokumente mit allen Versionen in den Papierkorb legen: {0}. Gehört eines zu mehreren Einträgen, verschwindet es bei allen.</value></data>
   <data name="BulkDeleteNamed" xml:space="preserve"><value>Wirklich löschen: {0}?</value></data>
   <data name="BulkDeleteObjects" xml:space="preserve"><value>Einträge in den Papierkorb legen: {0}.</value></data>
-  <data name="BulkDiscardDocuments" xml:space="preserve"><value>Dokumente verwerfen: {0}. Sie liegen dann 30 Tage unter „Verworfene“.</value></data>
+  <data name="BulkDiscardDocuments" xml:space="preserve"><value>Dokumente verwerfen: {0}. Sie liegen dann 30 Tage im Papierkorb.</value></data>
   <data name="BulkDiscardTasks" xml:space="preserve"><value>Offene Vorgänge verwerfen: {0}.</value></data>
   <data name="BulkDone" xml:space="preserve"><value>Erledigt: {0}</value></data>
   <data name="BulkEditDocuments" xml:space="preserve"><value>Dokumente bearbeiten ({0})</value></data>
@@ -329,6 +332,9 @@
   <data name="DocumentAnalysis_unchanged" xml:space="preserve"><value>Ohne Änderung: {0}</value></data>
   <data name="DocumentAnalysis_waiting" xml:space="preserve"><value>Text wird erkannt: {0}</value></data>
   <data name="DocumentAnalyze" xml:space="preserve"><value>Erneut analysieren</value></data>
+  <data name="DocumentArchive" xml:space="preserve"><value>Ins Archiv</value></data>
+  <data name="DocumentArchived" xml:space="preserve"><value>„{0}“ liegt jetzt im Archiv.</value></data>
+  <data name="DocumentArchivedByEntry" xml:space="preserve"><value>Im Archiv, weil kein Eintrag mehr läuft</value></data>
   <data name="DocumentAssign" xml:space="preserve"><value>Einträge zuordnen …</value></data>
   <data name="DocumentAssignAdd" xml:space="preserve"><value>Eintrag hinzufügen</value></data>
   <data name="DocumentAssignHelp" xml:space="preserve"><value>Alle Einträge sind gleichrangig: Es ist ein und dasselbe Dokument, das bei jedem von ihnen erscheint. Neue Versionen und Änderungen gelten überall.</value></data>
@@ -352,6 +358,7 @@
   <data name="DocumentEditInApp" xml:space="preserve"><value>Im Editor bearbeiten</value></data>
   <data name="DocumentEditInLibreOffice" xml:space="preserve"><value>In LibreOffice bearbeiten</value></data>
   <data name="DocumentEditInOffice" xml:space="preserve"><value>In {0} bearbeiten</value></data>
+  <data name="DocumentError_archived-by-entry" xml:space="preserve"><value>Bleibt im Archiv, weil kein Eintrag des Dokuments mehr läuft. Ändere dafür den Zustand eines Eintrags.</value></data>
   <data name="DocumentError_forbidden" xml:space="preserve"><value>Dafür fehlt die Berechtigung.</value></data>
   <data name="DocumentError_http-413" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
   <data name="DocumentError_invalid-image" xml:space="preserve"><value>Eine Seite ist kein lesbares Bild.</value></data>
@@ -464,6 +471,8 @@
   <data name="DocumentToMyLife" xml:space="preserve"><value>Geht als Kopie nach myLife</value></data>
   <data name="DocumentToMyLifeOff" xml:space="preserve"><value>Nicht mehr nach myLife</value></data>
   <data name="DocumentToMyLifeOn" xml:space="preserve"><value>Nach myLife übernehmen</value></data>
+  <data name="DocumentUnarchive" xml:space="preserve"><value>Aus dem Archiv holen</value></data>
+  <data name="DocumentUnarchived" xml:space="preserve"><value>„{0}“ ist wieder aktuell.</value></data>
   <data name="DocumentUnlinkHere" xml:space="preserve"><value>Nur hier entfernen</value></data>
   <data name="DocumentUnlinked" xml:space="preserve"><value>„{0}“ gehört nicht mehr zu diesem Eintrag.</value></data>
   <data name="DocumentUpload" xml:space="preserve"><value>Hochladen</value></data>
@@ -474,6 +483,7 @@
   <data name="DocumentWebDavCopy" xml:space="preserve"><value>Adresse zum Bearbeiten kopieren</value></data>
   <data name="DocumentWebDavCopyFailed" xml:space="preserve"><value>Kopieren nicht möglich. Adresse: {0}</value></data>
   <data name="DocumentWebDavOpening" xml:space="preserve"><value>{0} öffnet das Dokument. Jedes Speichern legt eine neue Version an; Schließen beendet die Bearbeitung.</value></data>
+  <data name="DocumentsAllArchived" xml:space="preserve"><value>Keine aktuellen Dokumente. Im Archiv: {0}.</value></data>
   <data name="DocumentsEmpty" xml:space="preserve"><value>Noch keine Dokumente. Lade Policen, Verträge, Schreiben oder Fotos hoch, je bis {0} MB.</value></data>
   <data name="DocumentsTitle" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Download" xml:space="preserve"><value>Herunterladen</value></data>
@@ -536,6 +546,8 @@
   <data name="EditorToolbar" xml:space="preserve"><value>Formatierung</value></data>
   <data name="EditorUndo" xml:space="preserve"><value>Rückgängig (Strg+Z)</value></data>
   <data name="Email" xml:space="preserve"><value>E-Mail-Adresse</value></data>
+  <data name="EntryArchiveEmpty" xml:space="preserve"><value>Keine Einträge im Archiv.</value></data>
+  <data name="EntryTrashEmpty" xml:space="preserve"><value>Keine Einträge im Papierkorb.</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Ablaufdatum</value></data>
   <data name="FileType_excel" xml:space="preserve"><value>Excel</value></data>
@@ -611,7 +623,7 @@
   <data name="InboxCreateTask" xml:space="preserve"><value>Vorgang dazu anlegen</value></data>
   <data name="InboxDateSuggestions" xml:space="preserve"><value>Im Text:</value></data>
   <data name="InboxDiscard" xml:space="preserve"><value>Verwerfen</value></data>
-  <data name="InboxDiscardConfirm" xml:space="preserve"><value>„{0}“ verwerfen? Es liegt dann 30 Tage unter „Verworfene“.</value></data>
+  <data name="InboxDiscardConfirm" xml:space="preserve"><value>„{0}“ verwerfen? Es liegt dann 30 Tage im Papierkorb.</value></data>
   <data name="InboxDiscardedEmpty" xml:space="preserve"><value>Nichts verworfen.</value></data>
   <data name="InboxEmpty" xml:space="preserve"><value>Der Posteingang ist leer.</value></data>
   <data name="InboxEntries" xml:space="preserve"><value>Einträge</value></data>
@@ -682,7 +694,6 @@
   <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge und die Steuerkategorie sind beim Zuordnen schon ausgewählt. Zugeordnet wird von Hand, außer eine Regel ordnet automatisch zu.</value></data>
   <data name="InboxRulesTitle" xml:space="preserve"><value>Posteingangsregeln</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Wähle ein Dokument aus.</value></data>
-  <data name="InboxShowDiscarded" xml:space="preserve"><value>Verworfene</value></data>
   <data name="InboxSuggestionRule" xml:space="preserve"><value>Regel „{0}“</value></data>
   <data name="InboxSuggestions" xml:space="preserve"><value>Vorschläge:</value></data>
   <data name="InboxTakeOver" xml:space="preserve"><value>Selbst übernehmen</value></data>
@@ -735,6 +746,11 @@
   <data name="Lifecycle_present" xml:space="preserve"><value>vorhanden</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>ersetzt</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>gültig</value></data>
+  <data name="ListViewLabel" xml:space="preserve"><value>Ansicht der Liste</value></data>
+  <data name="ListView_all" xml:space="preserve"><value>Alle</value></data>
+  <data name="ListView_archive" xml:space="preserve"><value>Archiv</value></data>
+  <data name="ListView_current" xml:space="preserve"><value>Aktuell</value></data>
+  <data name="ListView_trash" xml:space="preserve"><value>Papierkorb</value></data>
   <data name="Loading" xml:space="preserve"><value>Wird geladen …</value></data>
   <data name="LocationNoneYet" xml:space="preserve"><value>Noch keine Ablageorte. Lege sie im Bereich „Ablageorte“ an.</value></data>
   <data name="LoginNext" xml:space="preserve"><value>Weiter</value></data>
@@ -1173,6 +1189,9 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ShareRead" xml:space="preserve"><value>Darf lesen</value></data>
   <data name="SharesIntro" xml:space="preserve"><value>Dieser Eintrag ist privat. Gib ihn einzelnen Personen zum Lesen oder Bearbeiten frei.</value></data>
   <data name="SharesTitle" xml:space="preserve"><value>Freigaben</value></data>
+  <data name="ShelfArchiveEmpty" xml:space="preserve"><value>Keine Dokumente im Archiv.</value></data>
+  <data name="ShelfDeletedAt" xml:space="preserve"><value>Gelöscht am</value></data>
+  <data name="ShelfTrashEmpty" xml:space="preserve"><value>Keine Dokumente im Papierkorb.</value></data>
   <data name="SkipToContent" xml:space="preserve"><value>Zum Inhalt springen</value></data>
   <data name="TaskClose" xml:space="preserve"><value>Erledigen</value></data>
   <data name="TaskDiscard" xml:space="preserve"><value>Verwerfen</value></data>
@@ -1243,7 +1262,6 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TaskWaitUntilShort" xml:space="preserve"><value>bis {0}</value></data>
   <data name="TasksEmpty" xml:space="preserve"><value>Keine Vorgänge.</value></data>
   <data name="TasksIntro" xml:space="preserve"><value>Was im Haushalt zu tun ist: Prüfungen, Fristen und Aufgaben, aus Regeln oder von Hand angelegt.</value></data>
-  <data name="TasksShowClosed" xml:space="preserve"><value>Erledigte zeigen</value></data>
   <data name="TasksTitle" xml:space="preserve"><value>Vorgänge</value></data>
   <data name="TaxCategoryLabel" xml:space="preserve"><value>Steuerkategorie</value></data>
   <data name="TaxCategory_assessment" xml:space="preserve"><value>Erklärung &amp; Bescheid</value></data>
@@ -1323,6 +1341,8 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TemplateUploadPrivate" xml:space="preserve"><value>Privat</value></data>
   <data name="TemplateUploaded" xml:space="preserve"><value>Vorlage „{0}“ hochgeladen.</value></data>
   <data name="TemplatesEmpty" xml:space="preserve"><value>Keine Vorlagen dieser Art.</value></data>
+  <data name="TemplatesEmpty_archive" xml:space="preserve"><value>Keine ausgeblendeten Vorlagen dieser Art.</value></data>
+  <data name="TemplatesEmpty_trash" xml:space="preserve"><value>Keine gelöschten Vorlagen dieser Art.</value></data>
   <data name="TemplatesIntro_chapter" xml:space="preserve"><value>Kapitelvorlagen: ein Gerüst aus Kapiteln mit Mustertext als Markdown-Datei, dazu die Layoutvorlage für das PDF.</value></data>
   <data name="TemplatesIntro_file" xml:space="preserve"><value>Dateivorlagen für Word, Excel und andere Formate. Platzhalter wie {{Empfänger.Adresse}} oder {{Eintrag.policyNumber}} füllt myDocs beim Anlegen in Word- und Writer-Dateien.</value></data>
   <data name="TemplatesIntro_layout" xml:space="preserve"><value>Layoutvorlagen (.dotx/.docx) liefern Design und Branding für das PDF der Kapiteldokumente. Der Inhalt kommt an {{Inhalt}}, alles davor ist das Deckblatt.</value></data>
@@ -1341,8 +1361,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ThinningTitle" xml:space="preserve"><value>Alte Versionen</value></data>
   <data name="ToggleDarkMode" xml:space="preserve"><value>Hell/Dunkel umschalten</value></data>
   <data name="TotpCode" xml:space="preserve"><value>Code aus der Authenticator-App</value></data>
-  <data name="TrashEmpty" xml:space="preserve"><value>Der Papierkorb ist leer.</value></data>
-  <data name="TrashIntro" xml:space="preserve"><value>Gelöschte Einträge lassen sich hier wiederherstellen.</value></data>
+  <data name="TrashIntro" xml:space="preserve"><value>Gelöschte Einträge und Dokumente lassen sich hier 30 Tage lang wiederherstellen.</value></data>
   <data name="TrashTitle" xml:space="preserve"><value>Papierkorb</value></data>
   <data name="UserActivationUntil" xml:space="preserve"><value>Link gültig bis {0}</value></data>
   <data name="UserCreate" xml:space="preserve"><value>Konto anlegen</value></data>

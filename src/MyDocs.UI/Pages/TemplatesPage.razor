@@ -27,6 +27,7 @@
             <MudTabPanel Text="@L[$"TemplateKind_{kind}"]" data-testid="@($"templates-tab-{kind}")" />
         }
     </MudTabs>
+    <ListViewSwitch View="@_view" ViewChanged="ViewChangedAsync" />
     @if (_busy)
     {
         <MudProgressLinear Indeterminate Color="Color.Primary" />
@@ -38,15 +39,23 @@
     }
     else if (!Visible.Any())
     {
-        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["TemplatesEmpty"]</MudText>
+        <MudText Typo="Typo.body2" Class="mydocs-muted">@(_view == ListViews.Current ? L["TemplatesEmpty"] : L[$"TemplatesEmpty_{_view}"])</MudText>
     }
     else
     {
         <SelectionBar TKey="Guid" Selection="_selection" Visible="[.. Visible.Select(t => t.Id)]" OnChange="StateHasChanged">
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.VisibilityOff" Disabled="_busy" OnClick="() => BulkHideAsync(true)">@L["TemplateHide"]</MudButton>
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Visibility" Disabled="_busy" OnClick="() => BulkHideAsync(false)">@L["TemplateShow"]</MudButton>
-            <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="@(_busy || !Chosen.Any(t => t.CanEdit))"
-                       OnClick="BulkDeleteAsync" data-testid="bulk-delete">@L["Delete"]</MudButton>
+            @if (_view == ListViews.Trash)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.RestoreFromTrash" Disabled="_busy"
+                           OnClick="() => BulkAsync(Chosen, t => Templates.RestoreAsync(t.Id))" data-testid="bulk-restore">@L["Restore"]</MudButton>
+            }
+            else
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.VisibilityOff" Disabled="_busy" OnClick="() => BulkHideAsync(true)">@L["TemplateHide"]</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Visibility" Disabled="_busy" OnClick="() => BulkHideAsync(false)">@L["TemplateShow"]</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="@(_busy || !Chosen.Any(t => t.CanEdit))"
+                           OnClick="BulkDeleteAsync" data-testid="bulk-delete">@L["Delete"]</MudButton>
+            }
         </SelectionBar>
         <MudSimpleTable Dense Elevation="1" Hover>
             <thead>
@@ -132,33 +141,44 @@
                         </td>
                         <td class="d-none d-md-table-cell mydocs-number">@template.Version</td>
                         <td style="text-align: right; white-space: nowrap">
-                            @if (template.CanEdit)
+                            @if (_view == ListViews.Trash)
                             {
-                                <InputFile id="@($"tpl-version-{template.Id}")" class="mydocs-hidden-input" OnChange="args => AddVersionAsync(template, args)" />
-                                <MudTooltip Text="@L["DocumentNewVersion"]">
-                                    <MudIconButton HtmlTag="label" for="@($"tpl-version-{template.Id}")" Icon="@Icons.Material.Outlined.Upload" Size="Size.Small" aria-label="@L["DocumentNewVersion"]" />
-                                </MudTooltip>
-                            }
-                            @if (Links.Template(template.Id) is { } download)
-                            {
-                                <MudTooltip Text="@L["Download"]">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Download" Href="@download" Size="Size.Small" aria-label="@L["Download"]" />
-                                </MudTooltip>
-                            }
-                            <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense Size="Size.Small" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
                                 @if (template.CanEdit)
                                 {
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(template)">@L["Edit"]</MudMenuItem>
+                                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.RestoreFromTrash" Disabled="_busy"
+                                               OnClick="() => RunAsync(() => Templates.RestoreAsync(template.Id))" data-testid="template-restore">@L["Restore"]</MudButton>
                                 }
-                                <MudMenuItem Icon="@(template.Hidden ? Icons.Material.Outlined.Visibility : Icons.Material.Outlined.VisibilityOff)"
-                                             OnClick="() => RunAsync(() => Templates.SetHiddenAsync(template.Id, !template.Hidden))" data-testid="template-toggle-hidden">
-                                    @(template.Hidden ? L["TemplateShow"] : L["TemplateHide"])
-                                </MudMenuItem>
+                            }
+                            else
+                            {
                                 @if (template.CanEdit)
                                 {
-                                    <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(template)">@L["Delete"]</MudMenuItem>
+                                    <InputFile id="@($"tpl-version-{template.Id}")" class="mydocs-hidden-input" OnChange="args => AddVersionAsync(template, args)" />
+                                    <MudTooltip Text="@L["DocumentNewVersion"]">
+                                        <MudIconButton HtmlTag="label" for="@($"tpl-version-{template.Id}")" Icon="@Icons.Material.Outlined.Upload" Size="Size.Small" aria-label="@L["DocumentNewVersion"]" />
+                                    </MudTooltip>
                                 }
-                            </MudMenu>
+                                @if (Links.Template(template.Id) is { } download)
+                                {
+                                    <MudTooltip Text="@L["Download"]">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Download" Href="@download" Size="Size.Small" aria-label="@L["Download"]" />
+                                    </MudTooltip>
+                                }
+                                <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense Size="Size.Small" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                                    @if (template.CanEdit)
+                                    {
+                                        <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(template)">@L["Edit"]</MudMenuItem>
+                                    }
+                                    <MudMenuItem Icon="@(template.Hidden ? Icons.Material.Outlined.Visibility : Icons.Material.Outlined.VisibilityOff)"
+                                                 OnClick="() => RunAsync(() => Templates.SetHiddenAsync(template.Id, !template.Hidden))" data-testid="template-toggle-hidden">
+                                        @(template.Hidden ? L["TemplateShow"] : L["TemplateHide"])
+                                    </MudMenuItem>
+                                    @if (template.CanEdit)
+                                    {
+                                        <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(template)">@L["Delete"]</MudMenuItem>
+                                    }
+                                </MudMenu>
+                            }
                         </td>
                     </tr>
                 }
@@ -198,7 +218,7 @@
 
     private string _kind => TemplateKinds.All[_tab];
 
-    private IEnumerable<TemplateDto> Visible => (_templates ?? []).Where(t => t.Kind == _kind);
+    private IEnumerable<TemplateDto> Visible => (_templates ?? []).Where(t => t.Kind == _kind && (_view == ListViews.Trash || t.Hidden == (_view == ListViews.Archive)));
 
     protected override async Task OnInitializedAsync()
     {
@@ -206,7 +226,18 @@
         await LoadAsync();
     }
 
-    private async Task LoadAsync() => _templates = await Templates.ListAsync();
+    private async Task LoadAsync() => _templates = _view == ListViews.Trash ? await Templates.TrashAsync() : await Templates.ListAsync();
+
+    private string _view = ListViews.Current;
+
+    /// <summary>Im Archiv liegen ausgeblendete Vorlagen (259).</summary>
+    private async Task ViewChangedAsync(string view)
+    {
+        _view = view;
+        _templates = null;
+        _selection.SetActive(false);
+        await LoadAsync();
+    }
 
     private string Name(TemplateDto template) => template.BuiltInKey is { } key ? L[$"BuiltInTemplate_{key}"] : template.Name;
 

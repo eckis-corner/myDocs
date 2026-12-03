@@ -17,6 +17,11 @@ public sealed class TemplateClient(HttpClient http)
     public Task<List<TemplateDto>> ListAsync(string? kind = null, CancellationToken ct = default) =>
         http.GetAsync<List<TemplateDto>>(kind is null ? "api/templates" : $"api/templates?kind={Uri.EscapeDataString(kind)}", ct);
 
+    /// <summary>Gelöschte Vorlagen (259).</summary>
+    public Task<List<TemplateDto>> TrashAsync(CancellationToken ct = default) => http.GetAsync<List<TemplateDto>>("api/templates?deleted=true", ct);
+
+    public Task RestoreAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Post, $"api/templates/{id}/restore", ct);
+
     public Task<TemplateDto> GetAsync(Guid id, CancellationToken ct = default) => http.GetAsync<TemplateDto>($"api/templates/{id}", ct);
 
     public Task<TemplateDto> UploadAsync(Stream content, string fileName, string kind, bool household, CancellationToken ct = default) =>

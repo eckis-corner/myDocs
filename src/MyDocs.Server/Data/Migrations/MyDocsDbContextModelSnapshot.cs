@@ -1009,6 +1009,10 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("analysis_pending");
 
+                    b.Property<DateTimeOffset?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
+
                     b.Property<bool>("AutoAssignBlocked")
                         .HasColumnType("boolean")
                         .HasColumnName("auto_assign_blocked");

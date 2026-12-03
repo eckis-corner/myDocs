@@ -1,0 +1,20 @@
+@* Über jeder Liste (259): Aktuell, Archiv oder Papierkorb. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudToggleGroup T="string" Value="View" ValueChanged="ChangeAsync" Size="Size.Small" Color="Color.Primary" SelectionMode="SelectionMode.SingleSelection"
+                Style="width: fit-content; min-width: 18rem; max-width: 100%" aria-label="@L["ListViewLabel"]" data-testid="list-view">
+    <MudToggleItem Value="@ListViews.Current" Text="@(All ? L["ListView_all"] : L["ListView_current"])" data-testid="list-view-current" />
+    <MudToggleItem Value="@ListViews.Archive" Text="@L["ListView_archive"]" data-testid="list-view-archive" />
+    <MudToggleItem Value="@ListViews.Trash" Text="@L["ListView_trash"]" data-testid="list-view-trash" />
+</MudToggleGroup>
+
+@code {
+    [Parameter] public string View { get; set; } = ListViews.Current;
+
+    [Parameter] public EventCallback<string> ViewChanged { get; set; }
+
+    /// <summary>Die Liste selbst zeigt auch Archiviertes, etwa „Steuern“ und die Suche.</summary>
+    [Parameter] public bool All { get; set; }
+
+    private Task ChangeAsync(string? view) => ViewChanged.InvokeAsync(view ?? ListViews.Current);
+}

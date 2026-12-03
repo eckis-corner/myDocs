@@ -128,7 +128,8 @@ else
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="NewTaskAsync" data-testid="object-task-new">@L["TaskNew"]</MudButton>
                     }
                 </MudStack>
-                <TaskTable Items="_tasks" ShowObjects="false" OnChanged="LoadTasksAsync" />
+                <ListViewSwitch View="@_taskView" ViewChanged="view => _taskView = view" />
+                <TaskTable Items="TaskView.Of(_tasks, _taskView)" ShowObjects="false" OnChanged="LoadTasksAsync" />
             </MudPaper>
 
             <MudPaper Class="pa-4" Elevation="1">
@@ -304,6 +305,8 @@ else
             _busy = false;
         }
     }
+
+    private string _taskView = ListViews.Current;
 
     private async Task LoadTasksAsync()
     {

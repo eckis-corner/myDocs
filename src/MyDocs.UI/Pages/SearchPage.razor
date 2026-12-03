@@ -55,7 +55,17 @@
         </MudItem>
     </MudGrid>
 
-    @if (_busy)
+    <ListViewSwitch View="@_view" ViewChanged="ViewChanged" All />
+    @if (_view != ListViews.Current)
+    {
+        @* Einträge nur ohne Dokumentfilter, wie in der Suche selbst. *@
+        @if (_filter.Kind is null && _filter.TaxYear is null && _filter.TaxCategory is null)
+        {
+            <EntryShelf View="@_view" Text="@_query" Types="@(_filter.Area is { } shelfArea ? MyDocsCatalog.TypesIn(shelfArea).Select(t => t.Key).ToList() : null)" OnChanged="RunAsync" />
+        }
+        <DocumentShelf View="@_view" Filter="new ShelfFilter(_query, _filter.Area, _filter.TaxYear, _filter.Kind, _filter.TaxCategory)" OnChanged="RunAsync" />
+    }
+    else if (_busy)
     {
         <MudProgressLinear Indeterminate Color="Color.Primary" />
     }
@@ -98,6 +108,13 @@
     private List<SearchHitDto>? _hits;
     private bool _busy;
     private readonly ListSelection<Guid> _selection = new();
+    private string _view = ListViews.Current;
+
+    private void ViewChanged(string view)
+    {
+        _view = view;
+        _selection.SetActive(false);
+    }
 
     private List<Guid> Ids(string? kind) => [.. (_hits ?? []).Where(h => kind is null || h.Kind == kind).Select(h => h.Id)];
 

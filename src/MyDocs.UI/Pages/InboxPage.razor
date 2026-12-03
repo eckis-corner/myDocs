@@ -21,9 +21,9 @@
     <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         <MudText Typo="Typo.h4" HtmlTag="h1">@L["InboxTitle"]</MudText>
         <MudSpacer />
-        <MudSwitch T="bool" Value="_discarded" ValueChanged="ShowDiscardedAsync" Color="Color.Primary" Label="@L["InboxShowDiscarded"]" data-testid="inbox-discarded" />
+        <ListViewSwitch View="@_view" ViewChanged="ShowAsync" />
         <MudSwitch T="bool" Value="_auto" ValueChanged="ShowAutoAsync" Color="Color.Primary" Label="@L["AutoAssignedTitle"]" data-testid="inbox-auto" />
-        @if (!_discarded && !_auto)
+        @if (Active)
         {
             <MudSwitch T="bool" @bind-Value="_household" Color="Color.Primary" Label="@L["InboxForHousehold"]" data-testid="inbox-household" />
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.NoteAdd" OnClick="NewAsync" data-testid="inbox-new">@L["NewDocument"]</MudButton>
@@ -34,11 +34,11 @@
         }
     </MudStack>
     <MudText Typo="Typo.body2" Class="mydocs-muted">@L["InboxIntro", ReviewRules.InboxDueDays]</MudText>
-    @if (!_discarded && !_auto)
+    @if (Active)
     {
         <FileDropZone OnChange="UploadAsync" Disabled="_busy" TestId="inbox-drop" />
     }
-    @if (Desktop is { } desktop && !_discarded && !_auto)
+    @if (Desktop is { } desktop && Active)
     {
         <MudPaper Class="pa-3" Outlined data-testid="inbox-folder">
             <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
@@ -62,6 +62,11 @@
     @if (_auto)
     {
         <AutoAssignedList />
+    }
+    else if (_view == ListViews.Archive)
+    {
+        @* Im Posteingang selbst ist nichts archiviert: alle archivierten Dokumente. *@
+        <DocumentShelf View="@ListViews.Archive" />
     }
     else if (_items is null)
     {
@@ -284,7 +289,14 @@
     private List<InboxItemDto>? _items;
     private List<ObjectSummaryDto>? _objects;
     private InboxItemDto? _selected;
-    private bool _busy, _discarded, _auto, _household, _withTask;
+    private bool _busy, _auto, _household, _withTask;
+    private string _view = ListViews.Current;
+
+    /// <summary>Papierkorb: Verworfenes aus dem Posteingang.</summary>
+    private bool _discarded => _view == ListViews.Trash;
+
+    /// <summary>Der Posteingang selbst, nicht Archiv, Papierkorb oder „Automatisch zugeordnet“.</summary>
+    private bool Active => _view == ListViews.Current && !_auto;
     private string? _title, _kind, _taskTitle, _taxCategory;
     private bool _taxRelevant;
     private int? _taxYear;
@@ -509,20 +521,23 @@
         }
     }
 
-    private async Task ShowDiscardedAsync(bool value)
+    private async Task ShowAsync(string view)
     {
-        _discarded = value;
+        _view = view;
         _auto = false;
         _selection.SetActive(false);
         _selected = null;
         _items = null;
-        await LoadAsync();
+        if (view != ListViews.Archive)
+        {
+            await LoadAsync();
+        }
     }
 
     /// <summary>„Automatisch zugeordnet“ (258) statt der Liste; danach neu laden, falls etwas zurückkam.</summary>
     private async Task ShowAutoAsync(bool value)
     {
-        await ShowDiscardedAsync(false);
+        await ShowAsync(ListViews.Current);
         _auto = value;
     }
 

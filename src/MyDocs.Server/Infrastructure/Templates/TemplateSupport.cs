@@ -61,9 +61,9 @@ public static class TemplateAccess
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    /// <summary>Haushaltsvorlagen, mitgelieferte und die eigenen privaten; nie gelöschte.</summary>
-    public static IQueryable<DocTemplate> Visible(MyDocsDbContext db, Caller caller) =>
-        db.Templates.Where(t => !t.IsDeleted && (t.OwnerPersonId == null || t.OwnerPersonId == caller.PersonId));
+    /// <summary>Haushaltsvorlagen, mitgelieferte und die eigenen privaten; gelöschte nur, wenn ausdrücklich verlangt.</summary>
+    public static IQueryable<DocTemplate> Visible(MyDocsDbContext db, Caller caller, bool deleted = false) =>
+        db.Templates.Where(t => t.IsDeleted == deleted && (t.OwnerPersonId == null || t.OwnerPersonId == caller.PersonId));
 
     /// <summary>Inhalt, Name und Löschen: Haushalt durch Mitglieder, privat durch die Person; mitgelieferte nie.</summary>
     public static bool CanEdit(DocTemplate template, Caller caller) =>

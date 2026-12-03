@@ -24,6 +24,8 @@ public static class AuditActions
     public const string DocumentDownloaded = "document-downloaded";
     public const string DocumentDeleted = "document-deleted";
     public const string DocumentRestored = "document-restored";
+    public const string DocumentArchived = "document-archived";
+    public const string DocumentUnarchived = "document-unarchived";
     public const string DocumentAssigned = "document-assigned";
 
     /// <summary>Dokument von einem Eintrag gelöst (229); beim Verschieben zusammen mit „zugeordnet“ am Ziel.</summary>
@@ -72,6 +74,7 @@ public static class AuditActions
     public const string TemplateCreated = "template-created";
     public const string TemplateChanged = "template-changed";
     public const string TemplateDeleted = "template-deleted";
+    public const string TemplateRestored = "template-restored";
 }
 
 /// <summary>Ein Eintrag im Audit-Log. Details ohne Inhalte, höchstens Titel.</summary>

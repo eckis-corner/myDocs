@@ -62,6 +62,12 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
     /// <summary>Geht als feste Kopie mit nach myLife (58).</summary>
     public bool ToMyLife { get; init; }
 
+    /// <summary>Liegt im Archiv (259): von Hand oder weil alle Einträge nicht mehr laufen.</summary>
+    public bool Archived { get; init; }
+
+    /// <summary>Von Hand ins Archiv gelegt; nur dann lässt es sich auch von Hand zurückholen.</summary>
+    public bool ArchivedManually { get; init; }
+
     /// <summary>Steuerjahr (180); gesetzt heißt: steuerlich relevant.</summary>
     public int? TaxYear { get; init; }
 
@@ -274,7 +280,28 @@ public static class DocumentErrors
     public const string Locked = "locked";
     public const string NotLocked = "not-locked";
     public const string WebDavType = "webdav-type";
+
+    /// <summary>Im Archiv, weil alle Einträge nicht mehr laufen (259); von Hand nicht zurückzuholen.</summary>
+    public const string ArchivedByEntry = "archived-by-entry";
 }
+
+/// <summary>Ins Archiv legen oder zurückholen (259).</summary>
+public sealed record DocumentArchiveRequest(bool Archived);
+
+/// <summary>Ansicht einer Liste (259). Werte stehen in Adressen.</summary>
+public static class ListViews
+{
+    public const string Current = "current";
+    public const string Archive = "archive";
+    public const string Trash = "trash";
+}
+
+/// <summary>Was Archiv und Papierkorb zeigen (259): eingegrenzt wie die Liste, aus der man wechselt; ohne Angabe alles Sichtbare.</summary>
+public sealed record ShelfFilter(string? Query = null, int? Area = null, int? TaxYear = null, string? Kind = null, string? TaxCategory = null, Guid? ObjectId = null);
+
+/// <summary>Dokument im Archiv oder Papierkorb (259).</summary>
+public sealed record ShelfDocumentDto(Guid Id, string Number, string Title, string? Kind, DateOnly? DocumentDate, string FileName, string ContentType, string? PreviewType,
+    IReadOnlyList<DocumentObjectRefDto> Objects, bool CanEdit, bool ArchivedManually, DateTimeOffset? DeletedAt);
 
 /// <summary>Was der Browser direkt anzeigen darf. Alles andere nur als Download, vor allem kein SVG und kein HTML.</summary>
 public static class Previews

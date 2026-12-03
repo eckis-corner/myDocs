@@ -568,6 +568,20 @@ public static partial class HelpContent
                     "**archived** takes an entry out of the lists; search still finds it.",
                 ]),
 
+            new("archiv", "Archive and trash", Icons.Material.Outlined.Archive,
+                "Everyone; members can make changes",
+                "Above every list you switch between **Current**, **Archive** and **Trash**. The archive holds documents that are no longer current, the trash holds what was deleted.",
+                [
+                    "Open the entry and choose **Move to archive** in the document menu (⋮). For several at once, turn on **Select**.",
+                    "Choose **Archive** above the list to see archived documents. **Take out of the archive** makes a document current again.",
+                    "Under **Trash**, **Restore** brings deleted items back for 30 days.",
+                ],
+                [
+                    "Once all entries of a document are ended, replaced, disposed of, done or archived, it moves to the archive by itself. If one becomes active again, so does the document.",
+                    "**Search**, **Taxes** and **Clean up** also show archived documents under **All**, so nothing is missing.",
+                    "For tasks, the archive holds the completed ones; for templates, the hidden ones.",
+                ]),
+
             new("ablageorte", "Maintaining storage places", Icons.Material.Outlined.Place,
                 "Members",
                 "Storage places tell you where the papers are: a folder, a drawer, a safe deposit box. Every entry picks its storage place from this list.",
@@ -689,7 +703,7 @@ public static partial class HelpContent
                     "Open **Inbox**. On the left is the list with source and date received, on the right the preview.",
                     "Choose **Upload** and pick files. With the switch **Into the household inbox** turned on, they go straight to the household.",
                     "Pass a document on with **Give to the household**; other members can take it with **Take it over**.",
-                    "What is not needed, **Discard**. Under **Discarded** you can **Restore** it for 30 days.",
+                    "What is not needed, **Discard**. Under **Trash** you can **Restore** it for 30 days.",
                 ],
                 [
                     "If a document stays for more than a week, the task **Work through the inbox** appears.",
@@ -780,7 +794,7 @@ public static partial class HelpContent
                 "Members",
                 "A task says what needs doing, by when and who is in charge. It can concern one or more entries.",
                 [
-                    "Open **Tasks**. At the top, switch between **Mine** and **Household**; **Show closed** shows completed ones too.",
+                    "Open **Tasks**. At the top, switch between **Mine** and **Household**; **Archive** lists completed ones, **Trash** discarded ones.",
                     "**New task**: **What needs doing?**, **Due**, **Responsible**, the entries concerned and, if needed, **Important**.",
                     "Open a task and set its status: **Start**, **Waiting for others** with **Follow up on**, or **Complete**.",
                     "Leave notes for the others under **Comments**.",

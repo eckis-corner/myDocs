@@ -45,6 +45,7 @@ internal static class TemplateEndpoints
         group.MapPut("/{id:guid}", UpdateAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
         group.MapPut("/{id:guid}/hidden", HideAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
         group.MapDelete("/{id:guid}", DeleteAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
+        group.MapPost("/{id:guid}/restore", RestoreAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
 
         app.MapPost("/api/documents/new", NewDocumentAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
         return app;
@@ -100,10 +101,10 @@ internal static class TemplateEndpoints
 
     // ----- Vorlagen -----
 
-    private static async Task<IResult> ListAsync(string? kind, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListAsync(string? kind, bool? deleted, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
-        var templates = await TemplateAccess.Visible(db, caller).Where(t => kind == null || t.Kind == kind)
+        var templates = await TemplateAccess.Visible(db, caller, deleted == true).Where(t => kind == null || t.Kind == kind)
             .OrderBy(t => t.BuiltInKey == null).ThenBy(t => t.Name).ToListAsync(ct);
         return TypedResults.Ok(await ToDtosAsync(templates, caller, db, ct));
     }
@@ -303,6 +304,27 @@ internal static class TemplateEndpoints
         audit.Add(AuditActions.TemplateDeleted, caller.UserId, template.OwnerPersonId, title: template.Name);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
+    }
+
+    /// <summary>Aus dem Papierkorb zurück (259).</summary>
+    private static async Task<IResult> RestoreAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        if (await TemplateAccess.Visible(db, caller, deleted: true).FirstOrDefaultAsync(t => t.Id == id, ct) is not { } template)
+        {
+            return NotFound();
+        }
+
+        if (!TemplateAccess.CanEdit(template, caller))
+        {
+            return Forbidden();
+        }
+
+        template.IsDeleted = false;
+        template.DeletedAt = null;
+        audit.Add(AuditActions.TemplateRestored, caller.UserId, template.OwnerPersonId, title: template.Name);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok((await ToDtosAsync([template], caller, db, ct))[0]);
     }
 
     /// <summary>Kontakte, die der Aufrufer sieht; vorgeschlagen sind die, auf die ein Verweisfeld des Eintrags zeigt (202).</summary>

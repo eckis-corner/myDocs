@@ -26,7 +26,7 @@ namespace MyDocs.Server.Api;
 internal static class TaxEndpoints
 {
     /// <summary>Typen, deren Einträge selbst ein Steuerjahr tragen.</summary>
-    private static readonly string[] EntryTypes = ["invoice", "medicalBill", "taxYear"];
+    internal static readonly string[] EntryTypes = ["invoice", "medicalBill", "taxYear"];
 
     private static readonly ResourceManager Texts = new(typeof(MyDocs.UI.Resources.SharedResource));
 

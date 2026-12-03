@@ -29,6 +29,34 @@ public sealed class DocumentClient(HttpClient http)
     public Task<DocumentDto> SetObjectsAsync(Guid id, IReadOnlyList<Guid> objectIds, CancellationToken ct = default) =>
         http.SendAsync<DocumentObjectsRequest, DocumentDto>(HttpMethod.Put, $"api/documents/{id}/objects", new DocumentObjectsRequest(objectIds), ct);
 
+    /// <summary>Ins Archiv legen oder zurückholen (259).</summary>
+    public Task SetArchivedAsync(Guid id, bool archived, CancellationToken ct = default) =>
+        http.SendAsync(HttpMethod.Put, $"api/documents/{id}/archive", new DocumentArchiveRequest(archived), ct);
+
+    public Task RestoreAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Post, $"api/documents/{id}/restore", ct);
+
+    /// <summary>Archiv oder Papierkorb (<see cref="ListViews"/>), eingegrenzt wie die Liste (259).</summary>
+    public Task<List<ShelfDocumentDto>> ShelfAsync(string view, ShelfFilter filter, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        var parts = new List<string> { $"view={view}" };
+        void Add(string name, object? value)
+        {
+            if (value is not null && Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) is { Length: > 0 } text)
+            {
+                parts.Add($"{name}={Uri.EscapeDataString(text)}");
+            }
+        }
+
+        Add("q", filter.Query);
+        Add("area", filter.Area);
+        Add("taxYear", filter.TaxYear);
+        Add("kind", filter.Kind);
+        Add("taxCategory", filter.TaxCategory);
+        Add("objectId", filter.ObjectId);
+        return http.GetAsync<List<ShelfDocumentDto>>($"api/documents/shelf?{string.Join('&', parts)}", ct);
+    }
+
     public Task DeleteAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/documents/{id}", ct);
 
     /// <summary>Check-out (Desktop-Client): Sperre setzen und die ausgecheckte Versionsnummer erfahren.</summary>

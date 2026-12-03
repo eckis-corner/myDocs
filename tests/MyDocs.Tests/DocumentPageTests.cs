@@ -58,6 +58,26 @@ public sealed class DocumentPageTests : BunitContext
     }
 
     [Fact]
+    public void TheListSwitchesToArchiveAndTrash()
+    {
+        var now = DateTimeOffset.UtcNow;
+        DocumentDto Document(string title) => new(Guid.NewGuid(), title, null, null, [new(1, "a.pdf", "application/pdf", 1000, now, "Anna")], [ObjectId], CanEdit: true, now, null);
+        var deleted = Guid.NewGuid();
+        _api.OnJson($"GET /api/objects/{ObjectId}/documents", new List<DocumentDto> { Document("Neu"), Document("Alt") with { Archived = true, ArchivedManually = true } })
+            .OnJson("GET /api/documents/shelf", new List<ShelfDocumentDto> { new(deleted, "D-000009", "Gelöscht", null, null, "a.pdf", "application/pdf", null, [], true, false, now) })
+            .OnJson($"POST /api/documents/{deleted}/restore", new { });
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
+        list.WaitForAssertion(() => Assert.Contains("Neu", Assert.Single(list.FindAll("tr.mydocs-document-row")).TextContent, StringComparison.Ordinal));
+
+        list.Find("[data-testid=list-view-archive]").Click();
+        list.WaitForAssertion(() => Assert.Contains("Alt", Assert.Single(list.FindAll("tr.mydocs-document-row")).TextContent, StringComparison.Ordinal));
+
+        list.Find("[data-testid=list-view-trash]").Click();
+        list.WaitForElement("[data-testid=shelf-back]").Click();
+        list.WaitForAssertion(() => Assert.Contains($"POST /api/documents/{deleted}/restore", _api.Calls));
+    }
+
+    [Fact]
     public void DocumentsShowTheirVersionsAndSizes()
     {
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));

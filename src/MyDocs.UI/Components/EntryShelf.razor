@@ -1,0 +1,125 @@
+@* Einträge im Archiv (29) oder Papierkorb, mit Wiederherstellen. Aus dem Archiv holt der Zustand am Eintrag zurück. *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject ObjectClient Objects
+@inject ISnackbar Snackbar
+@inject BulkRunner Runner
+
+<MudStack Spacing="2" data-testid="entry-shelf">
+    @if (Trash && Ids.Count > 0)
+    {
+        <SelectionBar TKey="Guid" Selection="_selection" Visible="Ids" OnChange="StateHasChanged">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.RestoreFromTrash" Disabled="_busy"
+                       OnClick="() => RestoreAsync(_selection.Of(Ids))" data-testid="bulk-restore">@L["Restore"]</MudButton>
+        </SelectionBar>
+    }
+    <MudTable T="ObjectSummaryDto" Items="Shown" Loading="_items is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm" RowsPerPage="100"
+              LoadingProgressColor="Color.Primary" data-testid="@View">
+        <HeaderContent>
+            @if (_selection.Active)
+            {
+                <MudTh Style="width: 1%" />
+            }
+            <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.Title" InitialDirection="SortDirection.Ascending">@L["ObjectTitle"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Catalog.Type(o.TypeKey)">@L["ObjectType"]</MudTableSortLabel></MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            @if (_selection.Active)
+            {
+                <MudTd><SelectionBox TKey="Guid" Selection="_selection" Key="context.Id" Title="@context.Title" OnChange="StateHasChanged" /></MudTd>
+            }
+            <MudTd DataLabel="@L["ObjectTitle"]"><MudLink Href="@($"object/{context.Id}")">@context.Title</MudLink></MudTd>
+            <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
+            <MudTd Style="text-align: right">
+                @if (Trash)
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.RestoreFromTrash" OnClick="() => RestoreAsync([context.Id])" Disabled="_busy">@L["Restore"]</MudButton>
+                }
+                else if (context.LifecycleState is { } state)
+                {
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L[$"Lifecycle_{state}"]</MudChip>
+                }
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent><MudText Typo="Typo.body2" Class="pa-4">@(Trash ? L["EntryTrashEmpty"] : L["EntryArchiveEmpty"])</MudText></NoRecordsContent>
+        <PagerContent>
+            @if (Ids.Count > 100)
+            {
+                <MudTablePager PageSizeOptions="[100]" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+            }
+        </PagerContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    private List<ObjectSummaryDto>? _items;
+    private string? _loaded;
+    private bool _busy;
+    private readonly ListSelection<Guid> _selection = new();
+
+    [Parameter, EditorRequired] public string View { get; set; } = ListViews.Archive;
+
+    /// <summary>Nur diese Typen, etwa die eines Bereichs; ohne Angabe alle.</summary>
+    [Parameter] public IReadOnlyCollection<string>? Types { get; set; }
+
+    /// <summary>Nur Titel mit diesem Text.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>Im Archiv auch, was beendet, aber noch nicht archiviert ist; für Listen, die nur Laufendes zeigen.</summary>
+    [Parameter] public bool IncludeEnded { get; set; }
+
+    /// <summary>Nach dem Wiederherstellen: die Liste dahinter neu laden.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool Trash => View == ListViews.Trash;
+
+    private List<ObjectSummaryDto>? Shown => _items is null ? null : [.. _items.Where(o => (Types is null || Types.Contains(o.TypeKey))
+        && (string.IsNullOrWhiteSpace(Text) || o.Title.Contains(Text.Trim(), StringComparison.CurrentCultureIgnoreCase)))];
+
+    private List<Guid> Ids => [.. (Shown ?? []).Select(i => i.Id)];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loaded != View)
+        {
+            _loaded = View;
+            _items = null;
+            _selection.SetActive(false);
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        var view = View;
+        List<ObjectSummaryDto> items = [];
+        try
+        {
+            items = Trash ? await Objects.TrashAsync() : await Objects.ArchiveAsync();
+            if (!Trash && IncludeEnded)
+            {
+                items = [.. items, .. (await Objects.ListAsync()).Where(o => o.LifecycleState is { } state && (LifecycleStates.Inactive.Contains(state) || state == LifecycleStates.Expired))];
+            }
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+
+        if (view == View)
+        {
+            _items = items;
+        }
+    }
+
+    private async Task RestoreAsync(IReadOnlyCollection<Guid> ids)
+    {
+        _busy = true;
+        await Runner.RunAsync(ids, id => Objects.RestoreAsync(id), "ObjectError", () => L["ObjectRestored"]);
+        _selection.Clear();
+        await LoadAsync();
+        _busy = false;
+        await OnChanged.InvokeAsync();
+    }
+}

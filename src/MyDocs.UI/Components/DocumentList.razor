@@ -15,9 +15,10 @@
 @implements IDisposable
 
 <MudPaper Class="pa-4" Elevation="1" data-testid="documents">
-    <MudStack Row AlignItems="AlignItems.Center" Class="mb-2">
+    <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Class="mb-2">
         <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["DocumentsTitle"]</b></MudText>
         <MudSpacer />
+        <ListViewSwitch View="@_view" ViewChanged="ViewChanged" />
         @if (CanEdit)
         {
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.NoteAdd" Disabled="_busy" OnClick="NewAsync"
@@ -32,12 +33,16 @@
         <MudProgressLinear Indeterminate Color="Color.Primary" Class="mb-2" />
     }
 
-    @if (CanEdit)
+    @if (CanEdit && _view == ListViews.Current)
     {
         <FileDropZone OnChange="UploadAsync" Disabled="_busy" TestId="document-drop" />
     }
 
-    @if (_documents is null)
+    @if (_view == ListViews.Trash)
+    {
+        <DocumentShelf View="@ListViews.Trash" Filter="new ShelfFilter(ObjectId: ObjectId)" OnChanged="BulkDoneAsync" />
+    }
+    else if (_documents is null)
     {
         <MudProgressLinear Indeterminate Color="Color.Primary" />
     }
@@ -45,15 +50,20 @@
     {
         <MudText Typo="Typo.body2" Class="mydocs-muted">@L["DocumentsEmpty", _maxMb]</MudText>
     }
+    else if (Shown.Count == 0)
+    {
+        @* Nichts verschwindet stillschweigend: Liegt alles im Archiv, steht das hier. *@
+        <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="documents-view-empty">@(_view == ListViews.Archive ? L["ShelfArchiveEmpty"] : L["DocumentsAllArchived", _documents.Count])</MudText>
+    }
     else
     {
-        @if (CanEdit && _documents.Any(d => d.CanEdit))
+        @if (CanEdit && Shown.Any(d => d.CanEdit))
         {
             <SelectionBar TKey="Guid" Selection="_selection" Visible="Editable" OnChange="StateHasChanged">
-                <BulkActions Documents="_selection.Of(Editable)" OnDone="BulkDoneAsync" />
+                <BulkActions Documents="_selection.Of(Editable)" Archived="@(_view == ListViews.Archive)" OnDone="BulkDoneAsync" />
             </SelectionBar>
         }
-        <MudTable T="DocumentDto" Items="_documents" Filter="Matches" Dense Hover Elevation="0" Breakpoint="Breakpoint.None" CustomHeader
+        <MudTable T="DocumentDto" Items="Shown" Filter="Matches" Dense Hover Elevation="0" Breakpoint="Breakpoint.None" CustomHeader
                   Class="mydocs-document-table" RowClass="mydocs-document-row">
             <HeaderContent>
                 <MudTHeadRow>
@@ -86,7 +96,7 @@
                         <MudTh>
                             <MudSelect T="string" @bind-Value="_typeFilter" Dense Clearable Margin="Margin.Dense" Placeholder="@L["DocumentFilterAll"]" Style="min-width: 110px"
                                        ToStringFunc="@(t => t is null ? string.Empty : L[$"FileType_{t}"].Value)" aria-label="@L["DocumentColumnType"]" data-testid="document-filter-type">
-                                @foreach (var type in _documents.Select(FileType).Distinct().Order())
+                                @foreach (var type in Shown.Select(FileType).Distinct().Order())
                                 {
                                     <MudSelectItem T="string" Value="@type">@L[$"FileType_{type}"]</MudSelectItem>
                                 }
@@ -100,11 +110,11 @@
                             <MudSelect T="string" @bind-Value="_kindFilter" Dense Clearable Margin="Margin.Dense" Placeholder="@L["DocumentFilterAll"]" Style="min-width: 140px"
                                        ToStringFunc="@(k => k is null ? string.Empty : k == NoKind ? L["DocumentFilterNoKind"].Value : Kinds.Name(k))" aria-label="@L["DocumentKind"]"
                                        data-testid="document-filter-kind">
-                                @foreach (var kind in _documents.Where(d => d.Kind is not null).Select(d => d.Kind!).Distinct().OrderBy(Kinds.Name, StringComparer.CurrentCultureIgnoreCase))
+                                @foreach (var kind in Shown.Where(d => d.Kind is not null).Select(d => d.Kind!).Distinct().OrderBy(Kinds.Name, StringComparer.CurrentCultureIgnoreCase))
                                 {
                                     <MudSelectItem T="string" Value="@kind">@Kinds.Name(kind)</MudSelectItem>
                                 }
-                                @if (_documents.Any(d => d.Kind is null))
+                                @if (Shown.Any(d => d.Kind is null))
                                 {
                                     <MudSelectItem T="string" Value="@NoKind">@L["DocumentFilterNoKind"]</MudSelectItem>
                                 }
@@ -240,6 +250,10 @@
                                 @(retain == MyDocs.Shared.Documents.RetentionRules.Forever ? L["RetentionForever"] : L["RetentionUntil", retain.ToString("d", CultureInfo.CurrentCulture)])
                             </MudText>
                         }
+                        @if (document.Archived && !document.ArchivedManually)
+                        {
+                            <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="document-archived-by-entry">@L["DocumentArchivedByEntry"]</MudText>
+                        }
                         @if (document.ToMyLife)
                         {
                             <MudText Typo="Typo.caption" Color="Color.Primary" data-testid="document-mylife">@L["DocumentToMyLife"]</MudText>
@@ -362,6 +376,14 @@
                                 <MudMenuItem Icon="@Icons.Material.Outlined.AllInclusive" OnClick="() => RunAsync(() => Documents.SetRetentionAsync(document.Id, null, true))"
                                              data-testid="document-retention-forever">@L["CleanupKeepForever"]</MudMenuItem>
                             }
+                            @if (document.ArchivedManually)
+                            {
+                                <MudMenuItem Icon="@Icons.Material.Outlined.Unarchive" OnClick="() => ArchiveAsync(document, false)" data-testid="document-unarchive">@L["DocumentUnarchive"]</MudMenuItem>
+                            }
+                            else if (!document.Archived)
+                            {
+                                <MudMenuItem Icon="@Icons.Material.Outlined.Archive" OnClick="() => ArchiveAsync(document, true)" data-testid="document-archive">@L["DocumentArchive"]</MudMenuItem>
+                            }
                             <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(document)" data-testid="document-delete">@L["Delete"]</MudMenuItem>
                         }
                     </MudMenu>
@@ -378,7 +400,25 @@
     private List<DocumentDto>? _documents;
     private readonly ListSelection<Guid> _selection = new();
 
-    private List<Guid> Editable => [.. (_documents ?? []).Where(d => d.CanEdit && Matches(d)).Select(d => d.Id)];
+    private string _view = ListViews.Current;
+
+    /// <summary>Aktuelle oder archivierte Dokumente (259); den Papierkorb zeigt <see cref="DocumentShelf"/>.</summary>
+    private List<DocumentDto> Shown => [.. (_documents ?? []).Where(d => d.Archived == (_view == ListViews.Archive))];
+
+    private List<Guid> Editable => [.. Shown.Where(d => d.CanEdit && Matches(d)).Select(d => d.Id)];
+
+    private void ViewChanged(string view)
+    {
+        _view = view;
+        _selection.SetActive(false);
+        ResetFilters();
+    }
+
+    private Task ArchiveAsync(DocumentDto document, bool archived) => RunAsync(async () =>
+    {
+        await Documents.SetArchivedAsync(document.Id, archived);
+        Snackbar.Add(archived ? L["DocumentArchived", document.Title] : L["DocumentUnarchived", document.Title], Severity.Success);
+    });
 
     private Task BulkDoneAsync()
     {

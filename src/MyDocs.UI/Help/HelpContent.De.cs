@@ -568,6 +568,20 @@ public static partial class HelpContent
                     "**archiviert** nimmt einen Eintrag aus den Listen; die Suche findet ihn weiterhin.",
                 ]),
 
+            new("archiv", "Archiv und Papierkorb", Icons.Material.Outlined.Archive,
+                "Alle; ändern können Mitglieder",
+                "Über jeder Liste wechselst du zwischen **Aktuell**, **Archiv** und **Papierkorb**. Im Archiv liegen Dokumente, die nicht mehr aktuell sind, im Papierkorb Gelöschtes.",
+                [
+                    "Den Eintrag öffnen und im Menü am Dokument (⋮) **Ins Archiv** wählen. Für mehrere zugleich **Auswählen** einschalten.",
+                    "Über der Liste **Archiv** wählen, um archivierte Dokumente zu sehen. **Aus dem Archiv holen** macht ein Dokument wieder aktuell.",
+                    "Unter **Papierkorb** holt **Wiederherstellen** Gelöschtes 30 Tage lang zurück.",
+                ],
+                [
+                    "Sind alle Einträge eines Dokuments beendet, ersetzt, abgegeben, erledigt oder archiviert, liegt es von selbst im Archiv. Läuft einer wieder, ist auch das Dokument wieder aktuell.",
+                    "**Suche**, **Steuern** und **Aufräumen** zeigen unter **Alle** auch archivierte Dokumente, damit nichts fehlt.",
+                    "Bei Vorgängen stehen im Archiv die erledigten, bei Vorlagen die ausgeblendeten.",
+                ]),
+
             new("ablageorte", "Ablageorte pflegen", Icons.Material.Outlined.Place,
                 "Mitglieder",
                 "Ablageorte sagen, wo die Papiere liegen: ein Ordner, eine Schublade, ein Schließfach. Jeder Eintrag wählt seinen Ablageort aus dieser Liste.",
@@ -689,7 +703,7 @@ public static partial class HelpContent
                     "**Posteingang** öffnen. Links steht die Liste mit Herkunft und Eingang, rechts die Vorschau.",
                     "**Hochladen** und Dateien wählen. Ist der Schalter **In den Posteingang des Haushalts** an, landen sie gleich beim Haushalt.",
                     "Ein Dokument mit **An den Haushalt geben** weitergeben; andere Mitglieder können es mit **Selbst übernehmen** zu sich holen.",
-                    "Was nicht gebraucht wird, **Verwerfen**. Unter **Verworfene** lässt es sich 30 Tage lang **Zurückholen**.",
+                    "Was nicht gebraucht wird, **Verwerfen**. Unter **Papierkorb** lässt es sich 30 Tage lang **Zurückholen**.",
                 ],
                 [
                     "Liegt ein Dokument länger als eine Woche, entsteht der Vorgang **Posteingang abarbeiten**.",
@@ -780,7 +794,7 @@ public static partial class HelpContent
                 "Mitglieder",
                 "Ein Vorgang sagt, was zu tun ist, bis wann und wer zuständig ist. Er kann einen oder mehrere Einträge betreffen.",
                 [
-                    "**Vorgänge** öffnen. Oben zwischen **Meine** und **Haushalt** umschalten; **Erledigte zeigen** blendet abgeschlossene ein.",
+                    "**Vorgänge** öffnen. Oben zwischen **Meine** und **Haushalt** umschalten; unter **Archiv** stehen erledigte, unter **Papierkorb** verworfene.",
                     "**Neuer Vorgang**: **Was ist zu tun?**, **Fällig**, **Zuständig**, die betroffenen Einträge und bei Bedarf **Wichtig**.",
                     "Einen Vorgang öffnen und den Status setzen: **In Arbeit**, **Wartet auf Dritte** mit **Wieder vorlegen am** oder **Erledigen**.",
                     "Unter **Kommentare** Notizen für die anderen hinterlassen.",

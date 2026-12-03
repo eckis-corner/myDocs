@@ -14,7 +14,12 @@
 <MudStack Spacing="3">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["CleanupTitle"]</MudText>
     <MudText Typo="Typo.body2" Class="mydocs-muted">@L["CleanupIntro"]</MudText>
-    @if (_items is null)
+    <ListViewSwitch View="@_view" ViewChanged="ViewChanged" All />
+    @if (_view != ListViews.Current)
+    {
+        <DocumentShelf View="@_view" OnChanged="BulkDoneAsync" />
+    }
+    else if (_items is null)
     {
         <MudProgressLinear Indeterminate Color="Color.Primary" />
     }
@@ -83,6 +88,13 @@
     private List<CleanupItemDto>? _items;
     private bool _busy;
     private readonly ListSelection<Guid> _selection = new();
+    private string _view = ListViews.Current;
+
+    private void ViewChanged(string view)
+    {
+        _view = view;
+        _selection.SetActive(false);
+    }
 
     private List<Guid> Editable => [.. (_items ?? []).Where(i => i.CanEdit).Select(i => i.Id)];
 

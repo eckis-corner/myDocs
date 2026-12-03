@@ -16,7 +16,7 @@
             <MudToggleItem Value="true" Text="@L["ScopeMine"]" />
             <MudToggleItem Value="false" Text="@L["ScopeHousehold"]" />
         </MudToggleGroup>
-        <MudSwitch T="bool" Value="_closed" ValueChanged="ClosedChanged" Label="@L["TasksShowClosed"]" Color="Color.Primary" />
+        <ListViewSwitch View="@_view" ViewChanged="ViewChangedAsync" />
         @if (_canCreate)
         {
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="CreateAsync" data-testid="task-create">@L["TaskNew"]</MudButton>
@@ -29,7 +29,7 @@
 @code {
     private List<TaskDto>? _tasks;
     private bool _mine = true;
-    private bool _closed;
+    private string _view = ListViews.Current;
     private bool _canCreate;
 
     [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState>? AuthState { get; set; }
@@ -42,7 +42,7 @@
         await LoadAsync();
     }
 
-    private async Task LoadAsync() => _tasks = await Tasks.ListAsync(_mine, !_closed);
+    private async Task LoadAsync() => _tasks = TaskView.Of(await Tasks.ListAsync(_mine, _view == ListViews.Current), _view);
 
     private async Task MineChanged(bool mine)
     {
@@ -50,9 +50,10 @@
         await LoadAsync();
     }
 
-    private async Task ClosedChanged(bool closed)
+    private async Task ViewChangedAsync(string view)
     {
-        _closed = closed;
+        _view = view;
+        _tasks = null;
         await LoadAsync();
     }
 

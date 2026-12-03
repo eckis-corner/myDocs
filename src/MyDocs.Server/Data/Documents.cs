@@ -120,6 +120,9 @@ public sealed class Document
 
     /// <summary>Erneute Analyse verlangt (258), wartet auf die Texterkennung.</summary>
     public bool AnalysisPending { get; set; }
+
+    /// <summary>Von Hand ins Archiv gelegt (259); unabhängig davon archiviert, wenn alle Einträge nicht mehr laufen.</summary>
+    public DateTimeOffset? ArchivedAt { get; set; }
 }
 
 /// <summary>Übernommene Mail (148), damit sie nach einem Abbruch nicht zweimal in den Posteingang kommt.</summary>

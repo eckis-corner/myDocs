@@ -48,12 +48,14 @@
   <data name="Audit_backup-failed" xml:space="preserve"><value>Backup failed</value></data>
   <data name="Audit_device-added" xml:space="preserve"><value>Device signed in</value></data>
   <data name="Audit_device-revoked" xml:space="preserve"><value>Device revoked</value></data>
+  <data name="Audit_document-archived" xml:space="preserve"><value>Document archived</value></data>
   <data name="Audit_document-assigned" xml:space="preserve"><value>Document assigned</value></data>
   <data name="Audit_document-created" xml:space="preserve"><value>Document created</value></data>
   <data name="Audit_document-deleted" xml:space="preserve"><value>Document deleted</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Document opened</value></data>
   <data name="Audit_document-kind-changed" xml:space="preserve"><value>Document type changed</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Document restored</value></data>
+  <data name="Audit_document-unarchived" xml:space="preserve"><value>Document taken out of the archive</value></data>
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Document removed from entry</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Document uploaded</value></data>
   <data name="Audit_document-version-added" xml:space="preserve"><value>New version uploaded</value></data>
@@ -87,6 +89,7 @@
   <data name="Audit_template-changed" xml:space="preserve"><value>Template changed</value></data>
   <data name="Audit_template-created" xml:space="preserve"><value>Template uploaded</value></data>
   <data name="Audit_template-deleted" xml:space="preserve"><value>Template deleted</value></data>
+  <data name="Audit_template-restored" xml:space="preserve"><value>Template restored</value></data>
   <data name="Audit_trash-purged" xml:space="preserve"><value>Trash emptied</value></data>
   <data name="Audit_user-changed" xml:space="preserve"><value>Account changed</value></data>
   <data name="Audit_user-created" xml:space="preserve"><value>Account created</value></data>
@@ -149,7 +152,7 @@
   <data name="BulkDeleteDocuments" xml:space="preserve"><value>Documents to move to the trash with all versions: {0}. A document that belongs to several entries disappears from all of them.</value></data>
   <data name="BulkDeleteNamed" xml:space="preserve"><value>Really delete: {0}?</value></data>
   <data name="BulkDeleteObjects" xml:space="preserve"><value>Entries to move to the trash: {0}.</value></data>
-  <data name="BulkDiscardDocuments" xml:space="preserve"><value>Documents to discard: {0}. They stay under “Discarded” for 30 days.</value></data>
+  <data name="BulkDiscardDocuments" xml:space="preserve"><value>Documents to discard: {0}. They stay in the trash for 30 days.</value></data>
   <data name="BulkDiscardTasks" xml:space="preserve"><value>Open tasks to discard: {0}.</value></data>
   <data name="BulkDone" xml:space="preserve"><value>Done: {0}</value></data>
   <data name="BulkEditDocuments" xml:space="preserve"><value>Edit documents ({0})</value></data>
@@ -329,6 +332,9 @@
   <data name="DocumentAnalysis_unchanged" xml:space="preserve"><value>Unchanged: {0}</value></data>
   <data name="DocumentAnalysis_waiting" xml:space="preserve"><value>Recognising text: {0}</value></data>
   <data name="DocumentAnalyze" xml:space="preserve"><value>Analyse again</value></data>
+  <data name="DocumentArchive" xml:space="preserve"><value>Move to archive</value></data>
+  <data name="DocumentArchived" xml:space="preserve"><value>“{0}” is now in the archive.</value></data>
+  <data name="DocumentArchivedByEntry" xml:space="preserve"><value>In the archive because none of its entries is active any more</value></data>
   <data name="DocumentAssign" xml:space="preserve"><value>Assign to entries …</value></data>
   <data name="DocumentAssignAdd" xml:space="preserve"><value>Add entry</value></data>
   <data name="DocumentAssignHelp" xml:space="preserve"><value>All entries are equal: it is one and the same document that appears with each of them. New versions and changes apply everywhere.</value></data>
@@ -352,6 +358,7 @@
   <data name="DocumentEditInApp" xml:space="preserve"><value>Edit in the editor</value></data>
   <data name="DocumentEditInLibreOffice" xml:space="preserve"><value>Edit in LibreOffice</value></data>
   <data name="DocumentEditInOffice" xml:space="preserve"><value>Edit in {0}</value></data>
+  <data name="DocumentError_archived-by-entry" xml:space="preserve"><value>Stays in the archive because none of the document's entries is active any more. Change the state of an entry instead.</value></data>
   <data name="DocumentError_forbidden" xml:space="preserve"><value>You do not have permission for this.</value></data>
   <data name="DocumentError_http-413" xml:space="preserve"><value>The file is too large.</value></data>
   <data name="DocumentError_invalid-image" xml:space="preserve"><value>A page is not a readable image.</value></data>
@@ -464,6 +471,8 @@
   <data name="DocumentToMyLife" xml:space="preserve"><value>Copied to myLife</value></data>
   <data name="DocumentToMyLifeOff" xml:space="preserve"><value>Stop copying to myLife</value></data>
   <data name="DocumentToMyLifeOn" xml:space="preserve"><value>Copy to myLife</value></data>
+  <data name="DocumentUnarchive" xml:space="preserve"><value>Take out of the archive</value></data>
+  <data name="DocumentUnarchived" xml:space="preserve"><value>“{0}” is current again.</value></data>
   <data name="DocumentUnlinkHere" xml:space="preserve"><value>Remove here only</value></data>
   <data name="DocumentUnlinked" xml:space="preserve"><value>“{0}” no longer belongs to this entry.</value></data>
   <data name="DocumentUpload" xml:space="preserve"><value>Upload</value></data>
@@ -474,6 +483,7 @@
   <data name="DocumentWebDavCopy" xml:space="preserve"><value>Copy address for editing</value></data>
   <data name="DocumentWebDavCopyFailed" xml:space="preserve"><value>Could not copy. Address: {0}</value></data>
   <data name="DocumentWebDavOpening" xml:space="preserve"><value>{0} opens the document. Every save creates a new version; closing it finishes editing.</value></data>
+  <data name="DocumentsAllArchived" xml:space="preserve"><value>No current documents. In the archive: {0}.</value></data>
   <data name="DocumentsEmpty" xml:space="preserve"><value>No documents yet. Upload policies, contracts, letters or photos, up to {0} MB each.</value></data>
   <data name="DocumentsTitle" xml:space="preserve"><value>Documents</value></data>
   <data name="Download" xml:space="preserve"><value>Download</value></data>
@@ -536,6 +546,8 @@
   <data name="EditorToolbar" xml:space="preserve"><value>Formatting</value></data>
   <data name="EditorUndo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
   <data name="Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="EntryArchiveEmpty" xml:space="preserve"><value>No entries in the archive.</value></data>
+  <data name="EntryTrashEmpty" xml:space="preserve"><value>No entries in the trash.</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>An unexpected error has occurred.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Expiry date</value></data>
   <data name="FileType_excel" xml:space="preserve"><value>Excel</value></data>
@@ -682,7 +694,6 @@
   <data name="InboxRulesIntro" xml:space="preserve"><value>Rules process inbox documents automatically: on arrival and again once the text is recognized. From top to bottom, the first matching rule sets the title, document type and inbox; suggested entries and the tax category are preselected when assigning. You assign documents yourself unless a rule assigns them automatically.</value></data>
   <data name="InboxRulesTitle" xml:space="preserve"><value>Inbox rules</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Select a document.</value></data>
-  <data name="InboxShowDiscarded" xml:space="preserve"><value>Discarded</value></data>
   <data name="InboxSuggestionRule" xml:space="preserve"><value>rule “{0}”</value></data>
   <data name="InboxSuggestions" xml:space="preserve"><value>Suggestions:</value></data>
   <data name="InboxTakeOver" xml:space="preserve"><value>Take it over</value></data>
@@ -735,6 +746,11 @@
   <data name="Lifecycle_present" xml:space="preserve"><value>present</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>replaced</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>valid</value></data>
+  <data name="ListViewLabel" xml:space="preserve"><value>List view</value></data>
+  <data name="ListView_all" xml:space="preserve"><value>All</value></data>
+  <data name="ListView_archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="ListView_current" xml:space="preserve"><value>Current</value></data>
+  <data name="ListView_trash" xml:space="preserve"><value>Trash</value></data>
   <data name="Loading" xml:space="preserve"><value>Loading …</value></data>
   <data name="LocationNoneYet" xml:space="preserve"><value>No storage places yet. Create them in the area “Storage places”.</value></data>
   <data name="LoginNext" xml:space="preserve"><value>Next</value></data>
@@ -1173,6 +1189,9 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ShareRead" xml:space="preserve"><value>Can read</value></data>
   <data name="SharesIntro" xml:space="preserve"><value>This entry is private. Share it with individual people to read or edit.</value></data>
   <data name="SharesTitle" xml:space="preserve"><value>Sharing</value></data>
+  <data name="ShelfArchiveEmpty" xml:space="preserve"><value>No documents in the archive.</value></data>
+  <data name="ShelfDeletedAt" xml:space="preserve"><value>Deleted on</value></data>
+  <data name="ShelfTrashEmpty" xml:space="preserve"><value>No documents in the trash.</value></data>
   <data name="SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
   <data name="TaskClose" xml:space="preserve"><value>Complete</value></data>
   <data name="TaskDiscard" xml:space="preserve"><value>Discard</value></data>
@@ -1243,7 +1262,6 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TaskWaitUntilShort" xml:space="preserve"><value>until {0}</value></data>
   <data name="TasksEmpty" xml:space="preserve"><value>No tasks.</value></data>
   <data name="TasksIntro" xml:space="preserve"><value>What needs doing in the household: reviews, deadlines and tasks, created by rules or by hand.</value></data>
-  <data name="TasksShowClosed" xml:space="preserve"><value>Show closed</value></data>
   <data name="TasksTitle" xml:space="preserve"><value>Tasks</value></data>
   <data name="TaxCategoryLabel" xml:space="preserve"><value>Tax category</value></data>
   <data name="TaxCategory_assessment" xml:space="preserve"><value>Return &amp; assessment</value></data>
@@ -1323,6 +1341,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TemplateUploadPrivate" xml:space="preserve"><value>Private</value></data>
   <data name="TemplateUploaded" xml:space="preserve"><value>Template “{0}” uploaded.</value></data>
   <data name="TemplatesEmpty" xml:space="preserve"><value>No templates of this kind.</value></data>
+  <data name="TemplatesEmpty_archive" xml:space="preserve"><value>No hidden templates of this kind.</value></data>
+  <data name="TemplatesEmpty_trash" xml:space="preserve"><value>No deleted templates of this kind.</value></data>
   <data name="TemplatesIntro_chapter" xml:space="preserve"><value>Chapter templates: a skeleton of chapters with sample text as a Markdown file, plus the layout template for the PDF.</value></data>
   <data name="TemplatesIntro_file" xml:space="preserve"><value>File templates for Word, Excel and other formats. myDocs fills placeholders such as {{Empfänger.Adresse}} or {{Eintrag.policyNumber}} in Word and Writer files when creating a document.</value></data>
   <data name="TemplatesIntro_layout" xml:space="preserve"><value>Layout templates (.dotx/.docx) provide design and branding for the PDF of chapter documents. The content goes to {{Inhalt}}; everything before it is the cover page.</value></data>
@@ -1341,8 +1361,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ThinningTitle" xml:space="preserve"><value>Old versions</value></data>
   <data name="ToggleDarkMode" xml:space="preserve"><value>Toggle light/dark mode</value></data>
   <data name="TotpCode" xml:space="preserve"><value>Code from the authenticator app</value></data>
-  <data name="TrashEmpty" xml:space="preserve"><value>The trash is empty.</value></data>
-  <data name="TrashIntro" xml:space="preserve"><value>Deleted entries can be restored here.</value></data>
+  <data name="TrashIntro" xml:space="preserve"><value>Deleted entries and documents can be restored here for 30 days.</value></data>
   <data name="TrashTitle" xml:space="preserve"><value>Trash</value></data>
   <data name="UserActivationUntil" xml:space="preserve"><value>Link valid until {0}</value></data>
   <data name="UserCreate" xml:space="preserve"><value>Create account</value></data>

@@ -42,6 +42,8 @@ internal static class DocumentEndpoints
         group.MapPost("/{id:guid}/analyze", AnalyzeAsync);
         group.MapDelete("/{id:guid}", DeleteAsync);
         group.MapPost("/{id:guid}/restore", RestoreAsync);
+        group.MapGet("/shelf", ShelfAsync);
+        group.MapPut("/{id:guid}/archive", ArchiveAsync);
         return app;
     }
 
@@ -469,6 +471,49 @@ internal static class DocumentEndpoints
         return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
     }
 
+    /// <summary>Ins Archiv legen oder zurückholen (259). Dokumente im Posteingang gehören erst zu einem Eintrag.</summary>
+    private static async Task<IResult> ArchiveAsync(Guid id, DocumentArchiveRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
+        AuditLog audit, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        if (await FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document)
+        {
+            return NotFound();
+        }
+
+        if (!await CanEditAsync(id, caller, access, db, ct))
+        {
+            return Forbidden();
+        }
+
+        if (document.InInbox)
+        {
+            return ApiProblems.Of(DocumentErrors.NeedsObject);
+        }
+
+        if (request.Archived != (document.ArchivedAt is not null))
+        {
+            document.ArchivedAt = request.Archived ? access.Now : null;
+            audit.Add(request.Archived ? AuditActions.DocumentArchived : AuditActions.DocumentUnarchived, caller.UserId, await OwnerAsync(db, id, ct), documentId: id, title: document.Title);
+            await db.SaveChangesAsync(ct);
+        }
+
+        // Wer zurückholt, soll erfahren, dass das Dokument über seine Einträge weiter im Archiv liegt.
+        return !request.Archived && await db.Documents.Where(d => d.Id == id).AnyAsync(Infrastructure.Documents.DocumentArchive.IsArchived(db), ct)
+            ? ApiProblems.Of(DocumentErrors.ArchivedByEntry)
+            : TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
+    }
+
+    /// <summary>Archiv oder Papierkorb (259), eingegrenzt wie die Liste, aus der man wechselt.</summary>
+    private static async Task<IResult> ShelfAsync(string view, string? q, int? area, int? taxYear, string? kind, string? taxCategory, Guid? objectId,
+        ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        var trash = view == ListViews.Trash;
+        var filter = new ShelfFilter(q, area, taxYear, kind, taxCategory, objectId);
+        return TypedResults.Ok(await Infrastructure.Documents.DocumentArchive.ShelfAsync(db, access, caller, trash, filter, ct));
+    }
+
     internal sealed record Upload(string FileName, string ContentType, string Hash, long Size, IResult? Problem);
 
     /// <summary>Liest die erste Datei aus dem Multipart-Body und verschlüsselt sie beim Lesen (kein Klartext auf der Platte).</summary>
@@ -610,6 +655,8 @@ internal static class DocumentEndpoints
             LockKind = lockedBy is null ? null : document.LockKind ?? LockKinds.Checkout,
             EditMode = EditModeOf(rows.Count > 0 ? rows[0].FileName : null),
             ToMyLife = document.ToMyLife,
+            Archived = Infrastructure.Documents.DocumentArchive.IsArchived(document, linked),
+            ArchivedManually = document.ArchivedAt is not null,
             RetainUntil = retainUntil,
             RetentionManual = document.RetainUntil is not null,
             TaxYear = document.TaxYear,

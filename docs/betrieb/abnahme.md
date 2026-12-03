@@ -129,7 +129,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] B: Posteingang → **Hochladen** von drei Dateien: alle drei erscheinen als „Privat“; A sieht sie nicht, auch nicht in der Admin-Einsicht; C sieht im Menü keinen Posteingang
 - [ ] B zuordnen: Titel ändern, Dokumentart „Rechnung“, Datum, zwei Einträge, „Vorgang dazu anlegen“ mit Fälligkeit; danach steht das Dokument an beiden Einträgen und der Vorgang unter „Vorgänge“ bei B
 - [ ] B: **An den Haushalt geben**; A sieht es jetzt und kann **Selbst übernehmen**
-- [ ] B: **Verwerfen**, unter „Verworfene“ **Zurückholen**
+- [ ] B: **Verwerfen**, unter **Papierkorb** **Zurückholen**
 - [ ] Startseite: Der Block „Posteingang“ zählt bei „Meins“ nur den eigenen, bei „Haushalt“ auch den gemeinsamen; ein Klick auf einen Titel öffnet ihn im Posteingang
 - [ ] Die Suche nach einem Wort aus einem Dokument im Posteingang findet es und führt in den Posteingang
 - [ ] Ein Dokument eine Woche liegen lassen: Vorgang „Posteingang abarbeiten“ bei B, nach dem Zuordnen ist er weg
@@ -469,6 +469,13 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 
 - [ ] **Anleitung**: Suche nach „Posteingangsregel“ und „Dokumentart“ findet die Themen **Regeln für den Posteingang** und **Dokumentarten und Aufbewahrungsfristen**; ihre Knöpfe führen in die richtigen Reiter der Verwaltung
 - [ ] **Tutorial → Für Administratoren** verweist auf beide Themen; dasselbe auf Englisch
+
+## 37. Archiv und Papierkorb (als B)
+
+- [ ] Dokument an einem Eintrag **Ins Archiv**: verschwindet unter **Aktuell**, steht unter **Archiv**; **Aus dem Archiv holen** bringt es zurück
+- [ ] Vertrag auf **beendet** setzen: seine Dokumente liegen im Archiv; zurück auf **aktiv**: wieder aktuell
+- [ ] Dokument löschen, über **Papierkorb** der Liste **Wiederherstellen**
+- [ ] **Steuern**: Ein archiviertes Dokument des Jahres steht weiter unter **Alle** und im ZIP
 
 ## Ergebnis
 

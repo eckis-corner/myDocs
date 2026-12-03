@@ -11,14 +11,22 @@
 <MudStack Spacing="3">
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         <MudText Typo="Typo.h4" HtmlTag="h1">@L["PaymentsTitle"]</MudText>
-        <MudToggleGroup T="bool" Value="_mine" ValueChanged="ScopeChanged" Size="Size.Small" Color="Color.Primary" SelectionMode="SelectionMode.SingleSelection" data-testid="payments-scope">
-            <MudToggleItem Value="true" Text="@L["ScopeMine"]" />
-            <MudToggleItem Value="false" Text="@L["ScopeHousehold"]" />
-        </MudToggleGroup>
+        <ListViewSwitch View="@_view" ViewChanged="ViewChangedAsync" />
+        @if (_view == ListViews.Current)
+        {
+            <MudToggleGroup T="bool" Value="_mine" ValueChanged="ScopeChanged" Size="Size.Small" Color="Color.Primary" SelectionMode="SelectionMode.SingleSelection" data-testid="payments-scope">
+                <MudToggleItem Value="true" Text="@L["ScopeMine"]" />
+                <MudToggleItem Value="false" Text="@L["ScopeHousehold"]" />
+            </MudToggleGroup>
+        }
     </MudStack>
     <MudText Typo="Typo.body2" Class="mydocs-muted">@L["PaymentsIntro"]</MudText>
 
-    @if (_payments is null)
+    @if (_view != ListViews.Current)
+    {
+        <EntryShelf View="@_view" Types="PaymentTypes" IncludeEnded />
+    }
+    else if (_payments is null)
     {
         <MudProgressLinear Indeterminate Color="Color.Primary" />
     }
@@ -138,6 +146,20 @@
 @code {
     private List<PaymentDto>? _payments;
     private bool _mine = true;
+    private string _view = ListViews.Current;
+
+    /// <summary>Typen mit regelmäßiger Zahlung (62).</summary>
+    private static readonly List<string> PaymentTypes = [.. MyDocsCatalog.Areas.SelectMany(a => MyDocsCatalog.TypesIn(a.Number)).Where(t => t.Payment is not null).Select(t => t.Key)];
+
+    private async Task ViewChangedAsync(string view)
+    {
+        _view = view;
+        _selection.SetActive(false);
+        if (view == ListViews.Current)
+        {
+            await LoadAsync();
+        }
+    }
     private readonly ListSelection<Guid> _selection = new();
 
     private Task BulkDoneAsync()

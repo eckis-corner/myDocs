@@ -47,6 +47,9 @@ public static class LifecycleStates
 
     /// <summary>Zustände, in denen ein Objekt nicht mehr läuft: keine Wiedervorlage, keine Zahlungen.</summary>
     public static IReadOnlySet<string> Inactive { get; } = new HashSet<string>(StringComparer.Ordinal) { Ended, Replaced, Disposed, Archived, Final, Done };
+
+    /// <summary>Sind alle Einträge eines Dokuments in einem dieser Zustände, liegt es von selbst im Archiv (259).</summary>
+    public static IReadOnlySet<string> ArchivesDocuments { get; } = new HashSet<string>(StringComparer.Ordinal) { Ended, Replaced, Disposed, Archived, Done };
 }
 
 /// <summary>Ein Wechsel im Lebenszyklus, den eine Person auslöst: Zustand, Datum (etwa „gekündigt zum“) und Nachfolger.</summary>

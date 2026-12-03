@@ -5,7 +5,12 @@
 @inject DocumentLinks Links
 @inject IDialogService Dialogs
 
-@if (Documents.Count == 0)
+<ListViewSwitch View="@_view" ViewChanged="ViewChanged" All />
+@if (_view != ListViews.Current)
+{
+    <div class="mt-2"><DocumentShelf View="@_view" Filter="new ShelfFilter(TaxYear: Year)" OnChanged="OnChanged" /></div>
+}
+else if (Documents.Count == 0)
 {
     <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="tax-documents-empty">@L["TaxNoDocuments", Year]</MudText>
 }
@@ -89,6 +94,13 @@ else
     [Parameter] public EventCallback OnChanged { get; set; }
 
     private readonly ListSelection<Guid> _selection = new();
+    private string _view = ListViews.Current;
+
+    private void ViewChanged(string view)
+    {
+        _view = view;
+        _selection.SetActive(false);
+    }
 
     private List<Guid> Ids => [.. Documents.Select(d => d.Id).Distinct()];
 

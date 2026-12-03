@@ -13,6 +13,12 @@
                data-testid="bulk-edit">@(Objects.Count > 0 ? L["BulkEditDocuments", Documents.Count] : L["Edit"])</MudButton>
     <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AutoAwesome" Disabled="_busy" OnClick="() => RunAsync(() => Analyzer.RunAsync(Documents))"
                data-testid="bulk-analyze">@L["DocumentAnalyze"]</MudButton>
+    @if (!Inbox)
+    {
+        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@(Archived ? Icons.Material.Outlined.Unarchive : Icons.Material.Outlined.Archive)" Disabled="_busy"
+                   OnClick="ArchiveAsync"
+                   data-testid="bulk-archive">@(Archived ? L["DocumentUnarchive"] : L["DocumentArchive"])</MudButton>
+    }
 }
 @if (Objects.Count > 0)
 {
@@ -49,6 +55,11 @@
     private List<TaskDto> OpenTasks => [.. Tasks.Where(t => !TaskStates.Closed.Contains(t.State))];
 
     private string DeleteText => Inbox || Tasks.Count > 0 ? L["TaskDiscard"] : L["Delete"];
+
+    /// <summary>Die Dokumente liegen im Archiv (259): zurückholen statt hineinlegen.</summary>
+    [Parameter] public bool Archived { get; set; }
+
+    private Task ArchiveAsync() => RunAsync(() => Runner.RunAsync(Documents, id => DocumentsApi.SetArchivedAsync(id, !Archived), "DocumentError"));
 
     private async Task EditDocumentsAsync()
     {

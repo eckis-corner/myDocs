@@ -13,6 +13,10 @@ public sealed class ObjectClient(HttpClient http)
         return http.GetAsync<List<ObjectSummaryDto>>($"api/objects{query}", ct);
     }
 
+    /// <summary>Archivierte Einträge (29), wahlweise nur eines Bereichs.</summary>
+    public Task<List<ObjectSummaryDto>> ArchiveAsync(int? area = null, CancellationToken ct = default) =>
+        http.GetAsync<List<ObjectSummaryDto>>($"api/objects?archived=true{(area is { } a ? $"&area={a}" : string.Empty)}", ct);
+
     public Task<List<ObjectSummaryDto>> TrashAsync(CancellationToken ct = default) => http.GetAsync<List<ObjectSummaryDto>>("api/objects/trash", ct);
 
     public Task<ObjectDto> GetAsync(Guid id, CancellationToken ct = default) => http.GetAsync<ObjectDto>($"api/objects/{id}", ct);

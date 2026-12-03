@@ -1,0 +1,170 @@
+@* Dokumente im Archiv oder Papierkorb (259), eingegrenzt wie die Liste, aus der man wechselt, mit Zurückholen. *@
+@inject IStringLocalizer<SharedResource> L
+@inject DocumentKindDirectory Kinds
+@inject DocumentClient Documents
+@inject DocumentLinks Links
+@inject IDialogService Dialogs
+@inject BulkRunner Runner
+@inject ISnackbar Snackbar
+
+<MudStack Spacing="2" data-testid="document-shelf">
+    @if (Editable.Count > 0)
+    {
+        <SelectionBar TKey="Guid" Selection="_selection" Visible="Editable" OnChange="StateHasChanged">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@ActionIcon" Disabled="_busy"
+                       OnClick="() => BackAsync(_selection.Of(Editable))" data-testid="bulk-back">@ActionText</MudButton>
+        </SelectionBar>
+    }
+    <MudTable T="ShelfDocumentDto" Items="_items" Loading="_items is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm" RowsPerPage="100" LoadingProgressColor="Color.Primary">
+        <HeaderContent>
+            @if (_selection.Active)
+            {
+                <MudTh Style="width: 1%" />
+            }
+            <MudTh><MudTableSortLabel T="ShelfDocumentDto" SortBy="d => d.Title">@L["DocumentTitle"]</MudTableSortLabel></MudTh>
+            <MudTh>@L["InboxEntries"]</MudTh>
+            <MudTh><MudTableSortLabel T="ShelfDocumentDto" SortBy="d => Kinds.Name(d.Kind)">@L["DocumentKind"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="ShelfDocumentDto" SortBy="d => d.DocumentDate ?? DateOnly.MinValue">@L["DocumentColumnDate"]</MudTableSortLabel></MudTh>
+            @if (Trash)
+            {
+                <MudTh><MudTableSortLabel T="ShelfDocumentDto" SortBy="d => d.DeletedAt">@L["ShelfDeletedAt"]</MudTableSortLabel></MudTh>
+            }
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            @if (_selection.Active)
+            {
+                <MudTd>
+                    @if (CanTakeBack(context))
+                    {
+                        <SelectionBox TKey="Guid" Selection="_selection" Key="context.Id" Title="@context.Title" OnChange="StateHasChanged" />
+                    }
+                </MudTd>
+            }
+            <MudTd DataLabel="@L["DocumentTitle"]">
+                @if (context.PreviewType is not null)
+                {
+                    <MudLink OnClick="() => PreviewAsync(context)">@context.Title</MudLink>
+                }
+                else
+                {
+                    <MudLink Href="@Links.Download(context.Id)" OnClick="() => Links.IsDesktop ? Links.OpenAsync(context.Id, null, context.FileName) : Task.CompletedTask">@context.Title</MudLink>
+                }
+                <MudText Typo="Typo.caption" HtmlTag="div" Class="mydocs-muted">@context.Number</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["InboxEntries"]">
+                <MudStack Row Wrap="Wrap.Wrap" Spacing="1">
+                    @foreach (var item in context.Objects)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" Href="@($"object/{item.Id}")">@item.Title</MudChip>
+                    }
+                </MudStack>
+            </MudTd>
+            <MudTd DataLabel="@L["DocumentKind"]">@(context.Kind is not null ? Kinds.Name(context.Kind) : "–")</MudTd>
+            <MudTd DataLabel="@L["DocumentColumnDate"]">@(context.DocumentDate?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
+            @if (Trash)
+            {
+                <MudTd DataLabel="@L["ShelfDeletedAt"]">@(context.DeletedAt?.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
+            }
+            <MudTd Style="text-align: right">
+                @if (CanTakeBack(context))
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@ActionIcon" Disabled="_busy" OnClick="() => BackAsync([context.Id])"
+                               data-testid="shelf-back">@ActionText</MudButton>
+                }
+                else if (!Trash && !context.ArchivedManually)
+                {
+                    <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="shelf-by-entry">@L["DocumentArchivedByEntry"]</MudText>
+                }
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent><MudText Typo="Typo.body2" Class="pa-4" data-testid="shelf-empty">@(Trash ? L["ShelfTrashEmpty"] : L["ShelfArchiveEmpty"])</MudText></NoRecordsContent>
+        <PagerContent>
+            @if (_items is { Count: > 100 })
+            {
+                <MudTablePager PageSizeOptions="[100]" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+            }
+        </PagerContent>
+    </MudTable>
+</MudStack>
+
+@code {
+    private List<ShelfDocumentDto>? _items;
+    private bool _busy;
+    private (string View, ShelfFilter Filter)? _loaded;
+    private readonly ListSelection<Guid> _selection = new();
+
+    /// <summary><see cref="ListViews.Archive"/> oder <see cref="ListViews.Trash"/>.</summary>
+    [Parameter, EditorRequired] public string View { get; set; } = ListViews.Archive;
+
+    [Parameter] public ShelfFilter Filter { get; set; } = new();
+
+    /// <summary>Nach dem Zurückholen: die Liste dahinter neu laden.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool Trash => View == ListViews.Trash;
+
+    private string ActionText => Trash ? L["Restore"] : L["DocumentUnarchive"];
+
+    private string ActionIcon => Trash ? Icons.Material.Filled.RestoreFromTrash : Icons.Material.Outlined.Unarchive;
+
+    private List<Guid> Editable => [.. (_items ?? []).Where(CanTakeBack).Select(d => d.Id)];
+
+    private bool CanTakeBack(ShelfDocumentDto document) => document.CanEdit && (Trash || document.ArchivedManually);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loaded != (View, Filter))
+        {
+            _loaded = (View, Filter);
+            _items = null;
+            _selection.SetActive(false);
+            await Kinds.LoadAsync();
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        var wanted = (View, Filter);
+        List<ShelfDocumentDto> items = [];
+        try
+        {
+            items = await Documents.ShelfAsync(View, Filter);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+
+        // Inzwischen umgeschaltet oder weitergetippt: Die Antwort gehört nicht mehr zur Anzeige.
+        if (wanted == (View, Filter))
+        {
+            _items = items;
+        }
+    }
+
+    private async Task BackAsync(IReadOnlyCollection<Guid> ids)
+    {
+        _busy = true;
+        await Runner.RunAsync(ids, id => Trash ? Documents.RestoreAsync(id) : Documents.SetArchivedAsync(id, false), "DocumentError");
+        _selection.Clear();
+        await LoadAsync();
+        _busy = false;
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task PreviewAsync(ShelfDocumentDto document)
+    {
+        var parameters = new DialogParameters<DocumentPreviewDialog>
+        {
+            { d => d.Url, Links.Preview(document.Id) },
+            { d => d.DownloadUrl, Links.Download(document.Id) },
+            { d => d.DocumentId, document.Id },
+            { d => d.FileName, document.FileName },
+            { d => d.Title, document.Title },
+            { d => d.ContentType, document.PreviewType ?? document.ContentType },
+        };
+        await Dialogs.ShowAsync<DocumentPreviewDialog>(document.Title, parameters, new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
+    }
+}

@@ -1,92 +1,9 @@
-@* Verwaltung → Papierkorb: gelöschte Einträge mit „Wiederherstellen“. *@
+@* Verwaltung → Papierkorb: gelöschte Einträge und Dokumente mit „Wiederherstellen“. *@
 @inject IStringLocalizer<SharedResource> L
-@inject CatalogText Catalog
-@inject ObjectClient Objects
-@inject ISnackbar Snackbar
-@inject BulkRunner Runner
 
 <MudStack Spacing="3" data-testid="trash-panel">
     <MudText Typo="Typo.body2" Class="mydocs-muted">@L["TrashIntro"]</MudText>
-    @if (_items is { Count: > 0 })
-    {
-        <SelectionBar TKey="Guid" Selection="_selection" Visible="Ids" OnChange="StateHasChanged">
-            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.RestoreFromTrash" Disabled="_busy" OnClick="BulkRestoreAsync"
-                       data-testid="bulk-restore">@L["Restore"]</MudButton>
-        </SelectionBar>
-    }
-    <MudTable T="ObjectSummaryDto" Items="_items" Loading="_items is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
-              LoadingProgressColor="Color.Primary" data-testid="trash">
-        <HeaderContent>
-            @if (_selection.Active)
-            {
-                <MudTh Style="width: 1%" />
-            }
-            <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.Title" InitialDirection="SortDirection.Ascending">@L["ObjectTitle"]</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Catalog.Type(o.TypeKey)">@L["ObjectType"]</MudTableSortLabel></MudTh>
-            <MudTh />
-        </HeaderContent>
-        <RowTemplate>
-            @if (_selection.Active)
-            {
-                <MudTd><SelectionBox TKey="Guid" Selection="_selection" Key="context.Id" Title="@context.Title" OnChange="StateHasChanged" /></MudTd>
-            }
-            <MudTd DataLabel="@L["ObjectTitle"]"><MudLink Href="@($"object/{context.Id}")">@context.Title</MudLink></MudTd>
-            <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
-            <MudTd Style="text-align: right">
-                <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.RestoreFromTrash" OnClick="() => RestoreAsync(context)" Disabled="_busy">@L["Restore"]</MudButton>
-            </MudTd>
-        </RowTemplate>
-        <NoRecordsContent><MudText Typo="Typo.body2" Class="pa-4">@L["TrashEmpty"]</MudText></NoRecordsContent>
-    </MudTable>
+    <EntryShelf View="@ListViews.Trash" />
+    <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["DocumentsTitle"]</b></MudText>
+    <DocumentShelf View="@ListViews.Trash" />
 </MudStack>
-
-@code {
-    private List<ObjectSummaryDto>? _items;
-    private bool _busy;
-    private readonly ListSelection<Guid> _selection = new();
-
-    private List<Guid> Ids => [.. (_items ?? []).Select(i => i.Id)];
-
-    private async Task BulkRestoreAsync()
-    {
-        _busy = true;
-        await Runner.RunAsync(_selection.Of(Ids), id => Objects.RestoreAsync(id), "ObjectError");
-        _selection.Clear();
-        await LoadAsync();
-        _busy = false;
-    }
-
-    protected override Task OnInitializedAsync() => LoadAsync();
-
-    private async Task LoadAsync()
-    {
-        try
-        {
-            _items = await Objects.TrashAsync();
-        }
-        catch (Exception exception) when (exception is ApiException or HttpRequestException)
-        {
-            _items = [];
-            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
-        }
-    }
-
-    private async Task RestoreAsync(ObjectSummaryDto item)
-    {
-        _busy = true;
-        try
-        {
-            await Objects.RestoreAsync(item.Id);
-            _items = await Objects.TrashAsync();
-            Snackbar.Add(L["ObjectRestored"], Severity.Success);
-        }
-        catch (Exception exception) when (exception is ApiException or HttpRequestException)
-        {
-            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-}

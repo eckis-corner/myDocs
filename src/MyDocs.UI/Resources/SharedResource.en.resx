@@ -108,6 +108,12 @@
   <data name="AuthError_server-unreachable" xml:space="preserve"><value>The server cannot be reached. Please try again later.</value></data>
   <data name="AuthError_setup-code-invalid" xml:space="preserve"><value>The setup code is incorrect.</value></data>
   <data name="AuthError_setup-done" xml:space="preserve"><value>myDocs has already been set up.</value></data>
+  <data name="AutoAssignedAt" xml:space="preserve"><value>Assigned on</value></data>
+  <data name="AutoAssignedEmpty" xml:space="preserve"><value>Nothing assigned automatically.</value></data>
+  <data name="AutoAssignedIntro" xml:space="preserve"><value>What inbox rules have assigned in the last 30 days.</value></data>
+  <data name="AutoAssignedReturn" xml:space="preserve"><value>Back to the inbox</value></data>
+  <data name="AutoAssignedRule" xml:space="preserve"><value>Rule</value></data>
+  <data name="AutoAssignedTitle" xml:space="preserve"><value>Assigned automatically</value></data>
   <data name="Back" xml:space="preserve"><value>Back</value></data>
   <data name="BackToHome" xml:space="preserve"><value>Back to overview</value></data>
   <data name="BackupCreated" xml:space="preserve"><value>Created</value></data>
@@ -318,6 +324,11 @@
   <data name="DevicesTitle" xml:space="preserve"><value>Devices</value></data>
   <data name="DisplayName" xml:space="preserve"><value>Name</value></data>
   <data name="DocumentAlsoAt" xml:space="preserve"><value>Also at:</value></data>
+  <data name="DocumentAnalysis_assigned" xml:space="preserve"><value>Assigned to entries: {0}</value></data>
+  <data name="DocumentAnalysis_changed" xml:space="preserve"><value>Changed: {0}</value></data>
+  <data name="DocumentAnalysis_unchanged" xml:space="preserve"><value>Unchanged: {0}</value></data>
+  <data name="DocumentAnalysis_waiting" xml:space="preserve"><value>Recognising text: {0}</value></data>
+  <data name="DocumentAnalyze" xml:space="preserve"><value>Analyse again</value></data>
   <data name="DocumentAssign" xml:space="preserve"><value>Assign to entries …</value></data>
   <data name="DocumentAssignAdd" xml:space="preserve"><value>Add entry</value></data>
   <data name="DocumentAssignHelp" xml:space="preserve"><value>All entries are equal: it is one and the same document that appears with each of them. New versions and changes apply everywhere.</value></data>
@@ -624,6 +635,13 @@
   <data name="InboxRuleAllKeywords" xml:space="preserve"><value>All keywords must occur</value></data>
   <data name="InboxRuleAnd" xml:space="preserve"><value> and </value></data>
   <data name="InboxRuleAnyKeyword" xml:space="preserve"><value>Any keyword is enough</value></data>
+  <data name="InboxRuleApplied" xml:space="preserve"><value>Assigned: {0} · Changed: {1}</value></data>
+  <data name="InboxRuleApply" xml:space="preserve"><value>Apply to the inbox now</value></data>
+  <data name="InboxRuleApplyLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="InboxRuleApplyText" xml:space="preserve"><value>Apply all rules to your inbox and the household inbox now? Documents already assigned stay as they are.</value></data>
+  <data name="InboxRuleApplyTitle" xml:space="preserve"><value>Apply rules</value></data>
+  <data name="InboxRuleAutoAssign" xml:space="preserve"><value>Assign automatically</value></data>
+  <data name="InboxRuleAutoAssignHelp" xml:space="preserve"><value>Matching documents go to these entries without asking and leave the inbox. Private documents only if nobody else can see the entry.</value></data>
   <data name="InboxRuleConditions" xml:space="preserve"><value>If</value></data>
   <data name="InboxRuleCreate" xml:space="preserve"><value>New rule</value></data>
   <data name="InboxRuleDelete" xml:space="preserve"><value>Delete rule</value></data>
@@ -661,7 +679,7 @@
   <data name="InboxRuleTitleHelp" xml:space="preserve"><value>Leave empty to keep it unchanged. Placeholders for the date of arrival: {YYYY} year, {YY} two-digit year, {MM} month, {DD} day, {LASTYEAR} previous year.</value></data>
   <data name="InboxRuleUp" xml:space="preserve"><value>Move up</value></data>
   <data name="InboxRulesEmpty" xml:space="preserve"><value>No rules yet.</value></data>
-  <data name="InboxRulesIntro" xml:space="preserve"><value>Rules process inbox documents automatically: on arrival and again once the text is recognized. From top to bottom, the first matching rule sets the title, document type and inbox; suggested entries and the tax category are preselected when assigning. Assigning itself stays manual.</value></data>
+  <data name="InboxRulesIntro" xml:space="preserve"><value>Rules process inbox documents automatically: on arrival and again once the text is recognized. From top to bottom, the first matching rule sets the title, document type and inbox; suggested entries and the tax category are preselected when assigning. You assign documents yourself unless a rule assigns them automatically.</value></data>
   <data name="InboxRulesTitle" xml:space="preserve"><value>Inbox rules</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Select a document.</value></data>
   <data name="InboxShowDiscarded" xml:space="preserve"><value>Discarded</value></data>

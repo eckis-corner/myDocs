@@ -33,6 +33,8 @@ internal static class InboxEndpoints
         group.MapPost("/camera", CameraAsync).DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(maxRequestBytes));
         group.MapPost("/{id:guid}/assign", AssignAsync);
         group.MapPut("/{id:guid}/owner", OwnerAsync);
+        group.MapGet("/auto-assigned", AutoAssignedAsync);
+        group.MapPost("/{id:guid}/return", ReturnAsync);
         return app;
     }
 
@@ -268,6 +270,66 @@ internal static class InboxEndpoints
         await db.SaveChangesAsync(ct);
         // Ist der Posteingang jetzt leer, schließt die Wiedervorlage den Vorgang „Posteingang abarbeiten“ beim nächsten Lauf.
         return TypedResults.Ok(await DocumentEndpoints.ToDtoAsync(document, caller, access, db, ct));
+    }
+
+    /// <summary>Was Regeln in den letzten 30 Tagen automatisch zugeordnet haben (258), soweit die Person es sieht.</summary>
+    private static async Task<IResult> AutoAssignedAsync(ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct) with { AdminView = false };
+        var since = access.Now.AddDays(-30);
+        var visible = access.Visible(caller);
+        var documents = await db.Documents.Where(d => d.AutoAssignedAt >= since && !d.IsDeleted && !d.InInbox
+                && db.DocumentObjects.Any(l => l.DocumentId == d.Id && visible.Any(o => o.Id == l.ObjectId)))
+            .OrderByDescending(d => d.AutoAssignedAt).ToListAsync(ct);
+        var ids = documents.Select(d => d.Id).ToList();
+        var objects = (await (from l in db.DocumentObjects
+                              join o in visible on l.ObjectId equals o.Id
+                              where ids.Contains(l.DocumentId)
+                              orderby o.Title
+                              select new { l.DocumentId, o.Id, o.Title, o.TypeKey }).ToListAsync(ct)).ToLookup(o => o.DocumentId);
+        return TypedResults.Ok(documents.Select(d => new AutoAssignedDto(d.Id, d.Title, DocumentNumbers.Format(d.Number), d.AutoAssignedAt!.Value, d.AutoAssignedRule ?? string.Empty,
+            [.. objects[d.Id].Select(o => new DocumentObjectRefDto(o.Id, o.Title, o.TypeKey))])).ToList());
+    }
+
+    /// <summary>
+    /// Zurück in den Posteingang (258), aus dem das Dokument kam: löst alle Einträge, deshalb muss die Person jeden ändern
+    /// dürfen. Automatisch zugeordnet wird es erst wieder nach einer erneuten Analyse von Hand.
+    /// </summary>
+    private static async Task<IResult> ReturnAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        if (await DocumentEndpoints.FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false, InInbox: false, AutoAssignedAt: not null } document)
+        {
+            return ApiProblems.Of(DocumentErrors.NotFound, StatusCodes.Status404NotFound);
+        }
+
+        var links = await db.DocumentObjects.Where(l => l.DocumentId == id).ToListAsync(ct);
+        var objectIds = links.Select(l => l.ObjectId).ToList();
+        var objects = await db.Objects.Where(o => objectIds.Contains(o.Id)).ToListAsync(ct);
+        foreach (var item in objects)
+        {
+            if (!await access.CanEditAsync(caller, item, ct))
+            {
+                return ApiProblems.Of(DocumentErrors.Forbidden, StatusCodes.Status403Forbidden);
+            }
+        }
+
+        foreach (var item in objects)
+        {
+            audit.Add(AuditActions.DocumentUnassigned, caller.UserId, item.OwnerPersonId, item.Id, id, document.Title, item.Title);
+        }
+
+        db.DocumentObjects.RemoveRange(links);
+        document.InInbox = true;
+        // Hat die Person keinen Posteingang mehr, geht das Dokument an die, die es zurückholt, nie an den Haushalt.
+        document.InboxPersonId = document.AutoAssignedFrom is { } from && !await InboxRules.IsInboxPersonAsync(db, from, ct) ? caller.PersonId : document.AutoAssignedFrom;
+        (document.AutoAssignedAt, document.AutoAssignedRule, document.AutoAssignedFrom, document.AutoAssignBlocked) = (null, null, null, true);
+        // Die Steuerangaben stehen beim Zuordnen wieder als Vorschlag da.
+        (document.TaxYear, document.TaxCategory) = (null, null);
+        document.UpdatedAt = time.GetUtcNow();
+        await SearchIndex.UpdateAsync(db, document, ct);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(await ToItemAsync(document, caller, access, db, ct));
     }
 
     /// <summary>Privat → Haushalt durch die Person; Haushalt → privat übernimmt jedes Mitglied für sich.</summary>

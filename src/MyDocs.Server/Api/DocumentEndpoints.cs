@@ -39,6 +39,7 @@ internal static class DocumentEndpoints
         group.MapGet("/{id:guid}/thumbnail", ThumbnailAsync);
         group.MapPut("/{id:guid}/objects", LinkAsync);
         group.MapPut("/{id:guid}/tax-suggestion", TaxSuggestionAsync);
+        group.MapPost("/{id:guid}/analyze", AnalyzeAsync);
         group.MapDelete("/{id:guid}", DeleteAsync);
         group.MapPost("/{id:guid}/restore", RestoreAsync);
         return app;
@@ -369,6 +370,8 @@ internal static class DocumentEndpoints
         // Zugeordnet heißt: nicht mehr im Posteingang.
         document.InInbox = false;
         document.InboxPersonId = null;
+        // Von Hand umgehängt: steht nicht mehr unter „Automatisch zugeordnet“ (258).
+        document.AutoAssignedAt = removed.Count > 0 ? null : document.AutoAssignedAt;
         db.DocumentObjects.RemoveRange(current.Where(l => !wanted.Contains(l.ObjectId)));
         db.DocumentObjects.AddRange(added.Select(o => new DocumentObject { DocumentId = id, ObjectId = o.Id }));
         foreach (var item in removed)
@@ -383,6 +386,47 @@ internal static class DocumentEndpoints
 
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
+    }
+
+    /// <summary>
+    /// Erneute Analyse (258): wendet die Posteingangsregeln noch einmal an, im Posteingang und bei abgelegten Dokumenten.
+    /// Fehlt der Text, wird er erst erkannt; die Regeln greifen dann danach.
+    /// </summary>
+    private static async Task<IResult> AnalyzeAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, ProcessingScheduler processing,
+        AuditLog audit, TimeProvider time, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        if (await FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document)
+        {
+            return NotFound();
+        }
+
+        if (!await CanEditAsync(id, caller, access, db, ct))
+        {
+            return Forbidden();
+        }
+
+        document.AutoAssignBlocked = false;
+        if (string.IsNullOrWhiteSpace(document.ContentText))
+        {
+            var current = await db.DocumentVersions.Where(v => v.DocumentId == id).OrderByDescending(v => v.Number).FirstAsync(ct);
+            document.AnalysisPending = await processing.RecognizeAgainAsync(current.BlobHash, current.FileName, ct);
+            if (document.AnalysisPending)
+            {
+                await db.SaveChangesAsync(ct);
+                return TypedResults.Ok(new DocumentAnalysisDto(DocumentAnalysisOutcomes.Waiting));
+            }
+        }
+
+        var outcome = await InboxRules.ApplyAsync(db, audit, document, time.GetUtcNow(), ct, InboxRuleRun.Manual);
+        await SearchIndex.UpdateAsync(db, document, ct);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(new DocumentAnalysisDto(outcome switch
+        {
+            InboxRuleOutcome.Assigned => DocumentAnalysisOutcomes.Assigned,
+            InboxRuleOutcome.Changed => DocumentAnalysisOutcomes.Changed,
+            _ => DocumentAnalysisOutcomes.Unchanged,
+        }));
     }
 
     private static async Task<IResult> DeleteAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)

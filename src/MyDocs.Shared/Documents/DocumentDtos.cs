@@ -233,6 +233,23 @@ public sealed record InboxAssignRequest(string Title, string? Kind, DateOnly? Do
     public string? TaxCategory { get; init; }
 }
 
+/// <summary>Ergebnis der erneuten Analyse (258).</summary>
+public static class DocumentAnalysisOutcomes
+{
+    /// <summary>Keine Regel passt, oder es steht schon alles so da.</summary>
+    public const string Unchanged = "unchanged";
+    public const string Changed = "changed";
+    public const string Assigned = "assigned";
+
+    /// <summary>Der Text wird erst (neu) erkannt, danach greifen die Regeln.</summary>
+    public const string Waiting = "waiting";
+}
+
+public sealed record DocumentAnalysisDto(string Outcome);
+
+/// <summary>Von einer Posteingangsregel automatisch zugeordnet (258), mit den Einträgen, die die Person sieht.</summary>
+public sealed record AutoAssignedDto(Guid Id, string Title, string Number, DateTimeOffset AssignedAt, string Rule, IReadOnlyList<DocumentObjectRefDto> Objects);
+
 /// <summary>In den Posteingang des Haushalts geben oder ihn selbst übernehmen.</summary>
 public sealed record InboxOwnerRequest(bool Household);
 

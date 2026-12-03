@@ -68,6 +68,41 @@ public sealed class InboxPageTests : BunitContext
         Assert.Contains("Keine Vorschau", page.Markup, StringComparison.Ordinal);
     }
 
+    /// <summary>Erneut analysieren (258): das Formular zeigt danach, was die Regeln ergeben.</summary>
+    [Fact]
+    public void AnalyzingAgainShowsTheNewValues()
+    {
+        var item = Item("Scan 0008", household: true, null);
+        var items = new List<InboxItemDto> { item };
+        _api.On("GET /api/inbox", _ => new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = System.Net.Http.Json.JsonContent.Create(items) })
+            .On($"POST /api/documents/{item.Id}/analyze", _ =>
+            {
+                items[0] = item with { Title = "Stromrechnung" };
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = System.Net.Http.Json.JsonContent.Create(new DocumentAnalysisDto(DocumentAnalysisOutcomes.Changed)) };
+            });
+
+        var page = Render<InboxPage>();
+        page.WaitForElement("[data-testid=inbox-analyze]").Click();
+
+        page.WaitForAssertion(() => Assert.Equal("Stromrechnung", page.Find("input[data-testid=inbox-title]").GetAttribute("value")));
+    }
+
+    [Fact]
+    public void AutomaticallyAssignedDocumentsCanBeReturned()
+    {
+        var assigned = new AutoAssignedDto(Guid.NewGuid(), "Gehalt", "D-000007", DateTimeOffset.Now, "Gehaltsabrechnung", [new(Guid.NewGuid(), "Arbeitgeber", "contract")]);
+        _api.OnJson("GET /api/inbox", new List<InboxItemDto>())
+            .OnJson("GET /api/inbox/auto-assigned", new List<AutoAssignedDto> { assigned })
+            .OnJson($"POST /api/inbox/{assigned.Id}/return", Item("Gehalt", household: true, null));
+
+        var page = Render<InboxPage>();
+        page.WaitForElement("input[data-testid=inbox-auto], [data-testid=inbox-auto] input").Change(true);
+        page.WaitForAssertion(() => Assert.Contains("Arbeitgeber", page.Find("[data-testid=auto-assigned]").TextContent, StringComparison.Ordinal));
+        page.Find("[data-testid=auto-return]").Click();
+
+        page.WaitForAssertion(() => Assert.Contains($"POST /api/inbox/{assigned.Id}/return", _api.Calls));
+    }
+
     [Fact]
     public void APrivateItemCanBeGivenToTheHousehold()
     {

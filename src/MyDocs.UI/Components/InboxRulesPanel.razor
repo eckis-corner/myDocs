@@ -97,7 +97,10 @@
     private bool _busy;
     private bool _failed;
 
-    /// <summary>Regeln haben keine Id; ausgewählt ist die Position. Jedes Speichern leert die Auswahl.</summary>
+    /// <summary>Das letzte Speichern hat geklappt.</summary>
+    private bool _saved;
+
+    /// <summary>Ausgewählt ist die Position in der Liste. Jedes Speichern leert die Auswahl.</summary>
     private readonly ListSelection<int> _selection = new();
 
     private Task OpenAsync(InboxRuleDto rule)
@@ -179,6 +182,11 @@
             yield return (L["InboxRuleActionObject", objectTitle ?? L["InboxRuleObjectMissing"]], objectTitle is null ? Color.Warning : Color.Info);
         }
 
+        if (rule.AutoAssign)
+        {
+            yield return (L["InboxRuleAutoAssign"], Color.Success);
+        }
+
         if (rule.PersonId is { } person)
         {
             yield return (L["InboxRuleActionPerson", _persons.FirstOrDefault(p => p.Id == person)?.DisplayName ?? "?"], Color.Primary);
@@ -202,6 +210,7 @@
         if (await ShowDialogAsync(null, L["InboxRuleCreate"]) is { } rule)
         {
             await SaveAsync([.. _rules!, rule]);
+            await OfferApplyAsync(rule);
         }
     }
 
@@ -210,6 +219,34 @@
         if (!_busy && await ShowDialogAsync(rule, L["Edit"]) is { } changed)
         {
             await SaveAsync([.. _rules!.Select(r => ReferenceEquals(r, rule) ? changed : r)]);
+            await OfferApplyAsync(changed);
+        }
+    }
+
+    /// <summary>Nach dem Anlegen oder Ändern (258): was schon im Posteingang liegt, gleich mit bearbeiten.</summary>
+    private async Task OfferApplyAsync(InboxRuleDto rule)
+    {
+        // Die gespeicherte Regel soll schon hinter der Abfrage stehen.
+        StateHasChanged();
+        if (!_saved || !rule.Enabled
+            || await Dialogs.ShowMessageBoxAsync(L["InboxRuleApplyTitle"], L["InboxRuleApplyText"].Value, L["InboxRuleApply"], L["InboxRuleApplyLater"]) != true)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await Admin.ApplyInboxRulesAsync();
+            Snackbar.Add(L["InboxRuleApplied", result.Assigned, result.Changed], Severity.Success);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
         }
     }
 
@@ -243,10 +280,12 @@
     private async Task SaveAsync(List<InboxRuleDto> rules)
     {
         _busy = true;
+        _saved = false;
         try
         {
             _rules = (await Admin.SaveInboxRulesAsync(new InboxRuleSettingsDto { Rules = rules })).Rules;
             _selection.Clear();
+            _saved = true;
             Snackbar.Add(L["Saved"], Severity.Success);
         }
         catch (ApiException exception)

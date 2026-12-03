@@ -167,11 +167,11 @@ public static partial class HelpContent
             4. If needed, **Create a task for it**, such as "Pay invoice" with a due date.
             5. **Assign**. The document now sits on every entry you chose.
 
-            > If the administrator has set up rules under **Administration → Inbox rules**, they set the title and document type on arrival, hand household scans to the right person and preselect matching entries and the tax category. A rule title can contain placeholders such as {YYYY} for the current year or {LASTYEAR} for the year before. Dates found in the text are offered below the document date under **In the text:**. Checking and **Assign** stay with you.
+            > If the administrator has set up rules under **Administration → Inbox rules**, they set the title and document type on arrival, hand household scans to the right person and preselect matching entries and the tax category. A rule title can contain placeholders such as {YYYY} for the current year or {LASTYEAR} for the year before. Dates found in the text are offered below the document date under **In the text:**. Checking and **Assign** stay with you, unless a rule assigns automatically.
 
             > What you upload or send by email is **private** at first. With **Give to the household**, the other members see it, and someone can **Take it over**. If something stays for more than a week, the task **Work through the inbox** appears.
             """,
-            ["posteingang", "zuordnen", "kamera", "scanner", "mail-eingang", "posteingangsregeln"]),
+            ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang", "posteingangsregeln"]),
 
         new("wiedervorlage", "Tasks and follow-ups", Icons.Material.Outlined.EventRepeat,
             """
@@ -713,6 +713,20 @@ public static partial class HelpContent
                     "Suggestions come from policy numbers, IBANs and other numbers found in the text of the document.",
                     "Entries from an **inbox rule** appear among the suggestions with \"rule …\" and are already ticked. If one does not fit, just untick it.",
                     "To write a reply, create one in the inbox with **New document** and assign it later.",
+                    "What rules have filed by themselves is listed in the inbox under **Assigned automatically** for 30 days. **Back to the inbox** undoes it.",
+                ]),
+
+            new("analysieren", "Analysing a document again", Icons.Material.Outlined.AutoAwesome,
+                "Members",
+                "Analysing again applies the inbox rules once more, for instance after adding a rule or when text recognition had failed.",
+                [
+                    "Select the document in the inbox, or open the document's menu on the entry.",
+                    "Choose **Analyse again**. For several documents, turn on **Select** first and tick them.",
+                ],
+                [
+                    "On assigned documents, rules overwrite the title, document type and tax category without asking. An existing date and tax year stay.",
+                    "Entries are only added, and only by rules with **Assign automatically**.",
+                    "If the text is missing, myDocs recognises it first; the rules apply afterwards.",
                 ]),
 
             new("kamera", "Capturing with the camera", Icons.Material.Outlined.PhotoCamera,
@@ -1212,19 +1226,22 @@ public static partial class HelpContent
 
             new("posteingangsregeln", "Rules for the inbox", Icons.Material.Outlined.Rule,
                 "Administrators",
-                "Inbox rules take recurring work off your hands. If the payslip arrives every month, a rule sets its title, document type and tax category and suggests the matching entries. Assigning is still done by hand.",
+                "Inbox rules take recurring work off your hands. If the payslip arrives every month, a rule sets its title, document type and tax category and suggests the matching entries. If you like, it also assigns the document right away.",
                 [
                     "Open **Administration**, choose the **Inbox rules** tab and **New rule**.",
                     "Under **Name**, say what the rule is for, such as \"Payslip\".",
                     "Under **If**, the condition: a **Channel** such as Scanner or Email (empty means all channels), **Keywords** separated by commas, or both. Then choose **All keywords must occur** or **Any keyword is enough**.",
                     "Under **Then**, at least one effect: **Set title**, **Document type**, **Suggest tax category**, **Suggest entries** (tick them in the list, at most 20) and **Move to the inbox of**.",
-                    "**Save**. Use the arrows under **Order** to arrange the rules; the **Active** switch turns a rule off for a while.",
+                    "To have the rule file matching documents without asking, turn on **Assign automatically**. At least one entry must be chosen for that.",
+                    "**Save**. If you like, **Apply to the inbox now**. Use the arrows under **Order** to arrange the rules; the **Active** switch turns a rule off for a while.",
                 ],
                 [
                     "Rules apply on arrival and once more when the text has been recognised. They search the title, email subject, file names and recognised text, ignoring case.",
                     "Title, document type and inbox are set by the first matching rule from the top that specifies them. Entries are suggested by every matching rule, the tax category by the first; the tax year comes from the text or the document date.",
                     "Placeholders in the title stand for the date of arrival: {YYYY} year, {YY} two-digit year, {MM} month, {DD} day, {LASTYEAR} previous year. In 2027, \"Payroll tax certificate {LASTYEAR}\" becomes \"Payroll tax certificate 2026\".",
                     "**Move to the inbox of** only affects documents in the household inbox; private inboxes stay private. Suggested entries are only ticked if the person can see them.",
+                    "Documents are only assigned automatically once their text has been recognised. Private documents only go to entries nobody else can see; the others wait in the inbox.",
+                    "When assigning automatically, myDocs fills in a missing document date only if the text contains exactly one date.",
                     "What a rule changed appears in the log as \"Inbox rule applied\" with its name. Changing or deleting a rule leaves documents already handled as they are.",
                 ],
                 "admin?tab=inbox-rules", "Inbox rules"),

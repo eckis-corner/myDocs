@@ -39,6 +39,12 @@ public sealed record InboxRuleDto
     /// <summary>Vorgeschlagene Einträge; in der Zuordnung schon ausgewählt.</summary>
     public List<Guid> ObjectIds { get; init; } = [];
 
+    /// <summary>
+    /// Automatisch zuordnen (258): Passt die Regel, kommt das Dokument ohne Rückfrage an ihre Einträge und verlässt den
+    /// Posteingang. Nur mit mindestens einem Eintrag.
+    /// </summary>
+    public bool AutoAssign { get; init; }
+
     /// <summary>Nur zur Anzeige: Titel der Einträge, vom Server ergänzt; gelöschte fehlen.</summary>
     public Dictionary<Guid, string> ObjectTitles { get; init; } = [];
 
@@ -53,6 +59,9 @@ public sealed record InboxRuleDto
     public Guid? PersonId { get; init; }
 }
 
+/// <summary>Ergebnis von „Jetzt auf den Posteingang anwenden“ (258): zugeordnete und sonst geänderte Dokumente.</summary>
+public sealed record InboxRulesAppliedDto(int Assigned, int Changed);
+
 /// <summary>Alle Regeln in ihrer Reihenfolge, als JSON in <c>system_settings</c>.</summary>
 public sealed record InboxRuleSettingsDto
 {
@@ -60,7 +69,7 @@ public sealed record InboxRuleSettingsDto
 }
 
 /// <summary>
-/// Platzhalter im Titel einer Regel (256), ersetzt mit dem Datum, an dem die Regel greift: <c>{JJJJ}</c> Jahr,
+/// Platzhalter im Titel einer Regel (256), ersetzt mit dem Eingangsdatum des Dokuments (258): <c>{JJJJ}</c> Jahr,
 /// <c>{JJ}</c> Jahr zweistellig, <c>{MM}</c> Monat, <c>{TT}</c> Tag, <c>{VORJAHR}</c> das Jahr davor (257); dazu englisch
 /// <c>{YYYY}</c>, <c>{YY}</c>, <c>{DD}</c>, <c>{LASTYEAR}</c>.
 /// Groß- und Kleinschreibung egal; unbekannte Platzhalter bleiben stehen.

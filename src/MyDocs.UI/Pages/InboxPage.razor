@@ -11,6 +11,7 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject BulkRunner Runner
+@inject DocumentAnalyzer Analyzer
 @inject NavigationManager Navigation
 @implements IDisposable
 
@@ -21,7 +22,8 @@
         <MudText Typo="Typo.h4" HtmlTag="h1">@L["InboxTitle"]</MudText>
         <MudSpacer />
         <MudSwitch T="bool" Value="_discarded" ValueChanged="ShowDiscardedAsync" Color="Color.Primary" Label="@L["InboxShowDiscarded"]" data-testid="inbox-discarded" />
-        @if (!_discarded)
+        <MudSwitch T="bool" Value="_auto" ValueChanged="ShowAutoAsync" Color="Color.Primary" Label="@L["AutoAssignedTitle"]" data-testid="inbox-auto" />
+        @if (!_discarded && !_auto)
         {
             <MudSwitch T="bool" @bind-Value="_household" Color="Color.Primary" Label="@L["InboxForHousehold"]" data-testid="inbox-household" />
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.NoteAdd" OnClick="NewAsync" data-testid="inbox-new">@L["NewDocument"]</MudButton>
@@ -32,11 +34,11 @@
         }
     </MudStack>
     <MudText Typo="Typo.body2" Class="mydocs-muted">@L["InboxIntro", ReviewRules.InboxDueDays]</MudText>
-    @if (!_discarded)
+    @if (!_discarded && !_auto)
     {
         <FileDropZone OnChange="UploadAsync" Disabled="_busy" TestId="inbox-drop" />
     }
-    @if (Desktop is { } desktop && !_discarded)
+    @if (Desktop is { } desktop && !_discarded && !_auto)
     {
         <MudPaper Class="pa-3" Outlined data-testid="inbox-folder">
             <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
@@ -57,7 +59,11 @@
         <MudProgressLinear Indeterminate Color="Color.Primary" />
     }
 
-    @if (_items is null)
+    @if (_auto)
+    {
+        <AutoAssignedList />
+    }
+    else if (_items is null)
     {
         <MudProgressLinear Indeterminate Color="Color.Primary" />
     }
@@ -259,6 +265,8 @@
                                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Diversity3" OnClick="() => SetHouseholdAsync(true)" Disabled="_busy"
                                                    data-testid="inbox-to-household">@L["InboxToHousehold"]</MudButton>
                                     }
+                                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AutoAwesome" OnClick="AnalyzeAsync" Disabled="_busy"
+                                               data-testid="inbox-analyze">@L["DocumentAnalyze"]</MudButton>
                                     <MudSpacer />
                                     <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DiscardAsync" Disabled="_busy"
                                                data-testid="inbox-discard">@L["InboxDiscard"]</MudButton>
@@ -276,7 +284,7 @@
     private List<InboxItemDto>? _items;
     private List<ObjectSummaryDto>? _objects;
     private InboxItemDto? _selected;
-    private bool _busy, _discarded, _household, _withTask;
+    private bool _busy, _discarded, _auto, _household, _withTask;
     private string? _title, _kind, _taskTitle, _taxCategory;
     private bool _taxRelevant;
     private int? _taxYear;
@@ -504,11 +512,28 @@
     private async Task ShowDiscardedAsync(bool value)
     {
         _discarded = value;
+        _auto = false;
         _selection.SetActive(false);
         _selected = null;
         _items = null;
         await LoadAsync();
     }
+
+    /// <summary>„Automatisch zugeordnet“ (258) statt der Liste; danach neu laden, falls etwas zurückkam.</summary>
+    private async Task ShowAutoAsync(bool value)
+    {
+        await ShowDiscardedAsync(false);
+        _auto = value;
+    }
+
+    /// <summary>Regeln noch einmal anwenden (258); das Formular zeigt danach, was sie ergeben.</summary>
+    private Task AnalyzeAsync() => RunAsync(async () =>
+    {
+        var id = _selected!.Id;
+        await Analyzer.RunAsync([id]);
+        _selected = null;
+        await LoadAsync(id);
+    });
 
     private async Task<IEnumerable<ObjectSummaryDto>> SearchObjectsAsync(string? text, CancellationToken ct)
     {

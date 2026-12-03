@@ -54,6 +54,9 @@ public sealed class AdminClient(HttpClient http)
     public Task<InboxRuleSettingsDto> SaveInboxRulesAsync(InboxRuleSettingsDto rules, CancellationToken ct = default) =>
         http.SendAsync<InboxRuleSettingsDto, InboxRuleSettingsDto>(HttpMethod.Put, "api/admin/inbox-rules", rules, ct);
 
+    /// <summary>Wendet die Regeln auf die eigenen und die Dokumente im Posteingang des Haushalts an (258).</summary>
+    public Task<InboxRulesAppliedDto> ApplyInboxRulesAsync(CancellationToken ct = default) => http.PostForAsync<InboxRulesAppliedDto>("api/admin/inbox-rules/apply", ct);
+
     /// <summary>Bestehende Probleme (Meldungen an Administratoren, 238).</summary>
     public Task<List<AdminAlertDto>> AlertsAsync(CancellationToken ct = default) => http.GetAsync<List<AdminAlertDto>>("api/admin/alerts", ct);
 }

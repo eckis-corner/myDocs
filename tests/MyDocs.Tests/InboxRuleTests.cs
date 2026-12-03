@@ -231,9 +231,9 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         Assert.Equal(InboxRuleErrors.InvalidObject, (await RejectedAsync(loaded with { ObjectIds = [older, Guid.NewGuid()] })).Code);
     }
 
-    /// <summary>Platzhalter im Titel (256): mit dem Datum, an dem die Regel greift; unbekannte bleiben stehen.</summary>
+    /// <summary>Platzhalter im Titel (256): mit dem Eingangsdatum; unbekannte bleiben stehen.</summary>
     [Fact]
-    public void TitlePlaceholdersUseTheDateTheRuleApplies()
+    public void TitlePlaceholdersUseTheDateOfArrival()
     {
         var date = new DateOnly(2026, 7, 8);
         Assert.Equal("Stromabrechnung 2026", InboxRuleTitles.Fill("Stromabrechnung {JJJJ}", date));
@@ -306,5 +306,157 @@ public sealed class InboxRuleTests(ServerFixture server) : IClassFixture<ServerF
         {
             await _admin.PostAsync(new Uri("/api/admin/document-kinds/warranty/reset", UriKind.Relative), null, Ct);
         }
+    }
+
+    private static async Task<Guid> PrivateObjectAsync(HttpClient client, Guid person, string title)
+    {
+        var data = new ObjectData { Title = title, Fields = new() { ["insuranceKind"] = "liability", ["insurer"] = "HUK" } };
+        var response = await client.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("insurance", data, person, person), Ct);
+        return (await response.Content.ReadFromJsonAsync<ObjectDto>(Ct))!.Id;
+    }
+
+    private static async Task<string> AnalyzeAsync(HttpClient client, Guid id)
+    {
+        var response = await client.PostAsync(new Uri($"/api/documents/{id}/analyze", UriKind.Relative), null, Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<DocumentAnalysisDto>(Ct))!.Outcome;
+    }
+
+    private static async Task<bool> InInboxAsync(HttpClient client, Guid id) => (await client.GetFromJsonAsync<List<InboxItemDto>>("/api/inbox", Ct))!.Exists(i => i.Id == id);
+
+    private static async Task<DocumentDto> DocumentAsync(HttpClient client, Guid id) => (await client.GetFromJsonAsync<DocumentDto>($"/api/documents/{id}", Ct))!;
+
+    /// <summary>Automatisch zuordnen (258): erst mit erkanntem Text, mit Datum und Steuerangaben, und zurück in den Posteingang.</summary>
+    [Fact]
+    public async Task ARuleAssignsAutomaticallyOnceTheTextIsRecognizedAndTheDocumentCanBeReturned()
+    {
+        var first = await ObjectAsync(_carl, _carlPerson, "Nasenbär A");
+        var second = await ObjectAsync(_carl, _carlPerson, "Nasenbär B");
+        var onlySuggested = await ObjectAsync(_carl, _carlPerson, "Nasenbär C");
+        await SaveAsync(
+            new InboxRuleDto { Name = "Vorschlag", Keywords = ["Nasenbär"], ObjectIds = [onlySuggested], Title = "Nasenbärpost {JJJJ}" },
+            new InboxRuleDto { Name = "Auto 1", Keywords = ["Nasenbär"], ObjectIds = [first], AutoAssign = true, Kind = "invoice", TaxCategory = TaxCategories.Capital },
+            new InboxRuleDto { Name = "Auto 2", Keywords = ["Nasenbär"], ObjectIds = [first, second], AutoAssign = true });
+
+        InboxItemDto item;
+        using (server.Worker.Hold())
+        {
+            item = await UploadAsync(_bea, "%PDF-1.4 SCAN Nasenbär vom 8. Juli 2026, Kalenderjahr 2025", "Nasenbär.pdf", household: true);
+            // Ohne Text setzt die Regel nur Angaben.
+            Assert.True(await InInboxAsync(_bea, item.Id));
+        }
+
+        await ProcessAsync();
+
+        Assert.False(await InInboxAsync(_bea, item.Id));
+        var document = await DocumentAsync(_bea, item.Id);
+        Assert.Equal(new[] { first, second }.Order(), document.ObjectIds.Order());
+        Assert.Equal(($"Nasenbärpost {DateTime.Now.Year}", "invoice", new DateOnly(2026, 7, 8)), (document.Title, document.Kind, document.DocumentDate));
+        Assert.Equal((2025, TaxCategories.Capital), (document.TaxYear, document.TaxCategory));
+
+        var listed = Assert.Single((await _bea.GetFromJsonAsync<List<AutoAssignedDto>>("/api/inbox/auto-assigned", Ct))!, a => a.Id == item.Id);
+        Assert.Equal("Auto 1, Auto 2", listed.Rule);
+        Assert.Equal(["Nasenbär A", "Nasenbär B"], listed.Objects.Select(o => o.Title));
+
+        // Zurückgeholt: im Posteingang des Haushalts, ohne Einträge, und keine Regel ordnet es von selbst wieder zu.
+        Assert.Equal(HttpStatusCode.OK, (await _bea.PostAsync(new Uri($"/api/inbox/{item.Id}/return", UriKind.Relative), null, Ct)).StatusCode);
+        var returned = await ItemAsync(_carl, item.Id);
+        Assert.True(returned.Household);
+        Assert.Equal(TaxCategories.Capital, returned.TaxSuggestion?.Category);
+        var applied = await _admin.PostAsync(new Uri("/api/admin/inbox-rules/apply", UriKind.Relative), null, Ct);
+        Assert.Equal(HttpStatusCode.OK, applied.StatusCode);
+        Assert.True(await InInboxAsync(_bea, item.Id));
+        Assert.Equal(HttpStatusCode.NotFound, (await _bea.PostAsync(new Uri($"/api/inbox/{item.Id}/return", UriKind.Relative), null, Ct)).StatusCode);
+
+        // Erst die erneute Analyse von Hand.
+        Assert.Equal(DocumentAnalysisOutcomes.Assigned, await AnalyzeAsync(_bea, item.Id));
+        Assert.False(await InInboxAsync(_bea, item.Id));
+    }
+
+    /// <summary>Privatgrenze (258): nie an einen Eintrag, den mehr Personen sehen als das Dokument.</summary>
+    [Fact]
+    public async Task PrivateDocumentsAreOnlyAssignedToEntriesNobodyElseSees()
+    {
+        var household = await ObjectAsync(_carl, _carlPerson, "Tapir Haushalt");
+        var own = await PrivateObjectAsync(_bea, _beaPerson, "Tapir Bea");
+        var foreign = await PrivateObjectAsync(_carl, _carlPerson, "Tapir Carl");
+        await SaveAsync(
+            new InboxRuleDto { Name = "Haushalt", Keywords = ["Tapirhaus"], ObjectIds = [household], AutoAssign = true },
+            new InboxRuleDto { Name = "Bea", Keywords = ["Tapirbea"], ObjectIds = [own], AutoAssign = true },
+            new InboxRuleDto { Name = "Carl", Keywords = ["Tapircarl"], ObjectIds = [foreign], AutoAssign = true },
+            new InboxRuleDto { Name = "Weiter", Keywords = ["Tapirweiter"], ObjectIds = [household], AutoAssign = true, PersonId = _carlPerson });
+
+        var waiting = await UploadAsync(_bea, "%PDF-1.4 Tapir eins mit genug Text in der Ebene", "Tapirhaus.pdf", household: false);
+        var assigned = await UploadAsync(_bea, "%PDF-1.4 Tapir zwei mit genug Text in der Ebene", "Tapirbea.pdf", household: false);
+        var toCarl = await UploadAsync(_bea, "%PDF-1.4 Tapir drei mit genug Text in der Ebene", "Tapircarl.pdf", household: false);
+        var routed = await UploadAsync(_bea, "%PDF-1.4 Tapir vier mit genug Text in der Ebene", "Tapirweiter.pdf", household: true);
+        await ProcessAsync();
+
+        // Der Eintrag ist nur vorausgewählt.
+        Assert.Equal(household, Assert.Single((await ItemAsync(_bea, waiting.Id)).Suggestions).ObjectId);
+        Assert.Equal([own], (await DocumentAsync(_bea, assigned.Id)).ObjectIds);
+        Assert.True(await InInboxAsync(_bea, toCarl.Id));
+        // Von der Regel an Carl gegeben, gilt es als privat.
+        Assert.True(await InInboxAsync(_carl, routed.Id));
+
+        // Auch die erneute Analyse geht nicht darüber hinaus, weder im Posteingang noch am Eintrag.
+        Assert.Equal(DocumentAnalysisOutcomes.Unchanged, await AnalyzeAsync(_bea, waiting.Id));
+        await SaveAsync(new InboxRuleDto { Name = "Haushalt", Keywords = ["Tapirbea"], ObjectIds = [household], AutoAssign = true });
+        Assert.Equal(DocumentAnalysisOutcomes.Unchanged, await AnalyzeAsync(_bea, assigned.Id));
+        Assert.Equal([own], (await DocumentAsync(_bea, assigned.Id)).ObjectIds);
+        Assert.Equal(HttpStatusCode.NotFound, (await _carl.PostAsync(new Uri($"/api/documents/{assigned.Id}/analyze", UriKind.Relative), null, Ct)).StatusCode);
+    }
+
+    /// <summary>Abgelegte Dokumente (258): Regeln überschreiben Angaben, Einträge kommen nur hinzu, Datum und Steuerjahr bleiben.</summary>
+    [Fact]
+    public async Task AnalyzingAFiledDocumentOverwritesWhatRulesSpecifyAndOnlyAddsEntries()
+    {
+        var current = await ObjectAsync(_carl, _carlPerson, "Dachs alt");
+        var extra = await ObjectAsync(_carl, _carlPerson, "Dachs neu");
+        var suggested = await ObjectAsync(_carl, _carlPerson, "Dachs Vorschlag");
+        var item = await UploadAsync(_bea, "%PDF-1.4 Dachspost vom 1. Mai 2026 mit genug Text", "Dachspost.pdf", household: true);
+        await ProcessAsync();
+        var request = new InboxAssignRequest("Mein Titel", "letter", new DateOnly(2024, 2, 3), [current], null, null) { TaxYear = 2024, TaxCategory = TaxCategories.Employment };
+        Assert.Equal(HttpStatusCode.OK, (await _bea.PostAsJsonAsync($"/api/inbox/{item.Id}/assign", request, Ct)).StatusCode);
+        Assert.Equal(DocumentAnalysisOutcomes.Unchanged, await AnalyzeAsync(_bea, item.Id));
+
+        await SaveAsync(
+            new InboxRuleDto { Name = "Nur Vorschlag", Keywords = ["Dachspost"], ObjectIds = [suggested], Kind = "invoice" },
+            new InboxRuleDto { Name = "Auto", Keywords = ["Dachspost"], ObjectIds = [extra], AutoAssign = true, TaxCategory = TaxCategories.Capital });
+        Assert.Equal(DocumentAnalysisOutcomes.Assigned, await AnalyzeAsync(_bea, item.Id));
+
+        var document = await DocumentAsync(_bea, item.Id);
+        Assert.Equal(new[] { current, extra }.Order(), document.ObjectIds.Order());
+        Assert.Equal(("Mein Titel", "invoice", new DateOnly(2024, 2, 3)), (document.Title, document.Kind, document.DocumentDate));
+        Assert.Equal((2024, TaxCategories.Capital), (document.TaxYear, document.TaxCategory));
+        Assert.Equal(DocumentAnalysisOutcomes.Unchanged, await AnalyzeAsync(_bea, item.Id));
+        // War schon abgelegt: gehört nicht unter „Automatisch zugeordnet“.
+        Assert.DoesNotContain((await _bea.GetFromJsonAsync<List<AutoAssignedDto>>("/api/inbox/auto-assigned", Ct))!, a => a.Id == item.Id);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _guest.PostAsync(new Uri($"/api/documents/{item.Id}/analyze", UriKind.Relative), null, Ct)).StatusCode);
+    }
+
+    /// <summary>Fehlt der Text, wird er bei der erneuten Analyse erst erkannt (258); danach greifen die Regeln, auch bei abgelegten Dokumenten.</summary>
+    [Fact]
+    public async Task AnalyzingWithoutTextRecognizesItFirst()
+    {
+        var entry = await ObjectAsync(_carl, _carlPerson, "Marder");
+        var item = await UploadAsync(_bea, "%PDF-1.4 SCAN Marderpost mit genug Text", "Scan_M.pdf", household: true);
+        await ProcessAsync();
+        Assert.Equal(HttpStatusCode.OK, (await _bea.PostAsJsonAsync($"/api/inbox/{item.Id}/assign", new InboxAssignRequest("Scan", null, null, [entry], null, null), Ct)).StatusCode);
+        await WithDbAsync(async db =>
+        {
+            var hash = await db.DocumentVersions.Where(v => v.DocumentId == item.Id).Select(v => v.BlobHash).SingleAsync(Ct);
+            await db.ProcessingJobs.Where(j => j.SourceHash == hash).ExecuteUpdateAsync(j => j.SetProperty(x => x.State, ProcessingStates.Failed), Ct);
+            return await db.Documents.Where(d => d.Id == item.Id).ExecuteUpdateAsync(d => d.SetProperty(x => x.ContentText, (string?)null), Ct);
+        });
+        await SaveAsync(new InboxRuleDto { Name = "Marder", Keywords = ["Marderpost"], Title = "Post vom Marder" });
+
+        using (server.Worker.Hold())
+        {
+            Assert.Equal(DocumentAnalysisOutcomes.Waiting, await AnalyzeAsync(_bea, item.Id));
+        }
+
+        await ProcessAsync();
+        Assert.Equal("Post vom Marder", (await DocumentAsync(_bea, item.Id)).Title);
     }
 }

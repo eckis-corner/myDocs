@@ -167,11 +167,11 @@ public static partial class HelpContent
             4. Bei Bedarf **Vorgang dazu anlegen**, etwa „Rechnung bezahlen“ mit Fälligkeit.
             5. **Zuordnen**. Das Dokument steht jetzt an allen gewählten Einträgen.
 
-            > Hat der Administrator unter **Verwaltung → Posteingangsregeln** Regeln angelegt, setzen sie Titel und Dokumentart schon beim Eingang, geben Scans aus dem Haushalt an die richtige Person und wählen passende Einträge und die Steuerkategorie vor. Im Titel einer Regel stehen Platzhalter wie {JJJJ} für das aktuelle Jahr oder {VORJAHR} für das Jahr davor. Datumsangaben aus dem Text bietet myDocs unter dem Dokumentdatum unter **Im Text:** zur Auswahl an. Prüfen und **Zuordnen** bleibt bei dir.
+            > Hat der Administrator unter **Verwaltung → Posteingangsregeln** Regeln angelegt, setzen sie Titel und Dokumentart schon beim Eingang, geben Scans aus dem Haushalt an die richtige Person und wählen passende Einträge und die Steuerkategorie vor. Im Titel einer Regel stehen Platzhalter wie {JJJJ} für das aktuelle Jahr oder {VORJAHR} für das Jahr davor. Datumsangaben aus dem Text bietet myDocs unter dem Dokumentdatum unter **Im Text:** zur Auswahl an. Prüfen und **Zuordnen** bleibt bei dir, außer eine Regel ordnet automatisch zu.
 
             > Was du hochlädst oder per Mail schickst, ist zuerst **privat**. Mit **An den Haushalt geben** sehen es die anderen Mitglieder, und jemand kann es **Selbst übernehmen**. Liegt etwas länger als eine Woche, entsteht der Vorgang **Posteingang abarbeiten**.
             """,
-            ["posteingang", "zuordnen", "kamera", "scanner", "mail-eingang", "posteingangsregeln"]),
+            ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang", "posteingangsregeln"]),
 
         new("wiedervorlage", "Vorgänge und Wiedervorlage", Icons.Material.Outlined.EventRepeat,
             """
@@ -713,6 +713,20 @@ public static partial class HelpContent
                     "Vorschläge entstehen aus Policennummern, IBANs und anderen Nummern, die im Text des Dokuments stehen.",
                     "Einträge aus einer **Posteingangsregel** stehen mit „Regel …“ unter den Vorschlägen und sind schon angekreuzt. Was nicht passt, kreuzt du einfach wieder ab.",
                     "Ein neues Dokument zu einem Brief legst du im Posteingang mit **Neues Dokument** an und ordnest es später zu.",
+                    "Was Regeln selbst abgelegt haben, steht 30 Tage lang im Posteingang unter **Automatisch zugeordnet**. **Zurück in den Posteingang** macht es rückgängig.",
+                ]),
+
+            new("analysieren", "Ein Dokument erneut analysieren", Icons.Material.Outlined.AutoAwesome,
+                "Mitglieder",
+                "Die erneute Analyse wendet die Posteingangsregeln noch einmal an, etwa nach einer neuen Regel oder wenn die Texterkennung gescheitert war.",
+                [
+                    "Im Posteingang das Dokument auswählen, oder am Eintrag das Menü des Dokuments öffnen.",
+                    "**Erneut analysieren** wählen. Für mehrere Dokumente vorher **Auswählen** einschalten und sie ankreuzen.",
+                ],
+                [
+                    "Bei zugeordneten Dokumenten überschreiben Regeln Titel, Dokumentart und Steuerkategorie ohne Rückfrage. Ein vorhandenes Datum und Steuerjahr bleiben.",
+                    "Einträge kommen nur hinzu, und nur durch Regeln mit **Automatisch zuordnen**.",
+                    "Fehlt der Text, erkennt myDocs ihn zuerst; die Regeln greifen danach.",
                 ]),
 
             new("kamera", "Mit der Kamera erfassen", Icons.Material.Outlined.PhotoCamera,
@@ -1212,19 +1226,22 @@ public static partial class HelpContent
 
             new("posteingangsregeln", "Regeln für den Posteingang", Icons.Material.Outlined.Rule,
                 "Administratoren",
-                "Posteingangsregeln nehmen wiederkehrende Arbeit ab. Kommt etwa jeden Monat die Gehaltsabrechnung, setzt eine Regel Titel, Dokumentart und Steuerkategorie und schlägt die passenden Einträge vor. Zugeordnet wird weiter von Hand.",
+                "Posteingangsregeln nehmen wiederkehrende Arbeit ab. Kommt etwa jeden Monat die Gehaltsabrechnung, setzt eine Regel Titel, Dokumentart und Steuerkategorie und schlägt die passenden Einträge vor. Auf Wunsch ordnet sie das Dokument auch gleich zu.",
                 [
                     "**Verwaltung** öffnen, den Reiter **Posteingangsregeln** wählen und **Neue Regel**.",
                     "Unter **Name** angeben, wofür die Regel ist, etwa „Gehaltsabrechnung“.",
                     "Unter **Wenn** die Bedingung: einen **Eingangskanal** wie Scanner oder Mail (leer heißt alle Kanäle), **Stichwörter** durch Komma getrennt, oder beides. Dazu wählen: **Alle Stichwörter müssen vorkommen** oder **Ein Stichwort genügt**.",
                     "Unter **Dann** mindestens eine Wirkung: **Titel setzen**, **Dokumentart**, **Steuerkategorie vorschlagen**, **Einträge vorschlagen** (in der Liste ankreuzen, höchstens 20) und **In den Posteingang von**.",
-                    "**Speichern**. Mit den Pfeilen unter **Reihenfolge** die Regeln ordnen; mit dem Schalter **Aktiv** eine Regel vorübergehend ausschalten.",
+                    "Soll die Regel passende Dokumente ohne Rückfrage ablegen, **Automatisch zuordnen** einschalten. Dafür muss mindestens ein Eintrag gewählt sein.",
+                    "**Speichern**. Auf Wunsch die Regeln **Jetzt auf den Posteingang anwenden**. Mit den Pfeilen unter **Reihenfolge** die Regeln ordnen; mit dem Schalter **Aktiv** eine Regel vorübergehend ausschalten.",
                 ],
                 [
                     "Regeln greifen beim Eingang und noch einmal, wenn der Text erkannt ist. Gesucht wird in Titel, Mail-Betreff, Dateinamen und erkanntem Text, ohne Groß- und Kleinschreibung.",
                     "Titel, Dokumentart und Posteingang setzt von oben nach unten die erste passende Regel, die dazu etwas vorgibt. Einträge schlagen alle passenden Regeln vor, die Steuerkategorie die erste; das Steuerjahr kommt aus dem Text oder dem Datum des Dokuments.",
                     "Platzhalter im Titel stehen für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag, {VORJAHR} Vorjahr. Aus „Lohnsteuerbescheinigung {VORJAHR}“ wird im Jahr 2027 „Lohnsteuerbescheinigung 2026“.",
                     "**In den Posteingang von** wirkt nur auf Dokumente im Posteingang des Haushalts; private Posteingänge bleiben privat. Vorgeschlagene Einträge sind nur angekreuzt, wenn die Person sie sieht.",
+                    "Automatisch zugeordnet wird erst, wenn der Text erkannt ist. Private Dokumente kommen nur an Einträge, die sonst niemand sieht; die übrigen warten im Posteingang.",
+                    "Ein fehlendes Dokumentdatum trägt myDocs beim automatischen Zuordnen nur ein, wenn im Text genau ein Datum steht.",
                     "Was eine Regel geändert hat, steht im Protokoll als „Regel für den Posteingang angewendet“ mit ihrem Namen. Ändern oder Löschen einer Regel lässt bereits bearbeitete Dokumente, wie sie sind.",
                 ],
                 "admin?tab=inbox-rules", "Posteingangsregeln"),

@@ -34,7 +34,8 @@ public static class InboxIntake
         document.ContentText = await processing.TextAsync(hash, ct);
         audit.Add(AuditActions.DocumentUploaded, actor, personId, documentId: document.Id, title: document.Title, details: $"{source}: {fileName}");
         // Regeln (254) gleich mit Kanal, Dateiname und Betreff; ist der Text noch nicht erkannt, noch einmal nach der Verarbeitung.
-        await InboxRules.ApplyAsync(db, audit, document, now, ct);
+        // Automatisch zugeordnet (258) wird erst mit Text, also hier nur bei einem schon bekannten Inhalt.
+        await InboxRules.ApplyAsync(db, audit, document, now, ct, await processing.IsRecognizedAsync(hash, ct) ? InboxRuleRun.Automatic : InboxRuleRun.Fields);
         await SearchIndex.UpdateAsync(db, document, ct);
         return document;
     }

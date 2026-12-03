@@ -1,5 +1,5 @@
 @* Regel für den Posteingang (254) anlegen oder ändern: Name, Bedingungen (Kanal, Stichwörter) und Wirkungen
-   (Titel, Dokumentart, Steuerkategorie, Eintrag, Posteingang einer Person). Geprüft wird beim Speichern der Liste auf dem Server. *@
+   (Titel, Dokumentart, Steuerkategorie, Eintrag, automatisch zuordnen, Posteingang einer Person). Geprüft wird beim Speichern der Liste auf dem Server. *@
 @using MyDocs.Shared.Admin
 @inject IStringLocalizer<SharedResource> L
 @inject CatalogText Catalog
@@ -57,6 +57,11 @@
                         }
                     </MudChipSet>
                 }
+                <div>
+                    <MudSwitch T="bool" Value="_autoAssign && _objects.Count > 0" ValueChanged="value => _autoAssign = value" Disabled="_objects.Count == 0" Color="Color.Primary"
+                               Label="@L["InboxRuleAutoAssign"]" data-testid="rule-auto-assign" />
+                    <MudText Typo="Typo.caption" Class="mydocs-muted" HtmlTag="p">@L["InboxRuleAutoAssignHelp"]</MudText>
+                </div>
                 <MudSelect T="Guid?" @bind-Value="_person" Label="@L["InboxRulePerson"]" HelperText="@L["InboxRulePersonHelp"]" Variant="Variant.Outlined" Clearable
                            ToStringFunc="PersonName" UserAttributes="@TestId("rule-person")">
                     @foreach (var person in Persons)
@@ -93,6 +98,7 @@
     private string? _taxCategory;
     private readonly List<ObjectSummaryDto> _objects = [];
     private Guid? _person;
+    private bool _autoAssign;
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
 
@@ -113,6 +119,7 @@
             (_name, _enabled, _source, _allKeywords, _title, _kind, _taxCategory, _person) =
                 (rule.Name, rule.Enabled, rule.Source, rule.AllKeywords, rule.Title, rule.Kind, rule.TaxCategory, rule.PersonId);
             _keywords = string.Join(", ", rule.Keywords);
+            _autoAssign = rule.AutoAssign;
             // Gelöschte Einträge bleiben sichtbar (ohne Art, in Warnfarbe), bis sie abgewählt sind.
             _objects.AddRange(rule.WithObjectIds().ObjectIds.Select(id => Objects.FirstOrDefault(o => o.Id == id)
                 ?? new ObjectSummaryDto(id, string.Empty, rule.ObjectTitles.GetValueOrDefault(id) ?? L["InboxRuleObjectMissing"], null, null, null, default, [])));
@@ -168,6 +175,7 @@
             ObjectIds = [.. _objects.Select(o => o.Id)],
             ObjectTitles = _objects.ToDictionary(o => o.Id, o => o.Title),
             ObjectId = null,
+            AutoAssign = _autoAssign && _objects.Count > 0,
             PersonId = _person,
         }));
     }

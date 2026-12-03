@@ -12,7 +12,8 @@ namespace MyDocs.UI.Services;
 public sealed class BulkRunner(ISnackbar snackbar, IStringLocalizer<SharedResource> texts)
 {
     /// <param name="errorPrefix">Gruppe der Fehlertexte, etwa <c>DocumentError</c>.</param>
-    public async Task RunAsync<T>(IEnumerable<T> items, Func<T, Task> action, string errorPrefix)
+    /// <param name="summary">Meldung, wenn alles geklappt hat; sonst steht dort nur die Anzahl.</param>
+    public async Task RunAsync<T>(IEnumerable<T> items, Func<T, Task> action, string errorPrefix, Func<string>? summary = null)
     {
         List<T> all = [.. items];
         var done = 0;
@@ -41,7 +42,7 @@ public sealed class BulkRunner(ISnackbar snackbar, IStringLocalizer<SharedResour
 
         if (error is null)
         {
-            snackbar.Add(texts["BulkDone", done], Severity.Success);
+            snackbar.Add(summary?.Invoke() ?? texts["BulkDone", done], Severity.Success);
         }
         else
         {

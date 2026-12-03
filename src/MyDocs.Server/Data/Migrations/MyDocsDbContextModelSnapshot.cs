@@ -1005,6 +1005,27 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AnalysisPending")
+                        .HasColumnType("boolean")
+                        .HasColumnName("analysis_pending");
+
+                    b.Property<bool>("AutoAssignBlocked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_assign_blocked");
+
+                    b.Property<DateTimeOffset?>("AutoAssignedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("auto_assigned_at");
+
+                    b.Property<Guid?>("AutoAssignedFrom")
+                        .HasColumnType("uuid")
+                        .HasColumnName("auto_assigned_from");
+
+                    b.Property<string>("AutoAssignedRule")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("auto_assigned_rule");
+
                     b.Property<string>("ContentText")
                         .HasColumnType("text")
                         .HasColumnName("content_text");
@@ -1156,6 +1177,10 @@ namespace MyDocs.Server.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_documents");
+
+                    b.HasIndex("AutoAssignedAt")
+                        .HasDatabaseName("ix_documents_auto_assigned_at")
+                        .HasFilter("auto_assigned_at IS NOT NULL");
 
                     b.HasIndex("ContentText")
                         .HasDatabaseName("ix_documents_content_text");

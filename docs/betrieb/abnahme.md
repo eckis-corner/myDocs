@@ -443,7 +443,7 @@ Voraussetzung: Microsoft Office auf Windows und/oder Mac, LibreOffice zum Vergle
 - [ ] „Garantieschein“ **Deaktivieren** → nicht mehr in den Auswahllisten; ein Dokument mit Garantieschein zeigt die Art weiter; wieder **Aktivieren**
 - [ ] Als B: kein Reiter **Dokumentarten** in der Verwaltung
 
-## 35. Posteingangsregeln (254–257, als A und B)
+## 35. Posteingangsregeln (254–258, als A und B)
 
 Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; zwei Einträge für B, etwa „Girokonto“ und „Arbeitgeber“.
 
@@ -459,6 +459,11 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 - [ ] **In den Posteingang von** wirkt nicht auf ein Dokument, das B privat hochlädt
 - [ ] Einen vorgeschlagenen Eintrag löschen → in der Übersicht der Regel in Warnfarbe „(Eintrag gelöscht)“; eine Regel mit deaktivierter Dokumentart zeigt die Art in Warnfarbe und setzt sie nicht
 - [ ] Regel löschen → bereits bearbeitete Dokumente behalten Titel und Dokumentart
+- [ ] **Automatisch zuordnen** ist ohne Eintrag gesperrt; mit einem Haushaltseintrag einschalten, **Speichern** → myDocs bietet **Jetzt auf den Posteingang anwenden** an
+- [ ] Ein passendes Dokument in den Posteingang des Haushalts scannen → nach der Texterkennung steht es am Eintrag und im Posteingang unter **Automatisch zugeordnet** mit dem Namen der Regel
+- [ ] **Zurück in den Posteingang** → es liegt wieder dort und bleibt liegen, bis **Erneut analysieren** gewählt wird
+- [ ] Dasselbe Dokument privat hochladen → es bleibt im Posteingang, der Haushaltseintrag ist vorausgewählt
+- [ ] Am Eintrag ein Dokument mit eigenem Titel **Erneut analysieren** → die Regel überschreibt den Titel, Datum und Steuerjahr bleiben
 
 ## 36. Hilfe zu den neuen Funktionen (als A)
 

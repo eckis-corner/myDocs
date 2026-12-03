@@ -105,6 +105,21 @@ public sealed class Document
 
     /// <summary>Jemand hat den Vorschlag abgelehnt; er kommt nicht wieder.</summary>
     public bool TaxSuggestionDismissed { get; set; }
+
+    /// <summary>Von einer Posteingangsregel automatisch zugeordnet (258); null, wenn von Hand.</summary>
+    public DateTimeOffset? AutoAssignedAt { get; set; }
+
+    /// <summary>Namen der Regeln, die zugeordnet haben.</summary>
+    public string? AutoAssignedRule { get; set; }
+
+    /// <summary>Wessen Posteingang es vor dem automatischen Zuordnen war (null: Haushalt); dorthin geht es zurück.</summary>
+    public Guid? AutoAssignedFrom { get; set; }
+
+    /// <summary>Aus der automatischen Zuordnung zurückgeholt (258): erst nach einer erneuten Analyse von Hand wieder automatisch.</summary>
+    public bool AutoAssignBlocked { get; set; }
+
+    /// <summary>Erneute Analyse verlangt (258), wartet auf die Texterkennung.</summary>
+    public bool AnalysisPending { get; set; }
 }
 
 /// <summary>Übernommene Mail (148), damit sie nach einem Abbruch nicht zweimal in den Posteingang kommt.</summary>

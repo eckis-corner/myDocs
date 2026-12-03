@@ -17,6 +17,7 @@ internal static class InboxRuleEndpoints
         var group = app.MapGroup("/api/admin/inbox-rules").RequireAuthorization(Roles.Admin);
         group.MapGet("", GetAsync);
         group.MapPut("", SaveAsync);
+        group.MapPost("/apply", ApplyAsync);
         return app;
     }
 
@@ -52,6 +53,27 @@ internal static class InboxRuleEndpoints
         return TypedResults.Ok(await WithTitlesAsync(db, saved, ct));
     }
 
+    /// <summary>
+    /// „Jetzt auf den Posteingang anwenden“ (258): für die Posteingänge, die der Administrator selbst sieht. Abgelegte
+    /// Dokumente bleiben, zurückgeholte werden nicht wieder zugeordnet, und was auf den Text wartet, kommt danach von selbst dran.
+    /// </summary>
+    private static async Task<IResult> ApplyAsync(System.Security.Claims.ClaimsPrincipal principal, Infrastructure.Objects.ObjectAccess access, MyDocsDbContext db,
+        Infrastructure.Processing.ProcessingScheduler processing, AuditLog audit, TimeProvider time, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        var outcomes = new List<InboxRuleOutcome>();
+        foreach (var document in await db.Documents.Where(InboxAccess.VisibleTo(caller)).Where(d => !d.IsDeleted).OrderBy(d => d.CreatedAt).ToListAsync(ct))
+        {
+            var hash = await db.DocumentVersions.Where(v => v.DocumentId == document.Id).OrderByDescending(v => v.Number).Select(v => v.BlobHash).FirstAsync(ct);
+            outcomes.Add(await InboxRules.ApplyAsync(db, audit, document, time.GetUtcNow(), ct,
+                await processing.IsRecognizedAsync(hash, ct) ? InboxRuleRun.Automatic : InboxRuleRun.Fields));
+            await Infrastructure.Search.SearchIndex.UpdateAsync(db, document, ct);
+        }
+
+        await db.SaveChangesAsync(ct);
+        return TypedResults.Ok(new InboxRulesAppliedDto(outcomes.Count(o => o == InboxRuleOutcome.Assigned), outcomes.Count(o => o == InboxRuleOutcome.Changed)));
+    }
+
     /// <summary>Getrimmt, ohne leere oder doppelte Stichwörter, ohne Anzeigewerte; neue Regeln bekommen eine Kennung.</summary>
     private static InboxRuleDto Normalize(InboxRuleDto rule) => rule.WithObjectIds() with
     {
@@ -62,6 +84,7 @@ internal static class InboxRuleEndpoints
         Title = string.IsNullOrWhiteSpace(rule.Title) ? null : rule.Title.Trim(),
         Kind = string.IsNullOrWhiteSpace(rule.Kind) ? null : rule.Kind,
         TaxCategory = string.IsNullOrWhiteSpace(rule.TaxCategory) ? null : rule.TaxCategory.Trim(),
+        AutoAssign = rule.AutoAssign && rule.WithObjectIds().ObjectIds.Count > 0,
         ObjectTitles = [],
     };
 

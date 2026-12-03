@@ -4,12 +4,15 @@
 @inject ObjectClient ObjectsApi
 @inject TaskClient TasksApi
 @inject BulkRunner Runner
+@inject DocumentAnalyzer Analyzer
 @inject IDialogService Dialogs
 
 @if (Documents.Count > 0)
 {
     <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" Disabled="_busy" OnClick="EditDocumentsAsync"
                data-testid="bulk-edit">@(Objects.Count > 0 ? L["BulkEditDocuments", Documents.Count] : L["Edit"])</MudButton>
+    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AutoAwesome" Disabled="_busy" OnClick="() => RunAsync(() => Analyzer.RunAsync(Documents))"
+               data-testid="bulk-analyze">@L["DocumentAnalyze"]</MudButton>
 }
 @if (Objects.Count > 0)
 {

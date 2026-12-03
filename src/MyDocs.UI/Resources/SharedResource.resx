@@ -108,6 +108,12 @@
   <data name="AuthError_server-unreachable" xml:space="preserve"><value>Der Server ist nicht erreichbar. Bitte versuche es später erneut.</value></data>
   <data name="AuthError_setup-code-invalid" xml:space="preserve"><value>Der Einrichtungscode stimmt nicht.</value></data>
   <data name="AuthError_setup-done" xml:space="preserve"><value>myDocs ist bereits eingerichtet.</value></data>
+  <data name="AutoAssignedAt" xml:space="preserve"><value>Zugeordnet am</value></data>
+  <data name="AutoAssignedEmpty" xml:space="preserve"><value>Nichts automatisch zugeordnet.</value></data>
+  <data name="AutoAssignedIntro" xml:space="preserve"><value>Was Posteingangsregeln in den letzten 30 Tagen zugeordnet haben.</value></data>
+  <data name="AutoAssignedReturn" xml:space="preserve"><value>Zurück in den Posteingang</value></data>
+  <data name="AutoAssignedRule" xml:space="preserve"><value>Regel</value></data>
+  <data name="AutoAssignedTitle" xml:space="preserve"><value>Automatisch zugeordnet</value></data>
   <data name="Back" xml:space="preserve"><value>Zurück</value></data>
   <data name="BackToHome" xml:space="preserve"><value>Zur Übersicht</value></data>
   <data name="BackupCreated" xml:space="preserve"><value>Erstellt</value></data>
@@ -318,6 +324,11 @@
   <data name="DevicesTitle" xml:space="preserve"><value>Geräte</value></data>
   <data name="DisplayName" xml:space="preserve"><value>Name</value></data>
   <data name="DocumentAlsoAt" xml:space="preserve"><value>Auch bei:</value></data>
+  <data name="DocumentAnalysis_assigned" xml:space="preserve"><value>Einträgen zugeordnet: {0}</value></data>
+  <data name="DocumentAnalysis_changed" xml:space="preserve"><value>Geändert: {0}</value></data>
+  <data name="DocumentAnalysis_unchanged" xml:space="preserve"><value>Ohne Änderung: {0}</value></data>
+  <data name="DocumentAnalysis_waiting" xml:space="preserve"><value>Text wird erkannt: {0}</value></data>
+  <data name="DocumentAnalyze" xml:space="preserve"><value>Erneut analysieren</value></data>
   <data name="DocumentAssign" xml:space="preserve"><value>Einträge zuordnen …</value></data>
   <data name="DocumentAssignAdd" xml:space="preserve"><value>Eintrag hinzufügen</value></data>
   <data name="DocumentAssignHelp" xml:space="preserve"><value>Alle Einträge sind gleichrangig: Es ist ein und dasselbe Dokument, das bei jedem von ihnen erscheint. Neue Versionen und Änderungen gelten überall.</value></data>
@@ -624,6 +635,13 @@
   <data name="InboxRuleAllKeywords" xml:space="preserve"><value>Alle Stichwörter müssen vorkommen</value></data>
   <data name="InboxRuleAnd" xml:space="preserve"><value> und </value></data>
   <data name="InboxRuleAnyKeyword" xml:space="preserve"><value>Ein Stichwort genügt</value></data>
+  <data name="InboxRuleApplied" xml:space="preserve"><value>Zugeordnet: {0} · Geändert: {1}</value></data>
+  <data name="InboxRuleApply" xml:space="preserve"><value>Jetzt auf den Posteingang anwenden</value></data>
+  <data name="InboxRuleApplyLater" xml:space="preserve"><value>Nicht jetzt</value></data>
+  <data name="InboxRuleApplyText" xml:space="preserve"><value>Alle Regeln jetzt auf deinen Posteingang und den des Haushalts anwenden? Bereits zugeordnete Dokumente bleiben, wie sie sind.</value></data>
+  <data name="InboxRuleApplyTitle" xml:space="preserve"><value>Regeln anwenden</value></data>
+  <data name="InboxRuleAutoAssign" xml:space="preserve"><value>Automatisch zuordnen</value></data>
+  <data name="InboxRuleAutoAssignHelp" xml:space="preserve"><value>Passende Dokumente kommen ohne Rückfrage an diese Einträge und verlassen den Posteingang. Private Dokumente nur, wenn niemand sonst den Eintrag sieht.</value></data>
   <data name="InboxRuleConditions" xml:space="preserve"><value>Wenn</value></data>
   <data name="InboxRuleCreate" xml:space="preserve"><value>Neue Regel</value></data>
   <data name="InboxRuleDelete" xml:space="preserve"><value>Regel löschen</value></data>
@@ -661,7 +679,7 @@
   <data name="InboxRuleTitleHelp" xml:space="preserve"><value>Leer lassen, um nichts zu ändern. Platzhalter für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag, {VORJAHR} Vorjahr.</value></data>
   <data name="InboxRuleUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="InboxRulesEmpty" xml:space="preserve"><value>Noch keine Regeln.</value></data>
-  <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge und die Steuerkategorie sind beim Zuordnen schon ausgewählt. Zugeordnet wird weiter von Hand.</value></data>
+  <data name="InboxRulesIntro" xml:space="preserve"><value>Regeln bearbeiten Dokumente im Posteingang automatisch: beim Eingang und noch einmal, wenn der Text erkannt ist. Von oben nach unten setzt die erste passende Regel Titel, Dokumentart und Posteingang; vorgeschlagene Einträge und die Steuerkategorie sind beim Zuordnen schon ausgewählt. Zugeordnet wird von Hand, außer eine Regel ordnet automatisch zu.</value></data>
   <data name="InboxRulesTitle" xml:space="preserve"><value>Posteingangsregeln</value></data>
   <data name="InboxSelect" xml:space="preserve"><value>Wähle ein Dokument aus.</value></data>
   <data name="InboxShowDiscarded" xml:space="preserve"><value>Verworfene</value></data>

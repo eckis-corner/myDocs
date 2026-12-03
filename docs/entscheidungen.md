@@ -590,6 +590,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 257 | Platzhalter für das Vorjahr | Zu 256: `{VORJAHR}` (englisch `{LASTYEAR}`) im Titel einer Posteingangsregel ist das Jahr vor dem Datum, an dem die Regel greift, etwa „Lohnsteuerbescheinigung {VORJAHR}“ → „Lohnsteuerbescheinigung 2025“ bei Eingang im Jahr 2026. Für Bescheinigungen und Bescheide, die für das vergangene Jahr gelten. |
 
+## Runde 57 (03.12.2026, automatisch zuordnen und erneut analysieren)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 258 | Automatisch zuordnen, erneut analysieren | Ändert 254 („Zugeordnet wird weiter von Hand“) und 256. Eine Posteingangsregel mit mindestens einem Eintrag kann **automatisch zuordnen** (Standard aus): Passt sie, kommt das Dokument ohne Rückfrage an die Einträge aller passenden automatischen Regeln und verlässt den Posteingang. Vorschläge anderer Regeln sowie Treffer über Nummern und IBAN lösen nichts aus. **Zeitpunkt:** sobald der Text erkannt ist; scheitert die Erkennung, bleibt das Dokument liegen. In myDocs geschriebene Dokumente ordnet nur die erneute Analyse zu. **Angaben:** Dokumentdatum nur, wenn es fehlt und im Text genau eines steht; Steuerjahr und -kategorie nur aus einer Regel, Stichwort-Vorschläge bleiben offen. Platzhalter im Titel verwenden das **Eingangsdatum**. **Privatgrenze:** Ein privates Dokument kommt nie an einen Eintrag, den mehr Personen sehen; es wartet dann im Posteingang. Für den Posteingang des Haushalts gilt sie nicht; was eine Regel an eine Person weitergibt, ist ab dann privat. **Nachsehen:** Der Posteingang zeigt unter **Automatisch zugeordnet** die letzten 30 Tage mit Regel und Einträgen; **Zurück in den Posteingang** löst alle Einträge (die Person muss jeden ändern dürfen) und sperrt weiteres automatisches Zuordnen bis zur nächsten Analyse von Hand. **Erneut analysieren** wendet die Regeln noch einmal an, einzeln und über die Mehrfachauswahl, für alle Dokumente, die man bearbeiten darf; der Text wird nur neu erkannt, wenn er fehlt. Bei **abgelegten Dokumenten** überschreiben Regeln Titel, Dokumentart und Steuerkategorie ohne Rückfrage; Datum und Steuerjahr bleiben, Einträge kommen nur durch automatische Regeln hinzu. Nach dem Anlegen oder Ändern einer Regel bietet die Verwaltung an, die Regeln auf den eigenen Posteingang und den des Haushalts anzuwenden. |
+
 ## Offen
 
 | Thema | Was fehlt |

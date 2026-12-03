@@ -122,8 +122,12 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
         foreach (var document in await db.Documents.Where(d => documentIds.Contains(d.Id)).ToListAsync(ct))
         {
             document.ContentText = clean.Length > 0 ? clean : null;
-            // Jetzt mit dem erkannten Text: Regeln für den Posteingang (254), solange das Dokument dort liegt.
-            await Inbox.InboxRules.ApplyAsync(db, audit, document, time.GetUtcNow(), ct);
+            // Jetzt mit dem erkannten Text: Regeln für den Posteingang (254), solange das Dokument dort liegt oder eine
+            // erneute Analyse verlangt ist (258). Ist die Erkennung gescheitert, ordnet keine Regel zu.
+            var run = clean.Length == 0 && errors.Count > 0 ? Inbox.InboxRuleRun.Fields
+                : document.AnalysisPending ? Inbox.InboxRuleRun.Manual : Inbox.InboxRuleRun.Automatic;
+            document.AnalysisPending = false;
+            await Inbox.InboxRules.ApplyAsync(db, audit, document, time.GetUtcNow(), ct, run);
             await Search.SearchIndex.UpdateAsync(db, document, ct);
         }
 

@@ -55,6 +55,12 @@ public sealed class InboxClient(HttpClient http)
     public Task<InboxItemDto> SetHouseholdAsync(Guid id, bool household, CancellationToken ct = default) =>
         http.SendAsync<InboxOwnerRequest, InboxItemDto>(HttpMethod.Put, $"api/inbox/{id}/owner", new InboxOwnerRequest(household), ct);
 
+    /// <summary>In den letzten 30 Tagen von Regeln automatisch zugeordnet (258).</summary>
+    public Task<List<AutoAssignedDto>> AutoAssignedAsync(CancellationToken ct = default) => http.GetAsync<List<AutoAssignedDto>>("api/inbox/auto-assigned", ct);
+
+    /// <summary>Automatisch Zugeordnetes zurück in den Posteingang (258).</summary>
+    public Task ReturnAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Post, $"api/inbox/{id}/return", ct);
+
     public Task DiscardAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/documents/{id}", ct);
 
     public Task RestoreAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Post, $"api/documents/{id}/restore", ct);

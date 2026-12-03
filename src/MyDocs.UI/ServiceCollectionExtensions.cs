@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ObjectDirectory>();
         services.AddScoped<DocumentKindDirectory>();
         services.AddScoped<BulkRunner>();
+        services.AddScoped<DocumentAnalyzer>();
         services.AddScoped<AdminViewService>();
         services.AddScoped<WebAuthnService>();
         services.AddScoped<DocumentLinks>();

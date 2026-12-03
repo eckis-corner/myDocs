@@ -3,6 +3,7 @@
 @inject DocumentKindDirectory Kinds
 @inject CatalogText Catalog
 @inject DocumentClient Documents
+@inject DocumentAnalyzer Analyzer
 @inject ChapterClient Chapters
 @inject MyLifeClient MyLife
 @inject DocumentLinks Links
@@ -300,6 +301,8 @@
                             <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(document)">@L["Edit"]</MudMenuItem>
                             <MudMenuItem Icon="@Icons.Material.Outlined.Link" OnClick="() => AssignAsync(document)" data-testid="document-assign">@L["DocumentAssign"]</MudMenuItem>
                             <MudMenuItem Icon="@Icons.Material.Outlined.DriveFileMove" OnClick="() => MoveAsync(document)" data-testid="document-move">@L["DocumentMove"]</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.AutoAwesome" OnClick="() => RunAsync(() => Analyzer.RunAsync([document.Id]))"
+                                         data-testid="document-analyze">@L["DocumentAnalyze"]</MudMenuItem>
                             @if (Desktop is null && document.EditMode == EditModes.Checkout && WebDavApps.Supports(document.Current.FileName)
                                  && (document.LockedByName is null || document.LockedByMe))
                             {

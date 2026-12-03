@@ -66,6 +66,45 @@ public sealed class ProcessingScheduler
     public Task<string?> TextAsync(string hash, CancellationToken ct) =>
         _db.BlobTexts.Where(t => t.SourceHash == hash).Select(t => (string?)t.Text).FirstOrDefaultAsync(ct);
 
+    /// <summary>Ist die Texterkennung eines Inhalts durch und nicht gescheitert (258)? Ohne Text gilt das nur ohne Fehler.</summary>
+    public Task<bool> IsRecognizedAsync(string hash, CancellationToken ct) =>
+        _db.ProcessingJobs.AnyAsync(j => j.SourceHash == hash && j.State == ProcessingStates.Done
+            && (j.Error == null || _db.BlobTexts.Any(t => t.SourceHash == hash)), ct);
+
+    /// <summary>
+    /// Erneute Analyse (258): erkennt den Text noch einmal, wenn er fehlt. Liefert, ob darauf zu warten ist; Dateien, aus
+    /// denen es keinen Text gibt, warten nicht.
+    /// </summary>
+    public async Task<bool> RecognizeAgainAsync(string hash, string fileName, CancellationToken ct)
+    {
+        if (await _db.ProcessingJobs.FirstOrDefaultAsync(j => j.SourceHash == hash, ct) is not { } job)
+        {
+            await EnqueueAsync(hash, fileName, ct);
+            return true;
+        }
+
+        if (job is { State: ProcessingStates.Done, Kind: FileKind.Other, Error: null })
+        {
+            return false;
+        }
+
+        if (job.State != ProcessingStates.Pending)
+        {
+            Restart(job, _time.GetUtcNow());
+            _pending = true;
+        }
+
+        return true;
+    }
+
+    private static void Restart(ProcessingJob job, DateTimeOffset now)
+    {
+        job.State = ProcessingStates.Pending;
+        job.Attempts = 0;
+        job.NextAttemptAt = now;
+        job.Error = null;
+    }
+
     /// <summary>Fehlgeschlagene Aufträge noch einmal von vorn (Verwaltung → Verarbeitung).</summary>
     public async Task<int> RetryFailedAsync(CancellationToken ct)
     {
@@ -73,10 +112,7 @@ public sealed class ProcessingScheduler
         var failed = await _db.ProcessingJobs.Where(j => j.State == ProcessingStates.Failed).ToListAsync(ct);
         foreach (var job in failed)
         {
-            job.State = ProcessingStates.Pending;
-            job.Attempts = 0;
-            job.NextAttemptAt = now;
-            job.Error = null;
+            Restart(job, now);
         }
 
         _pending = failed.Count > 0;

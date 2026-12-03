@@ -23,6 +23,9 @@ public sealed class DocumentClient(HttpClient http)
     public Task<DocumentDto> DecideTaxSuggestionAsync(Guid id, bool accept, CancellationToken ct = default) =>
         http.SendAsync<TaxSuggestionDecision, DocumentDto>(HttpMethod.Put, $"api/documents/{id}/tax-suggestion", new TaxSuggestionDecision(accept), ct);
 
+    /// <summary>Posteingangsregeln noch einmal anwenden (258).</summary>
+    public Task<DocumentAnalysisDto> AnalyzeAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<DocumentAnalysisDto>($"api/documents/{id}/analyze", ct);
+
     public Task<DocumentDto> SetObjectsAsync(Guid id, IReadOnlyList<Guid> objectIds, CancellationToken ct = default) =>
         http.SendAsync<DocumentObjectsRequest, DocumentDto>(HttpMethod.Put, $"api/documents/{id}/objects", new DocumentObjectsRequest(objectIds), ct);
 

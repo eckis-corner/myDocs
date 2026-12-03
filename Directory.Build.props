@@ -9,7 +9,7 @@
     <Authors>myDocs contributors</Authors>
     <Product>myDocs</Product>
     <Copyright>myDocs contributors, AGPL-3.0-or-later</Copyright>
-    <Version>1.5.1</Version>
+    <Version>1.5.2</Version>
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- Liegt my-common neben myDocs (eckis-corner/my-common), nutzen die Projekte den Quellcode, sonst die Pakete (52). -->
     <MyCommonDir>$(MSBuildThisFileDirectory)..\my-common\</MyCommonDir>

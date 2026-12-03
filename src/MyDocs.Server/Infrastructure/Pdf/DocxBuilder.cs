@@ -347,7 +347,7 @@ public static partial class DocxBuilder
     private static Paragraph TocField(string normal, int depth) => new(
         new ParagraphProperties(new ParagraphStyleId { Val = normal }),
         new Run(new FieldChar { FieldCharType = FieldCharValues.Begin, Dirty = true }),
-        new Run(new FieldCode($" TOC \\o \"1-{Math.Clamp(depth, 1, 4)}\" \\h \\z \\u ") { Space = SpaceProcessingModeValues.Preserve }),
+        new Run(new FieldCode($" TOC \\o \"1-{Math.Clamp(depth, 1, PdfSettingsDto.MaxTocDepth)}\" \\h \\z \\u ") { Space = SpaceProcessingModeValues.Preserve }),
         new Run(new FieldChar { FieldCharType = FieldCharValues.Separate }),
         new Run(new Text("Das Verzeichnis wird beim Erzeugen des PDF aktualisiert.")),
         new Run(new FieldChar { FieldCharType = FieldCharValues.End }));

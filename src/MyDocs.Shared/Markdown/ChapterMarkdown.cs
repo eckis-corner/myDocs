@@ -447,7 +447,7 @@ public static partial class ChapterMarkdown
             settings = new PdfSettingsDto
             {
                 ChapterOnNewPage = B(pdf, "kapitelNeueSeite"),
-                TocDepth = int.TryParse(S(pdf, "inhaltsverzeichnis"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var depth) ? Math.Clamp(depth, 0, 4) : null,
+                TocDepth = int.TryParse(S(pdf, "inhaltsverzeichnis"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var depth) ? Math.Clamp(depth, 0, PdfSettingsDto.MaxTocDepth) : null,
                 Numbering = B(pdf, "nummerierung"),
                 Cover = B(pdf, "deckblatt"),
                 RelatedDocuments = B(pdf, "mitgeltende"),

@@ -45,6 +45,16 @@ public sealed class DocxBuilderTests
         Assert.All(headings, h => Assert.NotNull(h.ParagraphProperties!.PageBreakBefore));
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void TheTableOfContentsHasTheChosenDepth(int depth)
+    {
+        var result = DocxBuilder.Build(BuiltInLayouts.Standard(), Input(new PdfSettingsDto { TocDepth = depth }));
+        using var doc = WordprocessingDocument.Open(new MemoryStream(result.Docx), false);
+        Assert.Contains(doc.MainDocumentPart!.Document!.Descendants<W.FieldCode>(), f => f.Text.Contains($"TOC \\o \"1-{depth}\"", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void SettingsOverruleTheTemplateExplicitly()
     {

@@ -959,8 +959,9 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PdfOn" xml:space="preserve"><value>an</value></data>
   <data name="PdfRelated" xml:space="preserve"><value>Mitgeltende Dokumente am Ende</value></data>
   <data name="PdfTocDepth" xml:space="preserve"><value>Inhaltsverzeichnis</value></data>
-  <data name="PdfTocLevels" xml:space="preserve"><value>{0} Ebene(n)</value></data>
-  <data name="PdfTocNone" xml:space="preserve"><value>keins</value></data>
+  <data name="PdfTocLevel" xml:space="preserve"><value>1 Ebene</value></data>
+  <data name="PdfTocLevels" xml:space="preserve"><value>{0} Ebenen</value></data>
+  <data name="PdfTocNone" xml:space="preserve"><value>keines</value></data>
   <data name="PersonAddress" xml:space="preserve"><value>Anschrift</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Mehrzeilig; Absender in Briefen.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Person hinzufügen</value></data>

@@ -959,7 +959,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PdfOn" xml:space="preserve"><value>on</value></data>
   <data name="PdfRelated" xml:space="preserve"><value>Related documents at the end</value></data>
   <data name="PdfTocDepth" xml:space="preserve"><value>Table of contents</value></data>
-  <data name="PdfTocLevels" xml:space="preserve"><value>{0} level(s)</value></data>
+  <data name="PdfTocLevel" xml:space="preserve"><value>1 level</value></data>
+  <data name="PdfTocLevels" xml:space="preserve"><value>{0} levels</value></data>
   <data name="PdfTocNone" xml:space="preserve"><value>none</value></data>
   <data name="PersonAddress" xml:space="preserve"><value>Address</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Several lines; sender in letters.</value></data>

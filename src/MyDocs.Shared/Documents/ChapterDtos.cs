@@ -38,7 +38,10 @@ public sealed record PdfSettingsDto
 {
     public bool? ChapterOnNewPage { get; init; }
 
-    /// <summary>Tiefe des Inhaltsverzeichnisses 1–4; 0 heißt kein Verzeichnis.</summary>
+    /// <summary>Größte einstellbare Tiefe des Inhaltsverzeichnisses.</summary>
+    public const int MaxTocDepth = 5;
+
+    /// <summary>Tiefe des Inhaltsverzeichnisses 1–<see cref="MaxTocDepth"/>; 0 heißt kein Verzeichnis.</summary>
     public int? TocDepth { get; init; }
 
     public bool? Numbering { get; init; }

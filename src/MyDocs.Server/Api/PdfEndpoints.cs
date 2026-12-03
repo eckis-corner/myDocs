@@ -304,7 +304,7 @@ internal static class PdfEndpoints
         return TypedResults.Stream(output => blobs.CopyToAsync(hash, output, response.HttpContext.RequestAborted), "application/pdf");
     }
 
-    private static PdfSettingsDto Clean(PdfSettingsDto settings) => settings with { TocDepth = settings.TocDepth is { } depth ? Math.Clamp(depth, 0, 4) : null };
+    private static PdfSettingsDto Clean(PdfSettingsDto settings) => settings with { TocDepth = settings.TocDepth is { } depth ? Math.Clamp(depth, 0, PdfSettingsDto.MaxTocDepth) : null };
 
     private static Microsoft.AspNetCore.Http.HttpResults.FileContentHttpResult File(HttpResponse response, byte[] content, string contentType, string fileName, bool inline)
     {

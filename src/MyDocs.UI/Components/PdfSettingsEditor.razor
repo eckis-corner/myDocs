@@ -11,9 +11,10 @@
         <MudSelect T="int?" Value="Value.TocDepth" ValueChanged="v => SetAsync(Value with { TocDepth = v })" Label="@L["PdfTocDepth"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                    Clearable="Inherit" Placeholder="@(Inherit ? L["PdfInherit"].Value : null)">
             <MudSelectItem T="int?" Value="0">@L["PdfTocNone"]</MudSelectItem>
-            @for (var depth = 1; depth <= 4; depth++)
+            @for (var depth = 1; depth <= PdfSettingsDto.MaxTocDepth; depth++)
             {
-                <MudSelectItem T="int?" Value="@depth">@L["PdfTocLevels", depth]</MudSelectItem>
+                var value = depth;
+                <MudSelectItem T="int?" Value="value">@(value == 1 ? L["PdfTocLevel"] : L["PdfTocLevels", value])</MudSelectItem>
             }
         </MudSelect>
         @Row("PdfCover", Value.Cover, v => Value with { Cover = v })

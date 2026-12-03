@@ -518,7 +518,7 @@ public static partial class HelpContent
                     "**Speichern**.",
                 ],
                 [
-                    "Der Bereich zeigt alle Einträge mit Art, Angaben und Ablaufdatum; **Filtern** sucht in der Liste.",
+                    "Der Bereich zeigt alle Einträge mit Art, Angaben, Zuständigkeit und Ablaufdatum; **Filtern** sucht in der Liste.",
                     "Personen-, Konto- und Kontaktfelder verweisen auf andere Einträge. Am Ziel steht dann **Verweise von**.",
                     "Gäste sehen keinen Knopf **Neu**.",
                 ]),

@@ -518,7 +518,7 @@ public static partial class HelpContent
                     "**Save**.",
                 ],
                 [
-                    "The area lists all entries with type, details and expiry date; **Filter** searches the list.",
+                    "The area lists all entries with type, details, person responsible and expiry date; **Filter** searches the list.",
                     "Person, account and contact fields refer to other entries. The target then shows **Referenced by**.",
                     "Guests do not see a **New** button.",
                 ]),

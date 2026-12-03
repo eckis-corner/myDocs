@@ -46,6 +46,7 @@ public sealed class ObjectPageTests : BunitContext
         page.WaitForAssertion(() => Assert.Contains("Haftpflicht", page.Markup, StringComparison.Ordinal));
         Assert.Contains("Privathaftpflicht · HUK", page.Markup, StringComparison.Ordinal);
         Assert.Contains("Haushalt", page.Markup, StringComparison.Ordinal);
+        Assert.Equal("Anna", page.Find("[data-testid=object-row-responsible]").TextContent.Trim());
         Assert.NotEmpty(page.FindAll("[data-testid=new-object]"));
     }
 

@@ -48,6 +48,7 @@ else
                 <MudTh>@L["ObjectType"]</MudTh>
                 <MudTh>@L["ObjectSummary"]</MudTh>
                 <MudTh>@L["ObjectOwner"]</MudTh>
+                <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Directory.PersonName(o.ResponsiblePersonId)">@L["ObjectResponsible"]</MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.ExpiresOn ?? DateOnly.MaxValue">@L["Expiry_default"]</MudTableSortLabel></MudTh>
             </HeaderContent>
             <RowTemplate>
@@ -65,6 +66,7 @@ else
                 <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
                 <MudTd DataLabel="@L["ObjectSummary"]" Class="mydocs-muted">@Summary(context)</MudTd>
                 <MudTd DataLabel="@L["ObjectOwner"]">@(context.OwnerPersonId is null ? L["OwnerHousehold"] : Directory.PersonName(context.OwnerPersonId))</MudTd>
+                <MudTd DataLabel="@L["ObjectResponsible"]" data-testid="object-row-responsible">@(Directory.PersonName(context.ResponsiblePersonId) ?? "–")</MudTd>
                 <MudTd DataLabel="@L["Expiry_default"]">@(context.ExpiresOn?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
             </RowTemplate>
             <NoRecordsContent><MudText>@L["AreaEmpty"]</MudText></NoRecordsContent>

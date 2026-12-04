@@ -273,11 +273,13 @@ internal static class PdfEndpoints
 
         if (!TemplateAccess.CanEdit(template, caller))
         {
-            return ApiProblems.Of(template.BuiltInKey is not null ? TemplateErrors.BuiltIn : TemplateErrors.Forbidden, template.BuiltInKey is not null ? 400 : 403);
+            return ApiProblems.Of(TemplateErrors.Forbidden, StatusCodes.Status403Forbidden);
         }
 
         var settings = Clean(request);
-        template.PdfSettings = settings.IsEmpty ? null : JsonSerializer.Serialize(settings, Json);
+        var json = settings.IsEmpty ? null : JsonSerializer.Serialize(settings, Json);
+        template.Customized |= template.BuiltInKey is not null && (json ?? template.PdfSettings) is not null;
+        template.PdfSettings = json;
         template.UpdatedAt = time.GetUtcNow();
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(settings);

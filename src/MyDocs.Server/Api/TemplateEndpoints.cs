@@ -24,7 +24,7 @@ namespace MyDocs.Server.Api;
 /// Vorlagen (187–190), Formatkatalog (186) und „Neues Dokument“ (184). Vorlagen sehen alle Angemeldeten, die
 /// Haushaltsvorlagen und ihre eigenen privaten; ändern dürfen Mitglieder (188).
 /// </summary>
-internal static class TemplateEndpoints
+internal static partial class TemplateEndpoints
 {
     public static IEndpointRouteBuilder MapTemplateEndpoints(this IEndpointRouteBuilder app, long maxRequestBytes)
     {
@@ -42,6 +42,7 @@ internal static class TemplateEndpoints
             .DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(maxRequestBytes));
         group.MapPost("/{id:guid}/versions", AddVersionAsync).RequireAuthorization(PersonEndpoints.MemberPolicy)
             .DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(maxRequestBytes));
+        MapEditEndpoints(group);
         group.MapPut("/{id:guid}", UpdateAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
         group.MapPut("/{id:guid}/hidden", HideAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
         group.MapDelete("/{id:guid}", DeleteAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
@@ -117,21 +118,22 @@ internal static class TemplateEndpoints
             : NotFound();
     }
 
-    private static async Task<IResult> ContentAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs,
+    private static async Task<IResult> ContentAsync(Guid id, int? version, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs,
         HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
-        if (await TemplateAccess.Visible(db, caller).FirstOrDefaultAsync(t => t.Id == id, ct) is null || await CurrentAsync(db, id, ct) is not { } version)
+        if (await TemplateAccess.Visible(db, caller).FirstOrDefaultAsync(t => t.Id == id, ct) is null
+            || await (version is { } number ? db.TemplateVersions.AsNoTracking().FirstOrDefaultAsync(v => v.TemplateId == id && v.Number == number, ct) : CurrentAsync(db, id, ct)) is not { } file)
         {
             return NotFound();
         }
 
         var disposition = new ContentDispositionHeaderValue("attachment");
-        disposition.SetHttpFileName(version.FileName);
+        disposition.SetHttpFileName(file.FileName);
         response.Headers.ContentDisposition = disposition.ToString();
         response.Headers.CacheControl = "private, no-store";
-        response.ContentLength = version.Size;
-        return TypedResults.Stream(output => blobs.CopyToAsync(version.BlobHash, output, response.HttpContext.RequestAborted), "application/octet-stream");
+        response.ContentLength = file.Size;
+        return TypedResults.Stream(output => blobs.CopyToAsync(file.BlobHash, output, response.HttpContext.RequestAborted), "application/octet-stream");
     }
 
     /// <summary>Hochladen (Name aus dem Dateinamen). Art und Haushalt/privat kommen aus der Adresse.</summary>
@@ -190,7 +192,7 @@ internal static class TemplateEndpoints
 
         if (!TemplateAccess.CanEdit(template, caller))
         {
-            return template.BuiltInKey is not null ? ApiProblems.Of(TemplateErrors.BuiltIn) : Forbidden();
+            return Forbidden();
         }
 
         var upload = await DocumentEndpoints.ReadFileAsync(request, blobs, options.Value, ct);
@@ -206,14 +208,9 @@ internal static class TemplateEndpoints
             return problem;
         }
 
-        var now = time.GetUtcNow();
-        var number = await db.TemplateVersions.Where(v => v.TemplateId == id).MaxAsync(v => v.Number, ct) + 1;
-        var version = await NewVersionAsync(db, blobs, id, number, upload, caller.UserId, now, ct);
-        await CheckLayoutAsync(template, version, worker, blobs, now, ct);
-        template.UpdatedAt = now;
-        audit.Add(AuditActions.TemplateChanged, caller.UserId, template.OwnerPersonId, title: template.Name, details: $"{number}: {upload.FileName}");
+        await AppendAsync(template, upload, caller.UserId, db, blobs, worker, audit, time.GetUtcNow(), ct);
         await db.SaveChangesAsync(ct);
-        return TypedResults.Ok((await ToDtosAsync([template], caller, db, ct))[0] with { Version = version.Number });
+        return TypedResults.Ok((await ToDtosAsync([template], caller, db, ct))[0]);
     }
 
     private static async Task<IResult> UpdateAsync(Guid id, TemplateUpdateRequest request, ClaimsPrincipal principal, ObjectAccess access,
@@ -227,7 +224,7 @@ internal static class TemplateEndpoints
 
         if (!TemplateAccess.CanEdit(template, caller))
         {
-            return template.BuiltInKey is not null ? ApiProblems.Of(TemplateErrors.BuiltIn) : Forbidden();
+            return Forbidden();
         }
 
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > 200)
@@ -246,18 +243,24 @@ internal static class TemplateEndpoints
             return ApiProblems.Of(TemplateErrors.InvalidLayout);
         }
 
-        // Von privat zu Haushalt und zurück: nur die eigene Vorlage.
-        var owner = request.Household ? null : caller.PersonId;
+        // Von privat zu Haushalt und zurück: nur die eigene Vorlage; mitgelieferte gehören immer dem Haushalt.
+        var owner = request.Household || template.BuiltInKey is not null ? null : caller.PersonId;
         if (owner != template.OwnerPersonId && template.OwnerPersonId is not null && template.OwnerPersonId != caller.PersonId)
         {
             return Forbidden();
         }
 
-        template.Name = request.Name.Trim();
+        if (template.BuiltInKey is null || !request.KeepBuiltInName)
+        {
+            template.Name = request.Name.Trim();
+            template.Renamed = template.BuiltInKey is not null;
+        }
+
         template.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim()[..Math.Min(request.Description.Trim().Length, 1000)];
         template.DocumentKind = request.DocumentKind;
         template.OwnerPersonId = owner;
         template.LayoutTemplateId = template.Kind == TemplateKinds.Chapter ? request.LayoutTemplateId : null;
+        template.Customized |= template.BuiltInKey is not null && db.ChangeTracker.HasChanges();
         template.UpdatedAt = time.GetUtcNow();
         audit.Add(AuditActions.TemplateChanged, caller.UserId, template.OwnerPersonId, title: template.Name);
         await db.SaveChangesAsync(ct);
@@ -273,7 +276,7 @@ internal static class TemplateEndpoints
             return NotFound();
         }
 
-        if (!TemplateAccess.CanHide(template, caller))
+        if (!TemplateAccess.CanEdit(template, caller))
         {
             return Forbidden();
         }
@@ -295,7 +298,12 @@ internal static class TemplateEndpoints
 
         if (!TemplateAccess.CanEdit(template, caller))
         {
-            return template.BuiltInKey is not null ? ApiProblems.Of(TemplateErrors.BuiltIn) : Forbidden();
+            return Forbidden();
+        }
+
+        if (template.BuiltInKey is not null)
+        {
+            return ApiProblems.Of(TemplateErrors.BuiltIn);
         }
 
         // Gelöschte Vorlagen bleiben in der Datenbank: Fassungen von Kapiteldokumenten verweisen auf ihre Versionen (189).
@@ -441,7 +449,7 @@ internal static class TemplateEndpoints
             CreatedBy = caller.UserId,
             UpdatedAt = now,
             Source = DocumentSources.Template,
-            SourceDetail = template.BuiltInKey is null ? template.Name : null,
+            SourceDetail = template.BuiltInKey is null || template.Renamed ? template.Name : null,
             InInbox = item is null,
             InboxPersonId = item is null ? caller.PersonId : null,
         };
@@ -529,7 +537,7 @@ internal static class TemplateEndpoints
     // ----- Hilfen -----
 
     /// <summary>Format und Inhalt prüfen: passende Endung, keine Makros (189), Layoutvorlagen nur Word, Kapitelvorlagen nur Markdown.</summary>
-    private static async Task<(FileFormat? Format, IResult? Problem)> CheckUploadAsync(DocumentEndpoints.Upload upload, string kind, string? requiredFormat,
+    internal static async Task<(FileFormat? Format, IResult? Problem)> CheckUploadAsync(DocumentEndpoints.Upload upload, string kind, string? requiredFormat,
         FormatSettingsDto settings, BlobStore blobs, CancellationToken ct)
     {
         var extension = FileFormats.ExtensionOf(upload.FileName);
@@ -595,7 +603,7 @@ internal static class TemplateEndpoints
     }
 
     /// <summary>Abgelehnte Datei: den Verweis auf den eben gespeicherten Blob zurücknehmen.</summary>
-    private static async Task DiscardAsync(MyDocsDbContext db, BlobStore blobs, string hash, CancellationToken ct)
+    internal static async Task DiscardAsync(MyDocsDbContext db, BlobStore blobs, string hash, CancellationToken ct)
     {
         var unused = await blobs.ReleaseAsync(new Dictionary<string, int> { [hash] = 1 }, ct);
         await db.SaveChangesAsync(ct);

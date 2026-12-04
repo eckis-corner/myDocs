@@ -1369,18 +1369,26 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TaxesOpenPage" xml:space="preserve"><value>All tax documents</value></data>
   <data name="TaxesTitle" xml:space="preserve"><value>Taxes</value></data>
   <data name="TemplateBuiltIn" xml:space="preserve"><value>built in</value></data>
+  <data name="TemplateChangedSave" xml:space="preserve"><value>Save anyway</value></data>
+  <data name="TemplateChangedText" xml:space="preserve"><value>Someone has saved a newer version in the meantime. Save anyway? The other version is kept under “Versions”.</value></data>
+  <data name="TemplateChangedTitle" xml:space="preserve"><value>Template changed in the meantime</value></data>
   <data name="TemplateCheck_font-substituted" xml:space="preserve"><value>Font “{0}” is neither embedded nor available and gets replaced. In Word choose “Embed fonts in the file”.</value></data>
   <data name="TemplateCheck_header-frame-last" xml:space="preserve"><value>A frame is the last element of a header; LibreOffice needs an empty paragraph after it.</value></data>
   <data name="TemplateCheck_invalid-file" xml:space="preserve"><value>The file is not a valid Word document.</value></data>
   <data name="TemplateCheck_missing-style" xml:space="preserve"><value>Style missing, myDocs adds it: {0}</value></data>
   <data name="TemplateCheck_no-content-anchor" xml:space="preserve"><value>No {{Inhalt}}: the text goes after the template's content.</value></data>
   <data name="TemplateCheck_worker-unavailable" xml:space="preserve"><value>The check with a sample PDF was not possible (worker unreachable).</value></data>
+  <data name="TemplateCustomized" xml:space="preserve"><value>customized</value></data>
   <data name="TemplateDefaultLayout" xml:space="preserve"><value>default</value></data>
   <data name="TemplateDeleteConfirm" xml:space="preserve"><value>Delete template “{0}”? Existing documents stay unchanged.</value></data>
   <data name="TemplateDescription" xml:space="preserve"><value>Description</value></data>
   <data name="TemplateDocumentKind" xml:space="preserve"><value>Document type when creating</value></data>
   <data name="TemplateDocumentKindHelp" xml:space="preserve"><value>Sets the document type of new documents, for example “Cancellation”.</value></data>
-  <data name="TemplateError_built-in" xml:space="preserve"><value>Built-in templates can only be hidden.</value></data>
+  <data name="TemplateEditContent" xml:space="preserve"><value>Edit content</value></data>
+  <data name="TemplateEditDetails" xml:space="preserve"><value>Edit name and details</value></data>
+  <data name="TemplateEditorHelp" xml:space="preserve"><value>Saving creates a new version of the template. Existing documents stay unchanged.</value></data>
+  <data name="TemplateError_built-in" xml:space="preserve"><value>Built-in templates cannot be deleted, only hidden.</value></data>
+  <data name="TemplateError_changed" xml:space="preserve"><value>There is a newer version by now.</value></data>
   <data name="TemplateError_forbidden" xml:space="preserve"><value>You may not change this template.</value></data>
   <data name="TemplateError_format-in-use" xml:space="preserve"><value>There are still templates in this format.</value></data>
   <data name="TemplateError_invalid-extension" xml:space="preserve"><value>Invalid extension: letters and digits only, not a built-in one and without macros.</value></data>
@@ -1390,6 +1398,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TemplateError_name-required" xml:space="preserve"><value>Please enter a name (at most 200 characters).</value></data>
   <data name="TemplateError_needs-object" xml:space="preserve"><value>Without an entry this only works with an inbox of your own.</value></data>
   <data name="TemplateError_no-file" xml:space="preserve"><value>No file selected.</value></data>
+  <data name="TemplateError_not-editable" xml:space="preserve"><value>This template cannot be edited here. Download it and upload it again as a new version.</value></data>
   <data name="TemplateError_not-found" xml:space="preserve"><value>The template does not exist (anymore).</value></data>
   <data name="TemplateError_title-required" xml:space="preserve"><value>Please enter a title (at most 200 characters).</value></data>
   <data name="TemplateError_too-large" xml:space="preserve"><value>The file is too large.</value></data>
@@ -1406,14 +1415,27 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TemplateLabel" xml:space="preserve"><value>Template</value></data>
   <data name="TemplateLayout" xml:space="preserve"><value>Layout template</value></data>
   <data name="TemplateLayoutHelp" xml:space="preserve"><value>Design for the PDF; empty means the default layout template.</value></data>
+  <data name="TemplateLeave" xml:space="preserve"><value>Discard</value></data>
+  <data name="TemplateLeaveText" xml:space="preserve"><value>The changes to the template are not saved.</value></data>
+  <data name="TemplateLeaveTitle" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="TemplateName" xml:space="preserve"><value>Name</value></data>
+  <data name="TemplateNoImages" xml:space="preserve"><value>Templates cannot contain images.</value></data>
   <data name="TemplatePrivate" xml:space="preserve"><value>private</value></data>
   <data name="TemplateProbe" xml:space="preserve"><value>View sample PDF</value></data>
+  <data name="TemplateReset" xml:space="preserve"><value>Reset to the built-in version</value></data>
+  <data name="TemplateResetAction" xml:space="preserve"><value>Reset</value></data>
+  <data name="TemplateResetConfirm" xml:space="preserve"><value>Reset “{0}”? Content, name and details will be as shipped. Your content is kept under “Versions”.</value></data>
+  <data name="TemplateSavedVersion" xml:space="preserve"><value>Version {0}, saved</value></data>
   <data name="TemplateShow" xml:space="preserve"><value>Show</value></data>
   <data name="TemplateUnknownPlaceholders" xml:space="preserve"><value>Unknown placeholders stay as they are: {0}</value></data>
+  <data name="TemplateUpdate" xml:space="preserve"><value>update available</value></data>
+  <data name="TemplateUpdateHelp" xml:space="preserve"><value>myDocs ships a newer version. Choose “Reset to the built-in version” in the menu to use it.</value></data>
   <data name="TemplateUpload" xml:space="preserve"><value>Upload template</value></data>
   <data name="TemplateUploadPrivate" xml:space="preserve"><value>Private</value></data>
   <data name="TemplateUploaded" xml:space="preserve"><value>Template “{0}” uploaded.</value></data>
+  <data name="TemplateVersionCurrent" xml:space="preserve"><value>current</value></data>
+  <data name="TemplateVersionRestored" xml:space="preserve"><value>Version {0} is current again.</value></data>
+  <data name="TemplateVersions" xml:space="preserve"><value>Versions</value></data>
   <data name="TemplatesEmpty" xml:space="preserve"><value>No templates of this kind.</value></data>
   <data name="TemplatesEmpty_archive" xml:space="preserve"><value>No hidden templates of this kind.</value></data>
   <data name="TemplatesEmpty_trash" xml:space="preserve"><value>No deleted templates of this kind.</value></data>

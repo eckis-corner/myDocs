@@ -57,8 +57,24 @@ public sealed class TemplateClient(HttpClient http)
     /// <summary>Probe-PDF der Prüfung einer Layoutvorlage (223).</summary>
     public static string ProbeUrl(Guid id) => $"api/templates/{id}/probe";
 
-    /// <summary>Adresse zum Herunterladen der aktuellen Version (Muster für eigene Vorlagen).</summary>
-    public static string ContentUrl(Guid id) => $"api/templates/{id}/content";
+    /// <summary>Adresse zum Herunterladen einer Version, ohne Nummer der aktuellen (Muster für eigene Vorlagen).</summary>
+    public static string ContentUrl(Guid id, int? version = null) => version is { } number ? $"api/templates/{id}/content?version={number}" : $"api/templates/{id}/content";
+
+    public Task<List<TemplateVersionDto>> VersionsAsync(Guid id, CancellationToken ct = default) => http.GetAsync<List<TemplateVersionDto>>($"api/templates/{id}/versions", ct);
+
+    public Task<TemplateDto> RestoreVersionAsync(Guid id, int number, CancellationToken ct = default) =>
+        http.PostForAsync<TemplateDto>($"api/templates/{id}/versions/{number}/restore", ct);
+
+    /// <summary>Mitgelieferte Vorlage auf den Stand von myDocs zurücksetzen (264).</summary>
+    public Task<TemplateDto> ResetAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<TemplateDto>($"api/templates/{id}/reset", ct);
+
+    public Task<TemplateContentDto> EditorAsync(Guid id, CancellationToken ct = default) => http.GetAsync<TemplateContentDto>($"api/templates/{id}/editor", ct);
+
+    public Task<TemplateContentDto> SaveEditorAsync(Guid id, TemplateContentDto content, CancellationToken ct = default) =>
+        http.SendAsync<TemplateContentDto, TemplateContentDto>(HttpMethod.Put, $"api/templates/{id}/editor", content, ct);
+
+    /// <summary>Adresse zum Bearbeiten in Office oder LibreOffice (252, 264).</summary>
+    public Task<WebDavLinkDto> StartWebDavAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<WebDavLinkDto>($"api/templates/{id}/webdav", ct);
 
     private async Task<TemplateDto> PostFileAsync(string path, Stream content, string fileName, CancellationToken ct)
     {

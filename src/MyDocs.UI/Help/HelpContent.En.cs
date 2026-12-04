@@ -1065,7 +1065,9 @@ public static partial class HelpContent
                 [
                     "Placeholders in file templates go in double curly brackets, such as `{{Empfänger.Adresse}}` or `{{Eintrag.policyNumber}}`. myDocs names unknown placeholders when uploading.",
                     "Templates with macros are not allowed.",
-                    "Built-in templates such as \"Documentation\", \"Minutes\", \"Cancellation (letter)\" and \"Power of attorney\" can only be hidden with **Hide**.",
+                    "Change the name, description and document type with **Edit name and details** (pencil) in the template's row.",
+                    "Change the content with **Edit content** (chapter and text templates) or **Edit in Word** in the browser. Or upload a revised file. Every save is a new version; under **Versions** you bring back an earlier one.",
+                    "Built-in templates such as \"Documentation\", \"Minutes\", \"Cancellation (letter)\" and \"Power of attorney\" are changed the same way. They cannot be deleted, but you can **Hide** them and **Reset to the built-in version**.",
                     "Deleting does not change existing documents.",
                 ],
                 "templates", "Templates"),
@@ -1078,7 +1080,7 @@ public static partial class HelpContent
                     "**Templates → Layout templates → Upload template**.",
                     "Read the messages of the check, such as missing styles that myDocs adds or fonts that are replaced.",
                     "**View sample PDF**.",
-                    "For a revised version, choose **Upload new version** in the template menu.",
+                    "For a revised version, choose **Edit in Word** or **Upload new version** in the template's row.",
                 ],
                 [
                     "The administrator chooses the **Default layout template** for all chapter documents under **Administration → PDF**.",

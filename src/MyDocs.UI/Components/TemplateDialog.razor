@@ -26,7 +26,10 @@
                     }
                 </MudSelect>
             }
-            <MudSwitch T="bool" @bind-Value="_household" Color="Color.Primary" Label="@L["TemplateForHousehold"]" data-testid="template-household" />
+            @if (!Template.BuiltIn)
+            {
+                <MudSwitch T="bool" @bind-Value="_household" Color="Color.Primary" Label="@L["TemplateForHousehold"]" data-testid="template-household" />
+            }
             @if (Template.Kind == TemplateKinds.Layout)
             {
                 <MudText Typo="Typo.subtitle2">@L["ChapterPdfSettings"]</MudText>
@@ -58,7 +61,7 @@
 
     protected override void OnInitialized()
     {
-        _name = Template.Name;
+        _name = DefaultName ?? Template.Name;
         _description = Template.Description;
         _kind = Template.DocumentKind;
         _layout = Template.LayoutTemplateId;
@@ -66,7 +69,10 @@
         _settings = Template.PdfSettings ?? new PdfSettingsDto();
     }
 
-    private void Save() => Dialog.Close(DialogResult.Ok(new Result(new TemplateUpdateRequest(_name!.Trim(), _description, _kind, _household) { LayoutTemplateId = _layout },
+    /// <summary>Übersetzter Name einer mitgelieferten Vorlage; er bleibt, solange ihn niemand ändert (264).</summary>
+    private string? DefaultName => Template.BuiltInKey is { } key ? L[$"BuiltInTemplate_{key}"].Value : null;
+
+    private void Save() => Dialog.Close(DialogResult.Ok(new Result(new TemplateUpdateRequest(_name!.Trim(), _description, _kind, _household) { LayoutTemplateId = _layout, KeepBuiltInName = DefaultName is not null && _name!.Trim() == DefaultName },
         Template.Kind == TemplateKinds.Layout ? _settings : null)));
 
     public sealed record Result(TemplateUpdateRequest Update, PdfSettingsDto? Settings);

@@ -915,6 +915,10 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<bool>("Customized")
+                        .HasColumnType("boolean")
+                        .HasColumnName("customized");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
@@ -966,6 +970,10 @@ namespace MyDocs.Server.Data.Migrations
                     b.Property<string>("PdfSettings")
                         .HasColumnType("jsonb")
                         .HasColumnName("pdf_settings");
+
+                    b.Property<bool>("Renamed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("renamed");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1919,13 +1927,17 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid>("DocumentId")
+                    b.Property<Guid?>("DocumentId")
                         .HasColumnType("uuid")
                         .HasColumnName("document_id");
 
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
+
+                    b.Property<Guid?>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
 
                     b.Property<string>("TokenHash")
                         .IsRequired()
@@ -1946,6 +1958,9 @@ namespace MyDocs.Server.Data.Migrations
 
                     b.HasIndex("DocumentId")
                         .HasDatabaseName("ix_webdav_sessions_document_id");
+
+                    b.HasIndex("TemplateId")
+                        .HasDatabaseName("ix_webdav_sessions_template_id");
 
                     b.HasIndex("TokenHash")
                         .IsUnique()
@@ -2481,8 +2496,13 @@ namespace MyDocs.Server.Data.Migrations
                         .WithMany()
                         .HasForeignKey("DocumentId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_webdav_sessions_documents_document_id");
+
+                    b.HasOne("MyDocs.Server.Data.DocTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_webdav_sessions_templates_template_id");
                 });
 
             modelBuilder.Entity("MyDocs.Server.Data.WorkTask", b =>

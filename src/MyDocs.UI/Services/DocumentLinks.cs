@@ -40,7 +40,7 @@ public sealed class DocumentLinks(IServiceProvider services)
     public string Probe(Guid templateId) => Wrap(MyDocs.ApiClient.TemplateClient.ProbeUrl(templateId));
 
     /// <summary>Download einer Vorlage im Browser; im Desktop-Client gibt es ihn nicht (null).</summary>
-    public string? Template(Guid id) => Desktop is null ? MyDocs.ApiClient.TemplateClient.ContentUrl(id) : null;
+    public string? Template(Guid id, int? version = null) => Desktop is null ? MyDocs.ApiClient.TemplateClient.ContentUrl(id, version) : null;
 
     public Task OpenAsync(Guid id, int? version, string fileName) => Desktop?.OpenAsync(id, version, fileName) ?? Task.CompletedTask;
 

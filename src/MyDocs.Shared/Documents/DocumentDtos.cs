@@ -115,7 +115,7 @@ public static class WebDavApps
     private static readonly Dictionary<string, string> Office = new(StringComparer.OrdinalIgnoreCase)
     {
         [".doc"] = "ms-word", [".docx"] = "ms-word", [".docm"] = "ms-word", [".dot"] = "ms-word", [".dotx"] = "ms-word", [".rtf"] = "ms-word", [".odt"] = "ms-word",
-        [".xls"] = "ms-excel", [".xlsx"] = "ms-excel", [".xlsm"] = "ms-excel", [".csv"] = "ms-excel", [".ods"] = "ms-excel",
+        [".xls"] = "ms-excel", [".xlsx"] = "ms-excel", [".xltx"] = "ms-excel", [".xlsm"] = "ms-excel", [".csv"] = "ms-excel", [".ods"] = "ms-excel",
         [".ppt"] = "ms-powerpoint", [".pptx"] = "ms-powerpoint", [".pptm"] = "ms-powerpoint", [".odp"] = "ms-powerpoint",
     };
 

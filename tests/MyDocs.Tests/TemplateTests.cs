@@ -4,6 +4,10 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using DocumentFormat.OpenXml.Packaging;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using MyDocs.Server.Data;
+using MyDocs.Server.Infrastructure.Templates;
 using MyDocs.Shared.Documents;
 using MyDocs.Shared.Household;
 using MyDocs.Shared.Objects;
@@ -50,9 +54,9 @@ public sealed class TemplateTests(ServerFixture server) : IClassFixture<ServerFi
         }
 
         Assert.DoesNotContain(builtIn, t => t.Format is "pages" or "numbers" or "key");
-        Assert.All(builtIn, t => Assert.False(t.CanEdit));
+        Assert.All(builtIn, t => Assert.True(t is { CanEdit: true, CanDelete: false }));
 
-        // Mitgelieferte lassen sich nicht ändern oder löschen, aber ausblenden.
+        // Mitgelieferte lassen sich ändern und ausblenden, aber nicht löschen.
         var docx = builtIn.First(t => t.BuiltInKey == "blank-docx");
         var delete = await _member.DeleteAsync($"/api/templates/{docx.Id}", Ct);
         Assert.Equal(HttpStatusCode.BadRequest, delete.StatusCode);
@@ -193,6 +197,84 @@ public sealed class TemplateTests(ServerFixture server) : IClassFixture<ServerFi
         var content = new StreamReader(zip.GetEntry("content.xml")!.Open()).ReadToEnd();
         Assert.Contains("Hallo <text:span>Mein Brief</text:span>", content, StringComparison.Ordinal);
         Assert.Contains("Frau Muster<text:line-break />Weg 1<text:line-break />12345 Ort", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task BuiltInTemplatesCanBeRenamedEditedAndReset()
+    {
+        var template = (await _member.GetFromJsonAsync<List<TemplateDto>>("/api/templates", Ct))!.Single(t => t.BuiltInKey == "blank-txt");
+        Assert.Equal((EditModes.Text, false), (template.EditMode, template.Customized));
+        var url = $"/api/templates/{template.Id}";
+
+        // Nur gespeichert, ohne Änderung: weiter der übersetzte Name.
+        var update = new TemplateUpdateRequest("Leere Textdatei", null, null, true) { KeepBuiltInName = true };
+        var same = (await (await _member.PutAsJsonAsync(url, update, Ct)).Content.ReadFromJsonAsync<TemplateDto>(Ct))!;
+        Assert.Equal(("blank-txt", false), (same.BuiltInKey, same.Customized));
+
+        var renamed = (await (await _member.PutAsJsonAsync(url, new TemplateUpdateRequest("Notizzettel", "Für unterwegs", null, false), Ct)).Content.ReadFromJsonAsync<TemplateDto>(Ct))!;
+        Assert.Equal(("Notizzettel", null, true, true, true), (renamed.Name, renamed.BuiltInKey, renamed.BuiltIn, renamed.Customized, renamed.Household));
+
+        var content = (await _member.GetFromJsonAsync<TemplateContentDto>($"{url}/editor", Ct))!;
+        var saved = (await (await _member.PutAsJsonAsync($"{url}/editor", content with { Text = "Notiz vom {{Datum}}" }, Ct)).Content.ReadFromJsonAsync<TemplateContentDto>(Ct))!;
+        Assert.Equal((content.Version + 1, "Notiz vom {{Datum}}"), (saved.Version, saved.Text));
+
+        // Der alte Stand der Seite überschreibt nichts unbemerkt.
+        var stale = await _member.PutAsJsonAsync($"{url}/editor", content with { Text = "Anders" }, Ct);
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.Equal(TemplateErrors.Changed, await ApiError(stale));
+        Assert.Equal(HttpStatusCode.Forbidden, (await _guest.PostAsync(new Uri($"{url}/reset", UriKind.Relative), null, Ct)).StatusCode);
+
+        // Ein Neustart mit neuerer Revision lässt den eigenen Inhalt stehen.
+        await using (var scope = server.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MyDocsDbContext>();
+            await db.Templates.Where(t => t.Id == template.Id).ExecuteUpdateAsync(s => s.SetProperty(t => t.BuiltInRevision, 0), Ct);
+        }
+
+        await TemplateSeeder.EnsureAsync(server.Services, Ct);
+        var pending = (await _member.GetFromJsonAsync<TemplateDto>(url, Ct))!;
+        Assert.Equal((saved.Version, true), (pending.Version, pending.UpdateAvailable));
+
+        var reset = (await (await _member.PostAsync(new Uri($"{url}/reset", UriKind.Relative), null, Ct)).Content.ReadFromJsonAsync<TemplateDto>(Ct))!;
+        Assert.Equal(("blank-txt", false, false, null), (reset.BuiltInKey, reset.Customized, reset.UpdateAvailable, reset.Description));
+        Assert.Equal(string.Empty, await _member.GetStringAsync($"{url}/content", Ct));
+        Assert.Equal("Notiz vom {{Datum}}", await _member.GetStringAsync($"{url}/content?version={saved.Version}", Ct));
+    }
+
+    [Fact]
+    public async Task EarlierVersionsOfATemplateCanBeRestored()
+    {
+        var mine = await UploadTemplateAsync(_member, Encoding.UTF8.GetBytes("Eins"), "Liste.txt", household: false);
+        await UploadAsync(_member, $"/api/templates/{mine.Id}/versions", Encoding.UTF8.GetBytes("Zwei"), "Liste 2.txt");
+        Assert.Equal(HttpStatusCode.NotFound, (await _admin.GetAsync(new Uri($"/api/templates/{mine.Id}/versions", UriKind.Relative), Ct)).StatusCode);
+
+        var restored = await _member.PostAsync(new Uri($"/api/templates/{mine.Id}/versions/1/restore", UriKind.Relative), null, Ct);
+        Assert.Equal(3, (await restored.Content.ReadFromJsonAsync<TemplateDto>(Ct))!.Version);
+        Assert.Equal("Eins", await _member.GetStringAsync($"/api/templates/{mine.Id}/content", Ct));
+        var versions = (await _member.GetFromJsonAsync<List<TemplateVersionDto>>($"/api/templates/{mine.Id}/versions", Ct))!;
+        Assert.Equal([3, 2, 1], versions.Select(v => v.Number));
+        Assert.All(versions, v => Assert.NotNull(v.Person));
+    }
+
+    [Fact]
+    public async Task ChapterTemplatesAreEditedAsChapters()
+    {
+        var source = (await _member.GetFromJsonAsync<List<TemplateDto>>("/api/templates?kind=chapter", Ct))!.Single(t => t.BuiltInKey == "chapter-protocol");
+        var mine = await UploadAsync(_member, "/api/templates?kind=chapter&household=false", await _member.GetByteArrayAsync($"/api/templates/{source.Id}/content", Ct), "Mein Protokoll.md");
+        var id = (await mine.Content.ReadFromJsonAsync<TemplateDto>(Ct))!.Id;
+        var content = (await _member.GetFromJsonAsync<TemplateContentDto>($"/api/templates/{id}/editor", Ct))!;
+        Assert.NotEmpty(content.Chapters!);
+
+        // Unverändert speichern: keine neue Version.
+        var same = (await (await _member.PutAsJsonAsync($"/api/templates/{id}/editor", content, Ct)).Content.ReadFromJsonAsync<TemplateContentDto>(Ct))!;
+        var changed = same with { Chapters = [.. same.Chapters!, new ChapterDto("nachtrag", "Nachtrag", 1, "Für {{Titel}}")] };
+        Assert.Equal(HttpStatusCode.OK, (await _member.PutAsJsonAsync($"/api/templates/{id}/editor", changed, Ct)).StatusCode);
+        var created = await _member.PostAsJsonAsync("/api/documents/new", new NewDocumentRequest(id, "Sitzung"), Ct);
+        var document = (await created.Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
+        Assert.Contains("Nachtrag", await _member.GetStringAsync($"/api/documents/{document.Id}/content?download=true", Ct), StringComparison.Ordinal);
+
+        var empty = await _member.PutAsJsonAsync($"/api/templates/{id}/editor", changed with { Version = changed.Version + 1, Chapters = [] }, Ct);
+        Assert.Equal(ChapterErrors.InvalidStructure, await ApiError(empty));
     }
 
     [Fact]

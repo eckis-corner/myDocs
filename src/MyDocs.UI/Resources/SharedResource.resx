@@ -1369,18 +1369,26 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TaxesOpenPage" xml:space="preserve"><value>Alle Steuerdokumente</value></data>
   <data name="TaxesTitle" xml:space="preserve"><value>Steuern</value></data>
   <data name="TemplateBuiltIn" xml:space="preserve"><value>mitgeliefert</value></data>
+  <data name="TemplateChangedSave" xml:space="preserve"><value>Trotzdem speichern</value></data>
+  <data name="TemplateChangedText" xml:space="preserve"><value>Jemand hat inzwischen eine neuere Version gespeichert. Trotzdem speichern? Die andere Fassung bleibt unter „Versionen“ erhalten.</value></data>
+  <data name="TemplateChangedTitle" xml:space="preserve"><value>Vorlage inzwischen geändert</value></data>
   <data name="TemplateCheck_font-substituted" xml:space="preserve"><value>Schrift „{0}“ ist weder eingebettet noch vorhanden und wird ersetzt. In Word „Schriftarten in der Datei einbetten“ wählen.</value></data>
   <data name="TemplateCheck_header-frame-last" xml:space="preserve"><value>Ein Rahmen steht zuletzt in einer Kopfzeile; LibreOffice braucht danach einen leeren Absatz.</value></data>
   <data name="TemplateCheck_invalid-file" xml:space="preserve"><value>Die Datei ist kein gültiges Word-Dokument.</value></data>
   <data name="TemplateCheck_missing-style" xml:space="preserve"><value>Formatvorlage fehlt, myDocs ergänzt sie: {0}</value></data>
   <data name="TemplateCheck_no-content-anchor" xml:space="preserve"><value>Kein {{Inhalt}}: Der Text kommt hinter den Inhalt der Vorlage.</value></data>
   <data name="TemplateCheck_worker-unavailable" xml:space="preserve"><value>Die Prüfung mit Probe-PDF war nicht möglich (Worker nicht erreichbar).</value></data>
+  <data name="TemplateCustomized" xml:space="preserve"><value>angepasst</value></data>
   <data name="TemplateDefaultLayout" xml:space="preserve"><value>Standard</value></data>
   <data name="TemplateDeleteConfirm" xml:space="preserve"><value>Vorlage „{0}“ löschen? Vorhandene Dokumente bleiben unverändert.</value></data>
   <data name="TemplateDescription" xml:space="preserve"><value>Beschreibung</value></data>
   <data name="TemplateDocumentKind" xml:space="preserve"><value>Dokumentart beim Anlegen</value></data>
   <data name="TemplateDocumentKindHelp" xml:space="preserve"><value>Setzt die Dokumentart neuer Dokumente, etwa „Kündigung“.</value></data>
-  <data name="TemplateError_built-in" xml:space="preserve"><value>Mitgelieferte Vorlagen lassen sich nur ausblenden.</value></data>
+  <data name="TemplateEditContent" xml:space="preserve"><value>Inhalt bearbeiten</value></data>
+  <data name="TemplateEditDetails" xml:space="preserve"><value>Name und Angaben bearbeiten</value></data>
+  <data name="TemplateEditorHelp" xml:space="preserve"><value>Speichern legt eine neue Version der Vorlage an. Vorhandene Dokumente bleiben unverändert.</value></data>
+  <data name="TemplateError_built-in" xml:space="preserve"><value>Mitgelieferte Vorlagen lassen sich nicht löschen, nur ausblenden.</value></data>
+  <data name="TemplateError_changed" xml:space="preserve"><value>Inzwischen gibt es eine neuere Version.</value></data>
   <data name="TemplateError_forbidden" xml:space="preserve"><value>Diese Vorlage darfst du nicht ändern.</value></data>
   <data name="TemplateError_format-in-use" xml:space="preserve"><value>Es gibt noch Vorlagen in diesem Format.</value></data>
   <data name="TemplateError_invalid-extension" xml:space="preserve"><value>Ungültige Endung: nur Buchstaben und Ziffern, nicht aus dem Grundbestand und ohne Makros.</value></data>
@@ -1390,6 +1398,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TemplateError_name-required" xml:space="preserve"><value>Bitte einen Namen eingeben (höchstens 200 Zeichen).</value></data>
   <data name="TemplateError_needs-object" xml:space="preserve"><value>Ohne Eintrag geht es nur mit einem eigenen Posteingang.</value></data>
   <data name="TemplateError_no-file" xml:space="preserve"><value>Keine Datei ausgewählt.</value></data>
+  <data name="TemplateError_not-editable" xml:space="preserve"><value>Diese Vorlage lässt sich hier nicht bearbeiten. Lade sie herunter und danach als neue Version hoch.</value></data>
   <data name="TemplateError_not-found" xml:space="preserve"><value>Die Vorlage gibt es nicht (mehr).</value></data>
   <data name="TemplateError_title-required" xml:space="preserve"><value>Bitte einen Titel eingeben (höchstens 200 Zeichen).</value></data>
   <data name="TemplateError_too-large" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
@@ -1406,14 +1415,27 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TemplateLabel" xml:space="preserve"><value>Vorlage</value></data>
   <data name="TemplateLayout" xml:space="preserve"><value>Layoutvorlage</value></data>
   <data name="TemplateLayoutHelp" xml:space="preserve"><value>Design für das PDF; leer heißt die Standard-Layoutvorlage.</value></data>
+  <data name="TemplateLeave" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="TemplateLeaveText" xml:space="preserve"><value>Die Änderungen an der Vorlage sind nicht gespeichert.</value></data>
+  <data name="TemplateLeaveTitle" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
   <data name="TemplateName" xml:space="preserve"><value>Name</value></data>
+  <data name="TemplateNoImages" xml:space="preserve"><value>Vorlagen können keine Bilder enthalten.</value></data>
   <data name="TemplatePrivate" xml:space="preserve"><value>privat</value></data>
   <data name="TemplateProbe" xml:space="preserve"><value>Probe-PDF ansehen</value></data>
+  <data name="TemplateReset" xml:space="preserve"><value>Auf mitgelieferten Stand zurücksetzen</value></data>
+  <data name="TemplateResetAction" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="TemplateResetConfirm" xml:space="preserve"><value>„{0}“ zurücksetzen? Inhalt, Name und Angaben sind danach wie mitgeliefert. Dein Inhalt bleibt unter „Versionen“ erhalten.</value></data>
+  <data name="TemplateSavedVersion" xml:space="preserve"><value>Version {0}, gespeichert</value></data>
   <data name="TemplateShow" xml:space="preserve"><value>Einblenden</value></data>
   <data name="TemplateUnknownPlaceholders" xml:space="preserve"><value>Unbekannte Platzhalter bleiben stehen: {0}</value></data>
+  <data name="TemplateUpdate" xml:space="preserve"><value>neuer Stand verfügbar</value></data>
+  <data name="TemplateUpdateHelp" xml:space="preserve"><value>myDocs liefert eine neuere Fassung mit. Im Menü „Auf mitgelieferten Stand zurücksetzen“ übernimmst du sie.</value></data>
   <data name="TemplateUpload" xml:space="preserve"><value>Vorlage hochladen</value></data>
   <data name="TemplateUploadPrivate" xml:space="preserve"><value>Privat</value></data>
   <data name="TemplateUploaded" xml:space="preserve"><value>Vorlage „{0}“ hochgeladen.</value></data>
+  <data name="TemplateVersionCurrent" xml:space="preserve"><value>aktuell</value></data>
+  <data name="TemplateVersionRestored" xml:space="preserve"><value>Version {0} ist wieder aktuell.</value></data>
+  <data name="TemplateVersions" xml:space="preserve"><value>Versionen</value></data>
   <data name="TemplatesEmpty" xml:space="preserve"><value>Keine Vorlagen dieser Art.</value></data>
   <data name="TemplatesEmpty_archive" xml:space="preserve"><value>Keine ausgeblendeten Vorlagen dieser Art.</value></data>
   <data name="TemplatesEmpty_trash" xml:space="preserve"><value>Keine gelöschten Vorlagen dieser Art.</value></data>

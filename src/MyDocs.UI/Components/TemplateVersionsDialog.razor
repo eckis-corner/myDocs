@@ -1,0 +1,58 @@
+@* Versionen einer Vorlage (264): herunterladen und wiederherstellen. Ergebnis ist die Nummer der gewählten Version. *@
+@inject IStringLocalizer<SharedResource> L
+@inject TemplateClient Templates
+@inject DocumentLinks Links
+
+<MudDialog>
+    <DialogContent>
+        @if (_versions is null)
+        {
+            <MudProgressLinear Indeterminate Color="Color.Primary" />
+        }
+        else
+        {
+            <MudSimpleTable Dense Elevation="0">
+                <tbody>
+                    @foreach (var version in _versions)
+                    {
+                        <tr data-testid="template-version">
+                            <td class="mydocs-number">@version.Number</td>
+                            <td>
+                                <MudText Typo="Typo.body2">@version.FileName</MudText>
+                                <MudText Typo="Typo.caption" Class="mydocs-muted">@version.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) · @(version.Person ?? L["TemplateBuiltIn"])</MudText>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap">
+                                @if (Links.Template(Template.Id, version.Number) is { } download)
+                                {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Download" Size="Size.Small" Href="@download" aria-label="@L["Download"]" />
+                                }
+                                @if (version.Number == Template.Version)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">@L["TemplateVersionCurrent"]</MudChip>
+                                }
+                                else if (Template.CanEdit)
+                                {
+                                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.History"
+                                               OnClick="() => Dialog.Close(DialogResult.Ok(version.Number))" data-testid="template-version-restore">@L["Restore"]</MudButton>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Close"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private List<TemplateVersionDto>? _versions;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public TemplateDto Template { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync() => _versions = await Templates.VersionsAsync(Template.Id);
+}

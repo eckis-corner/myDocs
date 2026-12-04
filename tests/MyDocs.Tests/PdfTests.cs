@@ -302,13 +302,13 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
             Assert.Equal(HttpStatusCode.OK, probe.StatusCode);
             Assert.Equal("SAMEORIGIN", Assert.Single(probe.Headers.GetValues("X-Frame-Options")));
 
-            // Einstellungen der Layoutvorlage; mitgelieferte nicht
+            // Einstellungen der Layoutvorlage, auch bei mitgelieferten (264)
             var settings = await _member.PutAsJsonAsync($"/api/templates/{template.Id}/pdf-settings", new PdfSettingsDto { Cover = false }, Ct);
             Assert.Equal(HttpStatusCode.OK, settings.StatusCode);
             Assert.Equal(false, (await _member.GetFromJsonAsync<TemplateDto>($"/api/templates/{template.Id}", Ct))!.PdfSettings?.Cover);
             var standard = (await _member.GetFromJsonAsync<List<TemplateDto>>("/api/templates?kind=layout", Ct))!.Single(t => t.BuiltInKey == "layout-standard");
             Assert.True(standard.IsDefaultLayout);
-            Assert.Equal(HttpStatusCode.BadRequest, (await _member.PutAsJsonAsync($"/api/templates/{standard.Id}/pdf-settings", new PdfSettingsDto(), Ct)).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await _member.PutAsJsonAsync($"/api/templates/{standard.Id}/pdf-settings", new PdfSettingsDto(), Ct)).StatusCode);
         }
         finally
         {

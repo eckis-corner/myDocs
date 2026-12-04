@@ -441,7 +441,7 @@ internal static partial class ChapterEndpoints
 
     // ----- Hilfen -----
 
-    private static IResult? Validate(ChapterSaveRequest request)
+    internal static IResult? Validate(ChapterSaveRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Title) || request.Title.Trim().Length > 200)
         {
@@ -501,10 +501,12 @@ internal static partial class ChapterEndpoints
     internal static Task<DocumentVersion?> CurrentAsync(MyDocsDbContext db, Guid id, CancellationToken ct) =>
         db.DocumentVersions.AsNoTracking().Where(v => v.DocumentId == id).OrderByDescending(v => v.Number).FirstOrDefaultAsync(ct);
 
-    internal static async Task<string> ReadTextAsync(BlobStore blobs, DocumentVersion version, CancellationToken ct)
+    internal static Task<string> ReadTextAsync(BlobStore blobs, DocumentVersion version, CancellationToken ct) => ReadTextAsync(blobs, version.BlobHash, ct);
+
+    internal static async Task<string> ReadTextAsync(BlobStore blobs, string hash, CancellationToken ct)
     {
         using var buffer = new MemoryStream();
-        await blobs.CopyToAsync(version.BlobHash, buffer, ct);
+        await blobs.CopyToAsync(hash, buffer, ct);
         var bytes = buffer.ToArray();
         // UTF-8 mit oder ohne BOM; ältere Dateien aus Windows oft in Windows-1252
         try

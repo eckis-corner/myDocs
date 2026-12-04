@@ -178,7 +178,10 @@ public sealed class WebDavSession
 
     public string TokenHash { get; set; } = string.Empty;
 
-    public Guid DocumentId { get; set; }
+    /// <summary>Das Dokument, oder <see cref="TemplateId"/> bei einer Vorlage (264).</summary>
+    public Guid? DocumentId { get; set; }
+
+    public Guid? TemplateId { get; set; }
 
     public Guid UserId { get; set; }
 

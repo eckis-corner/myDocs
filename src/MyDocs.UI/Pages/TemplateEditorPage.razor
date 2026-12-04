@@ -1,0 +1,161 @@
+@page "/templates/{Id:guid}/edit"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
+@* Inhalt einer Kapitel- oder Textvorlage bearbeiten (264). Speichern ergibt eine neue Version; einen Arbeitsstand gibt es nicht. *@
+@inject IStringLocalizer<SharedResource> L
+@inject TemplateClient Templates
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<PageTitle>@(_name ?? L["TemplatesTitle"]) – myDocs</PageTitle>
+<NavigationLock ConfirmExternalNavigation="_dirty" OnBeforeInternalNavigation="ConfirmLeaveAsync" />
+
+@if (_error is { } error)
+{
+    <MudAlert Severity="Severity.Warning">@error</MudAlert>
+    <MudButton Class="mt-2" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Href="templates">@L["Back"]</MudButton>
+}
+else if (_content is null)
+{
+    <MudProgressLinear Indeterminate Color="Color.Primary" />
+}
+else
+{
+    <MudStack Spacing="2">
+        <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
+            <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" aria-label="@L["Back"]" Href="templates" />
+            <MudText Typo="Typo.h5" HtmlTag="h1">@_name</MudText>
+            <MudSpacer />
+            <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="template-status">@(_dirty ? L["TextUnsaved"] : L["TemplateSavedVersion", _content.Version])</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" Disabled="@(_busy || !_dirty)" OnClick="SaveAsync"
+                       data-testid="template-content-save">@L["Save"]</MudButton>
+        </MudStack>
+        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["TemplateEditorHelp"]</MudText>
+        @if (_content.Warnings.Count > 0)
+        {
+            <MudAlert Severity="Severity.Warning" Dense>
+                @L["ChapterWarnings"]
+                <ul class="mb-0">
+                    @foreach (var warning in _content.Warnings)
+                    {
+                        <li>@L[$"ChapterWarning_{warning}"]</li>
+                    }
+                </ul>
+            </MudAlert>
+        }
+        @if (_chapters is not null)
+        {
+            @* Auf schmalen Bildschirmen nur ansehen (185). *@
+            <MudHidden Breakpoint="Breakpoint.SmAndDown" HiddenChanged="hidden => _narrow = hidden" />
+            @if (_narrow)
+            {
+                <MudAlert Severity="Severity.Info" Dense>@L["ChapterMobileReadOnly"]</MudAlert>
+            }
+            <ChapterWorkspace @ref="_workspace" Chapters="_chapters" Editing="!_narrow" Subtitle="@_content.Front.Subtitle" SubtitleChanged="SubtitleChanged" Changed="MarkDirty" />
+        }
+        else
+        {
+            <MudTextField T="string" Value="_text" ValueChanged="TextChanged" Variant="Variant.Outlined" Lines="28" Immediate Class="text-editor"
+                          UserAttributes="@(new() { ["data-testid"] = "template-text", ["spellcheck"] = "false" })" />
+        }
+    </MudStack>
+}
+
+@code {
+    private TemplateContentDto? _content;
+    private List<ChapterDto>? _chapters;
+    private ChapterWorkspace? _workspace;
+    private string? _text;
+    private string? _name;
+    private string? _error;
+    private bool _dirty;
+    private bool _busy;
+    private bool _narrow;
+
+    [Parameter] public Guid Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var template = await Templates.GetAsync(Id);
+            _name = template.BuiltInKey is { } key ? L[$"BuiltInTemplate_{key}"] : template.Name;
+            Apply(await Templates.EditorAsync(Id));
+        }
+        catch (ApiException exception)
+        {
+            _error = Error(exception.Code);
+        }
+    }
+
+    private void Apply(TemplateContentDto content)
+    {
+        _content = content;
+        _chapters = content.Chapters is { } chapters ? [.. chapters] : null;
+        _text = content.Text;
+        _dirty = false;
+    }
+
+    private void MarkDirty() => _dirty = true;
+
+    private void TextChanged(string? text)
+    {
+        _text = text;
+        _dirty = _text != _content!.Text;
+    }
+
+    private void SubtitleChanged(string? subtitle)
+    {
+        _content = _content! with { Front = _content.Front with { Subtitle = string.IsNullOrWhiteSpace(subtitle) ? null : subtitle } };
+        _dirty = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        try
+        {
+            if (_workspace is not null)
+            {
+                await _workspace.FlushAsync();
+            }
+
+            var request = _content! with { Chapters = _chapters, Text = _chapters is null ? _text ?? string.Empty : null };
+            try
+            {
+                Apply(await Templates.SaveEditorAsync(Id, request));
+            }
+            catch (ApiException exception) when (exception.Code == TemplateErrors.Changed)
+            {
+                // Beide Fassungen bleiben als Version erhalten; die Person entscheidet, welche gilt.
+                if (await Dialogs.ShowMessageBoxAsync(L["TemplateChangedTitle"], L["TemplateChangedText"].Value, L["TemplateChangedSave"], L["Cancel"]) != true)
+                {
+                    return;
+                }
+
+                Apply(await Templates.SaveEditorAsync(Id, request with { Version = (await Templates.GetAsync(Id)).Version }));
+            }
+
+            Snackbar.Add(L["DocumentVersionAdded"], Severity.Success);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(Error(exception.Code), Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Regeln für Kapitel und Text melden sich mit den Codes der Kapiteldokumente.</summary>
+    private string Error(string? code) => L[$"TemplateError_{code}"] is { ResourceNotFound: false } text ? text : L[$"ChapterError_{code}"];
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (_dirty && await Dialogs.ShowMessageBoxAsync(L["TemplateLeaveTitle"], L["TemplateLeaveText"].Value, L["TemplateLeave"], L["Cancel"]) != true)
+        {
+            context.PreventNavigation();
+        }
+    }
+}

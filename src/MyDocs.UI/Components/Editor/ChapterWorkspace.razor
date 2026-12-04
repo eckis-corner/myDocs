@@ -1,0 +1,238 @@
+@* Kapitel bearbeiten (191–195): links die Gliederung, rechts Titel und Text des gewählten Kapitels. Ändert die übergebene
+   Liste; für Kapiteldokumente und Kapitelvorlagen (264). *@
+@inject IStringLocalizer<SharedResource> L
+@inject IDialogService Dialogs
+
+<MudGrid Spacing="2">
+    <MudItem xs="12" md="3">
+        <MudPaper Class="pa-2 chapter-outline" Elevation="1">
+            <MudStack Row AlignItems="AlignItems.Center" Spacing="0">
+                <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@L["ChapterOutline"]</MudText>
+                @if (Editing)
+                {
+                    <MudTooltip Text="@L["ChapterAdd"]"><MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" OnClick="() => AddAsync(false)" data-testid="chapter-add" /></MudTooltip>
+                    <MudTooltip Text="@L["ChapterAddSub"]"><MudIconButton Icon="@Icons.Material.Filled.SubdirectoryArrowRight" Size="Size.Small" Disabled="@(Chapters[_selected].Level >= SectionOutline.MaxLevel)" OnClick="() => AddAsync(true)" /></MudTooltip>
+                }
+            </MudStack>
+            @{ var numbers = SectionOutline.Numbers(Chapters.Select(c => c.Level).ToList()); }
+            @for (var i = 0; i < Chapters.Count; i++)
+            {
+                var index = i;
+                <div class="@(index == _selected ? "chapter-item selected" : "chapter-item")" style="@($"padding-left: {(Chapters[index].Level - 1) * 0.9 + 0.25}rem")"
+                     @onclick="() => SelectAsync(index)" data-testid="chapter-item">
+                    <MudText Typo="Typo.body2">@numbers[index] @Chapters[index].Title</MudText>
+                </div>
+            }
+            @if (Editing)
+            {
+                <MudStack Row Spacing="0" Class="mt-2" Wrap="Wrap.Wrap">
+                    <MudTooltip Text="@L["ChapterUp"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="@(Move(-1) is null)" OnClick="() => MoveAsync(-1)" /></MudTooltip>
+                    <MudTooltip Text="@L["ChapterDown"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="@(Move(1) is null)" OnClick="() => MoveAsync(1)" /></MudTooltip>
+                    <MudTooltip Text="@L["ChapterIndent"]"><MudIconButton Icon="@Icons.Material.Filled.FormatIndentIncrease" Size="Size.Small" Disabled="@(!SectionOutline.CanIndent(Levels, _selected))" OnClick="() => ShiftAsync(1)" /></MudTooltip>
+                    <MudTooltip Text="@L["ChapterOutdent"]"><MudIconButton Icon="@Icons.Material.Filled.FormatIndentDecrease" Size="Size.Small" Disabled="@(Chapters[_selected].Level <= 1)" OnClick="() => ShiftAsync(-1)" /></MudTooltip>
+                    <MudSpacer />
+                    <MudTooltip Text="@L["ChapterDelete"]"><MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Color="Color.Error" Disabled="@(Chapters.Count <= 1)" OnClick="DeleteAsync" data-testid="chapter-delete" /></MudTooltip>
+                </MudStack>
+                <MudTextField T="string" Value="Subtitle" ValueChanged="SubtitleChanged" Label="@L["ChapterSubtitle"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-3" Immediate />
+            }
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" md="9">
+        <MudPaper Class="pa-3" Elevation="1">
+            @if (Editing)
+            {
+                <MudTextField T="string" Value="Chapters[_selected].Title" ValueChanged="ChapterTitleChanged" Label="@L["ChapterTitle"]" Variant="Variant.Outlined"
+                              Margin="Margin.Dense" Class="mb-3" Immediate MaxLength="200" UserAttributes="@(new() { ["data-testid"] = "chapter-title" })" />
+                <ChapterBodyEditor @ref="_editor" DocumentId="DocumentId" Context="Context" Attachments="Attachments" EntryFields="EntryFields"
+                                   Changed="Changed" ImageAdded="ImageAdded" />
+            }
+            else
+            {
+                <MudText Typo="Typo.h6">@Chapters[_selected].Title</MudText>
+                <div class="markdown-vorschau mt-2" data-testid="chapter-preview">@((MarkupString)Preview(Chapters[_selected].Body))</div>
+            }
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private static readonly MarkdownService Markdown = new();
+    private ChapterBodyEditor? _editor;
+    private List<ChapterDto>? _shown;
+    private int _selected;
+    private bool _loaded;
+    private bool _pending;
+
+    /// <summary>Die Kapitel; eine neue Liste lädt den Editor neu.</summary>
+    [Parameter, EditorRequired] public List<ChapterDto> Chapters { get; set; } = default!;
+
+    /// <summary>Das Dokument für Bilder; leer bei Vorlagen, die keine Bilder haben.</summary>
+    [Parameter] public Guid DocumentId { get; set; }
+
+    [Parameter] public bool Editing { get; set; }
+
+    [Parameter] public string? Subtitle { get; set; }
+
+    [Parameter] public EventCallback<string?> SubtitleChanged { get; set; }
+
+    [Parameter] public IReadOnlyList<AttachmentDto> Attachments { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<string> EntryFields { get; set; } = [];
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    [Parameter] public EventCallback<AttachmentDto> ImageAdded { get; set; }
+
+    private List<int> Levels => [.. Chapters.Select(c => c.Level)];
+
+    private VerweisKontext Context => VerweisKontext.Aus(Chapters.Select(c => new DocumentSectionView(c.Title, c.Key, c.Level, c.Body)));
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_shown, Chapters))
+        {
+            _shown = Chapters;
+            _selected = Math.Clamp(_selected, 0, Chapters.Count - 1);
+            _loaded = false;
+            _pending = true;
+        }
+
+        // Ohne Bearbeitung gibt es keinen Editor; kommt er wieder, lädt er das Kapitel neu.
+        if (!Editing)
+        {
+            _loaded = false;
+            _pending = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_editor is not null && Editing && _pending)
+        {
+            _pending = false;
+            await LoadAsync(Chapters[_selected].Body);
+        }
+    }
+
+    private string Preview(string body) =>
+        Markdown.ToHtml(body, new MarkdownService.HtmlOptionen(id => Attachments.Any(a => a.Id == id) ? $"api/documents/{DocumentId}/attachments/{id}" : null, Kontext: Context));
+
+    private async Task SelectAsync(int index)
+    {
+        if (index == _selected)
+        {
+            return;
+        }
+
+        if (await FlushAsync())
+        {
+            await Changed.InvokeAsync();
+        }
+
+        _selected = index;
+        await LoadAsync(Chapters[index].Body);
+    }
+
+    /// <summary>Text des Editors ins Kapitel übernehmen; true, wenn er sich geändert hat.</summary>
+    public async Task<bool> FlushAsync()
+    {
+        // Solange der Editor noch das vorige Kapitel zeigt, gehört sein Text nicht hierher.
+        if (_editor is null || !_loaded)
+        {
+            return false;
+        }
+
+        var body = await _editor.GetMarkdownAsync();
+        if (body == Chapters[_selected].Body)
+        {
+            return false;
+        }
+
+        Chapters[_selected] = Chapters[_selected] with { Body = body };
+        return true;
+    }
+
+    private async Task LoadAsync(string body)
+    {
+        if (_editor is not null)
+        {
+            _loaded = false;
+            await _editor.LoadAsync(body);
+            _loaded = true;
+        }
+    }
+
+    private async Task AddAsync(bool sub)
+    {
+        await FlushAsync();
+        var levels = Levels;
+        var level = Math.Min(Chapters[_selected].Level + (sub ? 1 : 0), SectionOutline.MaxLevel);
+        var at = sub ? _selected + 1 : SectionOutline.BlockEnd(levels, _selected);
+        var used = Chapters.Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
+        var title = L["ChapterNew"].Value;
+        Chapters.Insert(at, new ChapterDto(Kennung.Frei(title, used), title, level, string.Empty));
+        _selected = at;
+        await LoadAsync(string.Empty);
+        await Changed.InvokeAsync();
+    }
+
+    private async Task DeleteAsync()
+    {
+        var end = SectionOutline.BlockEnd(Levels, _selected);
+        var count = end - _selected;
+        if (await Dialogs.ShowMessageBoxAsync(L["ChapterDelete"], L["ChapterDeleteConfirm", Chapters[_selected].Title, count - 1].Value, L["Delete"], L["Cancel"]) != true)
+        {
+            return;
+        }
+
+        Chapters.RemoveRange(_selected, count);
+        if (Chapters.Count == 0 || Chapters[0].Level != 1)
+        {
+            // Die Gliederung beginnt immer mit Ebene 1.
+            for (var i = 0; i < Chapters.Count && (i == 0 || Chapters[i].Level > Chapters[0].Level); i++)
+            {
+                Chapters[i] = Chapters[i] with { Level = Math.Max(1, Chapters[i].Level - 1) };
+            }
+        }
+
+        _selected = Math.Clamp(_selected - 1, 0, Chapters.Count - 1);
+        await LoadAsync(Chapters[_selected].Body);
+        await Changed.InvokeAsync();
+    }
+
+    private int? Move(int offset) => SectionOutline.MoveTarget(Levels, _selected, offset);
+
+    private async Task MoveAsync(int offset)
+    {
+        if (Move(offset) is not { } target)
+        {
+            return;
+        }
+
+        await FlushAsync();
+        var end = SectionOutline.BlockEnd(Levels, _selected);
+        var block = Chapters.GetRange(_selected, end - _selected);
+        Chapters.RemoveRange(_selected, block.Count);
+        Chapters.InsertRange(target, block);
+        _selected = target;
+        await Changed.InvokeAsync();
+    }
+
+    private async Task ShiftAsync(int delta)
+    {
+        await FlushAsync();
+        var end = SectionOutline.BlockEnd(Levels, _selected);
+        for (var i = _selected; i < end; i++)
+        {
+            Chapters[i] = Chapters[i] with { Level = Math.Clamp(Chapters[i].Level + delta, 1, SectionOutline.MaxLevel) };
+        }
+
+        await Changed.InvokeAsync();
+    }
+
+    private async Task ChapterTitleChanged(string? title)
+    {
+        Chapters[_selected] = Chapters[_selected] with { Title = (title ?? string.Empty).Replace('\n', ' ') };
+        await Changed.InvokeAsync();
+    }
+}

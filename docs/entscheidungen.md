@@ -616,6 +616,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 262 | Preisverlauf | Jeder Vertrag hat eine **Preisliste** mit „gültig ab“. Beim Ändern des Betrags fragt myDocs: neuer Preis ab einem Tag oder nur Korrektur. Angekündigte Preise gelten ab ihrem Stichtag von selbst. Bisherige Abbuchungen und die Summe werden aus Beginn und Rhythmus **berechnet**, nicht gespeichert; der älteste Preis gilt rückwirkend und ist als geschätzt gekennzeichnet. Die Preisliste bleibt in myDocs, myLife bekommt den aktuellen Preis. Die Startseite zeigt die Preisänderung zum Vorjahr je Benutzer **auf Wunsch** (Standard aus), nur für Verträge, die damals schon liefen. |
 | 263 | Kalender-Abo | Unter **Konto → Kalender-Abo** legt jeder eine **geheime Adresse** an, die sich erneuern und abschalten lässt (gespeichert nur als SHA-256, im Protokoll der Anfragen verdeckt). Drei Schalter: letzte Kündigungstage (nur Verträge mit Erinnerung) und Vertragsenden an, Abbuchungen mit Betrag aus. Enthalten sind nur Verträge, für die man zuständig ist oder die einem gehören; die Rechte gelten bei jedem Abruf neu. Ganztägig, ohne Alarm. |
 
+## Runde 61 (04.12.2026, Vorlagen bearbeiten)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 264 | Vorlagen bearbeiten | Ändert 190 („nur ausblenden“). Mitglieder ändern auch **mitgelieferte Vorlagen**: Name, Angaben und Inhalt; löschen lassen sie sich weiter nicht. Ein eigener Name ersetzt den übersetzten überall. Neue Revisionen von myDocs überschreiben geänderten Inhalt **nicht**; die Liste zeigt „neuer Stand verfügbar“, und **Auf mitgelieferten Stand zurücksetzen** übernimmt ihn. Den Inhalt von Kapitel- und Textvorlagen bearbeitet man **im Editor** (ohne Bilder, ohne Arbeitsstand), Word, Excel und PowerPoint im Browser über **WebDAV** (252). Jede Speicherung ist eine neue Version, frühere lassen sich ansehen und **wiederherstellen**. Vorlagen haben keine Sperre: Im Editor meldet myDocs eine neuere Version, in Office gilt die letzte Speicherung. |
+
 ## Offen
 
 | Thema | Was fehlt |

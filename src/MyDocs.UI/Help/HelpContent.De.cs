@@ -1065,7 +1065,9 @@ public static partial class HelpContent
                 [
                     "Platzhalter in Dateivorlagen schreibst du in doppelten geschweiften Klammern, etwa `{{Empfänger.Adresse}}` oder `{{Eintrag.policyNumber}}`. Unbekannte Platzhalter nennt myDocs beim Hochladen.",
                     "Vorlagen mit Makros sind nicht erlaubt.",
-                    "Mitgelieferte Vorlagen wie „Dokumentation“, „Protokoll“, „Kündigung (Brief)“ und „Vollmacht“ lassen sich nur **Ausblenden**.",
+                    "Name, Beschreibung und Dokumentart änderst du mit **Name und Angaben bearbeiten** (Stift) in der Zeile der Vorlage.",
+                    "Den Inhalt änderst du mit **Inhalt bearbeiten** (Kapitel- und Textvorlagen) oder **In Word bearbeiten** im Browser. Oder du lädst eine überarbeitete Datei hoch. Jede Speicherung ist eine neue Version; unter **Versionen** holst du eine frühere zurück.",
+                    "Mitgelieferte Vorlagen wie „Dokumentation“, „Protokoll“, „Kündigung (Brief)“ und „Vollmacht“ änderst du genauso. Löschen lassen sie sich nicht, aber **Ausblenden** und **Auf mitgelieferten Stand zurücksetzen**.",
                     "Löschen ändert vorhandene Dokumente nicht.",
                 ],
                 "templates", "Vorlagen"),
@@ -1078,7 +1080,7 @@ public static partial class HelpContent
                     "**Vorlagen → Layoutvorlagen → Vorlage hochladen**.",
                     "Die Meldungen der Prüfung lesen, etwa fehlende Formatvorlagen, die myDocs ergänzt, oder ersetzte Schriften.",
                     "**Probe-PDF ansehen**.",
-                    "Für eine überarbeitete Fassung im Menü der Vorlage **Neue Version hochladen**.",
+                    "Für eine überarbeitete Fassung in der Zeile der Vorlage **In Word bearbeiten** oder **Neue Version hochladen** wählen.",
                 ],
                 [
                     "Die **Standard-Layoutvorlage** für alle Kapiteldokumente wählt der Administrator unter **Verwaltung → PDF**.",

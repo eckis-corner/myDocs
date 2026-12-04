@@ -138,6 +138,13 @@ public static partial class TemplateSeeder
                 continue;
             }
 
+            // Eigener Inhalt bleibt (264); die Seite bietet den neuen Stand zum Zurücksetzen an.
+            if (template is not null && await db.TemplateVersions.Where(v => v.TemplateId == template.Id).OrderByDescending(v => v.Number)
+                    .Select(v => v.CreatedBy).FirstOrDefaultAsync(ct) != Guid.Empty)
+            {
+                continue;
+            }
+
             var content = definition.Content();
             var (hash, size) = await blobs.StoreAsync(new MemoryStream(content), long.MaxValue, ct);
             if (template is null)
@@ -158,7 +165,7 @@ public static partial class TemplateSeeder
 
             template.BuiltInRevision = definition.Revision;
             template.UpdatedAt = now;
-            if (definition.LayoutKey is { } layoutKey)
+            if (definition.LayoutKey is { } layoutKey && !template.Customized)
             {
                 template.LayoutTemplateId = existing.GetValueOrDefault(layoutKey)?.Id
                     ?? db.Templates.Local.FirstOrDefault(t => t.BuiltInKey == layoutKey)?.Id;

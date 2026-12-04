@@ -38,6 +38,7 @@ internal static partial class WebDavEndpoints
     public static IEndpointRouteBuilder MapWebDavEndpoints(this IEndpointRouteBuilder app, long maxRequestBytes)
     {
         app.MapPost("/api/documents/{id:guid}/webdav", StartAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
+        app.MapPost("/api/templates/{id:guid}/webdav", StartTemplateAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
         // Office fragt vor dem Öffnen auch Server und übergeordnete Ordner, ob sie WebDAV können.
         app.MapMethods("/", ["OPTIONS"], Options).AllowAnonymous();
         app.MapMethods(Prefix, ["OPTIONS"], Options).AllowAnonymous();
@@ -87,7 +88,7 @@ internal static partial class WebDavEndpoints
         document.LockExpiresAt = now + CheckoutRules.LockLifetime;
         document.LockKind = LockKinds.WebDav;
         await db.WebDavSessions.Where(s => s.DocumentId == id && s.UserId == caller.UserId).ExecuteDeleteAsync(ct);
-        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var token = NewToken();
         var session = new WebDavSession
         {
             Id = Guid.CreateVersion7(),
@@ -102,13 +103,19 @@ internal static partial class WebDavEndpoints
         audit.Add(AuditActions.DocumentCheckedOut, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title, details: "WebDAV");
         await db.SaveChangesAsync(ct);
 
+        return TypedResults.Ok(await LinkAsync(token, current.FileName, session, request, settings, ct));
+    }
+
+    private static string NewToken() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    private static async Task<WebDavLinkDto> LinkAsync(string token, string fileName, WebDavSession session, HttpRequest request, SettingsStore settings, CancellationToken ct)
+    {
         var origin = (await settings.GetAsync(ct)).PublicUrl is { Length: > 0 } publicUrl ? publicUrl.TrimEnd('/') : $"{request.Scheme}://{request.Host}{request.PathBase}";
-        var url = $"{origin}{Prefix}/{token}/{Uri.EscapeDataString(current.FileName)}";
-        return TypedResults.Ok(new WebDavLinkDto(url, current.FileName, session.ExpiresAt));
+        return new WebDavLinkDto($"{origin}{Prefix}/{token}/{Uri.EscapeDataString(fileName)}", fileName, session.ExpiresAt);
     }
 
     private static async Task HandleAsync(string token, string? name, HttpContext context, MyDocsDbContext db, UserManager<AppUser> users, ObjectAccess access,
-        BlobStore blobs, ProcessingScheduler processing, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time)
+        BlobStore blobs, ProcessingScheduler processing, IDocumentWorker worker, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time)
     {
         var ct = context.RequestAborted;
         var request = context.Request;
@@ -124,7 +131,7 @@ internal static partial class WebDavEndpoints
         var now = time.GetUtcNow();
         var hash = Hash(token);
         var session = await db.WebDavSessions.SingleOrDefaultAsync(s => s.TokenHash == hash && s.ExpiresAt > now, ct);
-        if (session is null || await db.Documents.SingleOrDefaultAsync(d => d.Id == session.DocumentId, ct) is not { IsDeleted: false } document)
+        if (session is null)
         {
             response.StatusCode = StatusCodes.Status404NotFound;
             return;
@@ -140,6 +147,18 @@ internal static partial class WebDavEndpoints
 
         var personId = await db.Persons.Where(p => p.UserId == user.Id).Select(p => (Guid?)p.Id).FirstOrDefaultAsync(ct);
         var caller = new Caller(user.Id, personId, IsMember: true);
+        if (session.TemplateId is { } templateId)
+        {
+            await HandleTemplateAsync(templateId, session, token, (name ?? string.Empty).Trim('/'), caller, context, db, blobs, worker, audit, options.Value, now);
+            return;
+        }
+
+        if (await db.Documents.SingleOrDefaultAsync(d => d.Id == session.DocumentId, ct) is not { IsDeleted: false } document)
+        {
+            response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
         if (!await DocumentEndpoints.CanEditAsync(document.Id, caller, access, db, ct))
         {
             response.StatusCode = StatusCodes.Status403Forbidden;

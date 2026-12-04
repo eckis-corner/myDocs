@@ -2,8 +2,8 @@ namespace MyDocs.Server.Data;
 
 /// <summary>
 /// Vorlage (187): Datei-, Kapitel- oder Layoutvorlage. Gehört dem Haushalt (<see cref="OwnerPersonId"/> leer) oder
-/// einer Person (privat, 188). Mitgelieferte Vorlagen (190) tragen <see cref="BuiltInKey"/>; sie lassen sich nur
-/// ausblenden.
+/// einer Person (privat, 188). Mitgelieferte Vorlagen (190) tragen <see cref="BuiltInKey"/>; sie lassen sich
+/// ändern und zurücksetzen, aber nicht löschen (264).
 /// </summary>
 public sealed class DocTemplate
 {
@@ -27,8 +27,14 @@ public sealed class DocTemplate
 
     public string? BuiltInKey { get; set; }
 
-    /// <summary>Stand der mitgelieferten Datei; ist der Code neuer, kommt eine neue Version dazu.</summary>
+    /// <summary>Stand der mitgelieferten Datei; ist der Code neuer, kommt eine neue Version dazu, außer jemand hat den Inhalt geändert (264).</summary>
     public int BuiltInRevision { get; set; }
+
+    /// <summary>Mitgelieferte Vorlage mit eigenem Namen (264); sonst gilt der übersetzte.</summary>
+    public bool Renamed { get; set; }
+
+    /// <summary>Mitgelieferte Vorlage mit eigenen Angaben (264): neue Revisionen lassen sie stehen.</summary>
+    public bool Customized { get; set; }
 
     /// <summary>Ausgeblendet: erscheint nicht bei „Neues Dokument“.</summary>
     public bool Hidden { get; set; }
@@ -73,5 +79,6 @@ public sealed class DocTemplateVersion
 
     public DateTimeOffset CreatedAt { get; set; }
 
+    /// <summary>Leer bei Versionen, die myDocs mitliefert.</summary>
     public Guid CreatedBy { get; set; }
 }

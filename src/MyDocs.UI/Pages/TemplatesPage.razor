@@ -1,6 +1,6 @@
 @page "/templates"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
-@* Vorlagen (187–190): Datei-, Kapitel- und Layoutvorlagen des Haushalts und eigene private; mitgelieferte nur ausblenden. *@
+@* Vorlagen (187–190): Datei-, Kapitel- und Layoutvorlagen des Haushalts und eigene private. Mitgelieferte lassen sich ändern und zurücksetzen, aber nicht löschen (264). *@
 @inject IStringLocalizer<SharedResource> L
 @inject DocumentKindDirectory Kinds
 @inject TemplateClient Templates
@@ -8,6 +8,7 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject BulkRunner Runner
+@inject WebDavOpener WebDav
 
 <PageTitle>@L["TemplatesTitle"] – myDocs</PageTitle>
 
@@ -53,7 +54,7 @@
             {
                 <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.VisibilityOff" Disabled="_busy" OnClick="() => BulkHideAsync(true)">@L["TemplateHide"]</MudButton>
                 <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Visibility" Disabled="_busy" OnClick="() => BulkHideAsync(false)">@L["TemplateShow"]</MudButton>
-                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="@(_busy || !Chosen.Any(t => t.CanEdit))"
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Disabled="@(_busy || !Chosen.Any(t => t.CanDelete))"
                            OnClick="BulkDeleteAsync" data-testid="bulk-delete">@L["Delete"]</MudButton>
             }
         </SelectionBar>
@@ -93,6 +94,16 @@
                                     @if (template.BuiltIn)
                                     {
                                         <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L["TemplateBuiltIn"]</MudChip>
+                                    }
+                                    @if (template.Customized)
+                                    {
+                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" data-testid="template-customized">@L["TemplateCustomized"]</MudChip>
+                                    }
+                                    @if (template.UpdateAvailable)
+                                    {
+                                        <MudTooltip Text="@L["TemplateUpdateHelp"]">
+                                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Warning" data-testid="template-update">@L["TemplateUpdate"]</MudChip>
+                                        </MudTooltip>
                                     }
                                     @if (!template.Household)
                                     {
@@ -153,6 +164,24 @@
                             {
                                 @if (template.CanEdit)
                                 {
+                                    <MudTooltip Text="@L["TemplateEditDetails"]">
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="@L["TemplateEditDetails"]" OnClick="() => EditAsync(template)" data-testid="template-edit" />
+                                    </MudTooltip>
+                                    @if (template.EditMode is EditModes.Chapters or EditModes.Text)
+                                    {
+                                        <MudTooltip Text="@L["TemplateEditContent"]">
+                                            <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["TemplateEditContent"]" Href="@($"templates/{template.Id}/edit")"
+                                                           data-testid="template-edit-content" />
+                                        </MudTooltip>
+                                    }
+                                    else if (InOffice(template))
+                                    {
+                                        var label = L["DocumentEditInOffice", WebDavOpener.OfficeName(template.FileName)];
+                                        <MudTooltip Text="@label">
+                                            <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@label" Disabled="_busy"
+                                                           OnClick="() => WebDavAsync(template, WebDavTarget.Office)" data-testid="template-edit-office" />
+                                        </MudTooltip>
+                                    }
                                     <InputFile id="@($"tpl-version-{template.Id}")" class="mydocs-hidden-input" OnChange="args => AddVersionAsync(template, args)" />
                                     <MudTooltip Text="@L["DocumentNewVersion"]">
                                         <MudIconButton HtmlTag="label" for="@($"tpl-version-{template.Id}")" Icon="@Icons.Material.Outlined.Upload" Size="Size.Small" aria-label="@L["DocumentNewVersion"]" />
@@ -167,13 +196,22 @@
                                 <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense Size="Size.Small" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
                                     @if (template.CanEdit)
                                     {
-                                        <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(template)">@L["Edit"]</MudMenuItem>
+                                        @if (InOffice(template))
+                                        {
+                                            <MudMenuItem Icon="@Icons.Material.Outlined.EditNote" OnClick="() => WebDavAsync(template, WebDavTarget.LibreOffice)">@L["DocumentEditInLibreOffice"]</MudMenuItem>
+                                            <MudMenuItem Icon="@Icons.Material.Outlined.ContentCopy" OnClick="() => WebDavAsync(template, WebDavTarget.Copy)">@L["DocumentWebDavCopy"]</MudMenuItem>
+                                        }
+                                        @if (template.Customized || template.UpdateAvailable)
+                                        {
+                                            <MudMenuItem Icon="@Icons.Material.Outlined.RestartAlt" OnClick="() => ResetAsync(template)" data-testid="template-reset">@L["TemplateReset"]</MudMenuItem>
+                                        }
                                     }
+                                    <MudMenuItem Icon="@Icons.Material.Outlined.History" OnClick="() => VersionsAsync(template)" data-testid="template-versions">@L["TemplateVersions"]</MudMenuItem>
                                     <MudMenuItem Icon="@(template.Hidden ? Icons.Material.Outlined.Visibility : Icons.Material.Outlined.VisibilityOff)"
                                                  OnClick="() => RunAsync(() => Templates.SetHiddenAsync(template.Id, !template.Hidden))" data-testid="template-toggle-hidden">
                                         @(template.Hidden ? L["TemplateShow"] : L["TemplateHide"])
                                     </MudMenuItem>
-                                    @if (template.CanEdit)
+                                    @if (template.CanDelete)
                                     {
                                         <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" OnClick="() => DeleteAsync(template)">@L["Delete"]</MudMenuItem>
                                     }
@@ -201,7 +239,7 @@
     /// <summary>Mitgelieferte Vorlagen lassen sich nur ausblenden; sie bleiben beim Löschen außen vor.</summary>
     private async Task BulkDeleteAsync()
     {
-        var items = Chosen.Where(t => t.CanEdit).ToList();
+        var items = Chosen.Where(t => t.CanDelete).ToList();
         if (await Dialogs.ShowMessageBoxAsync(L["Delete"], L["BulkDeleteNamed", string.Join(", ", items.Select(Name))].Value, L["Delete"], L["Cancel"]) == true)
         {
             await BulkAsync(items, t => Templates.DeleteAsync(t.Id));
@@ -270,7 +308,7 @@
             { d => d.Template, template },
             { d => d.Layouts, (_templates ?? []).Where(t => t.Kind == TemplateKinds.Layout).ToList() },
         };
-        var dialog = await Dialogs.ShowAsync<TemplateDialog>(L["Edit"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        var dialog = await Dialogs.ShowAsync<TemplateDialog>(L["TemplateEditDetails"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
         if (await dialog.Result is { Canceled: false, Data: TemplateDialog.Result result })
         {
             await RunAsync(async () =>
@@ -281,6 +319,34 @@
                     await Templates.SetPdfSettingsAsync(template.Id, settings);
                 }
             });
+        }
+    }
+
+    /// <summary>Word, Excel und PowerPoint öffnet der Browser; im Desktop-Client gibt es dafür keinen Weg.</summary>
+    private bool InOffice(TemplateDto template) => !Links.IsDesktop && template.EditMode == EditModes.Checkout && WebDavApps.Supports(template.FileName);
+
+    private Task WebDavAsync(TemplateDto template, WebDavTarget target) =>
+        RunAsync(async () => await WebDav.OpenAsync(await Templates.StartWebDavAsync(template.Id), target));
+
+    private async Task VersionsAsync(TemplateDto template)
+    {
+        var dialog = await Dialogs.ShowAsync<TemplateVersionsDialog>(Name(template), new DialogParameters<TemplateVersionsDialog> { { d => d.Template, template } },
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false, Data: int number })
+        {
+            await RunAsync(async () =>
+            {
+                await Templates.RestoreVersionAsync(template.Id, number);
+                Snackbar.Add(L["TemplateVersionRestored", number], Severity.Success);
+            });
+        }
+    }
+
+    private async Task ResetAsync(TemplateDto template)
+    {
+        if (await Dialogs.ShowMessageBoxAsync(L["TemplateReset"], L["TemplateResetConfirm", Name(template)].Value, L["TemplateResetAction"], L["Cancel"]) == true)
+        {
+            await RunAsync(() => Templates.ResetAsync(template.Id));
         }
     }
 

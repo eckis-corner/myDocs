@@ -356,6 +356,7 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.HasIndex(x => x.TokenHash).IsUnique();
             entity.HasIndex(x => x.DocumentId);
             entity.HasOne<Document>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<DocTemplate>().WithMany().HasForeignKey(x => x.TemplateId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<AdminAlert>(entity =>

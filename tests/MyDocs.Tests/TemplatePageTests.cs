@@ -130,4 +130,30 @@ public sealed class TemplatePageTests : BunitContext
         Assert.Contains("{{Foo}}", page.Find("[data-testid=template-unknown]").TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("Firmenlayout", page.Markup, StringComparison.Ordinal);
     }
+    [Fact]
+    public async Task RenamingABuiltInTemplateKeepsTheTranslatedNameUntilItChanges()
+    {
+        var provider = Render<MudDialogProvider>();
+        Render<MudPopoverProvider>();
+        var template = new TemplateDto(Guid.NewGuid(), TemplateKinds.Layout, "myDocs Standard", null, "docx", null, true, true, false, true, 1, "x.dotx", DateTimeOffset.UtcNow) { BuiltInKey = "blank-docx" };
+        async Task<TemplateUpdateRequest> SaveAsync(string? name)
+        {
+            IDialogReference? reference = null;
+            await provider.InvokeAsync(async () => reference = await Services.GetRequiredService<IDialogService>()
+                .ShowAsync<TemplateDialog>("x", new DialogParameters<TemplateDialog> { { d => d.Template, template } }));
+            var input = provider.WaitForElement("input[data-testid=template-name], [data-testid=template-name] input");
+            Assert.Equal("Leeres Word-Dokument", input.GetAttribute("value"));
+            if (name is not null)
+            {
+                input.Input(name);
+            }
+
+            provider.Find("[data-testid=template-save]").Click();
+            return Assert.IsType<TemplateDialog.Result>((await reference!.Result)!.Data).Update;
+        }
+
+        Assert.True((await SaveAsync(null)).KeepBuiltInName);
+        var renamed = await SaveAsync("Briefpapier");
+        Assert.Equal(("Briefpapier", false), (renamed.Name, renamed.KeepBuiltInName));
+    }
 }

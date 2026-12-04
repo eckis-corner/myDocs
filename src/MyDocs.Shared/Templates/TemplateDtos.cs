@@ -21,8 +21,21 @@ public static class TemplateKinds
 public sealed record TemplateDto(Guid Id, string Kind, string Name, string? Description, string Format, string? DocumentKind, bool Household,
     bool BuiltIn, bool Hidden, bool CanEdit, int Version, string FileName, DateTimeOffset UpdatedAt)
 {
-    /// <summary>Schlüssel einer mitgelieferten Vorlage (190); ihr Name steht dann unter <c>BuiltInTemplate_{Schlüssel}</c>.</summary>
+    /// <summary>Schlüssel einer mitgelieferten Vorlage (190); ihr Name steht dann unter <c>BuiltInTemplate_{Schlüssel}</c>. Leer, wenn sie einen eigenen Namen hat (264).</summary>
     public string? BuiltInKey { get; init; }
+
+    /// <summary>Womit sich der Inhalt bearbeiten lässt (<see cref="EditModes"/>, 264).</summary>
+    public string? EditMode { get; init; }
+
+    /// <summary>Mitgelieferte Vorlage mit eigenen Änderungen; sie lässt sich zurücksetzen (264).</summary>
+    public bool Customized { get; init; }
+
+    /// <summary>myDocs liefert einen neueren Stand mit, den die eigenen Änderungen verdecken (264).</summary>
+    public bool UpdateAvailable { get; init; }
+
+    /// <summary>Mitgelieferte Vorlagen lassen sich nur ausblenden.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool CanDelete => CanEdit && !BuiltIn;
 
     /// <summary>Wem eine private Vorlage gehört.</summary>
     public string? OwnerName { get; init; }
@@ -47,6 +60,23 @@ public sealed record TemplateDto(Guid Id, string Kind, string Name, string? Desc
 public sealed record TemplateUpdateRequest(string Name, string? Description, string? DocumentKind, bool Household)
 {
     public Guid? LayoutTemplateId { get; init; }
+
+    /// <summary>Mitgelieferte Vorlage: den übersetzten Namen behalten, statt <see cref="Name"/> zu übernehmen (264).</summary>
+    public bool KeepBuiltInName { get; init; }
+}
+
+/// <summary>Eine Version einer Vorlage (264); <see cref="Person"/> ist leer, wenn myDocs sie mitgeliefert hat.</summary>
+public sealed record TemplateVersionDto(int Number, string FileName, long Size, DateTimeOffset CreatedAt, string? Person);
+
+/// <summary>Inhalt einer Vorlage für den Editor (264): Kapitel bei Markdown, sonst Text.</summary>
+public sealed record TemplateContentDto(int Version, string Title, string? Text)
+{
+    public MyDocs.Shared.Documents.ChapterFrontDto Front { get; init; } = new();
+
+    public IReadOnlyList<MyDocs.Shared.Documents.ChapterDto>? Chapters { get; init; }
+
+    /// <summary>Was beim Lesen der Datei verloren ging (204).</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
 }
 
 public sealed record TemplateHiddenRequest(bool Hidden);
@@ -88,6 +118,10 @@ public static class TemplateErrors
     public const string WrongFormat = "wrong-format";
     public const string NameRequired = "name-required";
     public const string BuiltIn = "built-in";
+
+    /// <summary>Beim Speichern im Editor: Inzwischen gibt es eine neuere Version (264).</summary>
+    public const string Changed = "changed";
+    public const string NotEditable = "not-editable";
     public const string TitleRequired = "title-required";
     public const string InvalidKind = "invalid-kind";
     public const string InvalidLayout = "invalid-layout";

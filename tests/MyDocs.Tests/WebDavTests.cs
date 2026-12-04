@@ -48,6 +48,41 @@ public sealed class WebDavTests(ServerFixture server) : IClassFixture<ServerFixt
     }
 
     [Fact]
+    public async Task OfficeSavesATemplateAsANewVersion()
+    {
+        var bytes = MyDocs.Server.Infrastructure.Templates.BuiltInTemplates.BlankDocx();
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(bytes), "file", "Brief.dotx" } };
+        var uploaded = await _bea.PostAsync(new Uri("/api/templates?kind=file&household=false", UriKind.Relative), form, Ct);
+        var template = (await uploaded.Content.ReadFromJsonAsync<MyDocs.Shared.Templates.TemplateDto>(Ct))!;
+        Assert.Equal(HttpStatusCode.NotFound, (await _carl.PostAsync(new Uri($"/api/templates/{template.Id}/webdav", UriKind.Relative), null, Ct)).StatusCode);
+
+        var started = await _bea.PostAsync(new Uri($"/api/templates/{template.Id}/webdav", UriKind.Relative), null, Ct);
+        var file = new Uri((await started.Content.ReadFromJsonAsync<WebDavLinkDto>(Ct))!.Url).AbsolutePath;
+        Assert.Equal(HttpStatusCode.MultiStatus, (await SendAsync("PROPFIND", file, depth: "0")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync("LOCK", file, body: "<x/>")).StatusCode);
+        Assert.Equal(bytes, await (await SendAsync("GET", file)).Content.ReadAsByteArrayAsync(Ct));
+
+        Assert.Equal(HttpStatusCode.NoContent, await PutAsync(MyDocs.Server.Infrastructure.Templates.BuiltInTemplates.BlankXlsx()));
+        Assert.Equal(2, (await _bea.GetFromJsonAsync<MyDocs.Shared.Templates.TemplateDto>($"/api/templates/{template.Id}", Ct))!.Version);
+
+        // Makros bleiben draußen (189), auch über Office.
+        using var zip = new MemoryStream();
+        using (var archive = new System.IO.Compression.ZipArchive(zip, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            archive.CreateEntry("word/vbaProject.bin");
+        }
+
+        Assert.Equal(HttpStatusCode.Forbidden, await PutAsync(zip.ToArray()));
+        Assert.Equal(HttpStatusCode.NoContent, (await SendAsync("UNLOCK", file)).StatusCode);
+
+        async Task<HttpStatusCode> PutAsync(byte[] content)
+        {
+            using var response = await _office.PutAsync(new Uri(file, UriKind.Relative), new ByteArrayContent(content), Ct);
+            return response.StatusCode;
+        }
+    }
+
+    [Fact]
     public async Task OfficeOpensLocksSavesAndClosesADocument()
     {
         var document = await UploadAsync("Fassung 1", "Brief.docx");

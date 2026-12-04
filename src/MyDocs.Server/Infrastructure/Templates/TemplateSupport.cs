@@ -65,12 +65,8 @@ public static class TemplateAccess
     public static IQueryable<DocTemplate> Visible(MyDocsDbContext db, Caller caller, bool deleted = false) =>
         db.Templates.Where(t => t.IsDeleted == deleted && (t.OwnerPersonId == null || t.OwnerPersonId == caller.PersonId));
 
-    /// <summary>Inhalt, Name und Löschen: Haushalt durch Mitglieder, privat durch die Person; mitgelieferte nie.</summary>
+    /// <summary>Ändern und Ausblenden: Haushalt durch Mitglieder, auch mitgelieferte (264), privat durch die Person. Löschen geht nur bei eigenen.</summary>
     public static bool CanEdit(DocTemplate template, Caller caller) =>
-        template.BuiltInKey is null && caller.IsMember && (template.OwnerPersonId is null || template.OwnerPersonId == caller.PersonId);
-
-    /// <summary>Ausblenden: Mitglieder bei Haushaltsvorlagen, auch bei mitgelieferten; private die Person selbst.</summary>
-    public static bool CanHide(DocTemplate template, Caller caller) =>
         caller.IsMember && (template.OwnerPersonId is null || template.OwnerPersonId == caller.PersonId);
 
     public static TemplateDto ToDto(DocTemplate template, DocTemplateVersion version, Caller caller, string? ownerName)
@@ -79,7 +75,10 @@ public static class TemplateAccess
         return new TemplateDto(template.Id, template.Kind, template.Name, template.Description, template.Format, template.DocumentKind,
             template.OwnerPersonId is null, template.BuiltInKey is not null, template.Hidden, CanEdit(template, caller), version.Number, version.FileName, template.UpdatedAt)
         {
-            BuiltInKey = template.BuiltInKey,
+            BuiltInKey = template.Renamed ? null : template.BuiltInKey,
+            EditMode = Api.DocumentEndpoints.EditModeOf(version.FileName),
+            Customized = template.BuiltInKey is not null && (template.Customized || version.CreatedBy != Guid.Empty),
+            UpdateAvailable = BuiltInTemplates.Find(template.BuiltInKey) is { } definition && definition.Revision > template.BuiltInRevision,
             OwnerName = ownerName,
             Placeholders = placeholders,
             UnknownPlaceholders = [.. placeholders.Where(p => !PlaceholderNames.IsKnown(p))],

@@ -247,7 +247,7 @@ public sealed partial class HelpTests : BunitContext
 
         var account = layout.Find("[data-testid=nav-account]");
         var links = account.QuerySelectorAll("[data-testid]").Select(e => e.GetAttribute("data-testid")).ToList();
-        Assert.Equal(["nav-notifications", "nav-security", "nav-profile", "nav-devices", "nav-mylife", "nav-logout"], links);
+        Assert.Equal(["nav-notifications", "nav-calendar", "nav-security", "nav-profile", "nav-devices", "nav-mylife", "nav-logout"], links);
     }
 
     /// <summary>„Konto“ in der Seitenleiste endet mit „Abmelden“; das führt zur Anmeldeseite.</summary>

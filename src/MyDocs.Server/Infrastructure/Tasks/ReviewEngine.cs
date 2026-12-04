@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MyCommon.Catalog;
 using MyDocs.Server.Data;
 using MyDocs.Shared.Objects;
 using MyDocs.Shared.Tasks;
@@ -27,6 +28,32 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
 
         foreach (var item in objects)
         {
+            if (item.TypeKey == ContractTerms.TypeKey)
+            {
+                var data = new ObjectData { Fields = new(item.Fields), ExpiresOn = item.ExpiresOn, Prices = item.Prices };
+                // Gekündigte und von selbst endende Verträge enden an ihrem Datum (261).
+                if (item.LifecycleState is LifecycleStates.Active or LifecycleStates.Cancelled
+                    && ContractTerms.FixedEnd(data, item.LifecycleState, item.LifecycleDate) is { } end && end < today)
+                {
+                    History(item, "lifecycle", item.LifecycleState, LifecycleStates.Ended, now);
+                    item.LifecycleState = LifecycleStates.Ended;
+                    item.LifecycleDate = end;
+                    item.UpdatedAt = now;
+                    FollowUps.Create(db, item, LifecycleStates.Ended, today, now, Guid.Empty);
+                    lifecycle++;
+                    continue;
+                }
+
+                // Ein angekündigter Preis gilt ab seinem Stichtag (262).
+                if (item.Prices.Count > 0 && FieldValues.FromNumber(ContractPrices.At(data, today)) is var cost && cost != data.Get(ContractPrices.CostField))
+                {
+                    History(item, $"field:{ContractPrices.CostField}", data.Get(ContractPrices.CostField), cost, now);
+                    data.Set(ContractPrices.CostField, cost);
+                    item.Fields = data.Fields;
+                    item.UpdatedAt = now;
+                }
+            }
+
             // Prüfung fällig: genau ein offener Vorgang „Prüfung“ je Objekt.
             if (ReviewPlan.NextReview(item) is { } next && next <= today && openRules.Add($"review:{item.Id}"))
             {
@@ -35,7 +62,7 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
             }
 
             // Frist aus Feldern: einmal je Termin, auch wenn der Vorgang schon erledigt ist.
-            if (ReviewPlan.Deadline(item, today) is { } deadline && today >= deadline.Date.AddDays(-deadline.LeadDays) && deadline.Date >= today)
+            if (ReviewPlan.Deadline(item, today) is { LeadDays: { } lead } deadline && today >= deadline.Date.AddDays(-lead) && deadline.Date >= today)
             {
                 var rule = $"deadline:{item.Id}:{deadline.Key}:{deadline.Date:yyyy-MM-dd}";
                 if (allRules.Add(rule))
@@ -62,7 +89,7 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
                 if (target is not null && item.LifecycleState != target
                     && (item.LifecycleState == LifecycleStates.Valid || (item.LifecycleState == LifecycleStates.Expiring && target == LifecycleStates.Expired)))
                 {
-                    db.ObjectHistory.Add(new ObjectHistoryEntry { ObjectId = item.Id, At = now, ActorId = Guid.Empty, Field = "lifecycle", OldValue = item.LifecycleState, NewValue = target });
+                    History(item, "lifecycle", item.LifecycleState, target, now);
                     item.LifecycleState = target;
                     FollowUps.Create(db, item, target, today, now, Guid.Empty);
                     lifecycle++;
@@ -224,6 +251,9 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
         await notifier.UrgentAsync(urgent, ct);
         return new Result(reviews, deadlines, lifecycle, resumed, escalated, overdue, inboxTasks, myLife, cleanup);
     }
+
+    private void History(DocObject item, string field, string? old, string? value, DateTimeOffset now) =>
+        db.ObjectHistory.Add(new ObjectHistoryEntry { ObjectId = item.Id, At = now, ActorId = Guid.Empty, Field = field, OldValue = old, NewValue = value });
 
     private void Add(DocObject item, string kind, string key, string germanTitle, string rule, DateOnly due, DateTimeOffset now)
     {

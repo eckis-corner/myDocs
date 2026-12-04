@@ -5,6 +5,8 @@
 @inject IStringLocalizer<SharedResource> L
 @inject CatalogText Catalog
 @inject PaymentClient Payments
+@inject ObjectDirectory Directory
+@inject SessionService Session
 
 <PageTitle>@L["AppName"] – @L["PaymentsTitle"]</PageTitle>
 
@@ -18,6 +20,7 @@
                 <MudToggleItem Value="true" Text="@L["ScopeMine"]" />
                 <MudToggleItem Value="false" Text="@L["ScopeHousehold"]" />
             </MudToggleGroup>
+            <MonthSwitch Months="_months" MonthsChanged="ShowMonthsAsync" />
         }
     </MudStack>
     <MudText Typo="Typo.body2" Class="mydocs-muted">@L["PaymentsIntro"]</MudText>
@@ -25,6 +28,10 @@
     @if (_view != ListViews.Current)
     {
         <EntryShelf View="@_view" Types="PaymentTypes" IncludeEnded />
+    }
+    else if (_months && _payments is not null)
+    {
+        <PaymentMonths Items="MonthItems" />
     }
     else if (_payments is null)
     {
@@ -146,6 +153,10 @@
 @code {
     private List<PaymentDto>? _payments;
     private bool _mine = true;
+    private bool _months;
+
+    private IEnumerable<ObjectSummaryDto> MonthItems => Directory.Objects.Where(o => !_mine
+        || (Session.Me?.PersonId is { } me && (o.ResponsiblePersonId == me || o.OwnerPersonId == me)));
     private string _view = ListViews.Current;
 
     /// <summary>Typen mit regelmäßiger Zahlung (62).</summary>
@@ -179,6 +190,18 @@
     {
         _onlyCancelled = OnlyCancelled == true;
         await LoadAsync();
+    }
+
+    /// <summary>Die Monatsübersicht rechnet aus den Einträgen selbst.</summary>
+    private async Task ShowMonthsAsync(bool months)
+    {
+        if (months)
+        {
+            await Session.GetAuthenticationStateAsync();
+            await Directory.LoadAsync();
+        }
+
+        _months = months;
     }
 
     private async Task ScopeChanged(bool mine)

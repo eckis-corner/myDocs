@@ -21,6 +21,12 @@ internal static class DashboardEndpoints
     public static IEndpointRouteBuilder MapDashboardEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/dashboard", GetAsync).RequireAuthorization();
+        app.MapPut("/api/dashboard/price-trend/{show:bool}", async (bool show, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, CancellationToken ct) =>
+        {
+            var userId = (await access.CallerAsync(principal, ct)).UserId;
+            await db.Users.Where(u => u.Id == userId).ExecuteUpdateAsync(u => u.SetProperty(x => x.ShowPriceTrend, show), ct);
+            return TypedResults.NoContent();
+        }).RequireAuthorization();
         return app;
     }
 
@@ -100,6 +106,8 @@ internal static class DashboardEndpoints
             payments[type.Area] = (current.Monthly + monthly, current.Count + 1);
         }
 
+        var showTrend = await db.Users.Where(u => u.Id == caller.UserId).Select(u => u.ShowPriceTrend).FirstOrDefaultAsync(ct);
+
         // Zustand des Bestands
         var incomplete = new List<AttentionItemDto>();
         var unreviewed = new List<AttentionItemDto>();
@@ -141,6 +149,28 @@ internal static class DashboardEndpoints
         {
             IncompleteCount = incomplete.Count,
             UnreviewedCount = unreviewed.Count,
+            ShowPriceTrend = showTrend,
+            PriceTrend = showTrend ? PriceTrend(objects, today) : null,
         });
+    }
+
+    /// <summary>Preise laufender Verträge heute gegen vor einem Jahr; was damals noch nicht lief, zählt nicht mit.</summary>
+    private static decimal? PriceTrend(IEnumerable<DocObject> objects, DateOnly today)
+    {
+        var (now, before) = (0m, 0m);
+        foreach (var item in objects.Where(o => o.TypeKey == ContractTerms.TypeKey))
+        {
+            var data = new ObjectData { Fields = item.Fields, Prices = item.Prices };
+            if (Payments.Of(item) is not { } payment || Periods.TimesPerYear(payment.Frequency) is not { } times
+                || (FieldValues.TryDate(data.Get("startDate"), out var start) && start > today.AddYears(-1)))
+            {
+                continue;
+            }
+
+            now += payment.Amount * times;
+            before += (ContractPrices.At(data, today.AddYears(-1)) ?? payment.Amount) * times;
+        }
+
+        return before > 0 ? Math.Round((now / before - 1) * 100, 1) : null;
     }
 }

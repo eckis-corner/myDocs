@@ -1,6 +1,7 @@
 @page "/area/{Number:int}"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @using FieldType = MyCommon.Catalog.FieldType
+@using MyDocs.Shared.Payments
 @inject IStringLocalizer<SharedResource> L
 @inject CatalogText Catalog
 @inject ObjectDirectory Directory
@@ -20,6 +21,10 @@ else
             <MudSpacer />
             @if (_canCreate)
             {
+                @if (_types.Any(t => t.Key == ContractImport.TypeKey))
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" Href="import/contracts" data-testid="import-contracts">@L["Import"]</MudButton>
+                }
                 @if (_types.Count == 1)
                 {
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Href="@($"object/new/{_types[0].Key}")"
@@ -38,15 +43,29 @@ else
         </MudStack>
         <MudText Typo="Typo.body2" Class="mydocs-muted">@Catalog.AreaText(Number)</MudText>
 
-        <ListViewSwitch View="@_view" ViewChanged="ViewChangedAsync" />
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2">
+            <ListViewSwitch View="@_view" ViewChanged="ViewChangedAsync" />
+            @if (_contracts && _view == ListViews.Current)
+            {
+                <MonthSwitch @bind-Months="_months" />
+            }
+        </MudStack>
         @if (_view != ListViews.Current)
         {
             <EntryShelf View="@_view" Types="_types.Select(t => t.Key).ToList()" />
             <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["DocumentsTitle"]</b></MudText>
             <DocumentShelf View="@_view" Filter="new ShelfFilter(Area: Number)" />
         }
+        else if (_contracts && _months && _items is not null)
+        {
+            <PaymentMonths Items="_items" />
+        }
         else
         {
+            @if (_contracts && _items is { Count: > 0 })
+            {
+                <MudText Typo="Typo.body1" data-testid="next-30-days">@L["ContractNext30Days", _next30Days.ToString("N2", CultureInfo.CurrentCulture)]</MudText>
+            }
             @if (_canCreate && _items is { Count: > 0 })
             {
                 <SelectionBar TKey="Guid" Selection="_selection" Visible="Visible" OnChange="StateHasChanged">
@@ -64,7 +83,15 @@ else
                         <MudTh Style="width: 1%" />
                     }
                     <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.Title">@L["ObjectTitle"]</MudTableSortLabel></MudTh>
-                    <MudTh>@L["ObjectType"]</MudTh>
+                    @if (_contracts)
+                    {
+                        <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Terms(o).NextDebit ?? DateOnly.MaxValue">@L["ContractNextDebit"]</MudTableSortLabel></MudTh>
+                        <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="CancelOrder">@L["ContractCancelBy"]</MudTableSortLabel></MudTh>
+                    }
+                    else
+                    {
+                        <MudTh>@L["ObjectType"]</MudTh>
+                    }
                     <MudTh>@L["ObjectSummary"]</MudTh>
                     <MudTh>@L["ObjectOwner"]</MudTh>
                     <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Directory.PersonName(o.ResponsiblePersonId)">@L["ObjectResponsible"]</MudTableSortLabel></MudTh>
@@ -93,7 +120,22 @@ else
                             <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ml-1">@L[$"Lifecycle_{state}"]</MudChip>
                         }
                     </MudTd>
-                    <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
+                    @if (_contracts)
+                    {
+                        var terms = Terms(context);
+                        <MudTd DataLabel="@L["ContractNextDebit"]" data-testid="row-next-debit">@(terms.NextDebit?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
+                        <MudTd DataLabel="@L["ContractCancelBy"]" data-testid="row-cancel-by">
+                            @(terms.Anytime ? L["ContractAnytime"] : terms.CancelBy?.ToString("d", CultureInfo.CurrentCulture) ?? "–")
+                            @if (terms.Assumed)
+                            {
+                                <MudText Typo="Typo.caption" HtmlTag="div" Class="mydocs-muted">@L["ContractAssumed"]</MudText>
+                            }
+                        </MudTd>
+                    }
+                    else
+                    {
+                        <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
+                    }
                     <MudTd DataLabel="@L["ObjectSummary"]" Class="mydocs-muted">@Summary(context)</MudTd>
                     <MudTd DataLabel="@L["ObjectOwner"]">@(context.OwnerPersonId is null ? L["OwnerHousehold"] : Directory.PersonName(context.OwnerPersonId))</MudTd>
                     <MudTd DataLabel="@L["ObjectResponsible"]" data-testid="object-row-responsible">@(Directory.PersonName(context.ResponsiblePersonId) ?? "–")</MudTd>
@@ -112,6 +154,15 @@ else
     private string? _filter;
     private bool _canCreate;
     private string _view = ListViews.Current;
+
+    /// <summary>Bereich „Verträge & Abos“: mit Terminen und Monatsübersicht (261).</summary>
+    private bool _contracts, _months;
+    private decimal _next30Days;
+    private Dictionary<Guid, ContractTerms> _terms = [];
+
+    private ContractTerms Terms(ObjectSummaryDto item) => _terms[item.Id];
+
+    private object CancelOrder(ObjectSummaryDto item) => Terms(item) is var terms && terms.Anytime ? DateOnly.MinValue : terms.CancelBy ?? DateOnly.MaxValue;
     private readonly ListSelection<Guid> _selection = new();
 
     private List<Guid> Visible => [.. (_items ?? []).Where(Matches).Select(o => o.Id)];
@@ -128,6 +179,7 @@ else
         _view = ListViews.Current;
         _selection.SetActive(false);
         _types = [.. MyDocsCatalog.TypesIn(Number)];
+        _contracts = _types is [{ Key: ContractTerms.TypeKey }];
         _canCreate = AuthState is not null && (await AuthState).User.IsInRole(HouseholdRoles.Member);
         await LoadAsync();
     }
@@ -148,7 +200,15 @@ else
         _selection.Clear();
         await Directory.LoadAsync();
         var keys = _types.Select(t => t.Key).ToHashSet();
-        _items = [.. Directory.Objects.Where(o => keys.Contains(o.TypeKey)).OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase)];
+        List<ObjectSummaryDto> items = [.. Directory.Objects.Where(o => keys.Contains(o.TypeKey)).OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase)];
+        if (_contracts)
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            _terms = items.ToDictionary(o => o.Id, o => ContractTerms.Of(o, today));
+            _next30Days = PaymentCalendar.Next30Days(PaymentCalendar.Events(items, today), today);
+        }
+
+        _items = items;
     }
 
     private string Summary(ObjectSummaryDto item)

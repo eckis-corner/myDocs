@@ -65,6 +65,21 @@ public sealed class ObjectTests(ServerFixture server) : IClassFixture<ServerFixt
         Assert.Equal(HttpStatusCode.OK, memberEdit.StatusCode);
     }
 
+    /// <summary>Importierte, schon beendete Verträge (260) lösen keine Folgevorgänge aus.</summary>
+    [Fact]
+    public async Task ContractsCanBeCreatedAsEndedWithoutFollowUps()
+    {
+        var ended = new DateOnly(2025, 4, 7);
+        var created = await CreateAsync(_admin, new ObjectSaveRequest("insurance", Insurance(), null, _adminPerson) { EndedOn = ended });
+
+        Assert.Equal((LifecycleStates.Ended, ended), (created.LifecycleState, created.LifecycleDate));
+        Assert.DoesNotContain(created.Id.ToString(), await _admin.GetStringAsync("/api/tasks", Ct), StringComparison.Ordinal);
+
+        var vehicle = new ObjectData { Title = "Auto" };
+        var rejected = await _admin.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("vehicle", vehicle, null, _adminPerson) { EndedOn = ended }, Ct);
+        Assert.Contains(ObjectErrors.LifecycleInvalid, await rejected.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task InvalidObjectsAreRejectedWithTheirFields()
     {

@@ -91,7 +91,7 @@ public sealed class ReviewTests(ServerFixture server) : IClassFixture<ServerFixt
             ["insuranceKind"] = "household",
             ["insurer"] = "Allianz",
             ["mainDueDate"] = due.ToString("dd.MM.", CultureInfo.InvariantCulture),
-            ["noticePeriod"] = "1 Monat",
+            ["noticePeriod"] = "months1",
         }, person);
         Assert.Equal(due.AddMonths(-1), policy.Review!.DeadlineOn);
 
@@ -176,16 +176,6 @@ public sealed class ReviewTests(ServerFixture server) : IClassFixture<ServerFixt
         Assert.Equal((month, day), (next.Month, next.Day));
         Assert.True(next >= today && next < today.AddYears(1));
     }
-
-    [Theory]
-    [InlineData("3 Monate", 3, 0)]
-    [InlineData("1 Monat zum Ablauf", 1, 0)]
-    [InlineData("6 Wochen", 0, 42)]
-    [InlineData("30 Tage", 0, 30)]
-    [InlineData("3 months", 3, 0)]
-    [InlineData("jederzeit", 0, 0)]
-    public void NoticePeriodsAreReadGenerously(string text, int months, int days) =>
-        Assert.Equal((months, days), ReviewRules.ParsePeriod(text));
 
     [Fact]
     public void UnreadableDueDatesGiveNoDeadline() =>

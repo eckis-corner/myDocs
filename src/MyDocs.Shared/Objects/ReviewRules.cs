@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using MyCommon.Catalog;
 
 namespace MyDocs.Shared.Objects;
 
@@ -12,8 +13,8 @@ public static partial class ReviewRules
     /// <summary>So viele Tage darf ein Dokument im Posteingang liegen, bis er fällig wird (20, 143).</summary>
     public const int InboxDueDays = 7;
 
-    /// <summary>Frist aus Feldern: Bezugsdatum, Vorlauf der Erinnerung und Textschlüssel des Vorgangs.</summary>
-    public sealed record Deadline(string Key, DateOnly Date, int LeadDays);
+    /// <summary>Frist aus Feldern: Bezugsdatum, Vorlauf der Erinnerung (null: nicht erinnern) und Textschlüssel des Vorgangs.</summary>
+    public sealed record Deadline(string Key, DateOnly Date, int? LeadDays);
 
     private static readonly Dictionary<string, int> IntervalMonths = new(StringComparer.Ordinal)
     {
@@ -46,8 +47,9 @@ public static partial class ReviewRules
 
     /// <summary>
     /// Frist aus den Feldern, frühestens heute: Versicherung (Hauptfälligkeit minus Kündigungsfrist, 6 Wochen Vorlauf),
-    /// Vertrag (Ablaufdatum minus Kündigungsfrist, 4 Wochen), Kredit (Ablaufdatum, 6 Monate), Anschaffung und Technikgerät
+    /// Kredit (Ablaufdatum, 6 Monate), Anschaffung und Technikgerät
     /// (das nächste Ende von Garantie oder Gewährleistung, 4 Wochen), Steuerjahr (Abgabefrist, 6 Wochen; Einspruchsfrist, 2 Wochen). Null, wenn die Felder fehlen oder sich nicht lesen lassen.
+    /// Verträge rechnet <see cref="ContractTerms"/>.
     /// </summary>
     public static Deadline? DeadlineFor(string typeKey, ObjectData data, DateOnly today)
     {
@@ -55,10 +57,7 @@ public static partial class ReviewRules
         switch (typeKey)
         {
             case "insurance" when NextDueDate(data.Get("mainDueDate"), today) is { } due:
-                var notice = ParsePeriod(data.Get("noticePeriod"));
-                return new Deadline("cancellation-deadline", Subtract(due, notice), 42);
-            case "contract" when data.ExpiresOn is { } end:
-                return new Deadline("cancellation-deadline", Subtract(end, ParsePeriod(data.Get("noticePeriod"))), 28);
+                return new Deadline("cancellation-deadline", (Periods.Of(data.Get(Periods.NoticeField)) ?? Period.None).SubtractFrom(due), 42);
             case "loan" when data.ExpiresOn is { } end:
                 return new Deadline("loan-end", end, 182);
             case "purchase" or "techDevice" when NextWarrantyEnd(data, today) is { } end:
@@ -128,22 +127,6 @@ public static partial class ReviewRules
         return null;
     }
 
-    /// <summary>Kündigungsfrist als Zeitspanne: „3 Monate“, „1 Monat“, „6 Wochen“, „30 Tage“, „3 months“. Unbekannt: 0.</summary>
-    public static (int Months, int Days) ParsePeriod(string? text)
-    {
-        var match = Period().Match(text ?? string.Empty);
-        if (!match.Success)
-        {
-            return (0, 0);
-        }
-
-        var amount = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        var unit = match.Groups[2].Value.ToLowerInvariant();
-        return unit.StartsWith('m') ? (amount, 0) : unit.StartsWith('w') ? (0, amount * 7) : (0, amount);
-    }
-
-    private static DateOnly Subtract(DateOnly date, (int Months, int Days) period) => date.AddMonths(-period.Months).AddDays(-period.Days);
-
     private static DateOnly? Roll(int month, int day, DateOnly today)
     {
         if (month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(today.Year, month))
@@ -176,9 +159,6 @@ public static partial class ReviewRules
 
     [GeneratedRegex(@"^(\d{1,2})\.?\s*([A-Za-zÄÖÜäöü]+)")]
     private static partial Regex DayMonthName();
-
-    [GeneratedRegex(@"(\d+)\s*(Monat|Monate|Month|Months|Woche|Wochen|Week|Weeks|Tag|Tage|Day|Days)", RegexOptions.IgnoreCase)]
-    private static partial Regex Period();
 }
 
 /// <summary>Stand der Prüfung eines Objekts für die Objektseite und das Dashboard.</summary>

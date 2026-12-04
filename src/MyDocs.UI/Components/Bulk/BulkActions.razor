@@ -4,6 +4,7 @@
 @inject ObjectClient ObjectsApi
 @inject TaskClient TasksApi
 @inject BulkRunner Runner
+@inject ObjectDirectory Directory
 @inject DocumentAnalyzer Analyzer
 @inject IDialogService Dialogs
 
@@ -83,7 +84,7 @@
 
     private async Task EditObjectsAsync()
     {
-        if (await ShowAsync<BulkObjectDialog>(L["BulkEditObjects", Objects.Count]) is Func<ObjectDto, ObjectSaveRequest> change)
+        if (await ShowAsync<BulkObjectDialog>(L["BulkEditObjects", Objects.Count], new DialogParameters<BulkObjectDialog> { { d => d.Contracts, Objects.All(id => Directory.Find(id)?.TypeKey == ContractTerms.TypeKey) } }) is Func<ObjectDto, ObjectSaveRequest> change)
         {
             await RunAsync(() => Runner.RunAsync(Objects, async id => await ObjectsApi.UpdateAsync(id, change(await ObjectsApi.GetAsync(id))), "ObjectError"));
         }
@@ -141,10 +142,10 @@
         });
     }
 
-    private async Task<object?> ShowAsync<TDialog>(string title)
+    private async Task<object?> ShowAsync<TDialog>(string title, DialogParameters? parameters = null)
         where TDialog : IComponent
     {
-        var dialog = await Dialogs.ShowAsync<TDialog>(title, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        var dialog = await Dialogs.ShowAsync<TDialog>(title, parameters ?? [], new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
         return await dialog.Result is { Canceled: false, Data: { } data } ? data : null;
     }
 

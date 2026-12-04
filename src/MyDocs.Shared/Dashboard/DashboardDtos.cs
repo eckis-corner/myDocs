@@ -29,6 +29,11 @@ public sealed record DashboardDto(
 
     /// <summary>Alle Einträge, die seit über 12 Monaten nicht geprüft sind.</summary>
     public int UnreviewedCount { get; init; }
+
+    /// <summary>Preisänderung laufender Verträge zum Vorjahr in Prozent (262); null, wenn nicht eingeschaltet oder kein Vertrag so lange läuft.</summary>
+    public decimal? PriceTrend { get; init; }
+
+    public bool ShowPriceTrend { get; init; }
 }
 
 /// <summary>Kennungen der Fristen für die Anzeige (<c>DeadlineKind_{Art}</c>).</summary>

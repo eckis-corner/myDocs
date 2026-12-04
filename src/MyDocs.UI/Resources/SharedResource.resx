@@ -46,6 +46,8 @@
   <data name="Audit_admin-view" xml:space="preserve"><value>Admin-Einsicht</value></data>
   <data name="Audit_backup-created" xml:space="preserve"><value>Sicherung erstellt</value></data>
   <data name="Audit_backup-failed" xml:space="preserve"><value>Sicherung fehlgeschlagen</value></data>
+  <data name="Audit_calendar-created" xml:space="preserve"><value>Adresse für das Kalender-Abo angelegt</value></data>
+  <data name="Audit_calendar-revoked" xml:space="preserve"><value>Kalender-Abo abgeschaltet</value></data>
   <data name="Audit_device-added" xml:space="preserve"><value>Gerät angemeldet</value></data>
   <data name="Audit_device-revoked" xml:space="preserve"><value>Gerät widerrufen</value></data>
   <data name="Audit_document-archived" xml:space="preserve"><value>Dokument archiviert</value></data>
@@ -169,6 +171,19 @@
   <data name="BulkTax" xml:space="preserve"><value>Steuerjahr und Steuerkategorie</value></data>
   <data name="BulkTaxHelp" xml:space="preserve"><value>Leer: nicht steuerlich relevant</value></data>
   <data name="BulkTitleHelp" xml:space="preserve"><value>Alle ausgewählten bekommen denselben Titel.</value></data>
+  <data name="CalendarAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="CalendarCancellations" xml:space="preserve"><value>Letzte Kündigungstage (nur Verträge mit Erinnerung)</value></data>
+  <data name="CalendarDebits" xml:space="preserve"><value>Abbuchungen mit Betrag</value></data>
+  <data name="CalendarEnds" xml:space="preserve"><value>Vertragsenden</value></data>
+  <data name="CalendarIntro" xml:space="preserve"><value>Termine deiner Verträge &amp; Abos in deiner Kalender-App. Sie ruft dafür eine geheime Adresse ab; wer die Adresse kennt, sieht diese Termine ohne Anmeldung.</value></data>
+  <data name="CalendarOff" xml:space="preserve"><value>Abschalten</value></data>
+  <data name="CalendarOffConfirm" xml:space="preserve"><value>Die Adresse gilt dann nicht mehr, und deine Kalender-App bekommt keine Termine mehr.</value></data>
+  <data name="CalendarOn" xml:space="preserve"><value>Kalender-Abo einschalten</value></data>
+  <data name="CalendarOnce" xml:space="preserve"><value>Die Adresse erscheint nur jetzt. Füge sie in deiner Kalender-App als Abo hinzu.</value></data>
+  <data name="CalendarRenew" xml:space="preserve"><value>Neue Adresse</value></data>
+  <data name="CalendarRenewConfirm" xml:space="preserve"><value>Die bisherige Adresse gilt dann nicht mehr. Du musst die neue in deiner Kalender-App eintragen.</value></data>
+  <data name="CalendarSince" xml:space="preserve"><value>Eingeschaltet, Adresse vom {0}</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Kalender-Abo</value></data>
   <data name="CameraCrop" xml:space="preserve"><value>Zuschneiden</value></data>
   <data name="CameraCropBottom" xml:space="preserve"><value>Unten</value></data>
   <data name="CameraCropLeft" xml:space="preserve"><value>Links</value></data>
@@ -259,6 +274,41 @@
   <data name="CommentsNone" xml:space="preserve"><value>Noch keine Kommentare.</value></data>
   <data name="CommentsTitle" xml:space="preserve"><value>Kommentare</value></data>
   <data name="Confirm" xml:space="preserve"><value>Bestätigen</value></data>
+  <data name="ContractAnytime" xml:space="preserve"><value>jederzeit</value></data>
+  <data name="ContractAssumed" xml:space="preserve"><value>angenommen</value></data>
+  <data name="ContractCancelBy" xml:space="preserve"><value>Kündbar bis</value></data>
+  <data name="ContractCostTotal" xml:space="preserve"><value>Bisher {0} in {1} Abbuchungen seit {2}</value></data>
+  <data name="ContractCosts" xml:space="preserve"><value>Kosten</value></data>
+  <data name="ContractEnds" xml:space="preserve"><value>Endet am</value></data>
+  <data name="ContractEndsIfCancelled" xml:space="preserve"><value>Endet bei Kündigung am</value></data>
+  <data name="ContractEstimated" xml:space="preserve"><value>teils geschätzt</value></data>
+  <data name="ContractImport" xml:space="preserve"><value>Verträge &amp; Abos importieren</value></data>
+  <data name="ContractImportAccounts" xml:space="preserve"><value>Zahlungskonto der Datei → Konto in myDocs</value></data>
+  <data name="ContractImportAccountsHelp" xml:space="preserve"><value>Leer: ohne Konto. Die Angabe aus der Datei steht in jedem Fall in den Notizen.</value></data>
+  <data name="ContractImportApply" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="ContractImportCommon" xml:space="preserve"><value>Für alle Verträge</value></data>
+  <data name="ContractImportDone" xml:space="preserve"><value>Zur Liste</value></data>
+  <data name="ContractImportDrop" xml:space="preserve"><value>CSV-Datei hierher ziehen oder klicken</value></data>
+  <data name="ContractImportEndedHelp" xml:space="preserve"><value>Ende liegt in der Vergangenheit: {0}. Sie kommen als beendet in die Liste und zählen nicht zu den Zahlungen. Läuft ein Vertrag weiter, nimm den Haken bei „beendet“ weg.</value></data>
+  <data name="ContractImportExists" xml:space="preserve"><value>Gibt es schon</value></data>
+  <data name="ContractImportExistsHelp" xml:space="preserve"><value>Schon vorhanden und deshalb nicht angekreuzt: {0}</value></data>
+  <data name="ContractImportIntro" xml:space="preserve"><value>Wähle eine CSV-Datei mit einer Zeile je Vertrag. Gelesen werden die Spalten Name, Währung, Preis, Kategorie, Zyklus, Beginn, Ende, Zahlungskonto und Notizen; alles Weitere kommt in die Notizen. Gespeichert wird erst, wenn du den Import nach der Kontrolle startest.</value></data>
+  <data name="ContractImportInvalid" xml:space="preserve"><value>Angaben fehlen oder sind ungültig; bitte mit dem Stift korrigieren.</value></data>
+  <data name="ContractImportKinds" xml:space="preserve"><value>Kategorie der Datei → Art des Vertrags</value></data>
+  <data name="ContractImportNoValue" xml:space="preserve"><value>Ohne Angabe</value></data>
+  <data name="ContractImportOther" xml:space="preserve"><value>Andere Datei</value></data>
+  <data name="ContractImportRead" xml:space="preserve"><value>Verträge in der Datei: {0}. Diese Angaben fehlen noch und gelten für alle:</value></data>
+  <data name="ContractImportResult" xml:space="preserve"><value>{0} von {1} Verträgen importiert.</value></data>
+  <data name="ContractImportReview" xml:space="preserve"><value>Weiter zur Kontrolle</value></data>
+  <data name="ContractImportReviewHelp" xml:space="preserve"><value>Nur angekreuzte Zeilen werden importiert. Mit dem Stift änderst du einen einzelnen Vertrag vorher.</value></data>
+  <data name="ContractImportRun" xml:space="preserve"><value>Importieren ({0})</value></data>
+  <data name="ContractImportUnreadable" xml:space="preserve"><value>Die Datei lässt sich nicht lesen. Es muss eine CSV-Datei bis 2 MB mit der Spalte „Name“ sein.</value></data>
+  <data name="ContractImported" xml:space="preserve"><value>Importiert</value></data>
+  <data name="ContractLastDebits" xml:space="preserve"><value>Letzte Abbuchungen</value></data>
+  <data name="ContractNext30Days" xml:space="preserve"><value>In den nächsten 30 Tagen: {0} €</value></data>
+  <data name="ContractNextDebit" xml:space="preserve"><value>Nächste Abbuchung</value></data>
+  <data name="ContractNoDebits" xml:space="preserve"><value>Für die Summe seit Beginn fehlt der Beginn oder der Rhythmus, oder es wurde noch nichts abgebucht.</value></data>
+  <data name="ContractTerms" xml:space="preserve"><value>Termine</value></data>
   <data name="Copied" xml:space="preserve"><value>In die Zwischenablage kopiert.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Link kopieren</value></data>
@@ -273,6 +323,9 @@
   <data name="DashNothingDue" xml:space="preserve"><value>Nichts fällig.</value></data>
   <data name="DashPayments" xml:space="preserve"><value>Regelmäßige Zahlungen</value></data>
   <data name="DashPerMonth" xml:space="preserve"><value>im Monat</value></data>
+  <data name="DashPriceTrend" xml:space="preserve"><value>Preise zum Vorjahr: {0} %</value></data>
+  <data name="DashPriceTrendNone" xml:space="preserve"><value>Noch kein Vorjahresvergleich möglich.</value></data>
+  <data name="DashPriceTrendShow" xml:space="preserve"><value>Preisänderung zum Vorjahr (nur Verträge &amp; Abos)</value></data>
   <data name="DashState" xml:space="preserve"><value>Zustand des Bestands</value></data>
   <data name="DashUnreviewed" xml:space="preserve"><value>{0} Einträge seit über 12 Monaten nicht geprüft</value></data>
   <data name="DeadlineKind_contract-end" xml:space="preserve"><value>endet nach Kündigung</value></data>
@@ -616,6 +669,7 @@
   <data name="HouseholdRole" xml:space="preserve"><value>Rolle im Haushalt</value></data>
   <data name="HouseholdRoleHelp" xml:space="preserve"><value>Mitglieder lesen und ändern den gemeinsamen Bestand, Gäste lesen nur.</value></data>
   <data name="HouseholdTitle" xml:space="preserve"><value>Haushalt</value></data>
+  <data name="Import" xml:space="preserve"><value>Importieren</value></data>
   <data name="InTrash" xml:space="preserve"><value>Im Papierkorb</value></data>
   <data name="InboxAssign" xml:space="preserve"><value>Zuordnen</value></data>
   <data name="InboxAssigned" xml:space="preserve"><value>„{0}“ ist zugeordnet.</value></data>
@@ -977,15 +1031,19 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PaymentsAfterCancellations" xml:space="preserve"><value>je Monat nach {0} Kündigungen</value></data>
   <data name="PaymentsAll" xml:space="preserve"><value>Alle Zahlungen</value></data>
   <data name="PaymentsAmount" xml:space="preserve"><value>Betrag</value></data>
+  <data name="PaymentsCancelBy" xml:space="preserve"><value>letzter Kündigungstag</value></data>
   <data name="PaymentsCancelledBy" xml:space="preserve"><value>gekündigt zum (bis)</value></data>
   <data name="PaymentsCancelledSum" xml:space="preserve"><value>Damit fallen {0} je Monat weg ({1} Einträge).</value></data>
   <data name="PaymentsEmpty" xml:space="preserve"><value>Keine Zahlungen.</value></data>
+  <data name="PaymentsEnd" xml:space="preserve"><value>endet</value></data>
   <data name="PaymentsEndsOn" xml:space="preserve"><value>gekündigt zum {0}</value></data>
   <data name="PaymentsGroupAccount" xml:space="preserve"><value>Konto</value></data>
   <data name="PaymentsGroupArea" xml:space="preserve"><value>Bereich</value></data>
   <data name="PaymentsGroupBy" xml:space="preserve"><value>Gruppieren nach</value></data>
   <data name="PaymentsGroupPerson" xml:space="preserve"><value>Zuständig</value></data>
   <data name="PaymentsIntro" xml:space="preserve"><value>Alle regelmäßigen Zahlungen aus Versicherungen, Verträgen, Krediten und Karten, die noch laufen. Gekündigte laufen bis zu ihrem Datum mit.</value></data>
+  <data name="PaymentsList" xml:space="preserve"><value>Liste</value></data>
+  <data name="PaymentsMonths" xml:space="preserve"><value>Monate</value></data>
   <data name="PaymentsNoAccount" xml:space="preserve"><value>Ohne Konto</value></data>
   <data name="PaymentsNoFrequency" xml:space="preserve"><value>(ohne Rhythmus)</value></data>
   <data name="PaymentsNoPerson" xml:space="preserve"><value>Ohne Zuständigkeit</value></data>
@@ -996,6 +1054,8 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PaymentsSum" xml:space="preserve"><value>Summe</value></data>
   <data name="PaymentsSumYear" xml:space="preserve"><value>{0} je Jahr</value></data>
   <data name="PaymentsTitle" xml:space="preserve"><value>Zahlungen</value></data>
+  <data name="PaymentsUndated" xml:space="preserve"><value>Ohne Termin</value></data>
+  <data name="PaymentsUndatedHelp" xml:space="preserve"><value>Hier fehlt ein Datum, aus dem sich der Monat ergibt, etwa der Beginn. Die Beträge zählen in keinem Monat mit.</value></data>
   <data name="PdfBandedTables" xml:space="preserve"><value>Tabellen gebändert</value></data>
   <data name="PdfChangeLog" xml:space="preserve"><value>Änderungsverzeichnis</value></data>
   <data name="PdfChapterOnNewPage" xml:space="preserve"><value>Kapitel der Ebene 1 auf neuer Seite</value></data>
@@ -1024,6 +1084,15 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>{0} entfernen?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Konto</value></data>
   <data name="PersonNameFromAccount" xml:space="preserve"><value>Der Name gehört zum Konto und wird dort mit geändert.</value></data>
+  <data name="PriceAdd" xml:space="preserve"><value>Preis eintragen</value></data>
+  <data name="PriceChange" xml:space="preserve"><value>Änderung</value></data>
+  <data name="PriceChangeCorrection" xml:space="preserve"><value>Nur korrigieren</value></data>
+  <data name="PriceChangeHelp" xml:space="preserve"><value>Der bisherige Preis bleibt im Verlauf.</value></data>
+  <data name="PriceChangeNew" xml:space="preserve"><value>Neuer Preis</value></data>
+  <data name="PriceChangeTitle" xml:space="preserve"><value>Betrag geändert</value></data>
+  <data name="PriceDelete" xml:space="preserve"><value>Preis ab {0} löschen</value></data>
+  <data name="PriceFrom" xml:space="preserve"><value>Gültig ab</value></data>
+  <data name="PriceHelp" xml:space="preserve"><value>Frühere Preise und angekündigte Erhöhungen. Am Stichtag stellt myDocs den Betrag selbst um.</value></data>
   <data name="Print" xml:space="preserve"><value>Drucken</value></data>
   <data name="ProcessingCounts" xml:space="preserve"><value>{0} warten · {1} fertig · {2} fehlgeschlagen</value></data>
   <data name="ProcessingIntro" xml:space="preserve"><value>Der Worker erkennt Text in Scans und Fotos, erzeugt Vorschauen für Office-Dateien und Vorschaubilder. Die Originale bleiben unverändert.</value></data>
@@ -1061,6 +1130,11 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Noch {0} von 10 Wiederherstellungscodes übrig.</value></data>
   <data name="RecoveryCodesTitle" xml:space="preserve"><value>Wiederherstellungscodes</value></data>
   <data name="Reload" xml:space="preserve"><value>Neu laden</value></data>
+  <data name="Reminder" xml:space="preserve"><value>An Kündigung erinnern</value></data>
+  <data name="ReminderHelp" xml:space="preserve"><value>Legt rechtzeitig einen Vorgang „Kündigen oder verlängern?“ an.</value></data>
+  <data name="ReminderNone" xml:space="preserve"><value>nicht</value></data>
+  <data name="ReminderWeek" xml:space="preserve"><value>1 Woche vorher</value></data>
+  <data name="ReminderWeeks" xml:space="preserve"><value>{0} Wochen vorher</value></data>
   <data name="Restore" xml:space="preserve"><value>Wiederherstellen</value></data>
   <data name="RetentionBasis_DocumentDate" xml:space="preserve"><value>{0} Jahre ab Dokumentdatum</value></data>
   <data name="RetentionBasis_EndOfYear" xml:space="preserve"><value>{0} Jahre ab Jahresende</value></data>

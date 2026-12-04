@@ -1,0 +1,32 @@
+@* Betrag eines Vertrags geändert (262): neuer Preis ab einem Tag, oder nur eine Korrektur. Ergebnis: der Tag, oder false. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudRadioGroup T="bool" @bind-Value="_correction">
+                <MudStack Spacing="1">
+                    <MudRadio T="bool" Value="false" Color="Color.Primary" Dense>@L["PriceChangeNew"]</MudRadio>
+                    <MudRadio T="bool" Value="true" Color="Color.Primary" Dense data-testid="price-correction">@L["PriceChangeCorrection"]</MudRadio>
+                </MudStack>
+            </MudRadioGroup>
+            @if (!_correction)
+            {
+                <MudDatePicker Label="@L["PriceFrom"]" @bind-Date="_from" Variant="Variant.Outlined" Editable HelperText="@L["PriceChangeHelp"]" />
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="!_correction && _from is null" OnClick="Save" data-testid="price-change-save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private bool _correction;
+    private DateTime? _from = DateTime.Today;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    private void Save() => Dialog.Close(_correction ? DialogResult.Ok<object>(false) : DialogResult.Ok<object>(DateOnly.FromDateTime(_from!.Value)));
+}

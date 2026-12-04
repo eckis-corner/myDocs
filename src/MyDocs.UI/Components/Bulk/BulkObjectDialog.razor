@@ -21,6 +21,12 @@
             <BulkField Name="expires" Label="@L["Expiry_default"]" @bind-Active="_setExpires">
                 <MudDatePicker @bind-Date="_expires" Variant="Variant.Outlined" Editable Clearable aria-label="@L["Expiry_default"]" />
             </BulkField>
+            @if (Contracts)
+            {
+                <BulkField Name="reminder" Label="@L["Reminder"]" @bind-Active="_setReminder">
+                    <ReminderSelect @bind-Value="_reminder" />
+                </BulkField>
+            }
         </MudStack>
     </DialogContent>
     <DialogActions>
@@ -30,10 +36,14 @@
 </MudDialog>
 
 @code {
-    private bool _setTitle, _setResponsible, _setExpires;
+    private bool _setTitle, _setResponsible, _setExpires, _setReminder;
     private string? _title;
     private Guid? _responsible;
     private DateTime? _expires;
+    private int? _reminder;
+
+    /// <summary>Die Auswahl besteht nur aus Verträgen; nur dort gibt es die Erinnerung (261).</summary>
+    [Parameter] public bool Contracts { get; set; }
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
 
@@ -45,7 +55,7 @@
         }
     }
 
-    private bool Valid => (_setTitle || _setResponsible || _setExpires)
+    private bool Valid => (_setTitle || _setResponsible || _setExpires || _setReminder)
         && (!_setTitle || !string.IsNullOrWhiteSpace(_title))
         && (!_setResponsible || _responsible is not null);
 
@@ -62,6 +72,11 @@
         if (_setExpires)
         {
             data.ExpiresOn = _expires is { } d ? DateOnly.FromDateTime(d) : null;
+        }
+
+        if (_setReminder)
+        {
+            data.ReminderWeeks = _reminder;
         }
 
         return new ObjectSaveRequest(item.TypeKey, data, item.OwnerPersonId, _setResponsible ? _responsible : item.ResponsiblePersonId, item.Version);

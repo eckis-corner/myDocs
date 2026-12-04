@@ -1,0 +1,164 @@
+@* Termine (261) und Kosten (262) eines Vertrags: nächste Abbuchung, Kündigung, Preisliste, Summe seit Beginn, letzte Abbuchungen. *@
+@inject IStringLocalizer<SharedResource> L
+@inject ObjectClient Objects
+@inject ISnackbar Snackbar
+
+<MudPaper Class="pa-4" Elevation="1" data-testid="contract-terms">
+    <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="mb-2"><b>@L["ContractTerms"]</b></MudText>
+    <MudSimpleTable Dense Elevation="0" Class="mydocs-datasheet-table">
+        <tbody>
+            <tr><th scope="row">@L["ContractNextDebit"]</th><td data-testid="next-debit">@(Date(_terms.NextDebit) ?? "–")</td></tr>
+            <tr>
+                <th scope="row">@L["ContractCancelBy"]</th>
+                <td data-testid="cancel-by">
+                    @(_terms.Anytime ? L["ContractAnytime"] : Date(_terms.CancelBy) ?? "–")
+                    @if (_terms.Assumed)
+                    {
+                        <span class="mydocs-muted"> · @L["ContractAssumed"]</span>
+                    }
+                </td>
+            </tr>
+            @if (_terms.EndsOn is { } end)
+            {
+                <tr><th scope="row">@(_terms.CancelBy is null && !_terms.Anytime ? L["ContractEnds"] : L["ContractEndsIfCancelled"])</th><td data-testid="ends-on">@Date(end)</td></tr>
+            }
+            <tr><th scope="row">@L["Reminder"]</th><td>@ReminderSelect.Text(L, Item.Data.ReminderWeeks)</td></tr>
+        </tbody>
+    </MudSimpleTable>
+</MudPaper>
+
+@if (_prices.Count > 0)
+{
+    <MudPaper Class="pa-4" Elevation="1" data-testid="contract-costs">
+        <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="mb-2"><b>@L["ContractCosts"]</b></MudText>
+        @if (_past.Count > 0)
+        {
+            <MudText Typo="Typo.body1" data-testid="cost-total">
+                @L["ContractCostTotal", Money(_past.Sum(p => p.Amount)), _past.Count, Date(_past[0].Date)!]
+                @if (_past.Any(p => p.Estimated))
+                {
+                    <span class="mydocs-muted"> · @L["ContractEstimated"]</span>
+                }
+            </MudText>
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Class="mydocs-muted">@L["ContractNoDebits"]</MudText>
+        }
+        <MudSimpleTable Dense Elevation="0" Class="mt-2">
+            <thead><tr><th>@L["PriceFrom"]</th><th>@L["PaymentsAmount"]</th><th>@L["PriceChange"]</th><th></th></tr></thead>
+            <tbody>
+                @for (var i = _prices.Count - 1; i >= 0; i--)
+                {
+                    var price = _prices[i];
+                    var previous = i > 0 ? _prices[i - 1].Amount : 0;
+                    <tr data-testid="price-row">
+                        <td>@Date(price.From)</td>
+                        <td>@Money(price.Amount)</td>
+                        <td>@(previous > 0 ? ((price.Amount / previous - 1) * 100).ToString("+0.#;-0.#;0", CultureInfo.CurrentCulture) + " %" : "–")</td>
+                        <td style="text-align: right">
+                            @if (Item.CanEdit && _prices.Count > 1)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Disabled="_busy" aria-label="@L["PriceDelete", Date(price.From)!]"
+                                               OnClick="() => SaveAsync(data => data.Prices.Remove(price))" data-testid="price-delete" />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+        @if (Item.CanEdit)
+        {
+            <MudGrid Spacing="2" Class="mt-1 align-center">
+                <MudItem xs="6" sm="3">
+                    <MudDatePicker Label="@L["PriceFrom"]" @bind-Date="_from" Variant="Variant.Outlined" Editable Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudNumericField T="decimal?" @bind-Value="_amount" Label="@L["PaymentsAmount"]" Variant="Variant.Outlined" Min="0" Step="0.01m" HideSpinButtons Margin="Margin.Dense"
+                                     Adornment="Adornment.End" AdornmentText="€" Immediate UserAttributes="@(new() { ["data-testid"] = "price-amount" })" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Disabled="_busy || _from is null || _amount is null" OnClick="AddAsync"
+                               data-testid="price-add">@L["PriceAdd"]</MudButton>
+                </MudItem>
+            </MudGrid>
+            <MudText Typo="Typo.caption" Class="mydocs-muted">@L["PriceHelp"]</MudText>
+        }
+        @if (_past.Count > 0)
+        {
+            <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="mt-3">@L["ContractLastDebits"]</MudText>
+            @foreach (var debit in _past.Reverse().Take(6))
+            {
+                <MudText Typo="Typo.body2">@Date(debit.Date): @Money(debit.Amount)</MudText>
+            }
+        }
+    </MudPaper>
+}
+
+@code {
+    private ContractTerms _terms = new(null, null, null);
+    private List<PriceEntry> _prices = [];
+    private IReadOnlyList<PastDebit> _past = [];
+    private DateTime? _from = DateTime.Today;
+    private decimal? _amount;
+    private bool _busy;
+
+    [Parameter, EditorRequired] public ObjectDto Item { get; set; } = default!;
+
+    [Parameter] public EventCallback<ObjectDto> ItemChanged { get; set; }
+
+    private DateOnly CreatedOn => DateOnly.FromDateTime(Item.CreatedAt.LocalDateTime);
+
+    protected override void OnParametersSet()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        _terms = ContractTerms.Of(Item.Data, Item.LifecycleState, Item.LifecycleDate, today);
+        _past = ContractPrices.Past(Item.Data, CreatedOn, ContractTerms.FixedEnd(Item.Data, Item.LifecycleState, Item.LifecycleDate), today);
+        // Ohne Preisliste ist der eingetragene Betrag der einzige bekannte, seit der Vertrag in myDocs steht.
+        _prices = Item.Data.Prices.Count > 0 ? Item.Data.Prices
+            : ContractPrices.At(Item.Data, today) is { } cost ? [new PriceEntry(CreatedOn, cost)] : [];
+    }
+
+    private async Task AddAsync()
+    {
+        if (await SaveAsync(data => ContractPrices.Add(data, DateOnly.FromDateTime(_from!.Value), _amount!.Value, CreatedOn)))
+        {
+            _amount = null;
+        }
+    }
+
+    private async Task<bool> SaveAsync(Action<ObjectData> change)
+    {
+        var data = Item.Data.Clone();
+        change(data);
+        _busy = true;
+        try
+        {
+            var saved = await Objects.UpdateAsync(Item.Id, new ObjectSaveRequest(Item.TypeKey, data, Item.OwnerPersonId, Item.ResponsiblePersonId, Item.Version));
+            await ItemChanged.InvokeAsync(saved);
+            return true;
+        }
+        catch (ObjectValidationException)
+        {
+            Snackbar.Add(L["ObjectError_invalid"], Severity.Warning);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"ObjectError_{exception.Code}"], Severity.Error);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(L["DesktopOffline"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        return false;
+    }
+
+    private static string? Date(DateOnly? date) => date?.ToString("d", CultureInfo.CurrentCulture);
+
+    private static string Money(decimal value) => value.ToString("N2", CultureInfo.CurrentCulture) + " €";
+}

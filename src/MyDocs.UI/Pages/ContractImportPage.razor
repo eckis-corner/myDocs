@@ -1,0 +1,402 @@
+@page "/import/contracts"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject ObjectDirectory Directory
+@inject ObjectClient Objects
+@inject SessionService Session
+
+<PageTitle>@L["AppName"] – @L["ContractImport"]</PageTitle>
+
+<MudStack Spacing="3">
+    <MudBreadcrumbs Items="_breadcrumbs" Class="px-0 py-0" />
+    <MudText Typo="Typo.h4" HtmlTag="h1">@L["ContractImport"]</MudText>
+
+    @if (_edit is not null)
+    {
+        <MudPaper Class="pa-4" Outlined>
+            <ObjectEditor Type="_type" Data="_draft" @bind-Owner="_draftOwner" @bind-Responsible="_draftResponsible" MyPersonId="Session.Me?.PersonId" Errors="_errors" />
+            <MudStack Row Class="mt-4">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ApplyEdit" data-testid="import-apply">@L["ContractImportApply"]</MudButton>
+                <MudButton OnClick="() => _edit = null">@L["Cancel"]</MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+    else if (_rows.Count == 0)
+    {
+        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["ContractImportIntro"]</MudText>
+        @if (_fileError is not null)
+        {
+            <MudAlert Severity="Severity.Error" data-testid="import-error">@_fileError</MudAlert>
+        }
+        <FileDropZone OnChange="ReadAsync" Text="@L["ContractImportDrop"]" TestId="import-file" Disabled="!_loaded" />
+    }
+    else if (!_review)
+    {
+        <MudText Typo="Typo.body1">@L["ContractImportRead", _rows.Count]</MudText>
+
+        <MudPaper Class="pa-4" Outlined>
+            <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="mb-2"><b>@L["ContractImportCommon"]</b></MudText>
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="bool" @bind-Value="_private" Label="@L["ObjectOwner"]" Variant="Variant.Outlined" HelperText="@L["ObjectOwnerHelp"]">
+                        <MudSelectItem T="bool" Value="false">@L["OwnerHousehold"]</MudSelectItem>
+                        <MudSelectItem T="bool" Value="true">@L["OwnerMe"]</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="Guid?" @bind-Value="_responsible" Label="@L["ObjectResponsible"]" Variant="Variant.Outlined">
+                        @foreach (var person in Directory.Accounts)
+                        {
+                            <MudSelectItem T="Guid?" Value="@person.Id">@person.DisplayName</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+            </MudGrid>
+            <CatalogFields Type="_commonType" Values="_answers.Common" Errors="_errors" />
+            <MudGrid Spacing="2" Class="mt-1">
+                <MudItem xs="12" sm="6">
+                    <ReminderSelect Value="_answers.Common.ReminderWeeks" ValueChanged="v => _answers.Common.ReminderWeeks = v" HelperText="@L["ReminderHelp"]" />
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+
+        <MudPaper Class="pa-4" Outlined>
+            <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="mb-2"><b>@L["ContractImportKinds"]</b></MudText>
+            <MudGrid Spacing="2">
+                @foreach (var category in _answers.Kinds.Keys.Order(StringComparer.CurrentCulture))
+                {
+                    <MudItem xs="12" sm="6" md="4" @key="category">
+                        <MudSelect T="string" Value="_answers.Kinds[category]" ValueChanged="v => _answers.Kinds[category] = v!" Label="@SourceName(category)" Variant="Variant.Outlined">
+                            @foreach (var option in ObjectCatalog.Options("contractKind") ?? [])
+                            {
+                                <MudSelectItem T="string" Value="@option">@Catalog.Option("contractKind", option)</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                }
+            </MudGrid>
+        </MudPaper>
+
+        <MudPaper Class="pa-4" Outlined>
+            <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["ContractImportAccounts"]</b></MudText>
+            <MudText Typo="Typo.body2" Class="mydocs-muted mb-2">@L["ContractImportAccountsHelp"]</MudText>
+            <MudGrid Spacing="2">
+                @foreach (var account in _answers.Accounts.Keys.Order(StringComparer.CurrentCulture))
+                {
+                    <MudItem xs="12" sm="6" md="4" @key="account">
+                        <MudSelect T="Guid?" Value="_answers.Accounts[account]" ValueChanged="v => _answers.Accounts[account] = v" Label="@SourceName(account)" Variant="Variant.Outlined" Clearable>
+                            @foreach (var option in BankAccounts)
+                            {
+                                <MudSelectItem T="Guid?" Value="@option.Id">@option.Title</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                }
+            </MudGrid>
+        </MudPaper>
+
+        <MudStack Row>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="StartReview" Disabled="!_private && _responsible is null" data-testid="import-review">@L["ContractImportReview"]</MudButton>
+            <MudButton OnClick="() => _rows = []">@L["ContractImportOther"]</MudButton>
+        </MudStack>
+    }
+    else
+    {
+        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["ContractImportReviewHelp"]</MudText>
+        @if (_rows.Any(r => r.Exists && r.CreatedId is null))
+        {
+            <MudAlert Severity="Severity.Info" Dense>@L["ContractImportExistsHelp", _rows.Count(r => r.Exists && r.CreatedId is null)]</MudAlert>
+        }
+        @if (Open.Any(IsPast))
+        {
+            <MudAlert Severity="Severity.Info" Dense>@L["ContractImportEndedHelp", Open.Count(IsPast)]</MudAlert>
+        }
+        @if (_message is not null)
+        {
+            <MudAlert Severity="_rows.Any(r => r.Error is not null) ? Severity.Warning : Severity.Success" data-testid="import-result">@_message</MudAlert>
+        }
+        @if (_busy)
+        {
+            <MudProgressLinear Indeterminate Color="Color.Primary" />
+        }
+        <MudStack Row Wrap="Wrap.Wrap">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" OnClick="ImportAsync" Disabled="_busy || Selected == 0"
+                       data-testid="import-run">@L["ContractImportRun", Selected]</MudButton>
+            @if (_rows.All(r => r.CreatedId is null))
+            {
+                <MudButton OnClick="() => _review = false" Disabled="_busy">@L["Back"]</MudButton>
+            }
+            else
+            {
+                <MudButton Href="@($"area/{_type.Area}")" Disabled="_busy">@L["ContractImportDone"]</MudButton>
+            }
+        </MudStack>
+        <MudTable T="Row" Items="_rows" Hover Dense data-testid="import-rows">
+            <HeaderContent>
+                <MudTh Style="width: 1%">
+                    <MudCheckBox T="bool" Value="Open.Any() && Open.All(r => r.Selected)" ValueChanged="SelectAll" Disabled="_busy" Dense
+                                 aria-label="@L["BulkSelectAll"]" />
+                </MudTh>
+                <MudTh>@L["ObjectTitle"]</MudTh>
+                <MudTh>@FieldLabel("contractKind")</MudTh>
+                <MudTh>@FieldLabel("provider")</MudTh>
+                <MudTh>@FieldLabel("cost")</MudTh>
+                <MudTh>@FieldLabel("paymentAccount")</MudTh>
+                <MudTh>@Catalog.Expiry(_type)</MudTh>
+                <MudTh>@L["Lifecycle_ended"]</MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>
+                    @if (context.CreatedId is null)
+                    {
+                        <MudCheckBox T="bool" @bind-Value="context.Selected" Disabled="_busy" Dense data-testid="import-select"
+                                     aria-label="@L["BulkSelectRow", context.Data.Title]" />
+                    }
+                    else
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Title="@L["ContractImported"]" />
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["ObjectTitle"]">
+                    @if (context.CreatedId is { } id)
+                    {
+                        <MudLink Href="@($"object/{id}")">@context.Data.Title</MudLink>
+                    }
+                    else
+                    {
+                        @context.Data.Title
+                        @if (context.Exists)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined" Class="ml-1">@L["ContractImportExists"]</MudChip>
+                        }
+                    }
+                    @if (context.Error is not null)
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Error" HtmlTag="div">@context.Error</MudText>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@FieldLabel("contractKind")">@Display(context, "contractKind")</MudTd>
+                <MudTd DataLabel="@FieldLabel("provider")">@Display(context, "provider")</MudTd>
+                <MudTd DataLabel="@FieldLabel("cost")">@Display(context, "cost") @Display(context, "frequency")</MudTd>
+                <MudTd DataLabel="@FieldLabel("paymentAccount")">@Display(context, "paymentAccount")</MudTd>
+                <MudTd DataLabel="@Catalog.Expiry(_type)">@(context.Data.ExpiresOn?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
+                <MudTd DataLabel="@L["Lifecycle_ended"]">
+                    @if (IsPast(context))
+                    {
+                        <MudCheckBox T="bool" @bind-Value="context.Ended" Disabled="_busy || context.CreatedId is not null" Dense data-testid="import-ended"
+                                     aria-label="@L["Lifecycle_ended"]" />
+                    }
+                </MudTd>
+                <MudTd>
+                    @if (context.CreatedId is null)
+                    {
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" aria-label="@L["Edit"]" OnClick="() => StartEdit(context)" Disabled="_busy" data-testid="import-edit" />
+                    }
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
+</MudStack>
+
+@code {
+    private const long MaxBytes = 2 * 1024 * 1024;
+
+    private static readonly ObjectTypeDefinition _type = MyDocsCatalog.Find(ContractImport.TypeKey)!;
+    private static readonly ObjectTypeDefinition _commonType = _type with { Fields = [.. _type.Fields.Where(f => ContractImport.CommonFields.Contains(f.Key))] };
+
+    private ContractImportAnswers _answers = new();
+    private List<BreadcrumbItem> _breadcrumbs = [];
+    private List<Row> _rows = [];
+    private bool _loaded, _review, _busy, _private;
+    private Guid? _responsible;
+    private string? _fileError, _message;
+
+    private Row? _edit;
+    private ObjectData _draft = new();
+    private Guid? _draftOwner, _draftResponsible;
+    private IReadOnlyDictionary<string, string> _errors = new Dictionary<string, string>();
+
+    /// <summary>Eine Zeile der Datei und der Vertrag, der daraus wird.</summary>
+    private sealed class Row(Dictionary<string, string> source)
+    {
+        public Dictionary<string, string> Source { get; } = source;
+        public ObjectData Data { get; set; } = new();
+        public Guid? Owner { get; set; }
+        public Guid? Responsible { get; set; }
+        public bool Selected { get; set; } = true;
+        public bool Ended { get; set; } = true;
+        public bool Exists { get; set; }
+
+        /// <summary>Von Hand geändert: Neue Antworten für alle überschreiben die Zeile nicht mehr.</summary>
+        public bool Edited { get; set; }
+        public Guid? CreatedId { get; set; }
+        public string? Error { get; set; }
+        public IReadOnlyDictionary<string, string> Errors { get; set; } = new Dictionary<string, string>();
+    }
+
+    private IEnumerable<Row> Open => _rows.Where(r => r.CreatedId is null);
+
+    private int Selected => Open.Count(r => r.Selected);
+
+    private IEnumerable<ObjectSummaryDto> BankAccounts => Directory.OfTypes(["bankAccount"]);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _breadcrumbs = [new(L["NavHome"], ""), new(Catalog.Area(_type.Area), $"area/{_type.Area}"), new(L["ContractImport"], null, disabled: true)];
+        await Session.GetAuthenticationStateAsync();
+        await Directory.LoadAsync();
+        _responsible = Session.Me?.PersonId;
+        _loaded = true;
+    }
+
+    private async Task ReadAsync(InputFileChangeEventArgs args)
+    {
+        _fileError = null;
+        var file = args.GetMultipleFiles(int.MaxValue)[0];
+        if (file.Size > MaxBytes)
+        {
+            _fileError = L["ContractImportUnreadable"];
+            return;
+        }
+
+        using var reader = new StreamReader(file.OpenReadStream(MaxBytes));
+        if (ContractImport.Read(await reader.ReadToEndAsync()) is not { Count: > 0 } rows)
+        {
+            _fileError = L["ContractImportUnreadable"];
+            return;
+        }
+
+        _answers = new();
+        foreach (var row in rows)
+        {
+            var category = row.GetValueOrDefault(ContractImport.CategoryColumn, string.Empty);
+            _answers.Kinds[category] = ContractImport.SuggestKind(category);
+            var account = row.GetValueOrDefault(ContractImport.AccountColumn, string.Empty);
+            _answers.Accounts[account] = SuggestAccount(account);
+        }
+
+        _review = false;
+        _message = null;
+        _rows = [.. rows.Select(r => new Row(r))];
+    }
+
+    /// <summary>„Bank: N26“ passt zu einem Konto, in dessen Titel oder Bank „N26“ steht, wenn es genau eines gibt.</summary>
+    private Guid? SuggestAccount(string account)
+    {
+        var bank = account.Split(':')[^1].Trim();
+        var matches = bank.Length == 0 ? [] : BankAccounts.Where(a => a.Title.Contains(bank, StringComparison.CurrentCultureIgnoreCase)
+            || a.Fields.GetValueOrDefault("bank", string.Empty).Contains(bank, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        return matches.Count == 1 ? matches[0].Id : null;
+    }
+
+    private string SourceName(string value) => value.Length == 0 ? L["ContractImportNoValue"] : value;
+
+    private void StartReview()
+    {
+        _errors = FieldValues.ValidateFields(_commonType, _answers.Common);
+        if (_errors.Count > 0)
+        {
+            return;
+        }
+
+        var existing = Directory.OfTypes([_type.Key]).Select(o => o.Title).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        foreach (var row in _rows.Where(r => !r.Edited))
+        {
+            row.Data = ContractImport.ToContract(row.Source, _answers);
+            row.Owner = _private ? Session.Me?.PersonId : null;
+            row.Responsible = _responsible;
+            if (!row.Exists && existing.Contains(row.Data.Title))
+            {
+                row.Exists = true;
+                row.Selected = false;
+            }
+        }
+
+        _review = true;
+    }
+
+    private static bool IsPast(Row row) => row.Data.ExpiresOn < DateOnly.FromDateTime(DateTime.Today);
+
+    private string FieldLabel(string key) => Catalog.Field(_type, _type.Field(key)!);
+
+    private string Display(Row row, string key) => Catalog.Display(_type.Field(key)!, row.Data.Get(key), Directory.TitleOf);
+
+    private void SelectAll(bool selected)
+    {
+        foreach (var row in Open)
+        {
+            row.Selected = selected;
+        }
+    }
+
+    private void StartEdit(Row row)
+    {
+        _edit = row;
+        _draft = row.Data.Clone();
+        _draftOwner = row.Owner;
+        _draftResponsible = row.Responsible;
+        _errors = row.Errors;
+    }
+
+    private void ApplyEdit()
+    {
+        var errors = MyDocsCatalog.Validate(_type, _draft);
+        if (_draftOwner is null && _draftResponsible is null)
+        {
+            errors["responsible"] = "required";
+        }
+
+        _errors = errors;
+        if (errors.Count > 0)
+        {
+            return;
+        }
+
+        var row = _edit!;
+        (row.Data, row.Owner, row.Responsible, row.Edited) = (_draft, _draftOwner, _draftResponsible, true);
+        (row.Error, row.Errors) = (null, errors);
+        _edit = null;
+    }
+
+    /// <summary>Legt die angekreuzten Verträge einzeln an. Was nicht klappt, bleibt angekreuzt und lässt sich nach der Korrektur wiederholen.</summary>
+    private async Task ImportAsync()
+    {
+        _busy = true;
+        _message = null;
+        var selected = Open.Where(r => r.Selected).ToList();
+        foreach (var row in selected)
+        {
+            row.Error = null;
+        }
+
+        foreach (var row in selected)
+        {
+            try
+            {
+                var request = new ObjectSaveRequest(_type.Key, row.Data, row.Owner, row.Responsible) { EndedOn = row.Ended && IsPast(row) ? row.Data.ExpiresOn : null };
+                row.CreatedId = (await Objects.CreateAsync(request)).Id;
+            }
+            catch (ObjectValidationException exception)
+            {
+                row.Errors = exception.Errors;
+                row.Error = L["ContractImportInvalid"];
+            }
+            catch (ApiException exception)
+            {
+                row.Error = L[$"ObjectError_{exception.Code}"] is { ResourceNotFound: false } text ? text : L["ErrorUnhandled"];
+            }
+            catch (HttpRequestException)
+            {
+                row.Error = L["DesktopOffline"];
+                break;
+            }
+
+            StateHasChanged();
+        }
+
+        _message = L["ContractImportResult", selected.Count(r => r.CreatedId is not null), selected.Count];
+        _busy = false;
+    }
+}

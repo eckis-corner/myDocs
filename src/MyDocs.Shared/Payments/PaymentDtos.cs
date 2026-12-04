@@ -1,3 +1,5 @@
+using MyCommon.Catalog;
+
 namespace MyDocs.Shared.Payments;
 
 /// <summary>
@@ -19,7 +21,7 @@ public sealed record PaymentDto(
     DateOnly? EndsOn)
 {
     /// <summary>Zahlungen je Jahr; null bei „einmalig“ und ohne Rhythmus.</summary>
-    public int? TimesPerYear => PaymentMath.TimesPerYear(Frequency);
+    public decimal? TimesPerYear => Periods.TimesPerYear(Frequency);
 
     public decimal? Yearly => TimesPerYear * Amount;
 
@@ -31,15 +33,6 @@ public sealed record PaymentDto(
 
 public static class PaymentMath
 {
-    public static int? TimesPerYear(string? frequency) => frequency switch
-    {
-        "monthly" => 12,
-        "quarterly" => 4,
-        "halfYearly" => 2,
-        "yearly" => 1,
-        _ => null,
-    };
-
     /// <summary>Summe je Monat, aus der Jahressumme gerechnet, damit sich Rundungen nicht addieren.</summary>
     public static decimal Monthly(IEnumerable<PaymentDto> payments) => payments.Sum(p => p.Yearly ?? 0) / 12;
 

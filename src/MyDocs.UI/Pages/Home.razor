@@ -77,6 +77,13 @@
                     {
                         <MudText Typo="Typo.body2">@Catalog.Area(area.Area): @area.Monthly.ToString("N2", CultureInfo.CurrentCulture) € <span class="mydocs-muted">(@area.Count)</span></MudText>
                     }
+                    @if (_dashboard.ShowPriceTrend)
+                    {
+                        <MudText Typo="Typo.body2" data-testid="price-trend">@(_dashboard.PriceTrend is { } trend
+                            ? L["DashPriceTrend", trend.ToString("+0.#;-0.#;0", CultureInfo.CurrentCulture)] : L["DashPriceTrendNone"])</MudText>
+                    }
+                    <MudSwitch T="bool" Value="_dashboard.ShowPriceTrend" ValueChanged="ShowPriceTrendAsync" Color="Color.Primary" Size="Size.Small" Label="@L["DashPriceTrendShow"]"
+                               data-testid="price-trend-switch" />
                     <MudLink Href="payments" Typo="Typo.body2" Class="mt-1 d-inline-block" data-testid="dash-payments-link"><b>@L["PaymentsAll"]</b></MudLink>
                 </MudPaper>
             </MudItem>
@@ -176,6 +183,20 @@
             _dashboard = null;
             _failed = true;
         }
+    }
+
+    private async Task ShowPriceTrendAsync(bool show)
+    {
+        try
+        {
+            await Dashboard.ShowPriceTrendAsync(show);
+        }
+        catch (Exception e) when (e is ApiException or HttpRequestException)
+        {
+            // Der Schalter zeigt nach dem Laden wieder den gespeicherten Stand.
+        }
+
+        await LoadAsync();
     }
 
     private async Task ScopeChanged(bool mine)

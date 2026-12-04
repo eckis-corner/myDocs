@@ -107,6 +107,11 @@ else
                 <ObjectDatasheet Type="_type" Item="_item" />
             </MudPaper>
 
+            @if (_item.TypeKey == ContractTerms.TypeKey)
+            {
+                <ContractPanel Item="_item" ItemChanged="ItemSaved" />
+            }
+
             @if (_item.DeletedAt is null && (_item.Review is not null || MyDocs.Shared.Objects.ReviewRules.DefaultIntervalMonths(_item.TypeKey) is not null || Lifecycle.PatternOf(_item.TypeKey) != LifecyclePattern.None))
             {
                 <ReviewPanel Item="_item" ItemChanged="item => _item = item" OnTaskCreated="LoadTasksAsync" />
@@ -384,8 +389,43 @@ else
         _editing = false;
     }
 
+    private void ItemSaved(ObjectDto item)
+    {
+        _item = item;
+        _history = null;
+    }
+
+    /// <summary>Betrag eines Vertrags geändert (262): nachfragen, ob ein neuer Preis gilt oder nur korrigiert wurde. False bricht das Speichern ab.</summary>
+    private async Task<bool> AskForPriceAsync()
+    {
+        if (_item is not { TypeKey: ContractTerms.TypeKey } || _draft!.Get(ContractPrices.CostField) == _item.Data.Get(ContractPrices.CostField)
+            || !FieldValues.TryNumber(_item.Data.Get(ContractPrices.CostField), out var old) || !FieldValues.TryNumber(_draft.Get(ContractPrices.CostField), out var cost))
+        {
+            return true;
+        }
+
+        var dialog = await Dialogs.ShowAsync<PriceChangeDialog>(L["PriceChangeTitle"], new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true });
+        if (await dialog.Result is not { Canceled: false, Data: { } answer })
+        {
+            return false;
+        }
+
+        _draft.Prices = [.. _item.Data.Prices];
+        if (answer is DateOnly from)
+        {
+            ContractPrices.Change(_draft, from, cost, old, DateOnly.FromDateTime(_item.CreatedAt.LocalDateTime), DateOnly.FromDateTime(DateTime.Today));
+        }
+
+        return true;
+    }
+
     private async Task SaveAsync()
     {
+        if (!await AskForPriceAsync())
+        {
+            return;
+        }
+
         _busy = true;
         try
         {
@@ -470,6 +510,8 @@ else
         "reviewInterval" => L["ReviewIntervalMonths"],
         "nextReview" => L["ReviewFixedDate"],
         "lifecycleDate" => L["LifecycleDateLabel"],
+        "reminderWeeks" => L["Reminder"],
+        "prices" => L["ContractCosts"],
         _ when field.StartsWith("field:", StringComparison.Ordinal) && _type!.Field(field[6..]) is { } definition => Catalog.Field(_type, definition),
         _ => field,
     };
@@ -487,6 +529,7 @@ else
             "deleted" => L["Yes"],
             "lifecycle" => L[$"Lifecycle_{value}"],
             "reviewed" => L[$"TaskOutcome_{value}"],
+            "reminderWeeks" => ReminderSelect.Text(L, int.TryParse(value, out var weeks) ? weeks : null),
             _ when field.StartsWith("field:", StringComparison.Ordinal) && _type!.Field(field[6..]) is { } definition => Catalog.Display(definition, value, Directory.TitleOf),
             _ => value,
         };

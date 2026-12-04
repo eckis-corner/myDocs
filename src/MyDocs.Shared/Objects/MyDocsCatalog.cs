@@ -64,6 +64,16 @@ public static class MyDocsCatalog
             errors["notes"] = "too-long";
         }
 
+        if (data.ReminderWeeks is { } weeks && !ContractTerms.ReminderWeeks.Contains(weeks))
+        {
+            errors["reminderWeeks"] = "invalid";
+        }
+
+        if (data.Prices.Count > ContractPrices.MaxEntries || data.Prices.Any(p => p.Amount < 0) || data.Prices.DistinctBy(p => p.From).Count() != data.Prices.Count)
+        {
+            errors[ContractPrices.CostField] = "invalid";
+        }
+
         return errors;
     }
 }

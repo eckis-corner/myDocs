@@ -37,6 +37,9 @@ public sealed class AppUser : IdentityUser<Guid>
     /// <summary>Mailtext immer als Dokument, auch wenn die Mail Anhänge hat.</summary>
     public bool MailBodyAlways { get; set; }
 
+    /// <summary>Startseite zeigt die Veränderung der Vertragskosten zum Vorjahr (262).</summary>
+    public bool ShowPriceTrend { get; set; }
+
     /// <summary>Profilbild (232): verschlüsselt im BlobStore wie Dokumente; null = keins.</summary>
     public string? PictureHash { get; set; }
 

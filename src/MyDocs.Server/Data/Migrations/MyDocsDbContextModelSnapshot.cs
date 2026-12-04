@@ -374,6 +374,10 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("security_stamp");
 
+                    b.Property<bool>("ShowPriceTrend")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_price_trend");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("two_factor_enabled");
@@ -548,6 +552,43 @@ namespace MyDocs.Server.Data.Migrations
                         .HasName("pk_blob_texts");
 
                     b.ToTable("blob_texts", (string)null);
+                });
+
+            modelBuilder.Entity("MyDocs.Server.Data.CalendarFeed", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("Cancellations")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cancellations");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("Debits")
+                        .HasColumnType("boolean")
+                        .HasColumnName("debits");
+
+                    b.Property<bool>("Ends")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ends");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_calendar_feeds");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_calendar_feeds_token_hash");
+
+                    b.ToTable("calendar_feeds", (string)null);
                 });
 
             modelBuilder.Entity("MyDocs.Server.Data.Comment", b =>
@@ -763,6 +804,15 @@ namespace MyDocs.Server.Data.Migrations
                     b.Property<Guid?>("OwnerPersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("owner_person_id");
+
+                    b.Property<string>("Prices")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("prices");
+
+                    b.Property<int?>("ReminderWeeks")
+                        .HasColumnType("integer")
+                        .HasColumnName("reminder_weeks");
 
                     b.Property<Guid?>("ReplacedById")
                         .HasColumnType("uuid")
@@ -2152,6 +2202,16 @@ namespace MyDocs.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_blob_texts_blobs_source_hash");
+                });
+
+            modelBuilder.Entity("MyDocs.Server.Data.CalendarFeed", b =>
+                {
+                    b.HasOne("MyDocs.Server.Data.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_calendar_feeds_users_user_id");
                 });
 
             modelBuilder.Entity("MyDocs.Server.Data.Comment", b =>

@@ -299,20 +299,20 @@ internal static class TestDataCli
             {
                 ["insuranceKind"] = "liability", ["insurer"] = "HUK-Coburg", ["policyNumber"] = "PHV-998877", ["policyholder"] = Name,
                 ["sumInsured"] = "50000000.00", ["premium"] = "68.40", ["frequency"] = "yearly", ["startDate"] = "2012-01-01",
-                ["mainDueDate"] = "01.01.", ["noticePeriod"] = "3 Monate zur Hauptfälligkeit", ["paymentAccount"] = Ref(checking),
+                ["mainDueDate"] = "01.01.", ["noticePeriod"] = "months3", ["paymentAccount"] = Ref(checking),
                 ["broker"] = Ref(broker),
             });
             var building = Add("insurance", "Wohngebäudeversicherung", new()
             {
                 ["insuranceKind"] = "building", ["insurer"] = "Allianz", ["policyNumber"] = "WG-55443322", ["policyholder"] = Name,
-                ["premium"] = "412.00", ["frequency"] = "yearly", ["mainDueDate"] = "01.07.", ["noticePeriod"] = "3 Monate",
+                ["premium"] = "412.00", ["frequency"] = "yearly", ["mainDueDate"] = "01.07.", ["noticePeriod"] = "months3",
                 ["paymentAccount"] = Ref(checking), ["property"] = Ref(house),
             });
             house.Fields["buildingInsurance"] = Ref(building);
             var carInsurance = Add("insurance", "Kfz-Versicherung Golf", new()
             {
                 ["insuranceKind"] = "car", ["insurer"] = "HUK24", ["policyNumber"] = "KH-1234-5678", ["policyholder"] = Name,
-                ["premium"] = "54.20", ["frequency"] = "monthly", ["mainDueDate"] = "01.01.", ["noticePeriod"] = "1 Monat zum 30.11.",
+                ["premium"] = "54.20", ["frequency"] = "monthly", ["mainDueDate"] = "01.01.", ["noticePeriod"] = "months1",
                 ["paymentAccount"] = Ref(checking), ["vehicle"] = Ref(car), ["licensePlate"] = "M-AB 1234", ["noClaimsClass"] = "SF 12",
             });
             car.Fields["vehicleInsurance"] = Ref(carInsurance);
@@ -329,28 +329,28 @@ internal static class TestDataCli
             {
                 ["contractKind"] = "electricity", ["provider"] = "Stadtwerke München", ["customerNumber"] = "SWM-4455667",
                 ["contractNumber"] = "STR-2023-0815", ["holder"] = Name, ["cost"] = "96.00", ["frequency"] = "monthly",
-                ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "1 Monat", ["specialTerminationOnDeath"] = "true",
+                ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "months1", ["specialTerminationOnDeath"] = "true",
             }, notes: $"Ansprechpartner siehe Kontakt „{energy.Title}“.");
             Add("contract", "Mietvertrag Wohnung Lindenweg", new()
             {
                 ["contractKind"] = "rent", ["provider"] = "Gisela Lehmann", ["holder"] = $"{Name}, Partnerin", ["cost"] = "1350.00",
-                ["frequency"] = "monthly", ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "3 Monate", ["landlord"] = Ref(landlord),
+                ["frequency"] = "monthly", ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "months3", ["landlord"] = Ref(landlord),
                 ["deposit"] = "4050.00", ["depositAccount"] = Ref(savings),
             });
             var internet = Add("contract", "Internet und Festnetz", new()
             {
                 ["contractKind"] = "internet", ["provider"] = "Telekom", ["customerNumber"] = "TK-55443322", ["cost"] = "44.95",
-                ["frequency"] = "monthly", ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "1 Monat",
+                ["frequency"] = "monthly", ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "months1",
             }, expires: _today.AddDays(45));
             Add("contract", "Streaming-Abo", new()
             {
-                ["contractKind"] = "streaming", ["provider"] = "Netflix", ["cost"] = "13.99", ["frequency"] = "monthly",
-                ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "jederzeit zum Monatsende",
+                ["contractKind"] = "streaming", ["provider"] = "Netflix", ["startDate"] = _today.AddMonths(-20).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), ["renewal"] = "months1", ["cost"] = "13.99", ["frequency"] = "monthly",
+                ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "months1",
             }, privately: true);
             var gym = Add("contract", "Fitnessstudio", new()
             {
                 ["contractKind"] = "gym", ["provider"] = "FitX", ["customerNumber"] = "FX-102938", ["cost"] = "24.99", ["frequency"] = "monthly",
-                ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "4 Wochen",
+                ["paymentAccount"] = Ref(checking), ["noticePeriod"] = "weeks4",
             }, privately: true);
             State(gym, LifecycleStates.Cancelled, _today.AddMonths(2));
             var mobile = Add("contract", "Mobilfunk (alter Vertrag)", new()

@@ -69,6 +69,8 @@ public static class AuditActions
     public const string AdminAlertResolved = "admin-alert-resolved";
     public const string MyLifeConnected = "mylife-connected";
     public const string MyLifeRevoked = "mylife-revoked";
+    public const string CalendarCreated = "calendar-created";
+    public const string CalendarRevoked = "calendar-revoked";
     public const string MyLifeSynced = "mylife-synced";
     public const string DocumentCreated = "document-created";
     public const string TemplateCreated = "template-created";

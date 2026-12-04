@@ -523,6 +523,50 @@ public static partial class HelpContent
                     "Gäste sehen keinen Knopf **Neu**.",
                 ]),
 
+            new("vertraege-importieren", "Verträge und Abos importieren", Icons.Material.Outlined.Upload,
+                "Mitglieder",
+                "Eine Abo-Liste als CSV-Datei wird zu Einträgen im Bereich **Verträge & Abos**. Vor dem Speichern kontrollierst du jede Zeile.",
+                [
+                    "Im Bereich **Verträge & Abos** **Importieren** wählen und die CSV-Datei ablegen.",
+                    "Die Angaben, die nicht in der Datei stehen, einmal für alle ausfüllen und Kategorien und Zahlungskonten zuordnen.",
+                    "**Weiter zur Kontrolle**: Zeilen abwählen, die nicht mitkommen sollen, und mit dem Stift einzelne ändern.",
+                    "**Importieren**. Danach führt ein Klick auf den Titel zum neuen Eintrag.",
+                ],
+                [
+                    "Verträge, die es mit demselben Titel schon gibt, sind nicht angekreuzt.",
+                    "Liegt das Ende in der Vergangenheit, kommt der Vertrag als beendet an. Läuft er weiter, nimm den Haken weg.",
+                ],
+                "import/contracts", "Verträge & Abos importieren"),
+
+            new("vertraege-termine", "Verträge rechtzeitig kündigen", Icons.Material.Outlined.EventRepeat,
+                "Mitglieder",
+                "myDocs rechnet für jeden Vertrag aus, wann er das nächste Mal abgebucht wird und bis wann du kündigen kannst.",
+                [
+                    "Am Vertrag **Beginn**, **Zahlungsrhythmus**, **Danach** und **Kündigungsfrist** auswählen; bei einer Mindestlaufzeit auch deren Ende.",
+                    "Unter **An Kündigung erinnern** wählen, wie viele Wochen vorher ein Vorgang kommen soll.",
+                    "Ändert sich der Preis, den neuen Betrag eintragen und beim Speichern **Neuer Preis** mit dem Tag wählen, ab dem er gilt.",
+                ],
+                [
+                    "Fehlen „Danach“ oder die Frist, rechnet myDocs vorsichtig weiter und schreibt **angenommen** dazu.",
+                    "Für mehrere Verträge zugleich stellst du die Erinnerung über **Auswählen** und **Bearbeiten** ein.",
+                    "Gekündigte und von selbst endende Verträge werden nach ihrem Ende automatisch beendet.",
+                    "Unter **Kosten** trägst du auch frühere Preise und angekündigte Erhöhungen ein.",
+                ]),
+
+            new("kalender", "Vertragstermine im Kalender", Icons.Material.Outlined.EditCalendar,
+                "Alle",
+                "Deine Kalender-App kann die Termine deiner Verträge & Abos als Abo anzeigen.",
+                [
+                    "**Konto → Kalender-Abo** öffnen und **Kalender-Abo einschalten**.",
+                    "Die Adresse kopieren und in der Kalender-App als Abo hinzufügen. Sie erscheint nur jetzt.",
+                    "Wählen, was im Kalender steht: Kündigungstage, Vertragsenden, Abbuchungen.",
+                ],
+                [
+                    "Wer die Adresse kennt, sieht diese Termine. **Neue Adresse** macht die alte ungültig.",
+                    "Die Kalender-App muss myDocs erreichen können. Wie oft sie nachsieht, bestimmt sie selbst.",
+                ],
+                "account/calendar", "Kalender-Abo"),
+
             new("bearbeiten", "Einen Eintrag ändern und löschen", Icons.Material.Outlined.Edit,
                 "Mitglieder",
                 "Jede Änderung wird mit Name, Zeit und altem und neuem Wert festgehalten.",
@@ -889,6 +933,7 @@ public static partial class HelpContent
                     "**Zahlungen** öffnen und **Meine** oder **Haushalt** wählen.",
                     "Unter **Gruppieren nach** **Bereich**, **Konto** oder **Zuständig** wählen.",
                     "**Nur gekündigte** zeigt, was nach Kündigungen je Monat wegfällt.",
+                    "**Monate** zeigt für 12 Monate, was wann abgeht, welche Verträge du bis wann kündigen kannst und welche enden.",
                 ],
                 [
                     "Je Monat ist ein Zwölftel der Jahressumme. Zahlungen ohne Rhythmus stehen in der Liste, aber nicht in den Summen.",

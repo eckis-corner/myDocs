@@ -5,7 +5,7 @@
 <MudDialog>
     <DialogContent>
         <MudStack Spacing="3">
-            <MudSelect T="string" @bind-Value="_state" Label="@L["LifecycleNew"]" Variant="Variant.Outlined" UserAttributes="@(new() { ["data-testid"] = "lifecycle-state" })">
+            <MudSelect T="string" Value="_state" ValueChanged="SetState" Label="@L["LifecycleNew"]" Variant="Variant.Outlined" UserAttributes="@(new() { ["data-testid"] = "lifecycle-state" })">
                 @foreach (var state in Lifecycle.NextStates(Item.TypeKey, Item.LifecycleState))
                 {
                     <MudSelectItem T="string" Value="@state">@L[$"Lifecycle_{state}"]</MudSelectItem>
@@ -46,6 +46,17 @@
     [Parameter] public ObjectDto Item { get; set; } = default!;
 
     private bool Ready => _state is not null && (!Lifecycle.NeedsDate(_state) || _date is not null) && (_state != LifecycleStates.Replaced || _successor is not null);
+
+    /// <summary>Kündigung eines Vertrags: das berechnete Ende vorschlagen (261).</summary>
+    private void SetState(string? state)
+    {
+        _state = state;
+        if (state == LifecycleStates.Cancelled && Item.TypeKey == ContractTerms.TypeKey
+            && ContractTerms.Of(Item.Data, Item.LifecycleState, Item.LifecycleDate, DateOnly.FromDateTime(DateTime.Today)).EndsOn is { } end)
+        {
+            _date = end.ToDateTime(TimeOnly.MinValue);
+        }
+    }
 
     private string? FollowUpText(string state) =>
         state is LifecycleStates.Cancelled or LifecycleStates.Ended or LifecycleStates.Disposed or LifecycleStates.Archived

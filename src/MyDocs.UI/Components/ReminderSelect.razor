@@ -1,0 +1,26 @@
+@* „An Kündigung erinnern“ (261): nicht oder so viele Wochen vorher. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudSelect T="int" Value="Value ?? 0" ValueChanged="v => ValueChanged.InvokeAsync(v == 0 ? null : v)" Label="@L["Reminder"]" HelperText="@HelperText" Variant="Variant.Outlined"
+           UserAttributes="@(new() { ["data-testid"] = "reminder" })">
+    <MudSelectItem T="int" Value="0">@Text(L, null)</MudSelectItem>
+    @foreach (var weeks in ContractTerms.ReminderWeeks)
+    {
+        <MudSelectItem T="int" Value="weeks">@Text(L, weeks)</MudSelectItem>
+    }
+</MudSelect>
+
+@code {
+    [Parameter] public int? Value { get; set; }
+
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+
+    [Parameter] public string? HelperText { get; set; }
+
+    public static string Text(IStringLocalizer<SharedResource> texts, int? weeks) => weeks switch
+    {
+        null => texts["ReminderNone"],
+        1 => texts["ReminderWeek"],
+        _ => texts["ReminderWeeks", weeks],
+    };
+}

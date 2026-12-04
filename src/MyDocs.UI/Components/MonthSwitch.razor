@@ -1,0 +1,14 @@
+@* Liste oder Monatsübersicht (261). *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudToggleGroup T="bool" Value="Months" ValueChanged="MonthsChanged" Size="Size.Small" Color="Color.Primary" SelectionMode="SelectionMode.SingleSelection"
+                Style="width: fit-content; min-width: 12rem" data-testid="month-switch">
+    <MudToggleItem Value="false" Text="@L["PaymentsList"]" />
+    <MudToggleItem Value="true" Text="@L["PaymentsMonths"]" data-testid="show-months" />
+</MudToggleGroup>
+
+@code {
+    [Parameter] public bool Months { get; set; }
+
+    [Parameter] public EventCallback<bool> MonthsChanged { get; set; }
+}

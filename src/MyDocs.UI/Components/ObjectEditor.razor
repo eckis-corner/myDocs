@@ -38,6 +38,12 @@
             <MudDatePicker Label="@Catalog.Expiry(Type)" Date="@Data.ExpiresOn?.ToDateTime(TimeOnly.MinValue)" DateChanged="d => Data.ExpiresOn = d is { } x ? DateOnly.FromDateTime(x) : null"
                            Variant="Variant.Outlined" Editable Clearable />
         </MudItem>
+        @if (Type.Key == ContractTerms.TypeKey)
+        {
+            <MudItem xs="12" sm="6">
+                <ReminderSelect Value="Data.ReminderWeeks" ValueChanged="v => Data.ReminderWeeks = v" HelperText="@L["ReminderHelp"]" />
+            </MudItem>
+        }
         <MudItem xs="12">
             <MudTextField T="string" @bind-Value="Data.Notes" Label="@L["Notes"]" Variant="Variant.Outlined" Lines="3" Sizing="InputSizing.Auto"
                           MaxLength="@FieldValues.MaxLongTextLength" Error="@Has("notes")" ErrorText="@ErrorOf("notes")" />

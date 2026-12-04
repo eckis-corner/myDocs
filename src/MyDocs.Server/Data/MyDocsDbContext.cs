@@ -57,6 +57,8 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
 
     public DbSet<MyLifeLink> MyLifeLinks => Set<MyLifeLink>();
 
+    public DbSet<CalendarFeed> CalendarFeeds => Set<CalendarFeed>();
+
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
 
     public DbSet<WorkTask> Tasks => Set<WorkTask>();
@@ -135,6 +137,7 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.Property(x => x.Title).HasMaxLength(200);
             entity.Property(x => x.Fields).HasColumnType("jsonb").HasConversion(Json<Dictionary<string, string>>(), JsonComparer<Dictionary<string, string>>());
             entity.Property(x => x.Locations).HasColumnType("jsonb").HasConversion(Json<Dictionary<string, Guid>>(), JsonComparer<Dictionary<string, Guid>>());
+            entity.Property(x => x.Prices).HasColumnType("jsonb").HasConversion(Json<List<MyDocs.Shared.Objects.PriceEntry>>(), JsonComparer<List<MyDocs.Shared.Objects.PriceEntry>>());
             entity.Property(x => x.Version).IsRowVersion();
             SearchColumns(entity);
             entity.Property(x => x.LifecycleState).HasMaxLength(30);
@@ -317,6 +320,14 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.ToTable("mylife_links");
             entity.HasKey(x => x.UserId);
             entity.Property(x => x.SyncedFingerprint).HasMaxLength(64);
+            entity.HasIndex(x => x.TokenHash).IsUnique();
+            entity.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CalendarFeed>(entity =>
+        {
+            entity.ToTable("calendar_feeds");
+            entity.HasKey(x => x.UserId);
             entity.HasIndex(x => x.TokenHash).IsUnique();
             entity.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });

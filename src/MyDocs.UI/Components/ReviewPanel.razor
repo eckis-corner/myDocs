@@ -31,7 +31,7 @@
                     }
                 </td>
             </tr>
-            @if (Item.Review?.DeadlineOn is { } deadline)
+            @if (Item.TypeKey != ContractTerms.TypeKey && Item.Review?.DeadlineOn is { } deadline)
             {
                 <tr><th scope="row">@L[$"ReviewDeadline_{Item.Review.DeadlineKey}"]</th><td data-testid="review-deadline">@deadline.ToString("d", CultureInfo.CurrentCulture)</td></tr>
             }

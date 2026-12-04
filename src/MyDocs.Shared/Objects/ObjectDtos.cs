@@ -20,6 +20,12 @@ public sealed class ObjectData : IEditableFieldValues
     /// <summary>Ablaufdatum, Bedeutung je Typ (Vertragsende, Gültigkeit …).</summary>
     public DateOnly? ExpiresOn { get; set; }
 
+    /// <summary>„An Kündigung erinnern“ bei Verträgen: so viele Wochen vorher; null heißt nicht (261).</summary>
+    public int? ReminderWeeks { get; set; }
+
+    /// <summary>Preisliste eines Vertrags (262), nach Datum sortiert.</summary>
+    public List<PriceEntry> Prices { get; set; } = [];
+
     public string Get(string key) => Fields.TryGetValue(key, out var value) ? value : string.Empty;
 
     public void Set(string key, string? value)
@@ -55,13 +61,19 @@ public sealed class ObjectData : IEditableFieldValues
         Locations = new(Locations),
         Notes = Notes,
         ExpiresOn = ExpiresOn,
+        ReminderWeeks = ReminderWeeks,
+        Prices = [.. Prices],
     };
 }
 
 /// <summary>Eintrag in Listen: genug für Tabelle, Suche und Verweise.</summary>
 public sealed record ObjectSummaryDto(Guid Id, string TypeKey, string Title, Guid? OwnerPersonId, Guid? ResponsiblePersonId,
     DateOnly? ExpiresOn, DateTimeOffset UpdatedAt, Dictionary<string, string> Fields, string? LifecycleState = null, DateOnly? LifecycleDate = null,
-    DateOnly? LastReviewedOn = null, DateOnly? OverdueSince = null);
+    DateOnly? LastReviewedOn = null, DateOnly? OverdueSince = null)
+{
+    /// <summary>Preisliste eines Vertrags (262).</summary>
+    public List<PriceEntry> Prices { get; init; } = [];
+}
 
 /// <summary>Ein Objekt mit allem, was die Objektseite braucht, und den Rechten des Aufrufers.</summary>
 public sealed record ObjectDto(Guid Id, string TypeKey, ObjectData Data, Guid? OwnerPersonId, Guid? ResponsiblePersonId,
@@ -76,7 +88,11 @@ public sealed record ObjectDto(Guid Id, string TypeKey, ObjectData Data, Guid? O
 }
 
 /// <summary>Neu anlegen oder speichern. <paramref name="OwnerPersonId"/> null heißt Haushalt.</summary>
-public sealed record ObjectSaveRequest(string TypeKey, ObjectData Data, Guid? OwnerPersonId, Guid? ResponsiblePersonId, uint Version = 0);
+public sealed record ObjectSaveRequest(string TypeKey, ObjectData Data, Guid? OwnerPersonId, Guid? ResponsiblePersonId, uint Version = 0)
+{
+    /// <summary>Nur beim Anlegen eines Vertrags: schon beendet, etwa beim Import (260). Ohne Folgevorgänge.</summary>
+    public DateOnly? EndedOn { get; init; }
+}
 
 /// <summary>Freigabe eines privaten Objekts an ein Konto (33).</summary>
 public sealed record ObjectShareDto(Guid UserId, bool CanEdit);

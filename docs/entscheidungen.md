@@ -602,6 +602,20 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 259 | Archiv und Papierkorb in jeder Liste | Über den Listen von Dokumenten, Einträgen, Zahlungen, Vorgängen und Vorlagen steht ein Umschalter **Aktuell, Archiv, Papierkorb**. Ins **Archiv** kommt ein Dokument **von Hand** oder **von selbst**, solange alle seine Einträge beendet, ersetzt, abgegeben, erledigt oder archiviert sind; läuft einer wieder, ist es wieder aktuell. Das Automatische wird berechnet, nicht gespeichert, und lässt sich von Hand nicht aufheben. **Suche**, **Steuern** (samt ZIP) und **Aufräumen** zeigen Archiviertes weiter mit an. Einträge bleiben bei 29. Vorgänge: erledigte im Archiv, verworfene im Papierkorb; Vorlagen: ausgeblendete im Archiv. Der Posteingang hat kein eigenes Archiv und zeigt dort alle archivierten Dokumente. |
 
+## Runde 59 (04.12.2026, Verträge importieren)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 260 | Verträge & Abos importieren | Im Bereich **Verträge & Abos** liest **Importieren** eine Abo-Liste als **CSV** mit deutschen Spaltennamen. Was nicht in der Datei steht (Eigentum, Zuständigkeit, Inhaber, Kündigungsfrist, Sonderkündigung), wird **einmal für alle** gefragt, ebenso die Zuordnung der Kategorien und Zahlungskonten. Danach zeigt eine **Kontrolle** jede Zeile: abwählen, einzeln ändern, dann importieren. Gleichnamige Verträge sind abgewählt. Verträge mit vergangenem Ende kommen auf Wunsch als **beendet** an, ohne Folgevorgänge (10). Einen Rhythmus, den der Katalog nicht kennt (alle 2 Jahre), rechnet der Import auf das Jahr um. Spalten ohne eigenes Feld landen in den Notizen. |
+
+## Runde 60 (04.12.2026, Abos: Termine, Preise und Kalender)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 261 | Termine von Verträgen & Abos | Ersetzt für Verträge die Frist „Ablaufdatum minus Kündigungsfrist“. Neue Felder im gemeinsamen Katalog: **Beginn**, **Abbuchung ab** (leer: Beginn), **Danach** (läuft unbefristet weiter, verlängert sich um 1 bis 24 Monate, endet von selbst). Die **Kündigungsfrist** ist eine Auswahlliste, auch bei Versicherungen; alte Freitexte werden beim Start umgestellt, Unklares kommt in die Notizen. Fehlt „Danach“, gilt der Zahlungsrhythmus; fehlt die Frist, gilt 1 Monat bei Mindestlaufzeit oder Verlängerung ab 3 Monaten, sonst der letzte Tag des Zeitraums. Beides ist als **angenommen** gekennzeichnet. Der Vorgang „Kündigen oder verlängern?“ entsteht nur, wenn am Vertrag **An Kündigung erinnern** (1, 2, 4, 8 Wochen vorher) gewählt ist; neue Verträge: nicht, bestehende mit Enddatum: 4 Wochen. Gekündigte und von selbst endende Verträge werden nach ihrem Ende automatisch **beendet**. Die Liste zeigt nächste Abbuchung, Kündbar bis und die Summe der nächsten 30 Tage; die **Monatsübersicht** (12 Monate) gibt es im Bereich und unter Zahlungen, dort für alle Zahlungen. |
+| 262 | Preisverlauf | Jeder Vertrag hat eine **Preisliste** mit „gültig ab“. Beim Ändern des Betrags fragt myDocs: neuer Preis ab einem Tag oder nur Korrektur. Angekündigte Preise gelten ab ihrem Stichtag von selbst. Bisherige Abbuchungen und die Summe werden aus Beginn und Rhythmus **berechnet**, nicht gespeichert; der älteste Preis gilt rückwirkend und ist als geschätzt gekennzeichnet. Die Preisliste bleibt in myDocs, myLife bekommt den aktuellen Preis. Die Startseite zeigt die Preisänderung zum Vorjahr je Benutzer **auf Wunsch** (Standard aus), nur für Verträge, die damals schon liefen. |
+| 263 | Kalender-Abo | Unter **Konto → Kalender-Abo** legt jeder eine **geheime Adresse** an, die sich erneuern und abschalten lässt (gespeichert nur als SHA-256, im Protokoll der Anfragen verdeckt). Drei Schalter: letzte Kündigungstage (nur Verträge mit Erinnerung) und Vertragsenden an, Abbuchungen mit Betrag aus. Enthalten sind nur Verträge, für die man zuständig ist oder die einem gehören; die Rechte gelten bei jedem Abruf neu. Ganztägig, ohne Alarm. |
+
 ## Offen
 
 | Thema | Was fehlt |

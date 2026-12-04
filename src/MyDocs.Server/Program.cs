@@ -223,11 +223,11 @@ else
 
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseCors();
-// Schlüssel in WebDAV-Adressen (252) erscheinen nie im Protokoll der Anfragen.
+// Schlüssel in WebDAV-Adressen (252) und im Kalender-Abo (263) erscheinen nie im Protokoll der Anfragen.
 app.UseSerilogRequestLogging(logging => logging.GetMessageTemplateProperties = (context, path, elapsed, status) =>
 [
     new Serilog.Events.LogEventProperty("RequestMethod", new Serilog.Events.ScalarValue(context.Request.Method)),
-    new Serilog.Events.LogEventProperty("RequestPath", new Serilog.Events.ScalarValue(MyDocs.Server.Api.WebDavEndpoints.MaskPath(path))),
+    new Serilog.Events.LogEventProperty("RequestPath", new Serilog.Events.ScalarValue(MyDocs.Server.Api.CalendarEndpoints.MaskPath(MyDocs.Server.Api.WebDavEndpoints.MaskPath(path)))),
     new Serilog.Events.LogEventProperty("StatusCode", new Serilog.Events.ScalarValue(status)),
     new Serilog.Events.LogEventProperty("Elapsed", new Serilog.Events.ScalarValue(elapsed)),
 ]);
@@ -264,6 +264,7 @@ app.MapCheckoutEndpoints(maxRequestBytes);
 app.MapWebDavEndpoints(maxRequestBytes);
 app.MapMyLifeEndpoints();
 app.MapPaymentEndpoints();
+app.MapCalendarEndpoints();
 app.MapCleanupEndpoints();
 app.MapDocumentKindEndpoints();
 app.MapTaxEndpoints();
@@ -287,6 +288,7 @@ app.Services.GetRequiredService<MyDocs.Server.Infrastructure.Files.MasterKey>();
 // Mitgelieferte Vorlagen anlegen bzw. auf den Stand des Codes bringen (190).
 await MyDocs.Server.Infrastructure.Templates.TemplateSeeder.EnsureAsync(app.Services);
 await MyDocs.Server.Infrastructure.Search.SearchIndex.BackfillAsync(app.Services);
+await MyDocs.Server.Infrastructure.Objects.NoticeUpgrade.RunAsync(app.Services);
 
 await app.RunAsync();
 return 0;

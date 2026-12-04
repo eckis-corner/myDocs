@@ -1,0 +1,126 @@
+@page "/account/calendar"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@* Kalender-Abo (263): geheime Adresse für Kalender-Apps anlegen, erneuern, abschalten und wählen, was darin steht. *@
+@using MyDocs.Shared.Payments
+@inject IStringLocalizer<SharedResource> L
+@inject CalendarClient Calendar
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IJSRuntime Js
+
+<PageTitle>@L["AppName"] – @L["CalendarTitle"]</PageTitle>
+
+<MudStack Spacing="4">
+    <MudText Typo="Typo.h4" HtmlTag="h1">@L["CalendarTitle"]</MudText>
+    <MudText Typo="Typo.body1">@L["CalendarIntro"]</MudText>
+
+    @if (_feed is null)
+    {
+        @if (_failed)
+        {
+            <MudAlert Severity="Severity.Error">@L["HomeStatusUnreachable"]</MudAlert>
+        }
+        else
+        {
+            <MudProgressLinear Indeterminate Color="Color.Primary" />
+        }
+    }
+    else
+    {
+        <MudPaper Class="pa-4" Elevation="1">
+            <MudStack Spacing="3">
+                @if (_feed.Active)
+                {
+                    <MudText Typo="Typo.body1" data-testid="calendar-active">@L["CalendarSince", _feed.CreatedAt!.Value.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</MudText>
+                    @if (_feed.Url is { } url)
+                    {
+                        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">@L["CalendarOnce"]</MudAlert>
+                        <MudTextField T="string" Value="url" ReadOnly Label="@L["CalendarAddress"]" Variant="Variant.Outlined" UserAttributes="@(new() { ["data-testid"] = "calendar-url" })" />
+                        <div><MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.ContentCopy" OnClick="() => CopyAsync(url)">@L["CopyLink"]</MudButton></div>
+                    }
+                    <div>
+                        <MudSwitch T="bool" Value="_feed.Options.Cancellations" ValueChanged="v => SaveAsync(_feed.Options with { Cancellations = v })" Color="Color.Primary"
+                                   Label="@L["CalendarCancellations"]" Disabled="_busy" data-testid="calendar-cancellations" />
+                        <MudSwitch T="bool" Value="_feed.Options.Ends" ValueChanged="v => SaveAsync(_feed.Options with { Ends = v })" Color="Color.Primary"
+                                   Label="@L["CalendarEnds"]" Disabled="_busy" data-testid="calendar-ends" />
+                        <MudSwitch T="bool" Value="_feed.Options.Debits" ValueChanged="v => SaveAsync(_feed.Options with { Debits = v })" Color="Color.Primary"
+                                   Label="@L["CalendarDebits"]" Disabled="_busy" data-testid="calendar-debits" />
+                    </div>
+                    <MudStack Row Wrap="Wrap.Wrap">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Refresh" Disabled="_busy" OnClick="RenewAsync" data-testid="calendar-renew">@L["CalendarRenew"]</MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.LinkOff" Disabled="_busy" OnClick="DeleteAsync" data-testid="calendar-off">@L["CalendarOff"]</MudButton>
+                    </MudStack>
+                }
+                else
+                {
+                    <div><MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.EditCalendar" Disabled="_busy" OnClick="CreateAsync" data-testid="calendar-on">@L["CalendarOn"]</MudButton></div>
+                }
+            </MudStack>
+        </MudPaper>
+    }
+</MudStack>
+
+@code {
+    private CalendarFeedDto? _feed;
+    private bool _busy, _failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RunAsync(async () => _feed = await Calendar.GetAsync());
+        _failed = _feed is null;
+    }
+
+    private Task CreateAsync() => RunAsync(async () => _feed = await Calendar.RenewAsync());
+
+    private async Task RenewAsync()
+    {
+        if (await Dialogs.ShowMessageBoxAsync(L["CalendarRenew"], L["CalendarRenewConfirm"].Value, L["CalendarRenew"], L["Cancel"]) == true)
+        {
+            await CreateAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (await Dialogs.ShowMessageBoxAsync(L["CalendarOff"], L["CalendarOffConfirm"].Value, L["CalendarOff"], L["Cancel"]) == true)
+        {
+            await RunAsync(async () =>
+            {
+                await Calendar.DeleteAsync();
+                _feed = await Calendar.GetAsync();
+            });
+        }
+    }
+
+    /// <summary>Speichert sofort; die gerade gezeigte Adresse bleibt stehen.</summary>
+    private Task SaveAsync(CalendarFeedOptions options) => RunAsync(async () =>
+    {
+        var url = _feed!.Url;
+        _feed = await Calendar.SaveAsync(options) with { Url = url };
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        try
+        {
+            await action();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["ErrorUnhandled"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task CopyAsync(string url)
+    {
+        if (await Js.InvokeAsync<bool>("myDocs.copyText", url))
+        {
+            Snackbar.Add(L["Copied"], Severity.Success);
+        }
+    }
+}

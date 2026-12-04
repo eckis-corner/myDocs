@@ -22,6 +22,12 @@ public sealed class DocObject
 
     public DateOnly? ExpiresOn { get; set; }
 
+    /// <summary>„An Kündigung erinnern“ bei Verträgen in Wochen vorher; null heißt nicht (261).</summary>
+    public int? ReminderWeeks { get; set; }
+
+    /// <summary>Preisliste eines Vertrags (262).</summary>
+    public List<MyDocs.Shared.Objects.PriceEntry> Prices { get; set; } = [];
+
     /// <summary>Eigentümer; null heißt Haushalt.</summary>
     public Guid? OwnerPersonId { get; set; }
 

@@ -25,8 +25,14 @@ public static class ReviewPlan
         return from.AddMonths(months);
     }
 
-    public static ReviewRules.Deadline? Deadline(DocObject item, DateOnly today) =>
-        ReviewRules.DeadlineFor(item.TypeKey, new ObjectData { Fields = item.Fields, ExpiresOn = item.ExpiresOn }, today);
+    public static ReviewRules.Deadline? Deadline(DocObject item, DateOnly today)
+    {
+        var data = new ObjectData { Fields = item.Fields, ExpiresOn = item.ExpiresOn };
+        return item.TypeKey != ContractTerms.TypeKey ? ReviewRules.DeadlineFor(item.TypeKey, data, today)
+            : ContractTerms.Of(data, item.LifecycleState, item.LifecycleDate, today).CancelBy is { } cancelBy
+                ? new ReviewRules.Deadline("cancellation-deadline", cancelBy, item.ReminderWeeks * 7)
+                : null;
+    }
 
     public static bool IsActive(DocObject item) => !item.IsDeleted && (item.LifecycleState is null || !LifecycleStates.Inactive.Contains(item.LifecycleState));
 

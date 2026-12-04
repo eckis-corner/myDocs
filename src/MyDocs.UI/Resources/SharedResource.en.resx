@@ -46,6 +46,8 @@
   <data name="Audit_admin-view" xml:space="preserve"><value>Admin view</value></data>
   <data name="Audit_backup-created" xml:space="preserve"><value>Backup created</value></data>
   <data name="Audit_backup-failed" xml:space="preserve"><value>Backup failed</value></data>
+  <data name="Audit_calendar-created" xml:space="preserve"><value>Calendar subscription address created</value></data>
+  <data name="Audit_calendar-revoked" xml:space="preserve"><value>Calendar subscription turned off</value></data>
   <data name="Audit_device-added" xml:space="preserve"><value>Device signed in</value></data>
   <data name="Audit_device-revoked" xml:space="preserve"><value>Device revoked</value></data>
   <data name="Audit_document-archived" xml:space="preserve"><value>Document archived</value></data>
@@ -169,6 +171,19 @@
   <data name="BulkTax" xml:space="preserve"><value>Tax year and tax category</value></data>
   <data name="BulkTaxHelp" xml:space="preserve"><value>Empty: not relevant for taxes</value></data>
   <data name="BulkTitleHelp" xml:space="preserve"><value>All selected items get the same title.</value></data>
+  <data name="CalendarAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="CalendarCancellations" xml:space="preserve"><value>Last days to cancel (only contracts with a reminder)</value></data>
+  <data name="CalendarDebits" xml:space="preserve"><value>Payments with amount</value></data>
+  <data name="CalendarEnds" xml:space="preserve"><value>Contract ends</value></data>
+  <data name="CalendarIntro" xml:space="preserve"><value>Dates of your contracts &amp; subscriptions in your calendar app. The app reads a secret address; anyone who knows the address can see these dates without signing in.</value></data>
+  <data name="CalendarOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="CalendarOffConfirm" xml:space="preserve"><value>The address will stop working and your calendar app will no longer receive any dates.</value></data>
+  <data name="CalendarOn" xml:space="preserve"><value>Turn on calendar subscription</value></data>
+  <data name="CalendarOnce" xml:space="preserve"><value>The address is shown only now. Add it to your calendar app as a subscription.</value></data>
+  <data name="CalendarRenew" xml:space="preserve"><value>New address</value></data>
+  <data name="CalendarRenewConfirm" xml:space="preserve"><value>The current address will stop working. You need to add the new one to your calendar app.</value></data>
+  <data name="CalendarSince" xml:space="preserve"><value>Turned on, address created on {0}</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Calendar subscription</value></data>
   <data name="CameraCrop" xml:space="preserve"><value>Crop</value></data>
   <data name="CameraCropBottom" xml:space="preserve"><value>Bottom</value></data>
   <data name="CameraCropLeft" xml:space="preserve"><value>Left</value></data>
@@ -259,6 +274,41 @@
   <data name="CommentsNone" xml:space="preserve"><value>No comments yet.</value></data>
   <data name="CommentsTitle" xml:space="preserve"><value>Comments</value></data>
   <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="ContractAnytime" xml:space="preserve"><value>any time</value></data>
+  <data name="ContractAssumed" xml:space="preserve"><value>assumed</value></data>
+  <data name="ContractCancelBy" xml:space="preserve"><value>Cancel by</value></data>
+  <data name="ContractCostTotal" xml:space="preserve"><value>{0} so far in {1} payments since {2}</value></data>
+  <data name="ContractCosts" xml:space="preserve"><value>Costs</value></data>
+  <data name="ContractEnds" xml:space="preserve"><value>Ends on</value></data>
+  <data name="ContractEndsIfCancelled" xml:space="preserve"><value>Ends on, if cancelled</value></data>
+  <data name="ContractEstimated" xml:space="preserve"><value>partly estimated</value></data>
+  <data name="ContractImport" xml:space="preserve"><value>Import contracts &amp; subscriptions</value></data>
+  <data name="ContractImportAccounts" xml:space="preserve"><value>Payment account in the file → account in myDocs</value></data>
+  <data name="ContractImportAccountsHelp" xml:space="preserve"><value>Empty: no account. The value from the file is kept in the notes either way.</value></data>
+  <data name="ContractImportApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="ContractImportCommon" xml:space="preserve"><value>For all contracts</value></data>
+  <data name="ContractImportDone" xml:space="preserve"><value>Go to list</value></data>
+  <data name="ContractImportDrop" xml:space="preserve"><value>Drop a CSV file here or click</value></data>
+  <data name="ContractImportEndedHelp" xml:space="preserve"><value>End date in the past: {0}. They are added as ended and do not count towards payments. If a contract is still running, clear its “ended” tick.</value></data>
+  <data name="ContractImportExists" xml:space="preserve"><value>Already exists</value></data>
+  <data name="ContractImportExistsHelp" xml:space="preserve"><value>Already present and therefore not ticked: {0}</value></data>
+  <data name="ContractImportIntro" xml:space="preserve"><value>Choose a CSV file with one row per contract. The German column names Name, Währung, Preis, Kategorie, Zyklus, Beginn, Ende, Zahlungskonto and Notizen are read; everything else goes into the notes. Nothing is saved until you start the import after reviewing it.</value></data>
+  <data name="ContractImportInvalid" xml:space="preserve"><value>Details are missing or invalid; please correct them with the pencil.</value></data>
+  <data name="ContractImportKinds" xml:space="preserve"><value>Category in the file → kind of contract</value></data>
+  <data name="ContractImportNoValue" xml:space="preserve"><value>Not specified</value></data>
+  <data name="ContractImportOther" xml:space="preserve"><value>Other file</value></data>
+  <data name="ContractImportRead" xml:space="preserve"><value>Contracts in the file: {0}. These details are missing and apply to all:</value></data>
+  <data name="ContractImportResult" xml:space="preserve"><value>{0} of {1} contracts imported.</value></data>
+  <data name="ContractImportReview" xml:space="preserve"><value>Continue to review</value></data>
+  <data name="ContractImportReviewHelp" xml:space="preserve"><value>Only ticked rows are imported. Use the pencil to change a single contract first.</value></data>
+  <data name="ContractImportRun" xml:space="preserve"><value>Import ({0})</value></data>
+  <data name="ContractImportUnreadable" xml:space="preserve"><value>The file cannot be read. It must be a CSV file of up to 2 MB with the column “Name”.</value></data>
+  <data name="ContractImported" xml:space="preserve"><value>Imported</value></data>
+  <data name="ContractLastDebits" xml:space="preserve"><value>Latest payments</value></data>
+  <data name="ContractNext30Days" xml:space="preserve"><value>In the next 30 days: €{0}</value></data>
+  <data name="ContractNextDebit" xml:space="preserve"><value>Next payment</value></data>
+  <data name="ContractNoDebits" xml:space="preserve"><value>The total needs a start date and a frequency, or nothing has been paid yet.</value></data>
+  <data name="ContractTerms" xml:space="preserve"><value>Dates</value></data>
   <data name="Copied" xml:space="preserve"><value>Copied to the clipboard.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Copy link</value></data>
@@ -273,6 +323,9 @@
   <data name="DashNothingDue" xml:space="preserve"><value>Nothing due.</value></data>
   <data name="DashPayments" xml:space="preserve"><value>Regular payments</value></data>
   <data name="DashPerMonth" xml:space="preserve"><value>per month</value></data>
+  <data name="DashPriceTrend" xml:space="preserve"><value>Prices compared with last year: {0}%</value></data>
+  <data name="DashPriceTrendNone" xml:space="preserve"><value>No comparison with last year yet.</value></data>
+  <data name="DashPriceTrendShow" xml:space="preserve"><value>Price change on last year (contracts &amp; subscriptions only)</value></data>
   <data name="DashState" xml:space="preserve"><value>State of the records</value></data>
   <data name="DashUnreviewed" xml:space="preserve"><value>{0} entries not reviewed for over 12 months</value></data>
   <data name="DeadlineKind_contract-end" xml:space="preserve"><value>ends after cancellation</value></data>
@@ -616,6 +669,7 @@
   <data name="HouseholdRole" xml:space="preserve"><value>Role in the household</value></data>
   <data name="HouseholdRoleHelp" xml:space="preserve"><value>Members read and change the shared records, guests only read.</value></data>
   <data name="HouseholdTitle" xml:space="preserve"><value>Household</value></data>
+  <data name="Import" xml:space="preserve"><value>Import</value></data>
   <data name="InTrash" xml:space="preserve"><value>In the trash</value></data>
   <data name="InboxAssign" xml:space="preserve"><value>Assign</value></data>
   <data name="InboxAssigned" xml:space="preserve"><value>“{0}” has been assigned.</value></data>
@@ -977,15 +1031,19 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PaymentsAfterCancellations" xml:space="preserve"><value>per month after {0} cancellations</value></data>
   <data name="PaymentsAll" xml:space="preserve"><value>All payments</value></data>
   <data name="PaymentsAmount" xml:space="preserve"><value>Amount</value></data>
+  <data name="PaymentsCancelBy" xml:space="preserve"><value>last day to cancel</value></data>
   <data name="PaymentsCancelledBy" xml:space="preserve"><value>cancelled as of (until)</value></data>
   <data name="PaymentsCancelledSum" xml:space="preserve"><value>This drops {0} per month ({1} entries).</value></data>
   <data name="PaymentsEmpty" xml:space="preserve"><value>No payments.</value></data>
+  <data name="PaymentsEnd" xml:space="preserve"><value>ends</value></data>
   <data name="PaymentsEndsOn" xml:space="preserve"><value>cancelled as of {0}</value></data>
   <data name="PaymentsGroupAccount" xml:space="preserve"><value>Account</value></data>
   <data name="PaymentsGroupArea" xml:space="preserve"><value>Area</value></data>
   <data name="PaymentsGroupBy" xml:space="preserve"><value>Group by</value></data>
   <data name="PaymentsGroupPerson" xml:space="preserve"><value>Person in charge</value></data>
   <data name="PaymentsIntro" xml:space="preserve"><value>All recurring payments from insurance policies, contracts, loans and cards that are still running. Cancelled ones count until their end date.</value></data>
+  <data name="PaymentsList" xml:space="preserve"><value>List</value></data>
+  <data name="PaymentsMonths" xml:space="preserve"><value>Months</value></data>
   <data name="PaymentsNoAccount" xml:space="preserve"><value>No account</value></data>
   <data name="PaymentsNoFrequency" xml:space="preserve"><value>(no frequency)</value></data>
   <data name="PaymentsNoPerson" xml:space="preserve"><value>Nobody in charge</value></data>
@@ -996,6 +1054,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PaymentsSum" xml:space="preserve"><value>Total</value></data>
   <data name="PaymentsSumYear" xml:space="preserve"><value>{0} per year</value></data>
   <data name="PaymentsTitle" xml:space="preserve"><value>Payments</value></data>
+  <data name="PaymentsUndated" xml:space="preserve"><value>No date</value></data>
+  <data name="PaymentsUndatedHelp" xml:space="preserve"><value>A date that gives the month is missing, such as the start date. These amounts are not part of any month.</value></data>
   <data name="PdfBandedTables" xml:space="preserve"><value>Banded tables</value></data>
   <data name="PdfChangeLog" xml:space="preserve"><value>Change log</value></data>
   <data name="PdfChapterOnNewPage" xml:space="preserve"><value>Level-1 chapters on a new page</value></data>
@@ -1024,6 +1084,15 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>Remove {0}?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Account</value></data>
   <data name="PersonNameFromAccount" xml:space="preserve"><value>The name belongs to the account and is changed there as well.</value></data>
+  <data name="PriceAdd" xml:space="preserve"><value>Add price</value></data>
+  <data name="PriceChange" xml:space="preserve"><value>Change</value></data>
+  <data name="PriceChangeCorrection" xml:space="preserve"><value>Correction only</value></data>
+  <data name="PriceChangeHelp" xml:space="preserve"><value>The previous price stays in the history.</value></data>
+  <data name="PriceChangeNew" xml:space="preserve"><value>New price</value></data>
+  <data name="PriceChangeTitle" xml:space="preserve"><value>Amount changed</value></data>
+  <data name="PriceDelete" xml:space="preserve"><value>Delete price valid from {0}</value></data>
+  <data name="PriceFrom" xml:space="preserve"><value>Valid from</value></data>
+  <data name="PriceHelp" xml:space="preserve"><value>Earlier prices and announced increases. myDocs switches the amount on that day.</value></data>
   <data name="Print" xml:space="preserve"><value>Print</value></data>
   <data name="ProcessingCounts" xml:space="preserve"><value>{0} waiting · {1} done · {2} failed</value></data>
   <data name="ProcessingIntro" xml:space="preserve"><value>The worker recognises text in scans and photos and creates previews for Office files and thumbnails. Originals stay unchanged.</value></data>
@@ -1061,6 +1130,11 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>{0} of 10 recovery codes left.</value></data>
   <data name="RecoveryCodesTitle" xml:space="preserve"><value>Recovery codes</value></data>
   <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Reminder" xml:space="preserve"><value>Remind me to cancel</value></data>
+  <data name="ReminderHelp" xml:space="preserve"><value>Creates a task in time to decide whether to cancel or renew.</value></data>
+  <data name="ReminderNone" xml:space="preserve"><value>no</value></data>
+  <data name="ReminderWeek" xml:space="preserve"><value>1 week before</value></data>
+  <data name="ReminderWeeks" xml:space="preserve"><value>{0} weeks before</value></data>
   <data name="Restore" xml:space="preserve"><value>Restore</value></data>
   <data name="RetentionBasis_DocumentDate" xml:space="preserve"><value>{0} years from the document date</value></data>
   <data name="RetentionBasis_EndOfYear" xml:space="preserve"><value>{0} years from the end of the year</value></data>

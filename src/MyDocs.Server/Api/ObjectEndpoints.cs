@@ -95,6 +95,11 @@ internal static class ObjectEndpoints
             return ApiProblems.Of(ObjectErrors.OwnerInvalid);
         }
 
+        if (request.EndedOn is not null && Lifecycle.PatternOf(type.Key) != LifecyclePattern.Contract)
+        {
+            return ApiProblems.Of(ObjectErrors.LifecycleInvalid);
+        }
+
         if (await ValidateAsync(type, request, db, ct) is { } problem)
         {
             return problem;
@@ -111,10 +116,11 @@ internal static class ObjectEndpoints
             UpdatedAt = now,
             OwnerPersonId = request.OwnerPersonId,
             ResponsiblePersonId = request.ResponsiblePersonId,
-            LifecycleState = Lifecycle.InitialState(type.Key),
+            LifecycleState = request.EndedOn is null ? Lifecycle.InitialState(type.Key) : LifecycleStates.Ended,
+            LifecycleDate = request.EndedOn,
             MyLifeSync = type.MyLifeRelevant,
         };
-        Apply(item, request.Data);
+        Apply(item, request.Data, access.Today);
         db.Objects.Add(item);
         audit.Add(AuditActions.ObjectCreated, caller.UserId, item.OwnerPersonId, item.Id, title: item.Title);
         await db.SaveChangesAsync(ct);
@@ -163,7 +169,7 @@ internal static class ObjectEndpoints
         var before = Snapshot(item);
         item.OwnerPersonId = request.OwnerPersonId;
         item.ResponsiblePersonId = request.ResponsiblePersonId;
-        Apply(item, request.Data);
+        Apply(item, request.Data, access.Today);
         item.UpdatedAt = time.GetUtcNow();
         var changes = AddHistory(db, item, before, Snapshot(item), caller.UserId, item.UpdatedAt);
         audit.Add(AuditActions.ObjectChanged, caller.UserId, item.OwnerPersonId ?? previousOwner, item.Id, title: item.Title, details: string.Join(", ", changes));
@@ -420,8 +426,15 @@ internal static class ObjectEndpoints
             : TypedResults.BadRequest(new ObjectValidationProblem(ObjectErrors.Invalid, errors));
     }
 
-    private static void Apply(DocObject item, ObjectData data)
+    private static void Apply(DocObject item, ObjectData data, DateOnly today)
     {
+        if (item.TypeKey == ContractTerms.TypeKey)
+        {
+            ContractPrices.Align(data, item.Fields.GetValueOrDefault(ContractPrices.CostField), item.Prices, today);
+            item.ReminderWeeks = data.ReminderWeeks;
+            item.Prices = data.Prices;
+        }
+
         item.Title = data.Title.Trim();
         item.Fields = data.Fields.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToDictionary(f => f.Key, f => f.Value.Trim(), StringComparer.Ordinal);
         item.Locations = data.Locations.Where(l => item.Fields.ContainsKey(l.Key)).ToDictionary(l => l.Key, l => l.Value, StringComparer.Ordinal);
@@ -440,6 +453,8 @@ internal static class ObjectEndpoints
             ["expiresOn"] = item.ExpiresOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             ["owner"] = item.OwnerPersonId?.ToString(),
             ["responsible"] = item.ResponsiblePersonId?.ToString(),
+            ["reminderWeeks"] = item.ReminderWeeks?.ToString(CultureInfo.InvariantCulture),
+            ["prices"] = item.Prices.Count == 0 ? null : string.Join(", ", item.Prices.Select(p => string.Create(CultureInfo.InvariantCulture, $"{p.From:yyyy-MM-dd}: {p.Amount}"))),
         };
         foreach (var (key, value) in item.Fields)
         {
@@ -466,13 +481,13 @@ internal static class ObjectEndpoints
         return changed;
     }
 
-    private static ObjectSummaryDto Summary(DocObject o) =>
+    internal static ObjectSummaryDto Summary(DocObject o) =>
         new(o.Id, o.TypeKey, o.Title, o.OwnerPersonId, o.ResponsiblePersonId, o.ExpiresOn, o.UpdatedAt, o.Fields, o.LifecycleState, o.LifecycleDate,
-            o.LastReviewedOn, o.OverdueSince);
+            o.LastReviewedOn, o.OverdueSince) { Prices = o.Prices };
 
     private static async Task<ObjectDto> ToDtoAsync(DocObject item, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
     {
-        var data = new ObjectData { Title = item.Title, Fields = new(item.Fields), Locations = new(item.Locations), Notes = item.Notes, ExpiresOn = item.ExpiresOn };
+        var data = new ObjectData { Title = item.Title, Fields = new(item.Fields), Locations = new(item.Locations), Notes = item.Notes, ExpiresOn = item.ExpiresOn, ReminderWeeks = item.ReminderWeeks, Prices = item.Prices };
         var canManage = ObjectAccess.CanManage(caller, item);
         var shares = item.OwnerPersonId == caller.PersonId && item.OwnerPersonId is not null
             ? await db.ObjectShares.Where(s => s.ObjectId == item.Id).Select(s => new ObjectShareDto(s.UserId, s.CanEdit)).ToListAsync(ct)

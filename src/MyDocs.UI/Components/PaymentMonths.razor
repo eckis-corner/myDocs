@@ -1,0 +1,55 @@
+@* Monatsübersicht (261): je Monat Abbuchungen, letzte Kündigungstage und Vertragsenden; darunter Zahlungen ohne Termin. *@
+@using MyDocs.Shared.Payments
+@inject IStringLocalizer<SharedResource> L
+
+<MudGrid Spacing="2" data-testid="payment-months">
+    @foreach (var month in _events.Where(e => e.Date is not null).GroupBy(e => new DateOnly(e.Date!.Value.Year, e.Date.Value.Month, 1)).OrderBy(g => g.Key))
+    {
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-3" Elevation="1" Style="height: 100%" data-testid="payment-month">
+                <MudStack Row Justify="Justify.SpaceBetween">
+                    <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@month.Key.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</b></MudText>
+                    <MudText Typo="Typo.subtitle1"><b>@Money(month.Sum(e => e.Amount))</b></MudText>
+                </MudStack>
+                @foreach (var item in month.OrderBy(e => e.ExactDay ? e.Date!.Value.Day : 0).ThenBy(e => e.Item.Title, StringComparer.CurrentCultureIgnoreCase))
+                {
+                    @Row(item)
+                }
+            </MudPaper>
+        </MudItem>
+    }
+</MudGrid>
+@if (_events.Any(e => e.Date is null))
+{
+    <MudPaper Class="pa-3" Elevation="1" data-testid="payment-undated">
+        <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["PaymentsUndated"]</b></MudText>
+        <MudText Typo="Typo.body2" Class="mydocs-muted">@L["PaymentsUndatedHelp"]</MudText>
+        @foreach (var item in _events.Where(e => e.Date is null).OrderBy(e => e.Item.Title, StringComparer.CurrentCultureIgnoreCase))
+        {
+            @Row(item)
+        }
+    </MudPaper>
+}
+@if (_events.Count == 0)
+{
+    <MudText Class="mydocs-muted">@L["PaymentsEmpty"]</MudText>
+}
+
+@code {
+    private IReadOnlyList<PaymentEvent> _events = [];
+
+    [Parameter, EditorRequired] public IEnumerable<ObjectSummaryDto> Items { get; set; } = default!;
+
+    protected override void OnParametersSet() => _events = PaymentCalendar.Events(Items, DateOnly.FromDateTime(DateTime.Today));
+
+    private RenderFragment Row(PaymentEvent item) =>
+        @<div class="d-flex gap-2">
+            <MudText Typo="Typo.body2" Class="mydocs-muted" Style="min-width: 3rem">@(item.ExactDay ? item.Date!.Value.ToString("dd.MM.", CultureInfo.InvariantCulture) : string.Empty)</MudText>
+            <MudLink Href="@($"object/{item.Item.Id}")" Typo="Typo.body2" Class="flex-grow-1">@item.Item.Title</MudLink>
+            <MudText Typo="Typo.body2" Color="@(item.Kind == PaymentEventKind.Debit ? Color.Inherit : Color.Warning)" Style="white-space: nowrap">
+                @(item.Kind switch { PaymentEventKind.Debit => Money(item.Amount), PaymentEventKind.CancelBy => L["PaymentsCancelBy"], _ => L["PaymentsEnd"] })
+            </MudText>
+        </div>;
+
+    private static string Money(decimal value) => value.ToString("N2", CultureInfo.CurrentCulture) + " €";
+}

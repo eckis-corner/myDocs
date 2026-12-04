@@ -523,6 +523,50 @@ public static partial class HelpContent
                     "Guests do not see a **New** button.",
                 ]),
 
+            new("vertraege-importieren", "Import contracts and subscriptions", Icons.Material.Outlined.Upload,
+                "Members",
+                "A subscription list in a CSV file becomes entries in the area **Contracts & subscriptions**. You review every row before it is saved.",
+                [
+                    "In the area **Contracts & subscriptions**, choose **Import** and drop the CSV file.",
+                    "Fill in the details missing from the file once for all rows, and match categories and payment accounts.",
+                    "**Continue to review**: untick rows you do not want and change single ones with the pencil.",
+                    "**Import**. Afterwards a click on a title opens the new entry.",
+                ],
+                [
+                    "Contracts whose title already exists are not ticked.",
+                    "If the end date is in the past, the contract is added as ended. If it is still running, clear the tick.",
+                ],
+                "import/contracts", "Import contracts & subscriptions"),
+
+            new("vertraege-termine", "Cancelling contracts in time", Icons.Material.Outlined.EventRepeat,
+                "Members",
+                "For every contract, myDocs works out when the next payment is due and by when you can cancel.",
+                [
+                    "On the contract, choose the start date, payment frequency, what happens afterwards and the notice period; with a minimum term, also its end.",
+                    "Under **Remind me to cancel**, choose how many weeks before you want a task.",
+                    "If the price changes, enter the new amount and, when saving, choose **New price** with the day it applies from.",
+                ],
+                [
+                    "If the renewal or the notice period is missing, myDocs calculates cautiously and marks the date as **assumed**.",
+                    "To set the reminder for several contracts at once, use **Select** and **Edit**.",
+                    "Cancelled contracts and those that end by themselves are set to ended automatically after their end date.",
+                    "Under **Costs** you can also add earlier prices and announced increases.",
+                ]),
+
+            new("kalender", "Contract dates in your calendar", Icons.Material.Outlined.EditCalendar,
+                "Everyone",
+                "Your calendar app can show the dates of your contracts & subscriptions as a subscription.",
+                [
+                    "Open **Account → Calendar subscription** and choose **Turn on calendar subscription**.",
+                    "Copy the address and add it to your calendar app as a subscription. It is shown only now.",
+                    "Choose what appears in the calendar: last days to cancel, contract ends, payments.",
+                ],
+                [
+                    "Anyone who knows the address can see these dates. **New address** makes the old one invalid.",
+                    "The calendar app must be able to reach myDocs. The app decides how often it checks.",
+                ],
+                "account/calendar", "Calendar subscription"),
+
             new("bearbeiten", "Changing and deleting an entry", Icons.Material.Outlined.Edit,
                 "Members",
                 "Every change is recorded with name, time and old and new value.",
@@ -889,6 +933,7 @@ public static partial class HelpContent
                     "Open **Payments** and choose **Mine** or **Household**.",
                     "Under **Group by**, choose **Area**, **Account** or **Person in charge**.",
                     "**Cancelled only** shows what goes away per month after cancellations.",
+                    "**Months** shows for 12 months what is paid when, by when you can cancel and which contracts end.",
                 ],
                 [
                     "Per month is a twelfth of the yearly total. Payments without a frequency are listed but not counted in the totals.",

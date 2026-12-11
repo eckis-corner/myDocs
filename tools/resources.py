@@ -502,6 +502,32 @@ TEXTS: dict[str, tuple[str, str]] = {
         "Install the desktop client there, enter the address of this server and choose “Sign in in the browser”. Confirm with “Allow” in the browser; the computer then appears in this list.",
     ),
     "DevicesAddTitle": ("Einen Rechner anmelden", "Signing in a computer"),
+    # Desktop-Clients zum Herunterladen, wie cleverProducts unter Konto > Geräte
+    "DevicesInstallTitle": ("Desktop-Client herunterladen", "Download the desktop client"),
+    "DevicesInstallText": (
+        "Der Client passt zur Version dieses Servers ({0}) und aktualisiert sich danach selbst.",
+        "The client matches the version of this server ({0}) and keeps itself up to date afterwards.",
+    ),
+    "DevicesInstallWindows": ("Windows", "Windows"),
+    "DevicesInstallMacArm": ("macOS (Apple Silicon)", "macOS (Apple Silicon)"),
+    "DevicesInstallMacIntel": ("macOS (Intel)", "macOS (Intel)"),
+    "DevicesInstallLinux": ("Linux", "Linux"),
+    "DevicesInstallUnsigned": (
+        "Die Pakete sind nicht signiert. Beim ersten Start:",
+        "The packages are not signed. On first start:",
+    ),
+    "DevicesInstallHintWindows": (
+        "Windows: SmartScreen warnt – „Weitere Informationen“ → „Trotzdem ausführen“.",
+        "Windows: SmartScreen warns – “More info” → “Run anyway”.",
+    ),
+    "DevicesInstallHintMac": (
+        "macOS: Systemeinstellungen → Datenschutz & Sicherheit → „Trotzdem öffnen“, dann installieren.",
+        "macOS: System Settings → Privacy & Security → “Open Anyway”, then install.",
+    ),
+    "DevicesInstallHintLinux": (
+        "Linux: Die Datei ausführbar machen (chmod +x) und starten.",
+        "Linux: make the file executable (chmod +x) and start it.",
+    ),
     "DevicesListTitle": ("Angemeldete Desktop-Clients", "Signed-in desktop clients"),
     "DeviceName": ("Gerät", "Device"),
     "DeviceSince": ("Angemeldet am", "Signed in on"),

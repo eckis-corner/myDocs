@@ -375,6 +375,16 @@
   <data name="DevicesAddText" xml:space="preserve"><value>Install the desktop client there, enter the address of this server and choose “Sign in in the browser”. Confirm with “Allow” in the browser; the computer then appears in this list.</value></data>
   <data name="DevicesAddTitle" xml:space="preserve"><value>Signing in a computer</value></data>
   <data name="DevicesEmpty" xml:space="preserve"><value>No devices signed in.</value></data>
+  <data name="DevicesInstallHintLinux" xml:space="preserve"><value>Linux: make the file executable (chmod +x) and start it.</value></data>
+  <data name="DevicesInstallHintMac" xml:space="preserve"><value>macOS: System Settings → Privacy &amp; Security → “Open Anyway”, then install.</value></data>
+  <data name="DevicesInstallHintWindows" xml:space="preserve"><value>Windows: SmartScreen warns – “More info” → “Run anyway”.</value></data>
+  <data name="DevicesInstallLinux" xml:space="preserve"><value>Linux</value></data>
+  <data name="DevicesInstallMacArm" xml:space="preserve"><value>macOS (Apple Silicon)</value></data>
+  <data name="DevicesInstallMacIntel" xml:space="preserve"><value>macOS (Intel)</value></data>
+  <data name="DevicesInstallText" xml:space="preserve"><value>The client matches the version of this server ({0}) and keeps itself up to date afterwards.</value></data>
+  <data name="DevicesInstallTitle" xml:space="preserve"><value>Download the desktop client</value></data>
+  <data name="DevicesInstallUnsigned" xml:space="preserve"><value>The packages are not signed. On first start:</value></data>
+  <data name="DevicesInstallWindows" xml:space="preserve"><value>Windows</value></data>
   <data name="DevicesIntro" xml:space="preserve"><value>These are the desktop clients you signed in. A revoked device loses access immediately; files checked out on it stay but are no longer uploaded.</value></data>
   <data name="DevicesListTitle" xml:space="preserve"><value>Signed-in desktop clients</value></data>
   <data name="DevicesTitle" xml:space="preserve"><value>Devices</value></data>

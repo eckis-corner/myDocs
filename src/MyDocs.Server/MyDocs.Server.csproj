@@ -33,4 +33,23 @@
   <ItemGroup>
     <InternalsVisibleTo Include="MyDocs.Tests" />
   </ItemGroup>
+  <!-- Zahl der Commits als Metadatum neben der Version (Fußzeile „v1.7.0 (110)“, wie cleverProducts). Im Docker-Bau
+       gibt es kein .git; dort kommt die Zahl von außen als -p:GitCommitAnzahl=… (Dockerfile, ci.yml). Fehlt beides,
+       zeigt die Fußzeile nur die Version. -->
+  <Target Name="SetzeCommitAnzahlAusGit" BeforeTargets="GetAssemblyAttributes;GenerateAssemblyInfo">
+    <Exec Condition="'$(GitCommitAnzahl)' == ''" Command="git rev-list --count HEAD" ConsoleToMSBuild="true" StandardOutputImportance="low" EchoOff="true" IgnoreExitCode="true" ContinueOnError="true" WorkingDirectory="$(MSBuildProjectDirectory)">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitCommitAnzahl" />
+      <Output TaskParameter="ExitCode" PropertyName="_GitExitCode" />
+    </Exec>
+    <PropertyGroup>
+      <_CommitAnzahl Condition="'$(GitCommitAnzahl)' != ''">$(GitCommitAnzahl)</_CommitAnzahl>
+      <_CommitAnzahl Condition="'$(GitCommitAnzahl)' == '' And '$(_GitExitCode)' == '0'">$(_GitCommitAnzahl.Trim())</_CommitAnzahl>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_CommitAnzahl)' != ''">
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>CommitAnzahl</_Parameter1>
+        <_Parameter2>$(_CommitAnzahl)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
 </Project>

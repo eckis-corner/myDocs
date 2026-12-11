@@ -54,12 +54,15 @@ jobs:
       - id: version
         run: |
           echo "value=$(bash tools/ci-version.sh)" >> "$GITHUB_OUTPUT"
+          echo "commits=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64
           push: true
-          build-args: VERSION=${{ steps.version.outputs.value }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.value }}
+            GIT_COMMIT_COUNT=${{ steps.version.outputs.commits }}
           secrets: |
             nuget_auth=${{ env.NuGetPackageSourceCredentials_eckiscorner }}
           tags: ${{ steps.meta.outputs.tags }}

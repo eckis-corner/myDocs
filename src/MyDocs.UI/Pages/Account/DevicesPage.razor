@@ -7,6 +7,7 @@
 @using MyDocs.Shared.Devices
 @inject IStringLocalizer<SharedResource> L
 @inject DeviceClient Devices
+@inject AppInfoClient AppInfo
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 
@@ -79,14 +80,69 @@
             </MudStack>
         </MudStack>
     </MudPaper>
+
+    @* Desktop-Clients zum Herunterladen, wie cleverProducts unter Konto > Geräte. Die Pakete liegen im GitHub-Release
+       der Server-Version, aus dem sich der Client auch aktualisiert (241, 242). *@
+    @if (_serverVersion is not null)
+    {
+        <MudPaper Class="pa-4" Elevation="1" data-testid="devices-install">
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.h6" HtmlTag="h2">@L["DevicesInstallTitle"]</MudText>
+                <MudText Typo="Typo.body2">@L["DevicesInstallText", "v" + _serverVersion]</MudText>
+                <MudStack Row Spacing="2" Wrap="Wrap.Wrap">
+                    @foreach (var package in DesktopPackages)
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@package.Icon"
+                                   Href="@DownloadUrl(_serverVersion, package.File)" data-testid="devices-download">@L[package.Label]</MudButton>
+                    }
+                </MudStack>
+                <MudText Typo="Typo.body2" Class="mt-2">@L["DevicesInstallUnsigned"]</MudText>
+                <ul class="pl-6 my-0">
+                    <li><MudText Typo="Typo.body2">@L["DevicesInstallHintWindows"]</MudText></li>
+                    <li><MudText Typo="Typo.body2">@L["DevicesInstallHintMac"]</MudText></li>
+                    <li><MudText Typo="Typo.body2">@L["DevicesInstallHintLinux"]</MudText></li>
+                </ul>
+            </MudStack>
+        </MudPaper>
+    }
 </MudStack>
 
 @code {
     private List<DeviceDto>? _devices;
     private string? _error;
     private bool _busy;
+    private string? _serverVersion;
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    /// <summary>Die Installer je System, wie tools/package-desktop.sh sie ins Release legt.</summary>
+    private static readonly (string Label, string File, string Icon)[] DesktopPackages =
+    [
+        ("DevicesInstallWindows", "myDocs-win-x64-Setup.exe", Icons.Material.Outlined.LaptopWindows),
+        ("DevicesInstallMacArm", "myDocs-osx-arm64-Setup.pkg", Icons.Material.Outlined.LaptopMac),
+        ("DevicesInstallMacIntel", "myDocs-osx-x64-Setup.pkg", Icons.Material.Outlined.LaptopMac),
+        ("DevicesInstallLinux", "myDocs-linux-x64.AppImage", Icons.Material.Outlined.Computer),
+    ];
+
+    /// <summary>
+    /// Download aus dem Release der Server-Version, damit Client und Server zusammenpassen (242). Ein Server aus main
+    /// (Vorabversion wie 1.7.1-ci.57) hat kein eigenes Release; dann das neueste.
+    /// </summary>
+    internal static string DownloadUrl(string serverVersion, string file) =>
+        serverVersion.Contains('-', StringComparison.Ordinal)
+            ? $"https://github.com/eckis-corner/myDocs/releases/latest/download/{file}"
+            : $"https://github.com/eckis-corner/myDocs/releases/download/v{serverVersion}/{file}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        try
+        {
+            _serverVersion = (await AppInfo.GetAsync())?.Version;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            // Ohne Version keine passenden Links; die Geräteliste bleibt trotzdem nutzbar.
+        }
+    }
 
     /// <summary>Symbol nach dem Namen, den der Client mitschickt, etwa „Laptop (macOS)“.</summary>
     internal static string IconOf(string name) =>

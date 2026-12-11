@@ -375,6 +375,16 @@
   <data name="DevicesAddText" xml:space="preserve"><value>Installiere dort den Desktop-Client, gib die Adresse dieses Servers ein und wähle „Im Browser anmelden“. Im Browser bestätigst du dann mit „Erlauben“; danach steht der Rechner hier in der Liste.</value></data>
   <data name="DevicesAddTitle" xml:space="preserve"><value>Einen Rechner anmelden</value></data>
   <data name="DevicesEmpty" xml:space="preserve"><value>Keine Geräte angemeldet.</value></data>
+  <data name="DevicesInstallHintLinux" xml:space="preserve"><value>Linux: Die Datei ausführbar machen (chmod +x) und starten.</value></data>
+  <data name="DevicesInstallHintMac" xml:space="preserve"><value>macOS: Systemeinstellungen → Datenschutz &amp; Sicherheit → „Trotzdem öffnen“, dann installieren.</value></data>
+  <data name="DevicesInstallHintWindows" xml:space="preserve"><value>Windows: SmartScreen warnt – „Weitere Informationen“ → „Trotzdem ausführen“.</value></data>
+  <data name="DevicesInstallLinux" xml:space="preserve"><value>Linux</value></data>
+  <data name="DevicesInstallMacArm" xml:space="preserve"><value>macOS (Apple Silicon)</value></data>
+  <data name="DevicesInstallMacIntel" xml:space="preserve"><value>macOS (Intel)</value></data>
+  <data name="DevicesInstallText" xml:space="preserve"><value>Der Client passt zur Version dieses Servers ({0}) und aktualisiert sich danach selbst.</value></data>
+  <data name="DevicesInstallTitle" xml:space="preserve"><value>Desktop-Client herunterladen</value></data>
+  <data name="DevicesInstallUnsigned" xml:space="preserve"><value>Die Pakete sind nicht signiert. Beim ersten Start:</value></data>
+  <data name="DevicesInstallWindows" xml:space="preserve"><value>Windows</value></data>
   <data name="DevicesIntro" xml:space="preserve"><value>Hier stehen die Desktop-Clients, die du angemeldet hast. Ein widerrufenes Gerät verliert sofort den Zugriff; ausgecheckte Dateien darauf bleiben, werden aber nicht mehr hochgeladen.</value></data>
   <data name="DevicesListTitle" xml:space="preserve"><value>Angemeldete Desktop-Clients</value></data>
   <data name="DevicesTitle" xml:space="preserve"><value>Geräte</value></data>

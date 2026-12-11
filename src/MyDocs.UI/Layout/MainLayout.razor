@@ -20,6 +20,10 @@
                        aria-label="@L["OpenMenu"]"
                        OnClick="ToggleDrawer" />
         <AppLogo InAppBar />
+        @if (_version is not null)
+        {
+            <span class="mydocs-appbar-version d-none d-sm-inline" data-testid="appbar-version">v@(_version)</span>
+        }
         <MudSpacer />
         <SearchBox />
         <LanguageMenu />
@@ -111,7 +115,8 @@
             <MudText Typo="Typo.caption">
                 @L["AppName"]@if (_version is not null)
                 {
-                    <text> · @L["HomeStatusVersion"] @_version</text>
+                    @* Version mit der Zahl der Commits in Klammern, wie cleverProducts: „v1.7.0 (110)“. *@
+                    <text> · v@(_version)@(_commitCount is { } n ? $" ({n})" : "")</text>
                 }
             </MudText>
         </footer>
@@ -124,6 +129,7 @@
     private bool _isDarkMode;
     private bool _drawerOpen = true;
     private string? _version;
+    private int? _commitCount;
     private bool? _appliedLight;
 
     protected override async Task OnInitializedAsync()
@@ -140,7 +146,9 @@
 
         try
         {
-            _version = (await appInfo.GetAsync())?.Version;
+            var info = await appInfo.GetAsync();
+            _version = info?.Version;
+            _commitCount = info?.CommitCount;
         }
         catch (Exception)
         {

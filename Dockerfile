@@ -17,9 +17,12 @@ RUN --mount=type=secret,id=nuget_auth,env=NuGetPackageSourceCredentials_eckiscor
 
 COPY src/ src/
 ARG VERSION=1.7.0
+# Zahl der Commits für die Fußzeile („v1.7.0 (110)“); .git liegt nicht im Build-Kontext, ci.yml reicht sie herein.
+ARG GIT_COMMIT_COUNT=
 RUN dotnet publish src/MyDocs.Server/MyDocs.Server.csproj \
         -c Release -o /app --no-restore \
-        -p:Version=${VERSION} -p:UseAppHost=false
+        -p:Version=${VERSION} -p:UseAppHost=false \
+        -p:GitCommitAnzahl=${GIT_COMMIT_COUNT}
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app

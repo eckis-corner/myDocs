@@ -196,6 +196,14 @@ h1:focus {
     font-size: 1.5rem;
 }
 
+/* Version neben dem Schriftzug in der App-Leiste, klein und gedämpft (wie cleverProducts). */
+.mydocs-appbar-version {
+    margin-left: 8px;
+    align-self: center;
+    font-size: .75rem;
+    opacity: .55;
+}
+
 /* ---------------------------------------------------------------------------------------------
    rixio-Design (wie myLife, nach rixio.de/template/static/style.css). Farben stehen in
    MyDocsTheme.cs; hier nur Formen und Akzente, die MudBlazor nicht über das Theme abbildet.

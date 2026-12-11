@@ -85,6 +85,37 @@ public sealed class DevicePageTests : BunitContext
     }
 
     [Fact]
+    public void TheDesktopClientsCanBeDownloadedForTheServerVersion()
+    {
+        _api.OnJson("GET /api/devices", new List<DeviceDto>())
+            .OnJson("GET /api/info", new MyDocs.Shared.AppInfoDto("1.7.0"));
+
+        var page = Render<DevicesPage>();
+
+        page.WaitForElement("[data-testid=devices-install]");
+        var links = page.FindAll("[data-testid=devices-download]").Select(a => a.GetAttribute("href")).ToList();
+        Assert.Equal(4, links.Count);
+        Assert.Contains("https://github.com/eckis-corner/myDocs/releases/download/v1.7.0/myDocs-win-x64-Setup.exe", links);
+        Assert.Contains("https://github.com/eckis-corner/myDocs/releases/download/v1.7.0/myDocs-linux-x64.AppImage", links);
+    }
+
+    [Fact]
+    public void APrereleaseServerLinksTheLatestRelease() =>
+        Assert.Equal("https://github.com/eckis-corner/myDocs/releases/latest/download/myDocs-osx-arm64-Setup.pkg",
+            DevicesPage.DownloadUrl("1.7.1-ci.57", "myDocs-osx-arm64-Setup.pkg"));
+
+    [Fact]
+    public void WithoutServerVersionNoDownloadsAreShown()
+    {
+        _api.OnJson("GET /api/devices", new List<DeviceDto>());
+
+        var page = Render<DevicesPage>();
+
+        page.WaitForElement("[data-testid=devices-empty]");
+        Assert.Empty(page.FindAll("[data-testid=devices-install]"));
+    }
+
+    [Fact]
     public void TheLastAddressIsShownOrADash()
     {
         _api.OnJson("GET /api/devices", new List<DeviceDto>

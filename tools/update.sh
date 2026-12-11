@@ -3,7 +3,8 @@
 #   1. sichert vorher (wie „Jetzt sichern“ in der Verwaltung),
 #   2. vergleicht docker-compose.yml und .env mit dem Stand im Repository und bietet die neue docker-compose.yml an,
 #   3. holt die neuen Images (App und Worker) und startet das Projekt neu; Migrationen laufen beim Start,
-#   4. wartet, bis myDocs wieder bereit ist, und zeigt die neue Version.
+#   4. wartet, bis myDocs wieder bereit ist, und zeigt die neue Version,
+#   5. holt die Installationspakete des Desktop-Clients passend zur neuen Version (Konto → Geräte).
 #
 # Aufruf per SSH im Projektordner (dort, wo docker-compose.yml und .env liegen):
 #   cd /volume1/docker/mydocs
@@ -35,6 +36,8 @@ version="$(env_value MYDOCS_VERSION)"
 version="${version:-latest}"
 port="$(env_value MYDOCS_PORT)"
 port="${port:-8090}"
+desktop_dir="$(env_value MYDOCS_DESKTOP_DIR)"
+desktop_dir="${desktop_dir:-./desktop}"
 has_curl=false
 command -v curl >/dev/null 2>&1 && has_curl=true
 
@@ -134,6 +137,8 @@ fi
 echo
 echo "== Update"
 docker compose pull </dev/null
+# Den Ordner für die Desktop-Pakete vorher anlegen, sonst legt Docker ihn beim Einbinden selbst an.
+mkdir -p "$desktop_dir"
 docker compose up -d </dev/null
 
 # 4. Warten, bis myDocs bereit ist (Migrationen laufen beim Start).
@@ -154,6 +159,46 @@ if $has_curl; then
     echo "Fertig: ${before:-?} → $(current_version || echo '?')"
 else
     echo "Fertig. Bitte kurz anmelden und unter Verwaltung nachsehen, ob Sicherung und Mailversand keinen Fehler zeigen."
+fi
+
+# 5. Desktop-Clients: die Installer aus dem GitHub-Release der laufenden Version (bei einer Vorabversion aus main das
+#    neueste Release), damit sie unter Konto → Geräte direkt vom Server kommen. Nur neu laden, wenn sich die Version
+#    geändert hat; schlägt ein Download fehl, bleibt das alte Paket liegen.
+echo
+echo "== Desktop-Clients"
+running="$(current_version || true)"
+if ! $has_curl; then
+    echo "curl fehlt, Pakete nicht geholt. Konto → Geräte verweist dann auf GitHub."
+elif [ -z "$running" ]; then
+    echo "Version unbekannt (App nicht erreichbar), Pakete nicht geholt."
+elif [ -f "$desktop_dir/.version" ] && [ "$(cat "$desktop_dir/.version")" = "$running" ]; then
+    echo "Pakete für $running sind schon da."
+else
+    case "$running" in
+        *-*) release="https://github.com/eckis-corner/myDocs/releases/latest/download" ;;
+        *)   release="https://github.com/eckis-corner/myDocs/releases/download/v$running" ;;
+    esac
+    mkdir -p "$desktop_dir"
+    complete=true
+    for file in myDocs-win-x64-Setup.exe myDocs-osx-arm64-Setup.pkg myDocs-osx-x64-Setup.pkg myDocs-linux-x64.AppImage; do
+        printf '%s … ' "$file"
+        if curl -fsSL --max-time 900 -o "$desktop_dir/$file.part" "$release/$file"; then
+            mv -f "$desktop_dir/$file.part" "$desktop_dir/$file"
+            chmod 644 "$desktop_dir/$file"
+            echo "ok"
+        else
+            rm -f "$desktop_dir/$file.part"
+            complete=false
+            echo "fehlgeschlagen"
+        fi
+    done
+    chmod 755 "$desktop_dir"
+    if $complete; then
+        echo "$running" > "$desktop_dir/.version"
+        echo "Pakete für $running liegen in $desktop_dir."
+    else
+        echo "Nicht alle Pakete geladen; beim nächsten update.sh wird es erneut versucht."
+    fi
 fi
 
 echo

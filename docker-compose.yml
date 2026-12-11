@@ -20,6 +20,8 @@ services:
       MyDocs__ScanDirectory: /scan
       # Brücke zu myLife (M5): Adresse von myLife; nur sie darf /api/mylife aus dem Browser abfragen. Leer: keine Brücke.
       MyDocs__MyLifeUrl: ${MYDOCS_MYLIFE_URL:-}
+      # Installationspakete des Desktop-Clients für Konto → Geräte; update.sh holt sie. Ohne sie verweist die Seite auf GitHub.
+      MyDocs__DesktopPackagesDirectory: /desktop
       TZ: ${TZ:-Europe/Berlin}
     networks:
       - default
@@ -29,6 +31,7 @@ services:
     volumes:
       - ${MYDOCS_DATA_DIR:-./data}/app:/data
       - ${MYDOCS_SCAN_DIR:-./data/scan}:/scan
+      - ${MYDOCS_DESKTOP_DIR:-./desktop}:/desktop:ro
     mem_limit: 512m
 
   # Zustandslos: kein Volume, keine Schlüssel, keine Datenbank. Dateien liegen nur während der Arbeit im tmpfs.

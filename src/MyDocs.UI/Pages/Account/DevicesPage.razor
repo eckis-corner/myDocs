@@ -81,19 +81,24 @@
         </MudStack>
     </MudPaper>
 
-    @* Desktop-Clients zum Herunterladen, wie cleverProducts unter Konto > Geräte. Die Pakete liegen im GitHub-Release
-       der Server-Version, aus dem sich der Client auch aktualisiert (241, 242). *@
-    @if (_serverVersion is not null)
+    @* Desktop-Clients zum Herunterladen, wie cleverProducts unter Konto > Geräte. Vom Server, wenn update.sh die Pakete
+       geholt hat, sonst aus dem GitHub-Release der Server-Version, aus dem sich der Client auch aktualisiert (241, 242). *@
+    @if (_downloads is { Count: > 0 })
     {
         <MudPaper Class="pa-4" Elevation="1" data-testid="devices-install">
             <MudStack Spacing="2">
                 <MudText Typo="Typo.h6" HtmlTag="h2">@L["DevicesInstallTitle"]</MudText>
-                <MudText Typo="Typo.body2">@L["DevicesInstallText", "v" + _serverVersion]</MudText>
+                @if (_serverVersion is not null)
+                {
+                    <MudText Typo="Typo.body2">@L["DevicesInstallText", "v" + _serverVersion]</MudText>
+                }
                 <MudStack Row Spacing="2" Wrap="Wrap.Wrap">
-                    @foreach (var package in DesktopPackages)
+                    @foreach (var download in _downloads)
                     {
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@package.Icon"
-                                   Href="@DownloadUrl(_serverVersion, package.File)" data-testid="devices-download">@L[package.Label]</MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@IconOfPackage(download.File)"
+                                   Href="@download.Url" data-testid="devices-download">
+                            @L[LabelOfPackage(download.File)]@(download.Bytes is { } bytes ? $" ({bytes / 1048576.0:N0} MB)" : "")
+                        </MudButton>
                     }
                 </MudStack>
                 <MudText Typo="Typo.body2" Class="mt-2">@L["DevicesInstallUnsigned"]</MudText>
@@ -112,15 +117,18 @@
     private string? _error;
     private bool _busy;
     private string? _serverVersion;
+    private List<(string File, string Url, long? Bytes)>? _downloads;
 
-    /// <summary>Die Installer je System, wie tools/package-desktop.sh sie ins Release legt.</summary>
-    private static readonly (string Label, string File, string Icon)[] DesktopPackages =
-    [
-        ("DevicesInstallWindows", "myDocs-win-x64-Setup.exe", Icons.Material.Outlined.LaptopWindows),
-        ("DevicesInstallMacArm", "myDocs-osx-arm64-Setup.pkg", Icons.Material.Outlined.LaptopMac),
-        ("DevicesInstallMacIntel", "myDocs-osx-x64-Setup.pkg", Icons.Material.Outlined.LaptopMac),
-        ("DevicesInstallLinux", "myDocs-linux-x64.AppImage", Icons.Material.Outlined.Computer),
-    ];
+    internal static string LabelOfPackage(string file) =>
+        file.Contains("win-", StringComparison.Ordinal) ? "DevicesInstallWindows"
+        : file.Contains("osx-arm64", StringComparison.Ordinal) ? "DevicesInstallMacArm"
+        : file.Contains("osx-x64", StringComparison.Ordinal) ? "DevicesInstallMacIntel"
+        : "DevicesInstallLinux";
+
+    private static string IconOfPackage(string file) =>
+        file.Contains("win-", StringComparison.Ordinal) ? Icons.Material.Outlined.LaptopWindows
+        : file.Contains("osx-", StringComparison.Ordinal) ? Icons.Material.Outlined.LaptopMac
+        : Icons.Material.Outlined.Computer;
 
     /// <summary>
     /// Download aus dem Release der Server-Version, damit Client und Server zusammenpassen (242). Ein Server aus main
@@ -142,6 +150,22 @@
         {
             // Ohne Version keine passenden Links; die Geräteliste bleibt trotzdem nutzbar.
         }
+
+        List<DesktopPackageDto> packages = [];
+        try
+        {
+            packages = await Devices.PackagesAsync();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            // Ein älterer Server kennt die Pakete nicht; dann wie ohne Pakete.
+        }
+
+        _downloads = packages.Count > 0
+            ? [.. packages.Select(p => (p.File, Devices.PackageUrl(p.File), (long?)p.Bytes))]
+            : _serverVersion is { } version
+                ? [.. DesktopPackages.Files.Select(f => (f, DownloadUrl(version, f), (long?)null))]
+                : [];
     }
 
     /// <summary>Symbol nach dem Namen, den der Client mitschickt, etwa „Laptop (macOS)“.</summary>

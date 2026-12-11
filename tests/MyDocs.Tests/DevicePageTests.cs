@@ -100,6 +100,21 @@ public sealed class DevicePageTests : BunitContext
     }
 
     [Fact]
+    public void PackagesOnTheServerAreOfferedFromThere()
+    {
+        _api.OnJson("GET /api/devices", new List<DeviceDto>())
+            .OnJson("GET /api/info", new MyDocs.Shared.AppInfoDto("1.7.0"))
+            .OnJson("GET /api/desktop/packages", new List<DesktopPackageDto> { new("myDocs-osx-arm64-Setup.pkg", 150 * 1048576L) });
+
+        var page = Render<DevicesPage>();
+
+        page.WaitForElement("[data-testid=devices-install]");
+        var link = Assert.Single(page.FindAll("[data-testid=devices-download]"));
+        Assert.Equal("http://localhost/desktop/packages/myDocs-osx-arm64-Setup.pkg", link.GetAttribute("href"));
+        Assert.Contains("macOS (Apple Silicon) (150 MB)", link.TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void APrereleaseServerLinksTheLatestRelease() =>
         Assert.Equal("https://github.com/eckis-corner/myDocs/releases/latest/download/myDocs-osx-arm64-Setup.pkg",
             DevicesPage.DownloadUrl("1.7.1-ci.57", "myDocs-osx-arm64-Setup.pkg"));

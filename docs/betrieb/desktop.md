@@ -4,7 +4,7 @@ Der Desktop-Client zeigt dieselbe Oberfläche wie der Browser und kann zusätzli
 
 ## 1. Installieren
 
-GitHub → `eckis-corner/myDocs` → **Releases** → das Release mit der Version, die auf eurem Server läuft (unten in der Web-App steht „Version …“):
+Am einfachsten in der Web-App unter **Konto → Geräte → Desktop-Client herunterladen**: Dort liegen die Installer passend zur Version des Servers (`update.sh` holt sie, siehe installation.md, Abschnitt 8). Sonst GitHub → `eckis-corner/myDocs` → **Releases** → das Release mit der Version, die auf eurem Server läuft (unten in der Web-App steht „v…“):
 
 | System | Datei | Installieren |
 | --- | --- | --- |

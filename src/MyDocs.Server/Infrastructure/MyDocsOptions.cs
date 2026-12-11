@@ -48,6 +48,12 @@ public sealed class MyDocsOptions
     public string? ScanDirectory { get; set; }
 
     /// <summary>
+    /// Installationspakete des Desktop-Clients, im Container <c>/desktop</c>; <c>update.sh</c> legt sie dort ab. Leer oder ohne
+    /// Pakete: Die Geräteseite verweist auf das GitHub-Release.
+    /// </summary>
+    public string? DesktopPackagesDirectory { get; set; }
+
+    /// <summary>
     /// Adresse von myLife (56, 166), etwa <c>https://mylife.eckis-corner.de</c>, aus <c>MYDOCS_MYLIFE_URL</c>. Nur dieser
     /// Origin darf die Brücke unter <c>/api/mylife</c> aus dem Browser abfragen. Leer: keine Brücke.
     /// </summary>

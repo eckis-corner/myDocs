@@ -260,6 +260,7 @@ app.MapAdminAlertEndpoints();
 app.MapInboxEndpoints(maxRequestBytes);
 app.MapInboxRuleEndpoints();
 app.MapDeviceEndpoints();
+app.MapDesktopPackageEndpoints();
 app.MapCheckoutEndpoints(maxRequestBytes);
 app.MapWebDavEndpoints(maxRequestBytes);
 app.MapMyLifeEndpoints();

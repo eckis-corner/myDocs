@@ -7,27 +7,27 @@
     <PackageVersion Include="MyCommon.Catalog" Version="0.8.0" />
     <PackageVersion Include="MyCommon.Ui" Version="0.8.0" />
     <!-- Laufzeit (gleiche Versionen wie myLife) -->
-    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     <PackageVersion Include="MudBlazor" Version="9.14.0" />
     <!-- Desktop-Client (M4): Photino.Blazor; WebView auf dieselbe Version wie die übrigen Komponenten gehoben -->
     <PackageVersion Include="Photino.Blazor" Version="4.0.13" />
     <!-- Installer und automatische Aktualisierung des Desktop-Clients (241) -->
     <PackageVersion Include="Velopack" Version="1.2.161" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebView" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebView" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
-    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageVersion Include="QRCoder" Version="1.9.0" />
     <PackageVersion Include="MailKit" Version="4.18.2" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <!-- Vorlagen und PDF aus Markdown (M7): Word-Dateien lesen und schreiben, Markdown parsen (wie cleverDocs) -->
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
@@ -37,7 +37,7 @@
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <PackageVersion Include="bunit" Version="2.15.2" />
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
   </ItemGroup>
 </Project>

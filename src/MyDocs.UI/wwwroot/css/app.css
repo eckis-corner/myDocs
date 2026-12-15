@@ -851,7 +851,7 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .chapter-outline .chapter-item.selected { background-color: var(--mud-palette-primary-hover); }
 .text-editor textarea { font-family: "JetBrains Mono NL", "Cascadia Mono", Consolas, "Courier New", monospace; font-size: .9rem; line-height: 1.5; }
 
-/* Tutorial und Anleitung (224): Texte aus HelpMarkdown, wie in myLife. */
+/* Erste Schritte und Anleitung (224): Texte aus HelpMarkdown, wie in myLife. */
 .mydocs-help-text p { margin: 0 0 0.75rem; }
 .mydocs-help-text p:last-child { margin-bottom: 0; }
 .mydocs-help-text ul,
@@ -868,11 +868,46 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .mydocs-help-text td { border: 1px solid var(--mud-palette-lines-default); padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; }
 .mydocs-help-text th { background: var(--mud-palette-background-gray); }
 .mydocs-help-text code { font-size: 0.9em; padding: 0 0.2em; background: var(--mud-palette-background-gray); border-radius: 3px; }
-.mydocs-help-intro { font-size: 1.05rem; }
-.mydocs-help-current { font-weight: 600; }
 .mydocs-help-part,
 .mydocs-help-topics { border: 1px solid var(--mud-palette-lines-default); }
 .mydocs-help-search { max-width: 480px; }
+
+/* Hilfefenster rechts (HelpPanel): Kopf mit den Reitern fest, darunter läuft der Inhalt. Es nimmt die Farben der Seite,
+   nicht die der dunklen Seitenleiste. */
+.mydocs-help-panel.mud-drawer {
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    border-left: 1px solid var(--mud-palette-lines-default);
+    max-width: 100vw;
+}
+.mydocs-help-panel .mud-drawer-content { display: flex; flex-direction: column; overflow: hidden; }
+.mydocs-help-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.mydocs-help-panel .mydocs-help-text { font-size: 0.875rem; overflow-wrap: anywhere; }
+.mydocs-help-panel .mydocs-help-text table { font-size: 0.8125rem; overflow-wrap: normal; hyphens: auto; }
+.mydocs-help-panel .mydocs-help-text th { hyphens: manual; }
+.mydocs-help-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--mud-palette-lines-default);
+    border-radius: var(--mud-default-borderradius);
+}
+.mydocs-help-chapter { align-items: center; gap: 12px; width: 100%; text-align: left; color: inherit; background: none; cursor: pointer; }
+.mydocs-help-chapter:hover { border-color: var(--mud-palette-primary); }
+.mydocs-help-step { min-width: 0; }
+.mydocs-help-active { border-color: var(--mud-palette-primary); border-left-width: 4px; }
+.mydocs-help-done .mydocs-help-step-title { text-decoration: line-through; color: var(--mud-palette-text-secondary); }
+
+/* Dialoge samt Abdunklung stehen neben dem offenen Hilfefenster. Unter 960 px reicht der Platz nicht: Es liegt dann über allem. */
+.mydocs-with-help .mud-dialog-container,
+.mydocs-with-help .mud-dialog-container > .mud-overlay { width: calc(100% - 380px); }
+@media (max-width: 959.98px) {
+    .mud-layout.mud-drawer-open-persistent-right .mud-main-content { margin-right: 0 !important; }
+    .mydocs-with-help .mud-dialog-container,
+    .mydocs-with-help .mud-dialog-container > .mud-overlay { width: 100%; }
+    .mydocs-help-panel.mud-drawer { z-index: calc(var(--mud-zindex-dialog) + 3); }
+}
 
 /* Auswahl eines Eintrags: Art als Überschrift, Einträge eingerückt darunter. */
 .mydocs-object-picker .mud-list-item-disabled {

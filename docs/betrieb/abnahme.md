@@ -319,15 +319,18 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 
 ## 23. Hilfe und Menü (als A und C)
 
-- [ ] Seitenleiste: oben das Hauptmenü bis „Aufräumen“, unten immer sichtbar **Verwaltung**, **Tutorial**, **Anleitung**, **Konto**; mit aufgeklapptem „Verwaltung“ und „Konto“ scrollt die untere Leiste selbst
+- [ ] Seitenleiste: oben das Hauptmenü bis „Aufräumen“, unten immer sichtbar **Verwaltung**, **Erste Schritte**, **Anleitung**, **Konto**; mit aufgeklapptem „Verwaltung“ und „Konto“ scrollt die untere Leiste selbst
 - [ ] Als A: unter **Verwaltung** Protokoll, Papierkorb, Einstellungen, Benutzer, Gesamtes Protokoll, Sicherung; als C nur Protokoll und Papierkorb
 - [ ] **Konto**: Benachrichtigungen, Sicherheit, Geräte, myLife, Abmelden; **Konto → Abmelden** führt zur Anmeldung (im Desktop-Client zu „Verbinden“)
 - [ ] Konto-Menü oben rechts: Name, Sicherheit, als A die Admin-Einsicht, Abmelden
-- [ ] **Tutorial**: zwölf Kapitel, Weiter und Zurück blättern, das letzte endet mit „Fertig – zur Übersicht“; ein Verweis „Mehr dazu in der Anleitung“ öffnet das Thema aufgeklappt
+- [ ] **❓** oben in der Leiste: Das Hilfefenster fährt von rechts herein, die Seite rückt ein; **Hilfe** zeigt beim Wechsel der Seite deren Themen, auch je Reiter der Verwaltung
+- [ ] **Haushalt → Person hinzufügen**: Der Dialog steht neben dem Hilfefenster, sein ❓ zeigt das passende Thema; das Fenster lässt sich dabei scrollen und schließen
+- [ ] **Erste Schritte**: Module mit Schritten zum Abhaken; nach dem Neuladen sind Fenster und Haken noch da (je Browser)
+- [ ] Auf dem Smartphone liegt das Hilfefenster über der Seite und lässt sich mit dem Kreuz schließen
 - [ ] **Anleitung**: Suche nach „Posteingang“ klappt die Treffer auf; „Zu …“ führt auf die richtige Seite
-- [ ] Abmelden, dann `https://mydocs.eckis-corner.de/tutorial` und `/guide` aufrufen: Beide sind ohne Anmeldung lesbar, die Seitenleiste ist leer
-- [ ] Sprache auf Englisch: Tutorial und Anleitung sind englisch
-- [ ] Stichproben: Was Tutorial und Anleitung zu Posteingang, Vorgängen und Desktop-Client sagen, stimmt mit der App überein (Abweichungen notieren)
+- [ ] Abmelden, dann `https://mydocs.eckis-corner.de/tutorial` und `/guide` aufrufen: Das Hilfefenster mit den Ersten Schritten und die Anleitung sind ohne Anmeldung lesbar, die Seitenleiste ist leer
+- [ ] Sprache auf Englisch: Hilfefenster und Anleitung sind englisch
+- [ ] Stichproben: Was Erste Schritte und Anleitung zu Posteingang, Vorgängen und Desktop-Client sagen, stimmt mit der App überein (Abweichungen notieren)
 
 ## 24. Konto zurücksetzen (als A, per SSH)
 
@@ -468,7 +471,7 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 ## 36. Hilfe zu den neuen Funktionen (als A)
 
 - [ ] **Anleitung**: Suche nach „Posteingangsregel“ und „Dokumentart“ findet die Themen **Regeln für den Posteingang** und **Dokumentarten und Aufbewahrungsfristen**; ihre Knöpfe führen in die richtigen Reiter der Verwaltung
-- [ ] **Tutorial → Für Administratoren** verweist auf beide Themen; dasselbe auf Englisch
+- [ ] **Erste Schritte → Für Administratoren** verweist auf beide Themen; dasselbe auf Englisch
 
 ## 37. Archiv und Papierkorb (als B)
 

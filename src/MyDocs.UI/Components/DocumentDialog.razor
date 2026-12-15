@@ -3,6 +3,9 @@
 @inject DocumentKindDirectory Kinds
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="dokument-angaben" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             @if (Document.Number is { } number)

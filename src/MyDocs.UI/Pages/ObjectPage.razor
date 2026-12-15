@@ -12,6 +12,7 @@
 @inject TaskClient Tasks
 
 <PageTitle>@L["AppName"] – @(_item?.Data.Title ?? (_type is null ? string.Empty : Catalog.Type(_type)))</PageTitle>
+<WindowHelp Title="@(_item?.Data.Title ?? (_type is null ? string.Empty : Catalog.Type(_type)))" Topics="bearbeiten, dokumente, zustand, pruefung, dokument-angaben, dokument-eintraege, neues-dokument, office-im-browser, offline-lesen, mylife-umfang" />
 
 @if (_error is not null)
 {

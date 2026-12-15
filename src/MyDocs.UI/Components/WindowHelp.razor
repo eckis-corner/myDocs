@@ -1,0 +1,44 @@
+@using MyDocs.UI.Help
+@implements IDisposable
+@inject IServiceProvider ServiceProvider
+
+@* Meldet eine Seite beim Hilfefenster an, unsichtbar. Dialoge nehmen HelpDialogTitle, Reiter setzen Tab. *@
+
+@code {
+    /// <summary>Wie das Hilfefenster die Seite nennt.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>Kurznamen der Themen aus der Anleitung, durch Komma getrennt, das wichtigste zuerst.</summary>
+    [Parameter] public string Topics { get; set; } = string.Empty;
+
+    /// <summary>Steht im Inhalt eines Reiters. MudTabs zeichnet nur den offenen; so meldet sich das Thema mit ihm an und ab.</summary>
+    [Parameter] public bool Tab { get; set; }
+
+    [Parameter] public bool Dialog { get; set; }
+
+    // Optional wie im Layout: Ohne Hilfefenster (statische Seiten des Servers) gibt es nichts anzumelden.
+    private HelpState? Help => ServiceProvider.GetService<HelpState>();
+
+    private HelpContext? _context;
+
+    protected override void OnParametersSet()
+    {
+        var topics = Topics.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (_context is not null && _context.Title == Title && _context.Topics.SequenceEqual(topics))
+        {
+            return;
+        }
+
+        var context = new HelpContext(Title, topics, Dialog ? HelpContextKind.Dialog : Tab ? HelpContextKind.Tab : HelpContextKind.Page);
+        Help?.Register(context, _context);
+        _context = context;
+    }
+
+    public void Dispose()
+    {
+        if (_context is not null)
+        {
+            Help?.Unregister(_context);
+        }
+    }
+}

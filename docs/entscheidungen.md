@@ -622,6 +622,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 264 | Vorlagen bearbeiten | Ändert 190 („nur ausblenden“). Mitglieder ändern auch **mitgelieferte Vorlagen**: Name, Angaben und Inhalt; löschen lassen sie sich weiter nicht. Ein eigener Name ersetzt den übersetzten überall. Neue Revisionen von myDocs überschreiben geänderten Inhalt **nicht**; die Liste zeigt „neuer Stand verfügbar“, und **Auf mitgelieferten Stand zurücksetzen** übernimmt ihn. Den Inhalt von Kapitel- und Textvorlagen bearbeitet man **im Editor** (ohne Bilder, ohne Arbeitsstand), Word, Excel und PowerPoint im Browser über **WebDAV** (252). Jede Speicherung ist eine neue Version, frühere lassen sich ansehen und **wiederherstellen**. Vorlagen haben keine Sperre: Im Editor meldet myDocs eine neuere Version, in Office gilt die letzte Speicherung. |
 
+## Runde 62 (15.12.2026, Hilfefenster wie in cleverProducts)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 265 | Hilfefenster | Nach dem Vorbild von cleverProducts fährt die Hilfe **von rechts** herein (❓ oben in der Leiste); Seite und Dialoge rücken ein, sodass man daneben weiterarbeitet. Unter 960 px liegt das Fenster über der Seite. Zwei Reiter: **Hilfe** folgt der angezeigten Seite, dem Reiter oder dem offenen Dialog (dort ein eigenes ❓) und zeigt die passenden Themen der Anleitung; **Erste Schritte** ersetzt die Seite „Tutorial“ (224, 225): dieselben zwölf Kapitel als Module mit Schritten zum Abhaken, manche haken sich beim Öffnen der passenden Seite von selbst ab. Module für eine Rolle sieht angemeldet nur diese Rolle. `/tutorial` bleibt gültig und öffnet das Fenster. Nach der ersten Anmeldung öffnet es sich auf breiten Bildschirmen einmal von selbst. **Offen/zu, Reiter und Fortschritt liegen je Konto im Browser** (`localStorage`), nicht auf dem Server: keine Migration, dafür gilt der Stand nur auf diesem Gerät. Die Anmelde- und Einrichtungsseiten haben kein Hilfefenster. Die **Anleitung** (`/guide`) bleibt als Seite. |
+
 ## Offen
 
 | Thema | Was fehlt |

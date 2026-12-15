@@ -10,6 +10,7 @@
    Die alten Adressen (/admin/settings, /admin/users, /trash …) leiten über AdminRedirect in den passenden Reiter. *@
 
 <PageTitle>@L["AppName"] – @L["NavAdmin"]</PageTitle>
+<WindowHelp Title="@L["NavAdmin"]" Topics="@(_isAdmin ? "einstellungen, benutzer, sicherung, hauptschluessel, meldungen, admin-einsicht, update" : "protokoll, archiv")" />
 
 <MudStack Spacing="3">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["NavAdmin"]</MudText>
@@ -21,6 +22,7 @@
             @if (_isAdmin)
             {
                 <MudTabPanel Text="@L["SettingsTabGeneral"]" Icon="@Icons.Material.Outlined.Tune" ID="@TabGeneral">
+                    <WindowHelp Tab Topics="einstellungen" />
                     @if (_loaded is { } loaded)
                     {
                         <MudGrid Spacing="3">
@@ -71,6 +73,7 @@
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["SettingsTabMail"]" Icon="@Icons.Material.Outlined.Email" ID="@TabMail">
+                    <WindowHelp Tab Topics="einstellungen" />
                     @if (_loaded is { } loaded)
                     {
                         <MudStack Spacing="3">
@@ -115,6 +118,7 @@
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["SettingsTabInbox"]" Icon="@Icons.Material.Outlined.MoveToInbox" ID="@TabInbox">
+                    <WindowHelp Tab Topics="mail-eingang, scanner" />
                     @if (_loaded is { } loaded)
                     {
                         <MudStack Spacing="3" data-testid="imap-panel">
@@ -160,10 +164,12 @@
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["InboxRulesTitle"]" Icon="@Icons.Material.Outlined.Rule" ID="@TabInboxRules">
+                    <WindowHelp Tab Topics="posteingangsregeln" />
                     <InboxRulesPanel />
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["SettingsTabNtfy"]" Icon="@Icons.Material.Outlined.NotificationsActive" ID="@TabNtfy">
+                    <WindowHelp Tab Topics="einstellungen, meldungen" />
                     @if (_loaded is { } loaded)
                     {
                         <MudStack Spacing="3">
@@ -194,22 +200,27 @@
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["ProcessingTitle"]" Icon="@Icons.Material.Outlined.Memory" ID="@TabProcessing">
+                    <WindowHelp Tab Topics="verarbeitung" />
                     <ProcessingPanel />
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["FormatsTitle"]" Icon="@Icons.Material.Outlined.Description" ID="@TabFormats">
+                    <WindowHelp Tab Topics="verarbeitung" />
                     <FormatsPanel />
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["DocumentKindsTitle"]" Icon="@Icons.Material.Outlined.Category" ID="@TabKinds">
+                    <WindowHelp Tab Topics="dokumentarten" />
                     <DocumentKindsPanel />
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["PdfDefaultsTitle"]" Icon="@Icons.Material.Outlined.PictureAsPdf" ID="@TabPdf">
+                    <WindowHelp Tab Topics="verarbeitung, layoutvorlage" />
                     <PdfDefaultsPanel />
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["BackupTitle"]" Icon="@Icons.Material.Outlined.Backup" ID="@TabBackup">
+                    <WindowHelp Tab Topics="sicherung, hauptschluessel, versionen-ausduennen" />
                     @if (_loaded is { } loaded)
                     {
                         <MudStack Spacing="3">
@@ -243,21 +254,25 @@
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["UsersTitle"]" Icon="@Icons.Material.Outlined.People" ID="@TabUsers">
+                    <WindowHelp Tab Topics="benutzer, rollen" />
                     <UsersPanel />
                 </MudTabPanel>
             }
 
             <MudTabPanel Text="@L["AuditTitle"]" Icon="@Icons.Material.Outlined.History" ID="@TabAudit">
+                <WindowHelp Tab Topics="protokoll" />
                 <AuditPanel />
             </MudTabPanel>
 
             <MudTabPanel Text="@L["TrashTitle"]" Icon="@Icons.Material.Outlined.Delete" ID="@TabTrash">
+                <WindowHelp Tab Topics="archiv" />
                 <TrashPanel />
             </MudTabPanel>
 
             @if (_isAdmin)
             {
                 <MudTabPanel Text="@L["AdminAuditTitle"]" Icon="@Icons.Material.Outlined.ReceiptLong" ID="@TabAuditAll">
+                    <WindowHelp Tab Topics="protokoll" />
                     <AuditPanel All />
                 </MudTabPanel>
             }

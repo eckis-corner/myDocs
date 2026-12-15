@@ -1,6 +1,9 @@
 @inject IStringLocalizer<SharedResource> L
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="personen" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             @if (HasAccount)

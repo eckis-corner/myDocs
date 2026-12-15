@@ -1,335 +1,356 @@
 using MudBlazor;
+using MyDocs.Shared.Household;
 
 namespace MyDocs.UI.Help;
 
-/// <summary>Tutorial und Anleitung auf Deutsch.</summary>
+/// <summary>Erste Schritte und Anleitung auf Deutsch.</summary>
 public static partial class HelpContent
 {
     private static HelpTexts German() => new(GermanTutorial(), GermanGuide());
 
     private static TutorialChapter[] GermanTutorial() =>
     [
-        new("willkommen", "myDocs in fünf Minuten", Icons.Material.Outlined.RocketLaunch,
+        new(WelcomeChapter, "myDocs in fünf Minuten", Icons.Material.Outlined.RocketLaunch,
             """
             myDocs verwaltet die Unterlagen eures Haushalts: Versicherungen, Konten, Verträge, Abos, Urkunden, Anschaffungen, Technik und Arztrechnungen. Statt in Ordnern liegt alles an **Einträgen** mit ihren Dokumenten, und eine **Wiedervorlage** sorgt dafür, dass nichts liegen bleibt.
             """,
-            """
-            **So funktioniert es**
+            [
+                new("So funktioniert es",
+                    """
+                    1. Ein Administrator richtet myDocs ein und legt Konten für den Haushalt an.
+                    2. Je Bereich legt ihr **Einträge** an, etwa „Privathaftpflicht“ oder „Girokonto“, mit einem Datenblatt aus passenden Feldern.
+                    3. Briefe, Rechnungen und Scans kommen in den **Posteingang** und werden dort einem oder mehreren Einträgen zugeordnet. Texte in Scans und Fotos werden erkannt und sind durchsuchbar.
+                    4. Aus Prüfregeln, Kündigungsfristen und Ablaufdaten entstehen **Vorgänge**. Jeder Vorgang hat eine zuständige Person; myDocs erinnert per Mail und, wenn nötig, den ganzen Haushalt.
+                    5. Was im Ernstfall gebraucht wird, holt sich **myLife** verschlüsselt aus myDocs.
+                    """),
+                new("Die Seitenleiste",
+                    """
+                    | Menüeintrag | Wofür |
+                    | --- | --- |
+                    | Übersicht | Was fällig ist, Fristen, Zahlungen, Posteingang und Zustand des Bestands |
+                    | Suche | Volltextsuche über Einträge und Dokumente, auch im Text von Scans |
+                    | Vorgänge | Prüfungen, Fristen und Aufgaben |
+                    | Zahlungen | Was regelmäßig abgeht, je Monat und je Jahr |
+                    | Steuern | Alle steuerlich relevanten Dokumente eines Jahres |
+                    | Posteingang | Was hereinkommt und noch zugeordnet werden muss (nur Mitglieder) |
+                    | Bereiche | Eure Einträge, von „Über mich“ bis „Ablageorte“ |
+                    | Vorlagen | Vorlagen für Briefe, Kapiteldokumente und das PDF-Design (nur Mitglieder) |
+                    | Haushalt | Alle Personen des Haushalts |
+                    | Aufräumen | Dokumente, deren Aufbewahrungsfrist abgelaufen ist |
+                    | Verwaltung | Eine Seite mit Reitern: Protokoll und Papierkorb; für Administratoren auch die Einstellungen von Allgemein bis Sicherung, Benutzer und gesamtes Protokoll |
+                    | Erste Schritte, Anleitung | Diese Hilfe |
+                    | Konto | Benachrichtigungen, Sicherheit, Details, Geräte, myLife, Abmelden |
 
-            1. Ein Administrator richtet myDocs ein und legt Konten für den Haushalt an.
-            2. Je Bereich legt ihr **Einträge** an, etwa „Privathaftpflicht“ oder „Girokonto“, mit einem Datenblatt aus passenden Feldern.
-            3. Briefe, Rechnungen und Scans kommen in den **Posteingang** und werden dort einem oder mehreren Einträgen zugeordnet. Texte in Scans und Fotos werden erkannt und sind durchsuchbar.
-            4. Aus Prüfregeln, Kündigungsfristen und Ablaufdaten entstehen **Vorgänge**. Jeder Vorgang hat eine zuständige Person; myDocs erinnert per Mail und, wenn nötig, den ganzen Haushalt.
-            5. Was im Ernstfall gebraucht wird, holt sich **myLife** verschlüsselt aus myDocs.
-
-            **Die Seitenleiste**
-
-            | Menüeintrag | Wofür |
-            | --- | --- |
-            | Übersicht | Was fällig ist, Fristen, Zahlungen, Posteingang und Zustand des Bestands |
-            | Suche | Volltextsuche über Einträge und Dokumente, auch im Text von Scans |
-            | Vorgänge | Prüfungen, Fristen und Aufgaben |
-            | Zahlungen | Was regelmäßig abgeht, je Monat und je Jahr |
-            | Steuern | Alle steuerlich relevanten Dokumente eines Jahres |
-            | Posteingang | Was hereinkommt und noch zugeordnet werden muss (nur Mitglieder) |
-            | Bereiche | Eure Einträge, von „Über mich“ bis „Ablageorte“ |
-            | Vorlagen | Vorlagen für Briefe, Kapiteldokumente und das PDF-Design (nur Mitglieder) |
-            | Haushalt | Alle Personen des Haushalts |
-            | Aufräumen | Dokumente, deren Aufbewahrungsfrist abgelaufen ist |
-            | Verwaltung | Eine Seite mit Reitern: Protokoll und Papierkorb; für Administratoren auch die Einstellungen von Allgemein bis Sicherung, Benutzer und gesamtes Protokoll |
-            | Tutorial, Anleitung | Diese Hilfe |
-            | Konto | Benachrichtigungen, Sicherheit, Details, Geräte, myLife, Abmelden |
-
-            > Oben rechts stehen die Suche, die Sprache, das Konto-Menü und der Schalter für hell und dunkel. Im Desktop-Client kommt in der Seitenleiste **In Bearbeitung** dazu.
-            """,
+                    > Oben rechts stehen die Suche, die Sprache, das Konto-Menü, das Fragezeichen für die Hilfe und der Schalter für hell und dunkel. Im Desktop-Client kommt in der Seitenleiste **In Bearbeitung** dazu.
+                    """),
+                new("Die Hilfe zur Seite",
+                    """
+                    Klicke oben in der Leiste auf das **Fragezeichen** oder hier oben auf **Hilfe**. Das Fenster zeigt dann die Abläufe zur Seite, auf der du stehst, und folgt dir auf andere Seiten und in Dialoge, solange es offen ist. Viele Dialoge haben ein eigenes Fragezeichen in der Titelzeile.
+                    """, StepCheck.HelpOpened),
+                new("Die ganze Anleitung",
+                    """
+                    Klicke unten in der Seitenleiste auf **Anleitung**. Dort stehen alle Abläufe zum Nachschlagen, mit Suche. Diese Module findest du jederzeit wieder unter **Erste Schritte**.
+                    """, StepCheck.PageOpened, "guide"),
+            ],
             ["anmelden", "rollen", "uebersicht"]),
 
         new("einrichten", "Einrichten", Icons.Material.Outlined.Key,
             """
             Wie du zu deinem Konto kommst, hängt davon ab, ob myDocs schon läuft: Die **erste Person** richtet die Instanz mit dem Einrichtungsassistenten ein und wird Administrator. **Alle anderen** bekommen vom Administrator einen **Aktivierungslink**.
             """,
-            """
-            **Was du bereithalten solltest**
+            [
+                new("Was du bereithalten solltest",
+                    """
+                    - etwa fünf Minuten Zeit,
+                    - eine **Authenticator-App** auf dem Smartphone, etwa Microsoft Authenticator, Aegis oder 1Password,
+                    - einen Drucker oder deinen Passwortmanager für die **10 Wiederherstellungscodes**.
+                    """),
+                new("Die erste Person (Administrator)",
+                    """
+                    1. myDocs ist installiert (siehe Anleitung, Teil „Verwaltung“). Beim ersten Aufruf startet die **Einrichtung**.
+                    2. Den **Einrichtungscode** aus dem Protokoll des Containers eingeben.
+                    3. Name, E-Mail-Adresse und ein Passwort mit mindestens 12 Zeichen wählen.
+                    4. Den QR-Code mit der Authenticator-App scannen und den Code eingeben.
+                    5. Die **Wiederherstellungscodes** drucken oder im Passwortmanager speichern und **Konto anlegen**.
+                    """),
+                new("Alle anderen (Aktivierungslink)",
+                    """
+                    1. Den Link öffnen, den du vom Administrator per Messenger oder Mail bekommen hast.
+                    2. Passwort festlegen, Authenticator-App einrichten, Wiederherstellungscodes sichern, fertig.
 
-            - etwa fünf Minuten Zeit,
-            - eine **Authenticator-App** auf dem Smartphone, etwa Microsoft Authenticator, Aegis oder 1Password,
-            - einen Drucker oder deinen Passwortmanager für die **10 Wiederherstellungscodes**.
-
-            **Die erste Person (Administrator)**
-
-            1. myDocs ist installiert (siehe Anleitung, Teil „Verwaltung“). Beim ersten Aufruf startet die **Einrichtung**.
-            2. Den **Einrichtungscode** aus dem Protokoll des Containers eingeben.
-            3. Name, E-Mail-Adresse und ein Passwort mit mindestens 12 Zeichen wählen.
-            4. Den QR-Code mit der Authenticator-App scannen und den Code eingeben.
-            5. Die **Wiederherstellungscodes** drucken oder im Passwortmanager speichern und **Konto anlegen**.
-
-            **Alle anderen (Aktivierungslink)**
-
-            1. Den Link öffnen, den du vom Administrator per Messenger oder Mail bekommen hast.
-            2. Passwort festlegen, Authenticator-App einrichten, Wiederherstellungscodes sichern, fertig.
-
-            > Der Aktivierungslink gilt einmal und 7 Tage lang. Ist er abgelaufen, bitte den Administrator um einen neuen.
-            """,
+                    > Der Aktivierungslink gilt einmal und 7 Tage lang. Ist er abgelaufen, bitte den Administrator um einen neuen.
+                    """),
+            ],
             ["einrichtungsassistent", "konto-aktivieren", "installation"]),
 
         new("anmelden", "Anmelden und sicher bleiben", Icons.Material.Outlined.Login,
             """
             Zur Anmeldung brauchst du deine **E-Mail-Adresse**, dein **Passwort** und einen **zweiten Faktor**: den Code aus der Authenticator-App oder einen Passkey.
             """,
-            """
-            **Im Alltag**
+            [
+                new("Im Alltag",
+                    """
+                    - Nach dem Passwort fragt myDocs nach dem sechsstelligen Code. Hast du einen **Passkey** eingerichtet, genügt stattdessen **Mit Passkey bestätigen**: Fingerabdruck, Gesicht oder PIN des Geräts.
+                    - Unter **Konto → Sicherheit** änderst du dein Passwort, richtest Passkeys ein und siehst, wann du einen Passkey zuletzt verwendet hast und wie viele Wiederherstellungscodes noch übrig sind.
+                    - Unter **Konto → Details** änderst du Name und Vorname und hinterlegst ein Bild; es steht dann oben rechts statt des Kontosymbols.
+                    - Abmelden geht oben rechts im Konto-Menü oder in der Seitenleiste unter **Konto → Abmelden**.
+                    """, StepCheck.PageOpened, "account/security"),
+                new("Smartphone verloren?",
+                    """
+                    Auf der Anmeldeseite **Kein Zugriff auf die App? Wiederherstellungscode verwenden** wählen. Jeder der 10 Codes gilt nur einmal. Sind alle verbraucht, setzt der Administrator deinen Zugang zurück, und du bekommst einen neuen Aktivierungslink.
 
-            - Nach dem Passwort fragt myDocs nach dem sechsstelligen Code. Hast du einen **Passkey** eingerichtet, genügt stattdessen **Mit Passkey bestätigen**: Fingerabdruck, Gesicht oder PIN des Geräts.
-            - Unter **Konto → Sicherheit** änderst du dein Passwort, richtest Passkeys ein und siehst, wann du einen Passkey zuletzt verwendet hast und wie viele Wiederherstellungscodes noch übrig sind.
-            - Unter **Konto → Details** änderst du Name und Vorname und hinterlegst ein Bild; es steht dann oben rechts statt des Kontosymbols.
-            - Abmelden geht oben rechts im Konto-Menü oder in der Seitenleiste unter **Konto → Abmelden**.
-
-            **Smartphone verloren?**
-
-            Auf der Anmeldeseite **Kein Zugriff auf die App? Wiederherstellungscode verwenden** wählen. Jeder der 10 Codes gilt nur einmal. Sind alle verbraucht, setzt der Administrator deinen Zugang zurück, und du bekommst einen neuen Aktivierungslink.
-
-            > Nach fünf falschen Passwörtern ist das Konto für 15 Minuten gesperrt.
-            """,
+                    > Nach fünf falschen Passwörtern ist das Konto für 15 Minuten gesperrt.
+                    """),
+            ],
             ["anmelden", "wiederherstellungscode", "passkeys", "profilbild"]),
 
         new("haushalt", "Haushalt, Rollen und Privates", Icons.Material.Outlined.Diversity3,
             """
             myDocs kennt einen **gemeinsamen Bestand** des Haushalts und **private** Einträge. Wer was darf, regelt die Rolle: **Mitglieder** lesen und ändern den gemeinsamen Bestand, **Gäste** lesen nur.
             """,
-            """
-            **Der Haushalt**
+            [
+                new("Der Haushalt",
+                    """
+                    Unter **Haushalt** stehen alle Personen: die mit eigenem Konto und die ohne, etwa Kinder als versicherte Personen. Personen kann man an Einträgen auswählen, zum Beispiel als Versicherte oder Kontoinhaber. Die **Anschrift** einer Person dient als Absender in Briefen.
+                    """, StepCheck.PageOpened, "household"),
+                new("Haushalt oder privat",
+                    """
+                    | Gehört | Wer sieht es | Wer ändert es |
+                    | --- | --- | --- |
+                    | Haushalt | alle im Haushalt | alle Mitglieder |
+                    | Mir (privat) | nur du und wem du es freigibst | du und wem du „Darf bearbeiten“ gibst |
+                    """),
+                new("Zuständig",
+                    """
+                    Jeder Eintrag hat eine zuständige Person. Sie bekommt die Vorgänge dazu, etwa die regelmäßige Prüfung. Zuständig kann nur jemand mit Konto sein.
 
-            Unter **Haushalt** stehen alle Personen: die mit eigenem Konto und die ohne, etwa Kinder als versicherte Personen. Personen kann man an Einträgen auswählen, zum Beispiel als Versicherte oder Kontoinhaber. Die **Anschrift** einer Person dient als Absender in Briefen.
-
-            **Haushalt oder privat**
-
-            | Gehört | Wer sieht es | Wer ändert es |
-            | --- | --- | --- |
-            | Haushalt | alle im Haushalt | alle Mitglieder |
-            | Mir (privat) | nur du und wem du es freigibst | du und wem du „Darf bearbeiten“ gibst |
-
-            **Zuständig**
-
-            Jeder Eintrag hat eine zuständige Person. Sie bekommt die Vorgänge dazu, etwa die regelmäßige Prüfung. Zuständig kann nur jemand mit Konto sein.
-
-            > Unter **Verwaltung → Protokoll** siehst du, was du getan hast und was andere mit deinen privaten Einträgen getan haben, auch jede Einsicht durch den Administrator.
-            """,
+                    > Unter **Verwaltung → Protokoll** siehst du, was du getan hast und was andere mit deinen privaten Einträgen getan haben, auch jede Einsicht durch den Administrator.
+                    """),
+            ],
             ["rollen", "personen", "privat-freigeben", "protokoll"]),
 
         new("erfassen", "Die ersten Einträge", Icons.Material.Outlined.Inventory2,
             """
             Der Bestand ist in **Bereiche** gegliedert, von „Über mich“ über Versicherungen und Verträge bis zu Anschaffungen, Gesundheit und Technik. In jedem Bereich legst du **Einträge** an. Jeder Eintrag hat ein Datenblatt mit passenden Feldern und beliebig viele **Dokumente** mit Versionen.
             """,
-            """
-            **Ein Beispiel: die Privathaftpflicht**
+            [
+                new("Ein Beispiel: die Privathaftpflicht",
+                    """
+                    1. In der Seitenleiste unter **Bereiche** auf **Versicherungen** klicken.
+                    2. **Neu: Versicherung** wählen.
+                    3. Titel, Art „Privathaftpflicht“, Versicherer, Policennummer, Beitrag mit Rhythmus, Hauptfälligkeit und Kündigungsfrist eintragen. Pflichtfelder sind markiert.
+                    4. Unter **Gehört** wählen, ob der Eintrag dem Haushalt gehört oder privat ist, und unter **Zuständig**, wer sich kümmert.
+                    5. **Speichern**. Danach unter **Dokumente** die Police hochladen und als Dokumentart **Police / Versicherungsschein** wählen.
 
-            1. In der Seitenleiste unter **Bereiche** auf **Versicherungen** klicken.
-            2. **Neu: Versicherung** wählen.
-            3. Titel, Art „Privathaftpflicht“, Versicherer, Policennummer, Beitrag mit Rhythmus, Hauptfälligkeit und Kündigungsfrist eintragen. Pflichtfelder sind markiert.
-            4. Unter **Gehört** wählen, ob der Eintrag dem Haushalt gehört oder privat ist, und unter **Zuständig**, wer sich kümmert.
-            5. **Speichern**. Danach unter **Dokumente** die Police hochladen und als Dokumentart **Police / Versicherungsschein** wählen.
+                    Aus Hauptfälligkeit und Kündigungsfrist berechnet myDocs den letzten Kündigungstermin und legt rechtzeitig den Vorgang **Kündigen oder verlängern?** an.
+                    """, StepCheck.PageOpened, "object/*"),
+                new("Gute Reihenfolge für den Anfang",
+                    """
+                    - **Ablageorte**: wo die Papiere liegen, etwa „Ordner Versicherungen im Arbeitszimmer“. Jeder Eintrag wählt seinen Ablageort aus dieser Liste.
+                    - **Wichtige Kontakte**: Versicherer, Banken, Ärzte, Handwerker. Sie sind die Empfänger in Briefen.
+                    - **Bankkonten & Depots**: vor allem das Girokonto, von dem die Beiträge abgehen.
+                    - **Versicherungen** und **Verträge & Abos**: alles mit Beitrag und Kündigungsfrist.
+                    - **Urkunden & Dokumente**: Ausweise mit Ablaufdatum, Urkunden, Vollmachten.
 
-            Aus Hauptfälligkeit und Kündigungsfrist berechnet myDocs den letzten Kündigungstermin und legt rechtzeitig den Vorgang **Kündigen oder verlängern?** an.
+                    > Neue Versionen ersetzen nichts: Lädst du dieselbe Datei neu hoch, bleiben die alten Versionen erhalten und lassen sich herunterladen.
 
-            **Gute Reihenfolge für den Anfang**
-
-            - **Ablageorte**: wo die Papiere liegen, etwa „Ordner Versicherungen im Arbeitszimmer“. Jeder Eintrag wählt seinen Ablageort aus dieser Liste.
-            - **Wichtige Kontakte**: Versicherer, Banken, Ärzte, Handwerker. Sie sind die Empfänger in Briefen.
-            - **Bankkonten & Depots**: vor allem das Girokonto, von dem die Beiträge abgehen.
-            - **Versicherungen** und **Verträge & Abos**: alles mit Beitrag und Kündigungsfrist.
-            - **Urkunden & Dokumente**: Ausweise mit Ablaufdatum, Urkunden, Vollmachten.
-
-            > Neue Versionen ersetzen nichts: Lädst du dieselbe Datei neu hoch, bleiben die alten Versionen erhalten und lassen sich herunterladen.
-
-            > Gehört ein Dokument zu mehreren Einträgen, etwa die Hausrat-Police zur Versicherung und zur Wohnung, legst du es nur einmal ab und wählst im Menü am Dokument **Einträge zuordnen …**. Was am falschen Eintrag liegt, holst du mit **Verschieben …** an die richtige Stelle.
-            """,
+                    > Gehört ein Dokument zu mehreren Einträgen, etwa die Hausrat-Police zur Versicherung und zur Wohnung, legst du es nur einmal ab und wählst im Menü am Dokument **Einträge zuordnen …**. Was am falschen Eintrag liegt, holst du mit **Verschieben …** an die richtige Stelle.
+                    """),
+            ],
             ["eintrag-anlegen", "bearbeiten", "dokumente", "dokument-eintraege", "ablageorte", "zustand"]),
 
         new("posteingang", "Der Posteingang", Icons.Material.Outlined.Inbox,
             """
             Was hereinkommt, landet zuerst im **Posteingang**: hochgeladene Dateien, Fotos mit der Kamera, Scans vom Scanner und weitergeleitete Mails. Dort wartet es, bis du es einem Eintrag zuordnest.
             """,
-            """
-            **Vier Wege hinein**
+            [
+                new("Vier Wege hinein",
+                    """
+                    | Weg | So geht's |
+                    | --- | --- |
+                    | Hochladen | **Posteingang → Hochladen**, mehrere Dateien auf einmal |
+                    | Kamera | **Posteingang → Kamera**: Seiten fotografieren, sortieren, drehen, zuschneiden, als ein PDF ablegen |
+                    | Scanner | Der Scanner legt in einen Ordner der Synology; myDocs holt die Scans alle 30 Sekunden ab |
+                    | Mail | Rechnungen und Briefe an die Adresse des Mail-Eingangs weiterleiten; myDocs holt sie alle 2 Minuten ab |
+                    """, StepCheck.PageOpened, "inbox"),
+                new("Zuordnen",
+                    """
+                    1. Ein Dokument links in der Liste anklicken. Rechts erscheinen Vorschau und Angaben.
+                    2. Titel, **Dokumentart** und **Datum des Dokuments** prüfen.
+                    3. Unter **Einträge** einen oder mehrere Einträge wählen: einen Teil des Namens eintippen und in der Liste ankreuzen, die nach Art gruppiert ist. Erkennt myDocs eine Policennummer oder IBAN aus dem Text, stehen passende Einträge unter **Vorschläge:**; ein Klick übernimmt sie.
+                    4. Bei Bedarf **Vorgang dazu anlegen**, etwa „Rechnung bezahlen“ mit Fälligkeit.
+                    5. **Zuordnen**. Das Dokument steht jetzt an allen gewählten Einträgen.
 
-            | Weg | So geht's |
-            | --- | --- |
-            | Hochladen | **Posteingang → Hochladen**, mehrere Dateien auf einmal |
-            | Kamera | **Posteingang → Kamera**: Seiten fotografieren, sortieren, drehen, zuschneiden, als ein PDF ablegen |
-            | Scanner | Der Scanner legt in einen Ordner der Synology; myDocs holt die Scans alle 30 Sekunden ab |
-            | Mail | Rechnungen und Briefe an die Adresse des Mail-Eingangs weiterleiten; myDocs holt sie alle 2 Minuten ab |
+                    > Hat der Administrator unter **Verwaltung → Posteingangsregeln** Regeln angelegt, setzen sie Titel und Dokumentart schon beim Eingang, geben Scans aus dem Haushalt an die richtige Person und wählen passende Einträge und die Steuerkategorie vor. Im Titel einer Regel stehen Platzhalter wie {JJJJ} für das aktuelle Jahr oder {VORJAHR} für das Jahr davor. Datumsangaben aus dem Text bietet myDocs unter dem Dokumentdatum unter **Im Text:** zur Auswahl an. Prüfen und **Zuordnen** bleibt bei dir, außer eine Regel ordnet automatisch zu.
 
-            **Zuordnen**
-
-            1. Ein Dokument links in der Liste anklicken. Rechts erscheinen Vorschau und Angaben.
-            2. Titel, **Dokumentart** und **Datum des Dokuments** prüfen.
-            3. Unter **Einträge** einen oder mehrere Einträge wählen: einen Teil des Namens eintippen und in der Liste ankreuzen, die nach Art gruppiert ist. Erkennt myDocs eine Policennummer oder IBAN aus dem Text, stehen passende Einträge unter **Vorschläge:**; ein Klick übernimmt sie.
-            4. Bei Bedarf **Vorgang dazu anlegen**, etwa „Rechnung bezahlen“ mit Fälligkeit.
-            5. **Zuordnen**. Das Dokument steht jetzt an allen gewählten Einträgen.
-
-            > Hat der Administrator unter **Verwaltung → Posteingangsregeln** Regeln angelegt, setzen sie Titel und Dokumentart schon beim Eingang, geben Scans aus dem Haushalt an die richtige Person und wählen passende Einträge und die Steuerkategorie vor. Im Titel einer Regel stehen Platzhalter wie {JJJJ} für das aktuelle Jahr oder {VORJAHR} für das Jahr davor. Datumsangaben aus dem Text bietet myDocs unter dem Dokumentdatum unter **Im Text:** zur Auswahl an. Prüfen und **Zuordnen** bleibt bei dir, außer eine Regel ordnet automatisch zu.
-
-            > Was du hochlädst oder per Mail schickst, ist zuerst **privat**. Mit **An den Haushalt geben** sehen es die anderen Mitglieder, und jemand kann es **Selbst übernehmen**. Liegt etwas länger als eine Woche, entsteht der Vorgang **Posteingang abarbeiten**.
-            """,
-            ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang", "posteingangsregeln"]),
+                    > Was du hochlädst oder per Mail schickst, ist zuerst **privat**. Mit **An den Haushalt geben** sehen es die anderen Mitglieder, und jemand kann es **Selbst übernehmen**. Liegt etwas länger als eine Woche, entsteht der Vorgang **Posteingang abarbeiten**.
+                    """),
+            ],
+            ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang", "posteingangsregeln"], HouseholdRoles.Member),
 
         new("wiedervorlage", "Vorgänge und Wiedervorlage", Icons.Material.Outlined.EventRepeat,
             """
             Das Herz von myDocs sind die **Vorgänge**: Prüfungen, Fristen und Aufgaben. Viele entstehen von selbst aus Regeln, andere legst du von Hand an. Ein Vorgang ist erst erledigt, wenn ein **Ergebnis** dazu feststeht.
             """,
-            """
-            **Wo Vorgänge herkommen**
+            [
+                new("Wo Vorgänge herkommen",
+                    """
+                    | Art | Entsteht durch |
+                    | --- | --- |
+                    | Prüfung | die Prüfregel der Art, etwa alle 12 Monate, oder **Jetzt prüfen** am Eintrag |
+                    | Frist | letzter Kündigungstermin, Ablaufdatum, Ende von Garantie oder Kredit, Abgabe der Steuererklärung |
+                    | Aufgabe | von Hand, am Eintrag, unter **Vorgänge** oder beim Zuordnen im Posteingang |
+                    | Folgevorgang | einen Wechsel des Zustands, etwa „gekündigt“: dann „Kündigungsbestätigung ablegen“ |
+                    """, StepCheck.PageOpened, "tasks"),
+                new("Einen Vorgang abschließen",
+                    """
+                    1. Den Vorgang unter **Vorgänge**, auf der Übersicht oder am Eintrag öffnen.
+                    2. Bei einer Prüfung das Datenblatt durchsehen und bei Bedarf ändern.
+                    3. **Erledigen** und das Ergebnis wählen, etwa **geprüft, unverändert** oder **gekündigt**. Am Eintrag steht danach „Zuletzt geprüft“ mit dem heutigen Datum.
 
-            | Art | Entsteht durch |
-            | --- | --- |
-            | Prüfung | die Prüfregel der Art, etwa alle 12 Monate, oder **Jetzt prüfen** am Eintrag |
-            | Frist | letzter Kündigungstermin, Ablaufdatum, Ende von Garantie oder Kredit, Abgabe der Steuererklärung |
-            | Aufgabe | von Hand, am Eintrag, unter **Vorgänge** oder beim Zuordnen im Posteingang |
-            | Folgevorgang | einen Wechsel des Zustands, etwa „gekündigt“: dann „Kündigungsbestätigung ablegen“ |
-
-            **Einen Vorgang abschließen**
-
-            1. Den Vorgang unter **Vorgänge**, auf der Übersicht oder am Eintrag öffnen.
-            2. Bei einer Prüfung das Datenblatt durchsehen und bei Bedarf ändern.
-            3. **Erledigen** und das Ergebnis wählen, etwa **geprüft, unverändert** oder **gekündigt**. Am Eintrag steht danach „Zuletzt geprüft“ mit dem heutigen Datum.
-
-            Geht es gerade nicht, stellst du den Vorgang mit Begründung höchstens 30 Tage **zurück** oder setzt ihn auf **Wartet auf Dritte** mit einem Datum, an dem er wieder vorgelegt wird.
-
-            **Wenn etwas liegen bleibt**
-
-            - Nach 7 Tagen steht am Vorgang „seit 7 Tagen fällig“.
-            - Nach 14 Tagen geht eine Mail an alle Mitglieder, die ihn sehen dürfen.
-            - Unter **Konto → Benachrichtigungen** stellst du ein, wann deine **tägliche Zusammenfassung** kommt.
-            """,
+                    Geht es gerade nicht, stellst du den Vorgang mit Begründung höchstens 30 Tage **zurück** oder setzt ihn auf **Wartet auf Dritte** mit einem Datum, an dem er wieder vorgelegt wird.
+                    """),
+                new("Wenn etwas liegen bleibt",
+                    """
+                    - Nach 7 Tagen steht am Vorgang „seit 7 Tagen fällig“.
+                    - Nach 14 Tagen geht eine Mail an alle Mitglieder, die ihn sehen dürfen.
+                    - Unter **Konto → Benachrichtigungen** stellst du ein, wann deine **tägliche Zusammenfassung** kommt.
+                    """, StepCheck.PageOpened, "account/notifications"),
+            ],
             ["vorgaenge", "pruefung", "fristen", "zurueckstellen", "benachrichtigungen"]),
 
         new("ueberblick", "Den Überblick behalten", Icons.Material.Outlined.Dashboard,
             """
             Die **Übersicht** zeigt auf einen Blick, was ansteht. **Suche**, **Zahlungen**, **Steuern** und **Aufräumen** helfen, den Bestand zu nutzen und klein zu halten.
             """,
-            """
-            **Auf der Übersicht**
+            [
+                new("Auf der Übersicht",
+                    """
+                    - **Überfällig und diese Woche**: deine fälligen Vorgänge.
+                    - **Fristen in den nächsten 90 Tagen**: Ablaufdaten, Kündigungstermine, Vertragsenden.
+                    - **Regelmäßige Zahlungen** je Monat, je Bereich.
+                    - **Posteingang** und **Zustand des Bestands**: Einträge mit fehlenden Angaben oder lange nicht geprüft.
 
-            - **Überfällig und diese Woche**: deine fälligen Vorgänge.
-            - **Fristen in den nächsten 90 Tagen**: Ablaufdaten, Kündigungstermine, Vertragsenden.
-            - **Regelmäßige Zahlungen** je Monat, je Bereich.
-            - **Posteingang** und **Zustand des Bestands**: Einträge mit fehlenden Angaben oder lange nicht geprüft.
-
-            Oben schaltest du zwischen **Meine** und **Haushalt** um.
-
-            **Finden**
-
-            Die **Suche** oben rechts durchsucht Titel, alle Felder, Notizen, Dokumentnamen und den erkannten Text von Scans, auch mit Tippfehlern und nach Teilen von Nummern.
-
-            **Zahlungen, Steuern, Aufräumen**
-
-            - **Zahlungen** summiert alle laufenden Beiträge, gruppiert nach Bereich, Konto oder Zuständigkeit, und zeigt, was nach Kündigungen wegfällt.
-            - **Steuern** sammelt je Jahr alle steuerlich relevanten Dokumente nach Kategorie, für die Steuerberatung auch als ZIP.
-            - **Aufräumen** listet Dokumente, deren Aufbewahrungsfrist abgelaufen ist. myDocs löscht nie selbst.
-            """,
+                    Oben schaltest du zwischen **Meine** und **Haushalt** um.
+                    """, StepCheck.PageOpened, ""),
+                new("Finden",
+                    """
+                    Die **Suche** oben rechts durchsucht Titel, alle Felder, Notizen, Dokumentnamen und den erkannten Text von Scans, auch mit Tippfehlern und nach Teilen von Nummern.
+                    """, StepCheck.PageOpened, "search"),
+                new("Zahlungen, Steuern, Aufräumen",
+                    """
+                    - **Zahlungen** summiert alle laufenden Beiträge, gruppiert nach Bereich, Konto oder Zuständigkeit, und zeigt, was nach Kündigungen wegfällt.
+                    - **Steuern** sammelt je Jahr alle steuerlich relevanten Dokumente nach Kategorie, für die Steuerberatung auch als ZIP.
+                    - **Aufräumen** listet Dokumente, deren Aufbewahrungsfrist abgelaufen ist. myDocs löscht nie selbst.
+                    """, StepCheck.PageOpened, "payments|taxes|cleanup"),
+            ],
             ["uebersicht", "suche", "zahlungen", "steuern", "aufraeumen"]),
 
         new("schreiben", "Dokumente schreiben", Icons.Material.Outlined.EditNote,
             """
             myDocs legt neue Dokumente aus **Vorlagen** an: einen Kündigungsbrief in Word, eine leere Excel-Liste oder ein **Kapiteldokument**, das du im Browser schreibst und als PDF im eigenen Design ausgibst.
             """,
-            """
-            **Ein Kündigungsbrief**
+            [
+                new("Ein Kündigungsbrief",
+                    """
+                    1. Am Eintrag, etwa der Privathaftpflicht, unter **Dokumente** **Neues Dokument** wählen.
+                    2. Die **Vorlage** wählen, etwa „Kündigung (Brief)“ oder eine eigene Word-Vorlage.
+                    3. **Absender** und **Empfänger aus den Kontakten** wählen, den **Betreff** bei Bedarf anpassen.
+                    4. **Anlegen**. Platzhalter wie Versicherungsnummer und Anschrift sind schon ausgefüllt.
+                    """),
+                new("Kapiteldokumente",
+                    """
+                    Ein Kapiteldokument hat eine **Gliederung** aus Kapiteln, dazu Tabellen, Bilder, Fußnoten und Verweise. Du bearbeitest es mit **Im Editor bearbeiten**; der Arbeitsstand wird laufend gesichert. **Fassung speichern** macht daraus eine neue Version mit Änderungsnotiz. **Als PDF herunterladen** liefert Deckblatt, Inhaltsverzeichnis, Kopf- und Fußzeile im Design der Layoutvorlage.
+                    """, StepCheck.PageOpened, "documents/*/edit"),
+                new("Vorlagen",
+                    """
+                    Unter **Vorlagen** stehen drei Arten: **Dateivorlagen** für Word, Excel und andere Formate, **Kapitelvorlagen** als Gerüst für Kapiteldokumente und **Layoutvorlagen** für das Design des PDF. Eigene lädst du mit **Vorlage hochladen** hoch.
 
-            1. Am Eintrag, etwa der Privathaftpflicht, unter **Dokumente** **Neues Dokument** wählen.
-            2. Die **Vorlage** wählen, etwa „Kündigung (Brief)“ oder eine eigene Word-Vorlage.
-            3. **Absender** und **Empfänger aus den Kontakten** wählen, den **Betreff** bei Bedarf anpassen.
-            4. **Anlegen**. Platzhalter wie Versicherungsnummer und Anschrift sind schon ausgefüllt.
-
-            **Kapiteldokumente**
-
-            Ein Kapiteldokument hat eine **Gliederung** aus Kapiteln, dazu Tabellen, Bilder, Fußnoten und Verweise. Du bearbeitest es mit **Im Editor bearbeiten**; der Arbeitsstand wird laufend gesichert. **Fassung speichern** macht daraus eine neue Version mit Änderungsnotiz. **Als PDF herunterladen** liefert Deckblatt, Inhaltsverzeichnis, Kopf- und Fußzeile im Design der Layoutvorlage.
-
-            **Vorlagen**
-
-            Unter **Vorlagen** stehen drei Arten: **Dateivorlagen** für Word, Excel und andere Formate, **Kapitelvorlagen** als Gerüst für Kapiteldokumente und **Layoutvorlagen** für das Design des PDF. Eigene lädst du mit **Vorlage hochladen** hoch.
-
-            > Word- und Excel-Dateien bearbeitest du am besten im Desktop-Client: Er öffnet sie direkt in Office, und jede Speicherung wird eine Version. Im Browser geht es mit **In Word bearbeiten** am Dokument: Word speichert direkt zurück nach myDocs.
-            """,
-            ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"]),
+                    > Word- und Excel-Dateien bearbeitest du am besten im Desktop-Client: Er öffnet sie direkt in Office, und jede Speicherung wird eine Version. Im Browser geht es mit **In Word bearbeiten** am Dokument: Word speichert direkt zurück nach myDocs.
+                    """, StepCheck.PageOpened, "templates"),
+            ],
+            ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"], HouseholdRoles.Member),
 
         new("desktop", "Der Desktop-Client", Icons.Material.Outlined.Computer,
             """
             Der Desktop-Client für Windows, macOS und Linux zeigt dieselbe Oberfläche wie der Browser und kann zusätzlich Office-Dateien **bearbeiten** und einen **Eingangsordner** beobachten.
             """,
-            """
-            **Verbinden**
+            [
+                new("Verbinden",
+                    """
+                    1. Den Client aus dem Release herunterladen und starten.
+                    2. Die Adresse eurer Instanz eingeben und **Im Browser anmelden**.
+                    3. Im Browser wie gewohnt anmelden und bei **Gerät anmelden** **Erlauben**.
+                    """),
+                new("Office-Dateien bearbeiten",
+                    """
+                    - An einem Dokument **Bearbeiten** wählen: Die Datei wird ausgecheckt und in der Standard-App geöffnet. Andere sehen „In Bearbeitung von …“.
+                    - **Jedes Speichern** wird eine neue Version. Ohne Netz geht es weiter; hochgeladen wird, sobald myDocs erreichbar ist.
+                    - **Fertig: einchecken** lädt die letzte Fassung hoch und gibt das Dokument frei.
+                    """),
+                new("Eingangsordner",
+                    """
+                    Unter **Posteingang → Ordner wählen** einen Ordner bestimmen. Was dort abgelegt wird, geht in deinen Posteingang.
+                    """),
+                new("Offline lesen",
+                    """
+                    Am Eintrag oben **Offline verfügbar** anklicken. Datenblatt und Dokumente liegen dann verschlüsselt auf dem Rechner und werden stündlich abgeglichen. Ist die Synology nicht erreichbar, zeigt der Client diese Einträge zum Lesen; **Abmelden** löscht die Kopien.
 
-            1. Den Client aus dem Release herunterladen und starten.
-            2. Die Adresse eurer Instanz eingeben und **Im Browser anmelden**.
-            3. Im Browser wie gewohnt anmelden und bei **Gerät anmelden** **Erlauben**.
-
-            **Office-Dateien bearbeiten**
-
-            - An einem Dokument **Bearbeiten** wählen: Die Datei wird ausgecheckt und in der Standard-App geöffnet. Andere sehen „In Bearbeitung von …“.
-            - **Jedes Speichern** wird eine neue Version. Ohne Netz geht es weiter; hochgeladen wird, sobald myDocs erreichbar ist.
-            - **Fertig: einchecken** lädt die letzte Fassung hoch und gibt das Dokument frei.
-
-            **Eingangsordner**
-
-            Unter **Posteingang → Ordner wählen** einen Ordner bestimmen. Was dort abgelegt wird, geht in deinen Posteingang.
-
-            **Offline lesen**
-
-            Am Eintrag oben **Offline verfügbar** anklicken. Datenblatt und Dokumente liegen dann verschlüsselt auf dem Rechner und werden stündlich abgeglichen. Ist die Synology nicht erreichbar, zeigt der Client diese Einträge zum Lesen; **Abmelden** löscht die Kopien.
-
-            > Unter **Konto → Geräte** siehst du alle angemeldeten Clients und kannst einen verlorenen Rechner sofort widerrufen.
-            """,
+                    > Unter **Konto → Geräte** siehst du alle angemeldeten Clients und kannst einen verlorenen Rechner sofort widerrufen.
+                    """),
+            ],
             ["desktop-verbinden", "office-bearbeiten", "eingangsordner", "offline-lesen", "geraete"]),
 
         new("mylife", "Zusammen mit myLife", Icons.Material.Outlined.Shield,
             """
             myDocs ist der Alltag, myLife der Notfall. Was deine Angehörigen im Ernstfall brauchen, holt sich **myLife** aus myDocs und verschlüsselt es im Browser. myDocs liefert nur; der Server von myLife sieht nichts im Klartext.
             """,
-            """
-            **Einmal verbinden**
+            [
+                new("Einmal verbinden",
+                    """
+                    1. **Konto → myLife → Mit myLife verbinden**. Das Token erscheint nur jetzt.
+                    2. **In myLife öffnen**. myLife fragt nach dem Entsperren, ob es sich mit myDocs verbinden soll.
+                    3. In myLife unter **Abgleich mit myDocs** **Verschlüsselt übernehmen**.
+                    """, StepCheck.PageOpened, "account/mylife"),
+                new("Was übertragen wird",
+                    """
+                    - deine eigenen Einträge und die des Haushalts, für die du zuständig bist, solange am Eintrag **In myLife führen** an ist,
+                    - Dokumente nur, wenn du sie im Menü am Dokument mit **Nach myLife übernehmen** markierst, höchstens 25 MB je Datei.
 
-            1. **Konto → myLife → Mit myLife verbinden**. Das Token erscheint nur jetzt.
-            2. **In myLife öffnen**. myLife fragt nach dem Entsperren, ob es sich mit myDocs verbinden soll.
-            3. In myLife unter **Abgleich mit myDocs** **Verschlüsselt übernehmen**.
+                    Anschaffungen, Rechnungen, Gesundheit sowie Technik und Netzwerk bleiben immer in myDocs.
 
-            **Was übertragen wird**
-
-            - deine eigenen Einträge und die des Haushalts, für die du zuständig bist, solange am Eintrag **In myLife führen** an ist,
-            - Dokumente nur, wenn du sie im Menü am Dokument mit **Nach myLife übernehmen** markierst, höchstens 25 MB je Datei.
-
-            Anschaffungen, Rechnungen, Gesundheit sowie Technik und Netzwerk bleiben immer in myDocs.
-
-            > Liegen Änderungen 30 Tage, ohne dass du sie in myLife übernimmst, bekommst du den Vorgang **myLife abgleichen**.
-            """,
+                    > Liegen Änderungen 30 Tage, ohne dass du sie in myLife übernimmst, bekommst du den Vorgang **myLife abgleichen**.
+                    """),
+            ],
             ["mylife-verbinden", "mylife-umfang", "mylife-trennen"]),
 
         new(AdministrationChapter, "Für Administratoren", Icons.Material.Outlined.AdminPanelSettings,
             """
             Als Administrator legst du Konten an, richtest Mail, Mail-Eingang und Scanner ein und kümmerst dich um **Sicherung und Hauptschlüssel**. Alle Seiten dazu stehen unter **Verwaltung**.
             """,
-            """
-            **Nach der Installation**
+            [
+                new("Nach der Installation",
+                    """
+                    1. **Verwaltung → Allgemein** und **E-Mail**: Adresse von myDocs und Mailversand eintragen, **Speichern und Testmail an mich**.
+                    2. **Verwaltung → Benutzer**: Konten für den Haushalt anlegen und die Aktivierungslinks weitergeben.
+                    3. **Verwaltung → Sicherung**: **Hauptschlüssel anzeigen**, ausdrucken und getrennt von der NAS aufbewahren.
+                    4. Optional: Mail-Eingang, Scan-Ordner und ntfy einrichten, Formate und Standard-Layoutvorlage wählen.
+                    5. Optional: unter **Verwaltung → Dokumentarten** Namen und Aufbewahrungsfristen anpassen, eigene Arten anlegen und überflüssige deaktivieren.
+                    """, StepCheck.PageOpened, "admin"),
+                new("Den Posteingang entlasten",
+                    """
+                    Was regelmäßig kommt, etwa Gehaltsabrechnung, Kontoauszug oder Lohnsteuerbescheinigung, erkennen **Posteingangsregeln** unter **Verwaltung → Posteingangsregeln** an Eingangskanal und Stichwörtern. Sie setzen Titel und Dokumentart, legen Scans des Haushalts in den Posteingang der richtigen Person und schlagen Einträge und Steuerkategorie vor.
+                    """),
+                new("Regelmäßig, etwa einmal im Monat",
+                    """
+                    - Die letzte Sicherung ist von heute oder gestern, ohne Fehler.
+                    - Unter **Verwaltung → Verarbeitung** steht „Der Worker ist bereit.“ und nichts ist fehlgeschlagen.
+                    - Updates einspielen, am einfachsten mit `tools/update.sh`; es sichert vorher selbst.
 
-            1. **Verwaltung → Allgemein** und **E-Mail**: Adresse von myDocs und Mailversand eintragen, **Speichern und Testmail an mich**.
-            2. **Verwaltung → Benutzer**: Konten für den Haushalt anlegen und die Aktivierungslinks weitergeben.
-            3. **Verwaltung → Sicherung**: **Hauptschlüssel anzeigen**, ausdrucken und getrennt von der NAS aufbewahren.
-            4. Optional: Mail-Eingang, Scan-Ordner und ntfy einrichten, Formate und Standard-Layoutvorlage wählen.
-            5. Optional: unter **Verwaltung → Dokumentarten** Namen und Aufbewahrungsfristen anpassen, eigene Arten anlegen und überflüssige deaktivieren.
-
-            **Den Posteingang entlasten**
-
-            Was regelmäßig kommt, etwa Gehaltsabrechnung, Kontoauszug oder Lohnsteuerbescheinigung, erkennen **Posteingangsregeln** unter **Verwaltung → Posteingangsregeln** an Eingangskanal und Stichwörtern. Sie setzen Titel und Dokumentart, legen Scans des Haushalts in den Posteingang der richtigen Person und schlagen Einträge und Steuerkategorie vor.
-
-            **Regelmäßig, etwa einmal im Monat**
-
-            - Die letzte Sicherung ist von heute oder gestern, ohne Fehler.
-            - Unter **Verwaltung → Verarbeitung** steht „Der Worker ist bereit.“ und nichts ist fehlgeschlagen.
-            - Updates einspielen, am einfachsten mit `tools/update.sh`; es sichert vorher selbst.
-
-            > Mit der **Admin-Einsicht** im Konto-Menü siehst du auch private Einträge der anderen, nur zum Lesen. Jeder Zugriff steht im Protokoll der Person.
-            """,
-            ["installation", "benutzer", "einstellungen", "posteingangsregeln", "dokumentarten", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"]),
+                    > Mit der **Admin-Einsicht** im Konto-Menü siehst du auch private Einträge der anderen, nur zum Lesen. Jeder Zugriff steht im Protokoll der Person.
+                    """),
+            ],
+            ["installation", "benutzer", "einstellungen", "posteingangsregeln", "dokumentarten", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"], HouseholdRoles.Admin),
     ];
 
     private static GuidePart[] GermanGuide() =>

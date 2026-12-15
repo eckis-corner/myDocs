@@ -3,6 +3,9 @@
 @inject ChapterClient Chapters
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="kapiteldokument" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             @if (!Editing)

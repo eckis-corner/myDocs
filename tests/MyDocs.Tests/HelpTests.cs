@@ -4,11 +4,13 @@ using System.Text.RegularExpressions;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using MudBlazor;
 using MyDocs.ApiClient;
 using MyDocs.Shared;
 using MyDocs.Shared.Auth;
 using MyDocs.Shared.Household;
 using MyDocs.UI;
+using MyDocs.UI.Components;
 using MyDocs.UI.Help;
 using MyDocs.UI.Layout;
 using MyDocs.UI.Pages;
@@ -16,9 +18,9 @@ using MyDocs.UI.Pages;
 namespace MyDocs.Tests;
 
 /// <summary>
-/// Tutorial und Anleitung wie in myLife (Entscheidung 224) und das Menü unten in der Seitenleiste (225): Beide Sprachen
+/// Hilfefenster mit Ersten Schritten und Anleitung (224, 265) und das Menü unten in der Seitenleiste (225): Beide Sprachen
 /// sind gleich gegliedert, alle Texte bleiben im erlaubten Markdown, Verweise führen nie ins Leere, und Verwaltung,
-/// Tutorial, Anleitung und Konto stehen in dieser Reihenfolge unten.
+/// Erste Schritte, Anleitung und Konto stehen in dieser Reihenfolge unten.
 /// </summary>
 public sealed partial class HelpTests : BunitContext
 {
@@ -44,6 +46,9 @@ public sealed partial class HelpTests : BunitContext
         var english = HelpContent.All["en"];
 
         Assert.Equal(german.Tutorial.Select(c => (c.Id, string.Join(',', c.Topics))), english.Tutorial.Select(c => (c.Id, string.Join(',', c.Topics))));
+        Assert.Equal(
+            german.Tutorial.SelectMany(c => c.Steps.Select(s => (c.Id, c.Role, s.Check, s.Page))),
+            english.Tutorial.SelectMany(c => c.Steps.Select(s => (c.Id, c.Role, s.Check, s.Page))));
         Assert.Equal(german.Guide.Select(p => p.Id), english.Guide.Select(p => p.Id));
         Assert.Equal(
             german.Guide.SelectMany(p => p.Topics).Select(t => (t.Id, t.Page, t.Steps.Length, t.Notes.Length)),
@@ -66,6 +71,7 @@ public sealed partial class HelpTests : BunitContext
         Assert.Empty(dangling);
         Assert.All(topics, t => Assert.NotEmpty(t.Steps));
         Assert.All(texts.Tutorial, c => Assert.NotEmpty(c.Topics));
+        Assert.All(texts.Tutorial, c => Assert.NotEmpty(c.Steps));
     }
 
     [Theory]
@@ -73,7 +79,7 @@ public sealed partial class HelpTests : BunitContext
     public void AllTextsAreAllowedMarkdown(string language)
     {
         var texts = HelpContent.All[language];
-        var all = texts.Tutorial.SelectMany(c => new[] { (c.Id, c.Intro), (c.Id, c.Text) })
+        var all = texts.Tutorial.SelectMany(c => c.Steps.Select(x => (c.Id, x.Text)).Prepend((c.Id, c.Intro)))
             .Concat(texts.Guide.SelectMany(p => p.Topics).SelectMany(t =>
                 new[] { t.Intro }.Concat(t.Steps).Concat(t.Notes).Select(text => (t.Id, text))));
 
@@ -87,7 +93,7 @@ public sealed partial class HelpTests : BunitContext
     public void EnglishContainsNoGerman()
     {
         var texts = HelpContent.All["en"];
-        var all = texts.Tutorial.SelectMany(c => new[] { c.Title, c.Intro, c.Text })
+        var all = texts.Tutorial.SelectMany(c => c.Steps.SelectMany(x => new[] { x.Title, x.Text }).Concat([c.Title, c.Intro]))
             .Concat(texts.Guide.SelectMany(p => new[] { p.Title, p.Description }))
             .Concat(texts.Guide.SelectMany(p => p.Topics).SelectMany(t =>
                 new[] { t.Title, t.Who, t.Intro, t.PageName ?? string.Empty }.Concat(t.Steps).Concat(t.Notes)));
@@ -155,27 +161,156 @@ public sealed partial class HelpTests : BunitContext
         Assert.NotEmpty(HelpMarkdown.Validate("**offen"));
     }
 
+    /// <summary>Alle Themen, die Seiten und Dialoge dem Hilfefenster nennen, gibt es in der Anleitung.</summary>
     [Fact]
-    public void TutorialOpensTheRequestedChapterAndLinksOn()
+    public void WindowHelpNamesExistingTopics()
     {
-        var page = Open<TutorialPage>("tutorial?chapter=wiedervorlage");
+        var ids = HelpContent.All["de"].Guide.SelectMany(p => p.Topics).Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
+        var sources = Directory.GetFiles(Path.Combine(ResourceParityTests.FindRepositoryRoot(), "src", "MyDocs.UI"), "*.razor", SearchOption.AllDirectories);
+        var named = sources.Where(f => !f.EndsWith("HelpDialogTitle.razor", StringComparison.Ordinal)).SelectMany(f => WindowHelpTopics().Matches(File.ReadAllText(f))
+            .SelectMany(m => TopicList().Matches(m.Groups[1].Value.Contains('?') ? string.Join(' ', Quoted().Matches(m.Groups[1].Value)) : m.Groups[1].Value))
+            .Select(m => (File: Path.GetFileName(f), Topic: m.Value))).ToList();
 
-        Assert.Equal("Vorgänge und Wiedervorlage", page.Find("[data-testid=chapter-title]").TextContent);
-        var chapters = HelpContent.All["de"].Tutorial;
-        var index = Array.FindIndex(chapters, c => c.Id == "wiedervorlage");
-        Assert.Equal($"tutorial?chapter={chapters[index + 1].Id}", page.Find("[data-testid=chapter-next]").GetAttribute("href"));
-        Assert.Equal($"tutorial?chapter={chapters[index - 1].Id}", page.Find("[data-testid=chapter-previous]").GetAttribute("href"));
-        Assert.Contains(page.FindAll("a"), a => a.GetAttribute("href") == "guide?topic=pruefung");
+        Assert.NotEmpty(named);
+        Assert.DoesNotContain(named, n => !ids.Contains(n.Topic));
     }
 
-    [Fact]
-    public void TutorialStartsWithTheFirstChapterAndEndsAtTheOverview()
-    {
-        var first = Render<TutorialPage>();
-        Assert.Equal(HelpContent.All["de"].Tutorial[0].Title, first.Find("[data-testid=chapter-title]").TextContent);
+    [Theory]
+    [InlineData("", "", true)]
+    [InlineData("object/*", "object/4711?tab=1", true)]
+    [InlineData("object/*", "object/new/bankAccount", false)]
+    [InlineData("payments|search", "search?q=x", true)]
+    [InlineData("payments|search", "", false)]
+    [InlineData(null, "", false)]
+    public void PagePatternsMatchExactlyOneSegment(string? pattern, string address, bool expected) =>
+        Assert.Equal(expected, HelpState.PageMatches(pattern, address));
 
-        var last = Open<TutorialPage>($"tutorial?chapter={HelpContent.AdministrationChapter}");
-        Assert.Equal("./", last.Find("[data-testid=chapter-finish]").GetAttribute("href"));
+    /// <summary>Die alte Adresse des Tutorials öffnet das Modul im Hilfefenster, auch ohne Anmeldung, und führt zur Anleitung.</summary>
+    [Fact]
+    public void TheTutorialAddressOpensTheModuleInThePanel()
+    {
+        AddAuthorization();
+        var panel = Render<HelpPanel>();
+        Open<TutorialPage>("tutorial?chapter=wiedervorlage");
+
+        panel.WaitForAssertion(() => Assert.Equal("Vorgänge und Wiedervorlage", panel.Find("[data-testid=chapter-title]").TextContent));
+        Assert.Contains(panel.FindAll("a"), a => a.GetAttribute("href") == "guide?topic=pruefung");
+        Assert.EndsWith("/guide", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
+    }
+
+    /// <summary>„Hilfe“ zeigt die Themen der Seite; ein offener Dialog geht vor, danach gilt wieder die Seite.</summary>
+    [Fact]
+    public async Task ThePanelFollowsPageTabAndDialog()
+    {
+        AddAuthorization();
+        var help = Services.GetRequiredService<HelpState>();
+        var panel = Render<HelpPanel>();
+        Assert.Empty(panel.FindAll("[data-testid=help-title]"));
+
+        var dialog = new HelpContext("Dialog", ["anmelden"], HelpContextKind.Dialog);
+        var tab = new HelpContext(null, ["suche"], HelpContextKind.Tab);
+        await panel.InvokeAsync(() => help.ToggleHelpAsync());
+        await panel.InvokeAsync(() => help.Register(new HelpContext("Seite", ["passkeys", "suche"], HelpContextKind.Page)));
+        panel.WaitForAssertion(() => Assert.Equal("Seite", panel.Find("[data-testid=help-title]").TextContent));
+        Assert.NotNull(panel.Find("[data-testid=help-topic-passkeys]"));
+
+        await panel.InvokeAsync(() => help.Register(tab));
+        Assert.Equal(["suche", "passkeys"], help.Topics);
+
+        await panel.InvokeAsync(() => help.Register(dialog));
+        Assert.Equal(["anmelden"], help.Topics);
+        panel.WaitForAssertion(() => Assert.Equal("Dialog", panel.Find("[data-testid=help-title]").TextContent));
+
+        await panel.InvokeAsync(() => help.Unregister(dialog));
+        await panel.InvokeAsync(() => help.Unregister(tab));
+        Assert.Equal(["passkeys", "suche"], help.Topics);
+    }
+
+    /// <summary>Das Fragezeichen in der Titelzeile eines Dialogs öffnet die Hilfe zum Dialog; mit dem Dialog meldet sie sich ab.</summary>
+    [Fact]
+    public async Task DialogsHaveTheirOwnHelp()
+    {
+        AddAuthorization();
+        var help = Services.GetRequiredService<HelpState>();
+        Render<MudPopoverProvider>();
+        var provider = Render<MudDialogProvider>();
+        IDialogReference? dialog = null;
+        await provider.InvokeAsync(async () => dialog = await Services.GetRequiredService<IDialogService>().ShowAsync<PriceChangeDialog>("Ein Dialog"));
+
+        await provider.WaitForElement("[data-testid=dialog-help]").ClickAsync(new());
+        Assert.True(help.ShowsHelp);
+        Assert.Equal("Ein Dialog", help.Current?.Title);
+        Assert.Contains("vertraege-termine", help.Topics);
+
+        await provider.InvokeAsync(() => dialog!.Close());
+        provider.WaitForAssertion(() => Assert.Null(help.Current));
+    }
+
+    /// <summary>Schritte hakt man ab; den Besuch einer Seite und das Öffnen der Hilfe erkennt das Fenster selbst.</summary>
+    [Fact]
+    public async Task StepsAreTickedByHandAndAutomatically()
+    {
+        AddAuthorization();
+        var help = Services.GetRequiredService<HelpState>();
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        var chapter = HelpContent.Current.Tutorial[0];
+        var panel = Render<HelpPanel>();
+        await panel.InvokeAsync(() => help.ShowFirstStepsAsync());
+        await panel.Find($"[data-testid=chapter-{chapter.Id}]").ClickAsync(new());
+
+        await panel.Find("[data-testid=step-0] input").ChangeAsync(new() { Value = true });
+        Assert.True(help.IsDone(chapter.Id, 0));
+
+        await panel.InvokeAsync(() => navigation.NavigateTo("guide"));
+        panel.WaitForAssertion(() => Assert.True(help.IsDone(chapter.Id, Array.FindIndex(chapter.Steps, s => s.Page == "guide"))));
+
+        await panel.InvokeAsync(() => help.ShowAsync(HelpTab.Help));
+        Assert.True(help.IsDone(chapter.Id, Array.FindIndex(chapter.Steps, s => s.Check == StepCheck.HelpOpened)));
+        Assert.Equal(3, help.DoneCount(chapter));
+
+        await panel.InvokeAsync(() => help.RestartAsync(chapter.Id));
+        Assert.Equal(0, help.DoneCount(chapter));
+    }
+
+    /// <summary>Beim ersten Mal gehen die Ersten Schritte von selbst auf; danach gilt, was der Browser für das Konto gespeichert hat.</summary>
+    [Fact]
+    public async Task ThePanelOpensOnceAndThenRemembers()
+    {
+        JSInterop.Setup<bool>("myDocs.hasRoomForHelp").SetResult(true);
+        JSInterop.Setup<string?>("myDocs.getHelpState", "bea").SetResult("""{"Open":false,"FirstSteps":true,"Chapter":"anmelden","Done":{"anmelden":[1]}}""");
+        JSInterop.Setup<string?>("myDocs.getHelpState", "cem").SetResult("kaputt");
+        var help = Services.GetRequiredService<HelpState>();
+
+        await help.LoadAsync("anna");
+        Assert.True(help.IsOpen);
+        Assert.Equal(HelpContent.WelcomeChapter, help.ChapterId);
+        JSInterop.VerifyInvoke("myDocs.setHelpState");
+
+        await help.LoadAsync(null);
+        Assert.False(help.IsOpen);
+
+        await help.LoadAsync("bea");
+        Assert.False(help.IsOpen);
+        Assert.True(help.IsDone("anmelden", 1));
+
+        await help.LoadAsync("cem");
+        Assert.False(help.IsDone("anmelden", 1));
+    }
+
+    /// <summary>Angemeldet sieht man nur Module, die man ausführen kann; die Verwaltung also nur als Administrator.</summary>
+    [Fact]
+    public async Task ModulesFollowTheRole()
+    {
+        var authorization = AddAuthorization();
+        authorization.SetAuthorized("Bea");
+        var help = Services.GetRequiredService<HelpState>();
+
+        var panel = Render<HelpPanel>();
+        await panel.InvokeAsync(() => help.ShowFirstStepsAsync());
+        Assert.Empty(panel.FindAll($"[data-testid=chapter-{HelpContent.AdministrationChapter}]"));
+
+        authorization.SetRoles("admin");
+        panel.WaitForAssertion(() => Assert.NotNull(panel.Find($"[data-testid=chapter-{HelpContent.AdministrationChapter}]")));
     }
 
     [Fact]
@@ -208,8 +343,10 @@ public sealed partial class HelpTests : BunitContext
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
         try
         {
-            var page = Open<TutorialPage>("tutorial?chapter=wiedervorlage");
-            Assert.Equal("Tasks and follow-ups", page.Find("[data-testid=chapter-title]").TextContent);
+            AddAuthorization();
+            var panel = Render<HelpPanel>();
+            Open<TutorialPage>("tutorial?chapter=wiedervorlage");
+            panel.WaitForAssertion(() => Assert.Equal("Tasks and follow-ups", panel.Find("[data-testid=chapter-title]").TextContent));
         }
         finally
         {
@@ -217,7 +354,7 @@ public sealed partial class HelpTests : BunitContext
         }
     }
 
-    /// <summary>In der unteren, immer sichtbaren Leiste: Verwaltung, darunter Tutorial und Anleitung direkt über „Konto“.</summary>
+    /// <summary>In der unteren, immer sichtbaren Leiste: Verwaltung, darunter Erste Schritte und Anleitung direkt über „Konto“.</summary>
     [Fact]
     public void HelpLinksSitDirectlyAboveAccount()
     {
@@ -225,13 +362,12 @@ public sealed partial class HelpTests : BunitContext
 
         var layout = Render<MainLayout>(p => p.Add(x => x.Body, (RenderFragment)(_ => { })));
 
-        string[] order = ["nav-admin", "nav-tutorial", "nav-guide", "nav-account"];
+        string[] order = ["nav-admin", "nav-first-steps", "nav-guide", "nav-account"];
         var bottom = layout.Find(".mydocs-nav-account");
         var items = bottom.QuerySelectorAll("[data-testid]").Select(e => e.GetAttribute("data-testid")).Where(order.Contains).ToList();
         Assert.Equal(order, items);
         Assert.Empty(layout.Find(".mydocs-nav-main").QuerySelectorAll(
-            "[data-testid=nav-admin], [data-testid=nav-tutorial], [data-testid=nav-guide], [data-testid=nav-account], [data-testid=nav-trash]"));
-        Assert.Equal("tutorial", layout.Find("[data-testid=nav-tutorial]").GetAttribute("href"));
+            "[data-testid=nav-admin], [data-testid=nav-first-steps], [data-testid=nav-guide], [data-testid=nav-account], [data-testid=nav-trash]"));
         Assert.Equal("guide", layout.Find("[data-testid=nav-guide]").GetAttribute("href"));
     }
 
@@ -268,17 +404,16 @@ public sealed partial class HelpTests : BunitContext
         Assert.Contains("POST /api/auth/logout", _api.Calls);
     }
 
-    /// <summary>Tutorial und Anleitung gehen ohne Anmeldung; die Seitenleiste bleibt dann leer.</summary>
+    /// <summary>Erste Schritte und Anleitung gehen ohne Anmeldung; die Seitenleiste bleibt dann leer.</summary>
     [Fact]
     public void HelpWorksWithoutLogin()
     {
         AddAuthorization();
 
         var layout = Render<MainLayout>(p => p.Add(x => x.Body, (RenderFragment)(_ => { })));
-        var tutorial = Render<TutorialPage>();
 
         Assert.Empty(layout.FindAll(".mydocs-nav"));
-        Assert.NotEmpty(tutorial.FindAll("[data-testid=chapter-title]"));
+        Assert.NotNull(layout.Find("[data-testid=help-toggle]"));
         Assert.DoesNotContain(typeof(TutorialPage).GetCustomAttributes(true), a => a is Microsoft.AspNetCore.Authorization.AuthorizeAttribute);
         Assert.DoesNotContain(typeof(GuidePage).GetCustomAttributes(true), a => a is Microsoft.AspNetCore.Authorization.AuthorizeAttribute);
     }
@@ -300,6 +435,15 @@ public sealed partial class HelpTests : BunitContext
 
         base.Dispose(disposing);
     }
+
+    [GeneratedRegex("""<(?:WindowHelp|HelpDialogTitle)[^\n]* Topics="(@\([^\n]*\)|[^"]*)" />""")]
+    private static partial Regex WindowHelpTopics();
+
+    [GeneratedRegex("\"[^\"]*\"")]
+    private static partial Regex Quoted();
+
+    [GeneratedRegex("[a-z0-9-]+")]
+    private static partial Regex TopicList();
 
     [GeneratedRegex("[äöüÄÖÜß]")]
     private static partial Regex Umlaut();

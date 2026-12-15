@@ -2,6 +2,10 @@
 window.myDocs = {
     getStoredCulture: () => window.localStorage.getItem("mydocs.culture"),
     setStoredCulture: (culture) => window.localStorage.setItem("mydocs.culture", culture),
+    // Hilfefenster: Ansicht und Fortschritt der Ersten Schritte, je Konto, nur in diesem Browser.
+    getHelpState: (user) => window.localStorage.getItem("mydocs.help." + user),
+    setHelpState: (user, state) => window.localStorage.setItem("mydocs.help." + user, state),
+    hasRoomForHelp: () => window.matchMedia("(min-width: 960px)").matches,
     getBrowserLanguage: () => navigator.language || "de",
     setDocumentLanguage: (culture) => { document.documentElement.lang = culture; },
     // Heller Modus: Orange als Schriftfarbe wird dunkler, damit der Kontrast reicht (app.css).

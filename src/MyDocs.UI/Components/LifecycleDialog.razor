@@ -3,6 +3,9 @@
 @inject ObjectDirectory Directory
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="zustand" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             <MudSelect T="string" Value="_state" ValueChanged="SetState" Label="@L["LifecycleNew"]" Variant="Variant.Outlined" UserAttributes="@(new() { ["data-testid"] = "lifecycle-state" })">

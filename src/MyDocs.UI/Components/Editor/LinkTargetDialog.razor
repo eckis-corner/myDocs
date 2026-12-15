@@ -3,6 +3,9 @@
 @inject SearchClient Search
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="kapiteldokument" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="2">
             @if (Mode is LinkMode.Document or LinkMode.Entry)

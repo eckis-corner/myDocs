@@ -1,0 +1,25 @@
+@using MyDocs.UI.Help
+@inject IStringLocalizer<SharedResource> L
+
+@* Ein Thema der Anleitung: Einleitung, Schritte, Hinweise. Gleich auf der Seite „Anleitung“ und im Hilfefenster. *@
+<div class="mydocs-help-text mb-3">@Html(Topic.Intro)</div>
+
+<MudText Typo="Typo.subtitle2" HtmlTag="h4" Class="mb-1">@L["HelpHowTo"]</MudText>
+<div class="mydocs-help-text mb-3">@Html(Numbered(Topic.Steps))</div>
+
+@if (Topic.Notes.Length > 0)
+{
+    <MudAlert Severity="Severity.Info" Dense Class="mb-3">
+        <div class="mydocs-help-text">@Html(Bulleted(Topic.Notes))</div>
+    </MudAlert>
+}
+
+@code {
+    [Parameter, EditorRequired] public GuideTopic Topic { get; set; } = null!;
+
+    private static MarkupString Html(string markdown) => (MarkupString)HelpMarkdown.ToHtml(markdown);
+
+    private static string Numbered(IEnumerable<string> steps) => string.Join('\n', steps.Select((s, i) => $"{i + 1}. {s}"));
+
+    private static string Bulleted(IEnumerable<string> notes) => string.Join('\n', notes.Select(n => $"- {n}"));
+}

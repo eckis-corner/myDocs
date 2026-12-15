@@ -5,6 +5,9 @@
 @inject ISnackbar Snackbar
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="vorgaenge, pruefung, zurueckstellen" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             @if (_task is not null)

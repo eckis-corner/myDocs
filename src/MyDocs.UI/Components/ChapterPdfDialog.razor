@@ -3,6 +3,9 @@
 @inject TemplateClient Templates
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="pdf, layoutvorlage" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             <MudSelect T="Guid?" @bind-Value="_layout" Label="@L["ChapterLayout"]" Variant="Variant.Outlined" Clearable Placeholder="@L["ChapterLayoutDefault"]" data-testid="chapter-layout">

@@ -2,6 +2,9 @@
 @inject IStringLocalizer<SharedResource> L
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="benutzer, rollen" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             <MudTextField T="string" @bind-Value="_lastName" Label="@L["LastName"]" Variant="Variant.Outlined" Required MaxLength="PersonNames.MaxLength"

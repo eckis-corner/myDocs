@@ -6,6 +6,9 @@
 @inject DocumentKindDirectory Kinds
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="posteingangsregeln" />
+    </TitleContent>
     <DialogContent>
         <MudForm @ref="_form" @bind-IsValid="_valid">
             <MudStack Spacing="3">

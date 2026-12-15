@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace MyDocs.UI.Help;
 
 /// <summary>
-/// Kleines, sicheres Markdown für Tutorial und Anleitung. Erlaubt sind Absätze, Aufzählungen (<c>- </c>),
+/// Kleines, sicheres Markdown für Erste Schritte und Anleitung. Erlaubt sind Absätze, Aufzählungen (<c>- </c>),
 /// nummerierte Listen (<c>1. </c>), Hinweise (<c>&gt; </c>), einfache Tabellen (<c>| … |</c>) und im Text
 /// <c>**fett**</c> und <c>`Code`</c>. Jeder Text wird zuerst HTML-kodiert; eigenes HTML gibt es also nicht.
 /// </summary>

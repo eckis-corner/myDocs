@@ -8,6 +8,7 @@
 @inject NavigationManager Navigation
 
 <PageTitle>@(_name ?? L["TemplatesTitle"]) – myDocs</PageTitle>
+<WindowHelp Title="@(_name ?? L["TemplatesTitle"])" Topics="vorlagen, markdown, layoutvorlage" />
 <NavigationLock ConfirmExternalNavigation="_dirty" OnBeforeInternalNavigation="ConfirmLeaveAsync" />
 
 @if (_error is { } error)

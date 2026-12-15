@@ -216,6 +216,8 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 
 **Tutorial, Anleitung und Menü ✅ (30.11.2026):** Seiten **Tutorial** und **Anleitung** wie in myLife, Inhalte für alle Funktionen von M1 bis M7 auf Deutsch und Englisch; Seitenleiste mit Verwaltung, Tutorial, Anleitung und Konto unten, kurzes Konto-Menü oben (224–226). Abnahme-Checkliste Teil 23.
 
+**Hilfefenster ✅ (15.12.2026):** Die Hilfe fährt wie in cleverProducts von rechts herein und folgt Seite, Reiter und Dialog; das Tutorial ist darin als **Erste Schritte** zum Abhaken aufgegangen (265). Abnahme-Checkliste Teil 23.
+
 ## Als Nächstes
 
 1. ~~Abnahme auf der DS1520+~~ **erledigt (30.11.2026):** myDocs läuft auf der Synology.

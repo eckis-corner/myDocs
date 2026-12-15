@@ -9,6 +9,7 @@
 @inject IJSRuntime JS
 
 <PageTitle>@(_document?.Title ?? L["TextEditorTitle"]) – myDocs</PageTitle>
+<WindowHelp Title="@(_document?.Title ?? L["TextEditorTitle"])" Topics="markdown, neues-dokument" />
 
 @if (_error is { } error)
 {

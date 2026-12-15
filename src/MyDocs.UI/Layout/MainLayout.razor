@@ -1,4 +1,6 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@using MyDocs.UI.Help
 @inject IStringLocalizer<SharedResource> L
 @inject CatalogText Catalog
 @* Dienste optional: Die Seite „nicht gefunden“ rendert der Server statisch mit diesem Layout, ohne die Dienste des Browsers. *@
@@ -6,7 +8,10 @@
 
 <MudThemeProvider @ref="_themeProvider" Theme="_theme" @bind-IsDarkMode="_isDarkMode" />
 <MudPopoverProvider />
-<MudDialogProvider />
+@* Bei offenem Hilfefenster stehen die Dialoge daneben (app.css). *@
+<div class="@(Help?.IsOpen == true ? "mydocs-with-help" : null)">
+    <MudDialogProvider />
+</div>
 <MudSnackbarProvider />
 
 @* Design wie myLife (rixio-Template): flache Kopfzeile mit Trennlinie, Seitenleiste mit Orange-Akzent. *@
@@ -28,6 +33,17 @@
         <SearchBox />
         <LanguageMenu />
         <UserMenu />
+        @if (Help is { } help)
+        {
+            <MudTooltip Text="@L["HelpWindow"]">
+                <MudIconButton Icon="@(help.ShowsHelp ? Icons.Material.Filled.Help : Icons.Material.Filled.HelpOutline)"
+                               Color="Color.Inherit"
+                               aria-label="@L["HelpWindow"]"
+                               aria-pressed="@(help.ShowsHelp ? "true" : "false")"
+                               data-testid="help-toggle"
+                               OnClick="help.ToggleHelpAsync" />
+            </MudTooltip>
+        }
         <MudTooltip Text="@L["ToggleDarkMode"]">
             <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
                            Color="Color.Inherit"
@@ -69,11 +85,11 @@
                     <MudNavLink Href="household" Icon="@Icons.Material.Outlined.Diversity3" data-testid="nav-household">@L["HouseholdTitle"]</MudNavLink>
                     <MudNavLink Href="cleanup" Icon="@Icons.Material.Outlined.CleaningServices" data-testid="nav-cleanup">@L["CleanupTitle"]</MudNavLink>
                 </MudNavMenu>
-                @* Unten immer sichtbar: Verwaltung, darunter Tutorial und Anleitung direkt über „Konto“ (224, 225). *@
+                @* Unten immer sichtbar: Verwaltung, darunter Erste Schritte und Anleitung direkt über „Konto“ (224, 225). *@
                 <MudNavMenu Class="mydocs-nav mydocs-nav-account">
                     @* Verwaltung wie in myLife als eine Seite mit Reitern (Protokoll, Papierkorb; für Administratoren auch Einstellungen, Benutzer, Gesamtes Protokoll). *@
                     <MudNavLink Href="admin" Icon="@Icons.Material.Outlined.AdminPanelSettings" data-testid="nav-admin">@L["NavAdmin"]</MudNavLink>
-                    <MudNavLink Href="tutorial" Icon="@Icons.Material.Outlined.RocketLaunch" data-testid="nav-tutorial">@L["NavTutorial"]</MudNavLink>
+                    <MudNavLink OnClick="ShowFirstStepsAsync" Icon="@Icons.Material.Outlined.RocketLaunch" data-testid="nav-first-steps">@L["NavFirstSteps"]</MudNavLink>
                     <MudNavLink Href="guide" Icon="@Icons.Material.Outlined.HelpOutline" data-testid="nav-guide">@L["NavGuide"]</MudNavLink>
                     <MudNavGroup Title="@L["NavAccount"]" Icon="@Icons.Material.Outlined.AccountCircle" Expanded="false" data-testid="nav-account">
                         <MudNavLink Href="account/notifications" Icon="@Icons.Material.Outlined.NotificationsActive" data-testid="nav-notifications">@L["NotificationsTitle"]</MudNavLink>
@@ -89,6 +105,11 @@
             </Authorized>
         </AuthorizeView>
     </MudDrawer>
+
+    @if (Help is not null)
+    {
+        <HelpPanel />
+    }
 
     <MudMainContent Class="mydocs-main" role="main">
         @if (ServiceProvider.GetService<AdminViewService>() is { IsOn: true } adminView)
@@ -134,6 +155,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (Help is { } help)
+        {
+            help.Changed += Refresh;
+        }
+
         if (ServiceProvider.GetService<AdminViewService>() is { } adminView)
         {
             adminView.Changed += () => InvokeAsync(StateHasChanged);
@@ -174,8 +200,23 @@
         }
     }
 
+    private HelpState? Help => ServiceProvider.GetService<HelpState>();
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    /// <summary>„Erste Schritte“ in der Seitenleiste öffnet die Auswahl im Hilfefenster.</summary>
+    private Task ShowFirstStepsAsync() => Help?.ShowFirstStepsAsync() ?? Task.CompletedTask;
+
     private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
 
     /// <summary>Abmelden aus der Seitenleiste (Konto → Abmelden), wie im Menü der Kopfzeile.</summary>
     private Task LogoutAsync() => SignOut.RunAsync(ServiceProvider);
+
+    public void Dispose()
+    {
+        if (Help is { } help)
+        {
+            help.Changed -= Refresh;
+        }
+    }
 }

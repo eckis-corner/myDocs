@@ -2,6 +2,9 @@
 @inject IStringLocalizer<SharedResource> L
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="vertraege-termine, zahlungen" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             <MudRadioGroup T="bool" @bind-Value="_correction">

@@ -1,0 +1,46 @@
+@using MyDocs.UI.Help
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceProvider ServiceProvider
+
+@* Titelzeile eines Dialogs mit Fragezeichen: Das in der Kopfzeile liegt bei offenem Dialog unter der Abdunklung. *@
+<div class="d-flex align-center gap-2">
+    <MudText Typo="Typo.h6" Class="flex-grow-1">@Dialog.Title</MudText>
+    @if (Help is { } help)
+    {
+        <MudTooltip Text="@L["HelpWindow"]">
+            <MudIconButton Icon="@(help.ShowsHelp ? Icons.Material.Filled.Help : Icons.Material.Filled.HelpOutline)" Size="Size.Small"
+                           aria-label="@L["HelpWindow"]" aria-pressed="@(help.ShowsHelp ? "true" : "false")"
+                           OnClick="help.ToggleHelpAsync" data-testid="dialog-help" />
+        </MudTooltip>
+    }
+</div>
+<WindowHelp Dialog Title="@Dialog.Title" Topics="@Topics" />
+
+@code {
+    /// <summary>Kurznamen der Themen aus der Anleitung, durch Komma getrennt, das wichtigste zuerst.</summary>
+    [Parameter, EditorRequired] public string Topics { get; set; } = string.Empty;
+
+    /// <summary>Der Dialog selbst: Seine Kaskade reicht in MudBlazor nur bis in den Inhalt, nicht in die Titelzeile.</summary>
+    [Parameter, EditorRequired] public IMudDialogInstance Dialog { get; set; } = null!;
+
+    private HelpState? Help => ServiceProvider.GetService<HelpState>();
+
+    protected override void OnInitialized()
+    {
+        if (Help is { } help)
+        {
+            help.Changed += Refresh;
+        }
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (Help is { } help)
+        {
+            help.Changed -= Refresh;
+        }
+    }
+}

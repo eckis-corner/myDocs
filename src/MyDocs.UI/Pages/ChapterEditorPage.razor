@@ -14,6 +14,7 @@
 @inject DocumentLinks Links
 
 <PageTitle>@(_title ?? L["ChapterEditorTitle"]) – myDocs</PageTitle>
+<WindowHelp Title="@(_title ?? L["ChapterEditorTitle"])" Topics="kapiteldokument, pdf, markdown" />
 
 @if (_error is { } error)
 {

@@ -3,6 +3,9 @@
 @inject DocumentKindDirectory Kinds
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="vorlagen" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             <MudTextField T="string" @bind-Value="_name" Label="@L["TemplateName"]" Variant="Variant.Outlined" Required MaxLength="200" Immediate

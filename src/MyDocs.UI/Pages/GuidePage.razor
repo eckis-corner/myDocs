@@ -1,16 +1,18 @@
 @page "/guide"
 @using MyDocs.UI.Help
 @inject IStringLocalizer<SharedResource> L
+@inject HelpState Help
 
 @* Anleitung wie in myLife (Entscheidung 224): je Teil eine Gruppe zum Auf- und Zuklappen, darin die Themen.
    Anfangs ist alles zu; so ist die Seite selbst das Inhaltsverzeichnis. Ohne Anmeldung erreichbar. *@
 <PageTitle>@L["AppName"] – @L["NavGuide"]</PageTitle>
+<WindowHelp Title="@L["NavGuide"]" />
 
 <MudStack Spacing="1" Class="mb-4">
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         <MudText Typo="Typo.h4" HtmlTag="h1">@L["NavGuide"]</MudText>
         <MudStack Row Wrap="Wrap.Wrap" Spacing="1">
-            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.RocketLaunch" Href="tutorial" data-testid="to-tutorial">@L["HelpToTutorial"]</MudButton>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.RocketLaunch" OnClick="() => Help.ShowFirstStepsAsync()" data-testid="to-first-steps">@L["NavFirstSteps"]</MudButton>
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.UnfoldMore" OnClick="ExpandAll" data-testid="expand-all">@L["HelpExpandAll"]</MudButton>
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.UnfoldLess" OnClick="CollapseAll">@L["HelpCollapseAll"]</MudButton>
         </MudStack>
@@ -55,17 +57,7 @@
                                 </MudStack>
                             </TitleContent>
                             <ChildContent>
-                                <div class="mydocs-help-text mb-3">@Html(topic.Intro)</div>
-
-                                <MudText Typo="Typo.subtitle2" HtmlTag="h4" Class="mb-1">@L["HelpHowTo"]</MudText>
-                                <div class="mydocs-help-text mb-3">@Html(Numbered(topic.Steps))</div>
-
-                                @if (topic.Notes.Length > 0)
-                                {
-                                    <MudAlert Severity="Severity.Info" Dense Class="mb-3">
-                                        <div class="mydocs-help-text">@Html(Bulleted(topic.Notes))</div>
-                                    </MudAlert>
-                                }
+                                <HelpTopicContent Topic="topic" />
 
                                 @if (topic.Page is not null)
                                 {
@@ -158,10 +150,4 @@
             set.Remove(id);
         }
     }
-
-    private static MarkupString Html(string markdown) => (MarkupString)HelpMarkdown.ToHtml(markdown);
-
-    private static string Numbered(IEnumerable<string> steps) => string.Join('\n', steps.Select((s, i) => $"{i + 1}. {s}"));
-
-    private static string Bulleted(IEnumerable<string> notes) => string.Join('\n', notes.Select(n => $"- {n}"));
 }

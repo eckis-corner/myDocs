@@ -3,6 +3,9 @@
 @inject IJSRuntime Js
 
 <MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="benutzer" />
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             <MudText>@L["ActivationLinkText", Name, Expires.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]</MudText>

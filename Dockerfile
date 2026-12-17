@@ -16,8 +16,8 @@ RUN --mount=type=secret,id=nuget_auth,env=NuGetPackageSourceCredentials_eckiscor
     dotnet restore src/MyDocs.Server/MyDocs.Server.csproj
 
 COPY src/ src/
-ARG VERSION=1.7.3
-# Zahl der Commits für die Fußzeile („v1.7.3 (110)“); .git liegt nicht im Build-Kontext, ci.yml reicht sie herein.
+ARG VERSION=1.7.4
+# Zahl der Commits für die Fußzeile („v1.7.4 (110)“); .git liegt nicht im Build-Kontext, ci.yml reicht sie herein.
 ARG GIT_COMMIT_COUNT=
 RUN dotnet publish src/MyDocs.Server/MyDocs.Server.csproj \
         -c Release -o /app --no-restore \

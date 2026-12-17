@@ -637,6 +637,15 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 268 | Rechte, Archiv, Papierkorb | Setzen und ändern darf, wer die Datei bearbeiten darf; **erledigen**, zurückstellen und kommentieren auch die zuständige Person, selbst wenn sie nur liest. Wählbar ist nur, wer die Datei sieht. Den Vorgang sieht nur, wer die Datei sieht (100, 142), auch in Zusammenfassung und Eskalation. Verliert die Person den Zugriff, geht die Zuständigkeit an die des Eintrags bzw. des Posteingangs. Im **Archiv** bleibt die Wiedervorlage aktiv (anders als 29), im **Papierkorb** ruht sie: Der offene Vorgang wird verworfen und nach dem Wiederherstellen neu angelegt. Geht das Dokument endgültig, gehen seine Vorgänge mit. An myLife geht nichts davon. |
 | 269 | Anzeige | Markierung an der Datei, auf der Startseite unter den Fristen der nächsten 90 Tage, auf der Seite **Vorgänge** als **Geplante Wiedervorlagen von Dateien**; der Vorgang steht auch am Eintrag der Datei. Das **Kalender-Abo** (263) hat dafür einen vierten Schalter, **aus**, auch bei bestehenden Abos, weil der Titel der Datei an den Kalenderanbieter geht; enthalten sind nur Wiedervorlagen, für die man zuständig ist. Ergänzt 132: Mails nennen bei Wiedervorlagen den **Titel der Datei**, keine Inhalte. |
 
+## Runde 64 (17.12.2026, Anleitung im Hilfefenster)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 270 | Anleitung neben der Arbeit | Ersetzt in 265 Reiter, Inhalt und Abhaken; Vorbild ist jetzt **cleverDocs**. Das Fenster rechts (380 px, rückt Seite und Dialoge ein) zeigt die **Anleitung selbst**: oben die Themen zur angezeigten Seite, zum Reiter oder Dialog, darunter **Suche** und alle Teile. Ein **geöffnetes Thema bleibt stehen**, wenn man die Seite wechselt, einen Dialog öffnet, das Fenster schließt oder neu lädt, samt Leseposition; nur die Übersicht folgt der Seite. Anders als in cleverDocs gibt es **keine eigenen Kurztexte je Fenster**, damit die Anleitung nur einmal gepflegt wird. |
+| 271 | Bedienung | Statt der Reiter zwei Symbole oben: **Doktorhut** für die Ersten Schritte, **Fragezeichen** für die Anleitung (vom Thema zur Übersicht, von dort zu). Auf dem Handy fehlt der Doktorhut aus Platzgründen. Das Fragezeichen eines Dialogs zeigt immer dessen Themen und schließt nie. Unter 960 px liegt das Fenster über der Seite, schließt sich beim Sprung auf eine Seite, und das Fragezeichen führt an dieselbe Stelle zurück. |
+| 272 | Erste Schritte ohne Haken | Die Kapitel sind nur noch zum Lesen: kein Abhaken, kein Fortschritt, kein automatisches Erkennen. Beim ersten Anmelden gehen sie auf breiten Bildschirmen weiter einmal von selbst auf. Schon gespeicherter Fortschritt im Browser wird nicht mehr gelesen. |
+| 273 | Menü „Hilfe“ | Ändert 225: Unten in der Seitenleiste fasst die Gruppe **Hilfe** über „Konto“ **Erste Schritte** (öffnet das Fenster) und **Anleitung** (öffnet die Seite `/guide`) zusammen. Die Seite bleibt vorerst; jedes Thema hat dort **Rechts im Fenster öffnen**. |
+
 ## Offen
 
 | Thema | Was fehlt |

@@ -218,6 +218,8 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 
 **Hilfefenster ✅ (15.12.2026):** Die Hilfe fährt wie in cleverProducts von rechts herein und folgt Seite, Reiter und Dialog; das Tutorial ist darin als **Erste Schritte** zum Abhaken aufgegangen (265). Abnahme-Checkliste Teil 23.
 
+**Anleitung im Hilfefenster ✅ (17.12.2026):** Wie in cleverDocs steht die Anleitung rechts neben der Arbeit; ein geöffnetes Thema bleibt beim Seitenwechsel stehen. Erste Schritte ohne Abhaken, Menügruppe **Hilfe** (Entscheidungen 270 bis 273).
+
 ## Als Nächstes
 
 1. ~~Abnahme auf der DS1520+~~ **erledigt (30.11.2026):** myDocs läuft auf der Synology.

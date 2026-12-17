@@ -4,13 +4,13 @@ using Microsoft.JSInterop;
 
 namespace MyDocs.UI.Help;
 
-/// <summary>Die beiden Reiter des Hilfefensters.</summary>
-public enum HelpTab
+/// <summary>Was das Hilfefenster zeigt; umgeschaltet wird mit den beiden Symbolen in der Kopfzeile.</summary>
+public enum HelpView
 {
-    /// <summary>Die Hilfe zur angezeigten Seite; sie folgt Seite, Reiter und Dialog.</summary>
-    Help,
+    /// <summary>Die Anleitung: Themen zur angezeigten Seite, Suche und alle Teile, oder ein geöffnetes Thema.</summary>
+    Guide,
 
-    /// <summary>Die Ersten Schritte zum Abhaken.</summary>
+    /// <summary>Die Ersten Schritte, Kapitel zum Lesen.</summary>
     FirstSteps,
 }
 
@@ -27,30 +27,40 @@ public enum HelpContextKind
 public sealed record HelpContext(string? Title, IReadOnlyList<string> Topics, HelpContextKind Kind);
 
 /// <summary>
-/// Zustand des Hilfefensters rechts: ob es offen ist, welcher Reiter gilt, welche Seite gerade Hilfe anbietet und welche
-/// Ersten Schritte abgehakt sind. Vorbild ist cleverProducts.
+/// Zustand des Hilfefensters rechts (265, 270): ob es offen ist und was es zeigt. Die Übersicht der Anleitung folgt der
+/// angezeigten Seite; ein geöffnetes Thema bleibt stehen, auch wenn man die Seite wechselt oder das Fenster schließt.
 /// <para>
-/// Offen, Reiter und Fortschritt liegen wie die Sprache im Browser, je Konto getrennt, nicht auf dem Server. Ohne
-/// Anmeldung wird nichts gespeichert.
+/// Ansicht und Thema liegen wie die Sprache im Browser, je Konto getrennt, nicht auf dem Server. Ohne Anmeldung wird
+/// nichts gespeichert.
 /// </para>
 /// </summary>
 public sealed partial class HelpState(IJSRuntime js)
 {
     private readonly List<HelpContext> _contexts = [];
-    private Dictionary<string, SortedSet<int>> _done = new(StringComparer.Ordinal);
     private string? _userId;
 
     /// <summary>Schon vor dem Laden bewusst geöffnet, etwa über <c>/tutorial</c>: Das Gespeicherte überschreibt die Ansicht dann nicht.</summary>
     private bool _chosen;
 
+    /// <summary>Das Thema wurde aus einem Kapitel der Ersten Schritte geöffnet: „Zurück“ führt dorthin.</summary>
+    private bool _fromFirstSteps;
+
     public bool IsOpen { get; private set; }
 
-    public HelpTab Tab { get; private set; } = HelpTab.Help;
+    public HelpView View { get; private set; } = HelpView.Guide;
 
-    /// <summary>Das laufende Modul der Ersten Schritte; null zeigt die Auswahl.</summary>
+    /// <summary>Das geöffnete Thema der Anleitung; null zeigt die Übersicht.</summary>
+    public string? TopicId { get; private set; }
+
+    /// <summary>Das geöffnete Kapitel der Ersten Schritte; null zeigt die Auswahl.</summary>
     public string? ChapterId { get; private set; }
 
-    public bool ShowsHelp => IsOpen && Tab == HelpTab.Help;
+    /// <summary>Ein Thema oder Kapitel wurde gerade neu gewählt und beginnt oben; sonst gilt die gemerkte Leseposition.</summary>
+    public bool StartsAtTop { get; private set; }
+
+    public bool ShowsGuide => IsOpen && View == HelpView.Guide;
+
+    public bool ShowsFirstSteps => IsOpen && View == HelpView.FirstSteps;
 
     public event Action? Changed;
 
@@ -95,8 +105,43 @@ public sealed partial class HelpState(IJSRuntime js)
         }
     }
 
-    /// <summary>Das Fragezeichen in der Kopfzeile und in den Dialogen: öffnet den Reiter „Hilfe“ oder schließt das Fenster.</summary>
-    public Task ToggleHelpAsync() => ShowsHelp ? CloseAsync() : ShowAsync(HelpTab.Help);
+    /// <summary>
+    /// Das Fragezeichen in der Kopfzeile: öffnet das Fenster, bei einem angefangenen Thema wieder an dessen Stelle. Ist es
+    /// offen, führt es vom Thema zur Übersicht der Seite und schließt von dort.
+    /// </summary>
+    public Task ToggleGuideAsync() => !ShowsGuide ? ShowAsync(HelpView.Guide) : TopicId is null ? CloseAsync() : ShowOverviewAsync();
+
+    /// <summary>Der Doktorhut: öffnet die Ersten Schritte dort, wo man war, oder schließt das Fenster.</summary>
+    public Task ToggleFirstStepsAsync() => ShowsFirstSteps ? CloseAsync() : ShowAsync(HelpView.FirstSteps);
+
+    /// <summary>Die Übersicht zur angezeigten Seite. Das Fragezeichen eines Dialogs nimmt sie und schließt deshalb nie.</summary>
+    public Task ShowOverviewAsync()
+    {
+        TopicId = null;
+        return ShowAsync(HelpView.Guide);
+    }
+
+    /// <summary>Öffnet ein Thema der Anleitung; einen unbekannten Kurznamen beantwortet die Übersicht.</summary>
+    public Task ShowTopicAsync(string topicId)
+    {
+        _fromFirstSteps = ShowsFirstSteps;
+        TopicId = HelpContent.Topic(topicId)?.Id;
+        return ShowAsync(HelpView.Guide, startsAtTop: true);
+    }
+
+    /// <summary>„Zurück“ aus einem Thema: zur Übersicht oder zum Kapitel, aus dem es geöffnet wurde.</summary>
+    public Task LeaveTopicAsync()
+    {
+        TopicId = null;
+        return ShowAsync(_fromFirstSteps ? HelpView.FirstSteps : HelpView.Guide);
+    }
+
+    /// <summary>Öffnet die Ersten Schritte mit einem Kapitel oder, ohne bekannten Kurznamen, mit der Auswahl.</summary>
+    public Task ShowFirstStepsAsync(string? chapterId = null)
+    {
+        ChapterId = HelpContent.Current.Tutorial.Any(c => c.Id == chapterId) ? chapterId : null;
+        return ShowAsync(HelpView.FirstSteps, startsAtTop: ChapterId is not null);
+    }
 
     public Task CloseAsync()
     {
@@ -105,78 +150,24 @@ public sealed partial class HelpState(IJSRuntime js)
         return SaveAsync();
     }
 
-    public async Task ShowAsync(HelpTab tab)
+    /// <summary>Ein Verweis im Fenster hat die Seite gewechselt: Auf schmalen Bildschirmen, wo es sie verdeckt, geht es zu.</summary>
+    public async Task PageLinkFollowedAsync()
     {
-        IsOpen = true;
-        Tab = tab;
-        _chosen = true;
-        if (tab == HelpTab.Help)
+        if (IsOpen && !await js.InvokeAsync<bool>("myDocs.hasRoomForHelp"))
         {
-            Complete(step => step.Check == StepCheck.HelpOpened);
+            await CloseAsync();
         }
-
-        Changed?.Invoke();
-        await SaveAsync();
     }
 
-    /// <summary>Öffnet die Ersten Schritte mit einem Modul oder, ohne bekannten Kurznamen, mit der Auswahl.</summary>
-    public Task ShowFirstStepsAsync(string? chapterId = null)
+    private Task ShowAsync(HelpView view, bool startsAtTop = false)
     {
-        ChapterId = HelpContent.Current.Tutorial.Any(c => c.Id == chapterId) ? chapterId : null;
-        return ShowAsync(HelpTab.FirstSteps);
-    }
-
-    public bool IsDone(string chapterId, int step) => _done.TryGetValue(chapterId, out var steps) && steps.Contains(step);
-
-    public int DoneCount(TutorialChapter chapter) => Enumerable.Range(0, chapter.Steps.Length).Count(i => IsDone(chapter.Id, i));
-
-    public Task SetDoneAsync(string chapterId, int step, bool done)
-    {
-        if (!_done.TryGetValue(chapterId, out var steps))
-        {
-            _done[chapterId] = steps = [];
-        }
-
-        if (!(done ? steps.Add(step) : steps.Remove(step)))
-        {
-            return Task.CompletedTask;
-        }
-
+        (IsOpen, View, StartsAtTop, _chosen) = (true, view, startsAtTop, true);
         Changed?.Invoke();
         return SaveAsync();
-    }
-
-    public Task RestartAsync(string chapterId)
-    {
-        _done.Remove(chapterId);
-        Changed?.Invoke();
-        return SaveAsync();
-    }
-
-    /// <summary>Hakt im laufenden Modul ab, was mit dem Öffnen dieser Seite erledigt ist.</summary>
-    public async Task PageOpenedAsync(string relativeAddress)
-    {
-        if (IsOpen && Complete(step => step.Check == StepCheck.PageOpened && PageMatches(step.Page, relativeAddress)))
-        {
-            Changed?.Invoke();
-            await SaveAsync();
-        }
-    }
-
-    /// <summary>Ob die Adresse (relativ zur Basis, mit oder ohne Abfrage) zu einem der Muster passt, siehe <see cref="TutorialStep.Page"/>.</summary>
-    public static bool PageMatches(string? patterns, string relativeAddress)
-    {
-        var actual = relativeAddress.Split('?', '#')[0].Trim('/').Split('/');
-        return patterns is not null && patterns.Split('|').Any(pattern =>
-        {
-            var expected = pattern.Split('/');
-            return expected.Length == actual.Length
-                && expected.Zip(actual).All(pair => pair.First == "*" || string.Equals(pair.First, pair.Second, StringComparison.OrdinalIgnoreCase));
-        });
     }
 
     /// <summary>
-    /// Nach der Anmeldung: lädt Ansicht und Fortschritt dieses Kontos. Beim allerersten Mal gehen die Ersten Schritte von
+    /// Nach der Anmeldung: lädt die Ansicht dieses Kontos. Beim allerersten Mal gehen die Ersten Schritte von
     /// selbst auf. Auf schmalen Bildschirmen, wo das Fenster alles verdecken würde, bleibt es zu. Nach der Abmeldung
     /// (<paramref name="userId"/> leer) ist alles zurückgesetzt.
     /// </summary>
@@ -188,10 +179,9 @@ public sealed partial class HelpState(IJSRuntime js)
         }
 
         _userId = userId;
-        _done = new(StringComparer.Ordinal);
         if (userId is null)
         {
-            (IsOpen, Tab, ChapterId, _chosen) = (false, HelpTab.Help, null, false);
+            (IsOpen, View, TopicId, ChapterId, _chosen, _fromFirstSteps) = (false, HelpView.Guide, null, null, false, false);
             Changed?.Invoke();
             return;
         }
@@ -203,14 +193,15 @@ public sealed partial class HelpState(IJSRuntime js)
             return;
         }
 
-        _done = new((stored?.Done ?? []).Select(d => KeyValuePair.Create(d.Key, new SortedSet<int>(d.Value))), StringComparer.Ordinal);
         if (!_chosen && stored is not null)
         {
-            (IsOpen, Tab, ChapterId) = (stored.Open && wide, stored.FirstSteps ? HelpTab.FirstSteps : HelpTab.Help, stored.Chapter);
+            (IsOpen, View, ChapterId) = (stored.Open && wide, stored.FirstSteps ? HelpView.FirstSteps : HelpView.Guide, stored.Chapter);
+            TopicId = stored.Topic is { } topic ? HelpContent.Topic(topic)?.Id : null;
+            StartsAtTop = false;
         }
         else if (!_chosen && wide)
         {
-            (IsOpen, Tab, ChapterId) = (true, HelpTab.FirstSteps, HelpContent.WelcomeChapter);
+            (IsOpen, View, ChapterId) = (true, HelpView.FirstSteps, HelpContent.WelcomeChapter);
             await SaveAsync();
         }
 
@@ -220,28 +211,11 @@ public sealed partial class HelpState(IJSRuntime js)
     /// <summary>Nach Referenz, nicht nach Wert: Alte und neue Seite können beim Wechsel kurz dasselbe anbieten.</summary>
     private int IndexOf(HelpContext context) => _contexts.FindIndex(c => ReferenceEquals(c, context));
 
-    private bool Complete(Func<TutorialStep, bool> matches)
-    {
-        if (HelpContent.Current.Tutorial.FirstOrDefault(c => c.Id == ChapterId) is not { } chapter)
-        {
-            return false;
-        }
-
-        var found = Enumerable.Range(0, chapter.Steps.Length).Where(i => matches(chapter.Steps[i]) && !IsDone(chapter.Id, i)).ToList();
-        if (found.Count == 0)
-        {
-            return false;
-        }
-
-        _done[chapter.Id] = [.. _done.GetValueOrDefault(chapter.Id) ?? [], .. found];
-        return true;
-    }
-
     private async Task SaveAsync()
     {
         if (_userId is not null)
         {
-            var stored = new Stored(IsOpen, Tab == HelpTab.FirstSteps, ChapterId, _done.ToDictionary(d => d.Key, d => d.Value.ToArray()));
+            var stored = new Stored(IsOpen, View == HelpView.FirstSteps, ChapterId, TopicId);
             await js.InvokeVoidAsync("myDocs.setHelpState", _userId, JsonSerializer.Serialize(stored, StoredJson.Default.Stored));
         }
     }
@@ -258,7 +232,7 @@ public sealed partial class HelpState(IJSRuntime js)
         }
     }
 
-    internal sealed record Stored(bool Open, bool FirstSteps, string? Chapter, Dictionary<string, int[]>? Done);
+    internal sealed record Stored(bool Open, bool FirstSteps, string? Chapter, string? Topic = null);
 
     [JsonSerializable(typeof(Stored))]
     internal sealed partial class StoredJson : JsonSerializerContext;

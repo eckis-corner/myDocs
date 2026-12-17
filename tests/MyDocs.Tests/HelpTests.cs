@@ -18,9 +18,9 @@ using MyDocs.UI.Pages;
 namespace MyDocs.Tests;
 
 /// <summary>
-/// Hilfefenster mit Ersten Schritten und Anleitung (224, 265) und das Menü unten in der Seitenleiste (225): Beide Sprachen
+/// Hilfefenster mit Ersten Schritten und Anleitung (224, 270) und das Menü unten in der Seitenleiste (225): Beide Sprachen
 /// sind gleich gegliedert, alle Texte bleiben im erlaubten Markdown, Verweise führen nie ins Leere, und Verwaltung,
-/// Erste Schritte, Anleitung und Konto stehen in dieser Reihenfolge unten.
+/// Hilfe und Konto stehen in dieser Reihenfolge unten.
 /// </summary>
 public sealed partial class HelpTests : BunitContext
 {
@@ -47,8 +47,8 @@ public sealed partial class HelpTests : BunitContext
 
         Assert.Equal(german.Tutorial.Select(c => (c.Id, string.Join(',', c.Topics))), english.Tutorial.Select(c => (c.Id, string.Join(',', c.Topics))));
         Assert.Equal(
-            german.Tutorial.SelectMany(c => c.Steps.Select(s => (c.Id, c.Role, s.Check, s.Page))),
-            english.Tutorial.SelectMany(c => c.Steps.Select(s => (c.Id, c.Role, s.Check, s.Page))));
+            german.Tutorial.SelectMany(c => c.Steps.Select(s => (c.Id, c.Role))),
+            english.Tutorial.SelectMany(c => c.Steps.Select(s => (c.Id, c.Role))));
         Assert.Equal(german.Guide.Select(p => p.Id), english.Guide.Select(p => p.Id));
         Assert.Equal(
             german.Guide.SelectMany(p => p.Topics).Select(t => (t.Id, t.Page, t.Steps.Length, t.Notes.Length)),
@@ -175,17 +175,7 @@ public sealed partial class HelpTests : BunitContext
         Assert.DoesNotContain(named, n => !ids.Contains(n.Topic));
     }
 
-    [Theory]
-    [InlineData("", "", true)]
-    [InlineData("object/*", "object/4711?tab=1", true)]
-    [InlineData("object/*", "object/new/bankAccount", false)]
-    [InlineData("payments|search", "search?q=x", true)]
-    [InlineData("payments|search", "", false)]
-    [InlineData(null, "", false)]
-    public void PagePatternsMatchExactlyOneSegment(string? pattern, string address, bool expected) =>
-        Assert.Equal(expected, HelpState.PageMatches(pattern, address));
-
-    /// <summary>Die alte Adresse des Tutorials öffnet das Modul im Hilfefenster, auch ohne Anmeldung, und führt zur Anleitung.</summary>
+    /// <summary>Die alte Adresse des Tutorials öffnet das Kapitel im Hilfefenster, auch ohne Anmeldung, und führt zur Anleitung.</summary>
     [Fact]
     public void TheTutorialAddressOpensTheModuleInThePanel()
     {
@@ -194,11 +184,11 @@ public sealed partial class HelpTests : BunitContext
         Open<TutorialPage>("tutorial?chapter=wiedervorlage");
 
         panel.WaitForAssertion(() => Assert.Equal("Vorgänge und Wiedervorlage", panel.Find("[data-testid=chapter-title]").TextContent));
-        Assert.Contains(panel.FindAll("a"), a => a.GetAttribute("href") == "guide?topic=pruefung");
+        Assert.NotNull(panel.Find("[data-testid=help-topic-pruefung]"));
         Assert.EndsWith("/guide", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
     }
 
-    /// <summary>„Hilfe“ zeigt die Themen der Seite; ein offener Dialog geht vor, danach gilt wieder die Seite.</summary>
+    /// <summary>Die Übersicht zeigt die Themen der Seite; ein offener Dialog geht vor, danach gilt wieder die Seite.</summary>
     [Fact]
     public async Task ThePanelFollowsPageTabAndDialog()
     {
@@ -209,10 +199,10 @@ public sealed partial class HelpTests : BunitContext
 
         var dialog = new HelpContext("Dialog", ["anmelden"], HelpContextKind.Dialog);
         var tab = new HelpContext(null, ["suche"], HelpContextKind.Tab);
-        await panel.InvokeAsync(() => help.ToggleHelpAsync());
+        await panel.InvokeAsync(() => help.ToggleGuideAsync());
         await panel.InvokeAsync(() => help.Register(new HelpContext("Seite", ["passkeys", "suche"], HelpContextKind.Page)));
         panel.WaitForAssertion(() => Assert.Equal("Seite", panel.Find("[data-testid=help-title]").TextContent));
-        Assert.NotNull(panel.Find("[data-testid=help-topic-passkeys]"));
+        Assert.NotNull(panel.Find("[data-testid=help-page-topics] [data-testid=help-topic-passkeys]"));
 
         await panel.InvokeAsync(() => help.Register(tab));
         Assert.Equal(["suche", "passkeys"], help.Topics);
@@ -238,38 +228,109 @@ public sealed partial class HelpTests : BunitContext
         await provider.InvokeAsync(async () => dialog = await Services.GetRequiredService<IDialogService>().ShowAsync<PriceChangeDialog>("Ein Dialog"));
 
         await provider.WaitForElement("[data-testid=dialog-help]").ClickAsync(new());
-        Assert.True(help.ShowsHelp);
+        Assert.True(help.ShowsGuide);
         Assert.Equal("Ein Dialog", help.Current?.Title);
+
+        // Anders als das in der Kopfzeile schließt es nie, führt aber von einem Thema zur Hilfe des Dialogs.
+        await provider.InvokeAsync(() => help.ShowTopicAsync("passkeys"));
+        await provider.Find("[data-testid=dialog-help]").ClickAsync(new());
+        Assert.True(help.ShowsGuide);
+        Assert.Null(help.TopicId);
         Assert.Contains("vertraege-termine", help.Topics);
 
         await provider.InvokeAsync(() => dialog!.Close());
         provider.WaitForAssertion(() => Assert.Null(help.Current));
     }
 
-    /// <summary>Schritte hakt man ab; den Besuch einer Seite und das Öffnen der Hilfe erkennt das Fenster selbst.</summary>
+    /// <summary>Der Kern von 270: Wer einem Thema folgt, behält es beim Seitenwechsel, bei Dialogen und nach dem Schließen.</summary>
     [Fact]
-    public async Task StepsAreTickedByHandAndAutomatically()
+    public async Task AnOpenTopicStaysWhileWorkingElsewhere()
     {
         AddAuthorization();
         var help = Services.GetRequiredService<HelpState>();
-        var navigation = Services.GetRequiredService<NavigationManager>();
+        var page = new HelpContext("Sicherheit", ["passkeys", "suche"], HelpContextKind.Page);
+        var panel = Render<HelpPanel>();
+        await panel.InvokeAsync(() => help.Register(page));
+        await panel.InvokeAsync(() => help.ToggleGuideAsync());
+        await panel.Find("[data-testid=help-page-topics] [data-testid=help-topic-passkeys]").ClickAsync(new());
+        var title = HelpContent.Topic("passkeys")!.Title;
+        Assert.Equal(title, panel.Find("[data-testid=help-topic-title]").TextContent);
+        Assert.True(help.StartsAtTop);
+
+        await panel.InvokeAsync(() => help.Register(new HelpContext("Suche", ["suche"], HelpContextKind.Page), page));
+        await panel.InvokeAsync(() => help.Register(new HelpContext("Dialog", ["anmelden"], HelpContextKind.Dialog)));
+        Assert.Equal(title, panel.Find("[data-testid=help-topic-title]").TextContent);
+
+        // Schließen und wieder öffnen führt an dieselbe Stelle; noch einmal „?“ zur Übersicht, dann zu.
+        await panel.Find("[data-testid=help-close]").ClickAsync(new());
+        Assert.Empty(panel.FindAll("[data-testid=help-topic-title]"));
+        await panel.InvokeAsync(() => help.ToggleGuideAsync());
+        Assert.Equal(("passkeys", false), (help.TopicId, help.StartsAtTop));
+        await panel.InvokeAsync(() => help.ToggleGuideAsync());
+        Assert.Equal("Dialog", panel.Find("[data-testid=help-title]").TextContent);
+        await panel.InvokeAsync(() => help.ToggleGuideAsync());
+        Assert.False(help.IsOpen);
+    }
+
+    /// <summary>Auf dem Handy verdeckt das Fenster die Seite: Ein Sprung dorthin schließt es, das Thema bleibt gemerkt.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task FollowingAPageLinkClosesThePanelOnlyWithoutRoom(bool wide, bool staysOpen)
+    {
+        JSInterop.Setup<bool>("myDocs.hasRoomForHelp").SetResult(wide);
+        AddAuthorization();
+        var help = Services.GetRequiredService<HelpState>();
+        var panel = Render<HelpPanel>();
+        await panel.InvokeAsync(() => help.ShowTopicAsync("passkeys"));
+
+        Assert.Equal("account/security", panel.Find("[data-testid=help-go-to]").GetAttribute("href"));
+        await panel.InvokeAsync(() => help.PageLinkFollowedAsync());
+
+        Assert.Equal((staysOpen, "passkeys"), (help.IsOpen, help.TopicId));
+    }
+
+    [Fact]
+    public async Task TheOverviewSearchesTheWholeGuide()
+    {
+        AddAuthorization();
+        var help = Services.GetRequiredService<HelpState>();
+        var panel = Render<HelpPanel>();
+        await panel.InvokeAsync(() => help.ToggleGuideAsync());
+        Assert.NotNull(panel.Find("[data-testid=help-part-vorgaenge]"));
+
+        panel.Find("input[data-testid=help-search]").Input("Hauptschlüssel");
+        // Die Suche wartet 200 ms auf weitere Eingaben; erst danach verschwinden die anderen Themen.
+        panel.WaitForAssertion(() => Assert.Empty(panel.FindAll("[data-testid=help-topic-passkeys]")));
+        Assert.NotNull(panel.Find("[data-testid=help-topic-hauptschluessel]"));
+
+        panel.Find("input[data-testid=help-search]").Input("Quxbazfoo");
+        panel.WaitForAssertion(() => Assert.NotNull(panel.Find("[data-testid=help-no-hits]")));
+    }
+
+    /// <summary>Die Ersten Schritte sind zum Lesen (272); ein Thema daraus führt mit „Zurück“ wieder ins Kapitel.</summary>
+    [Fact]
+    public async Task FirstStepsAreForReadingAndLeadIntoTheGuideAndBack()
+    {
+        AddAuthorization();
+        var help = Services.GetRequiredService<HelpState>();
         var chapter = HelpContent.Current.Tutorial[0];
         var panel = Render<HelpPanel>();
-        await panel.InvokeAsync(() => help.ShowFirstStepsAsync());
+        await panel.InvokeAsync(() => help.ToggleFirstStepsAsync());
         await panel.Find($"[data-testid=chapter-{chapter.Id}]").ClickAsync(new());
 
-        await panel.Find("[data-testid=step-0] input").ChangeAsync(new() { Value = true });
-        Assert.True(help.IsDone(chapter.Id, 0));
+        Assert.Equal(chapter.Steps.Select((step, i) => $"{i + 1}. {step.Title}"), panel.FindAll("[data-testid^=step-] h4").Select(e => e.TextContent));
+        Assert.Empty(panel.FindAll("input[type=checkbox], [role=progressbar]"));
 
-        await panel.InvokeAsync(() => navigation.NavigateTo("guide"));
-        panel.WaitForAssertion(() => Assert.True(help.IsDone(chapter.Id, Array.FindIndex(chapter.Steps, s => s.Page == "guide"))));
+        await panel.Find($"[data-testid=help-topic-{chapter.Topics[0]}]").ClickAsync(new());
+        Assert.Equal(chapter.Topics[0], help.TopicId);
+        await panel.Find("[data-testid=help-back]").ClickAsync(new());
+        Assert.Equal(chapter.Title, panel.Find("[data-testid=chapter-title]").TextContent);
 
-        await panel.InvokeAsync(() => help.ShowAsync(HelpTab.Help));
-        Assert.True(help.IsDone(chapter.Id, Array.FindIndex(chapter.Steps, s => s.Check == StepCheck.HelpOpened)));
-        Assert.Equal(3, help.DoneCount(chapter));
-
-        await panel.InvokeAsync(() => help.RestartAsync(chapter.Id));
-        Assert.Equal(0, help.DoneCount(chapter));
+        await panel.Find("[data-testid=chapter-next]").ClickAsync(new());
+        Assert.Equal(HelpContent.Current.Tutorial[1].Id, help.ChapterId);
+        await panel.InvokeAsync(() => help.ToggleFirstStepsAsync());
+        Assert.False(help.IsOpen);
     }
 
     /// <summary>Beim ersten Mal gehen die Ersten Schritte von selbst auf; danach gilt, was der Browser für das Konto gespeichert hat.</summary>
@@ -279,6 +340,8 @@ public sealed partial class HelpTests : BunitContext
         JSInterop.Setup<bool>("myDocs.hasRoomForHelp").SetResult(true);
         JSInterop.Setup<string?>("myDocs.getHelpState", "bea").SetResult("""{"Open":false,"FirstSteps":true,"Chapter":"anmelden","Done":{"anmelden":[1]}}""");
         JSInterop.Setup<string?>("myDocs.getHelpState", "cem").SetResult("kaputt");
+        JSInterop.Setup<string?>("myDocs.getHelpState", "dora").SetResult("""{"Open":true,"FirstSteps":false,"Chapter":null,"Topic":"passkeys"}""");
+        JSInterop.Setup<string?>("myDocs.getHelpState", "emil").SetResult("""{"Open":true,"FirstSteps":false,"Chapter":null,"Topic":"gibt-es-nicht"}""");
         var help = Services.GetRequiredService<HelpState>();
 
         await help.LoadAsync("anna");
@@ -289,15 +352,24 @@ public sealed partial class HelpTests : BunitContext
         await help.LoadAsync(null);
         Assert.False(help.IsOpen);
 
+        // Stand aus 1.7.2 mit abgehakten Schritten: Er zählt als „schon gesehen“, die Haken entfallen.
         await help.LoadAsync("bea");
-        Assert.False(help.IsOpen);
-        Assert.True(help.IsDone("anmelden", 1));
+        Assert.Equal((false, HelpView.FirstSteps, "anmelden"), (help.IsOpen, help.View, help.ChapterId));
 
+        await help.LoadAsync(null);
         await help.LoadAsync("cem");
-        Assert.False(help.IsDone("anmelden", 1));
+        Assert.Equal(HelpContent.WelcomeChapter, help.ChapterId);
+
+        await help.LoadAsync(null);
+        await help.LoadAsync("dora");
+        Assert.Equal((true, "passkeys"), (help.ShowsGuide, help.TopicId));
+
+        await help.LoadAsync(null);
+        await help.LoadAsync("emil");
+        Assert.Equal((true, null), (help.ShowsGuide, help.TopicId));
     }
 
-    /// <summary>Angemeldet sieht man nur Module, die man ausführen kann; die Verwaltung also nur als Administrator.</summary>
+    /// <summary>Angemeldet sieht man nur Kapitel, die man ausführen kann; die Verwaltung also nur als Administrator.</summary>
     [Fact]
     public async Task ModulesFollowTheRole()
     {
@@ -321,6 +393,10 @@ public sealed partial class HelpTests : BunitContext
         var topic = page.Find("[data-testid=topic-passkeys]");
         Assert.Contains("Passkey hinzufügen", topic.TextContent, StringComparison.Ordinal);
         Assert.Contains(page.FindAll("a"), a => a.GetAttribute("href") == "account/security");
+
+        page.Find("[data-testid=open-beside-passkeys]").Click();
+        var help = Services.GetRequiredService<HelpState>();
+        Assert.Equal((true, "passkeys"), (help.ShowsGuide, help.TopicId));
     }
 
     [Fact]
@@ -354,7 +430,7 @@ public sealed partial class HelpTests : BunitContext
         }
     }
 
-    /// <summary>In der unteren, immer sichtbaren Leiste: Verwaltung, darunter Erste Schritte und Anleitung direkt über „Konto“.</summary>
+    /// <summary>In der unteren, immer sichtbaren Leiste: Verwaltung, darunter „Hilfe“ mit Ersten Schritten und Anleitung direkt über „Konto“ (273).</summary>
     [Fact]
     public void HelpLinksSitDirectlyAboveAccount()
     {
@@ -362,12 +438,13 @@ public sealed partial class HelpTests : BunitContext
 
         var layout = Render<MainLayout>(p => p.Add(x => x.Body, (RenderFragment)(_ => { })));
 
-        string[] order = ["nav-admin", "nav-first-steps", "nav-guide", "nav-account"];
+        string[] order = ["nav-admin", "nav-help", "nav-first-steps", "nav-guide", "nav-account"];
         var bottom = layout.Find(".mydocs-nav-account");
         var items = bottom.QuerySelectorAll("[data-testid]").Select(e => e.GetAttribute("data-testid")).Where(order.Contains).ToList();
         Assert.Equal(order, items);
         Assert.Empty(layout.Find(".mydocs-nav-main").QuerySelectorAll(
             "[data-testid=nav-admin], [data-testid=nav-first-steps], [data-testid=nav-guide], [data-testid=nav-account], [data-testid=nav-trash]"));
+        Assert.Equal(2, layout.Find("[data-testid=nav-help]").QuerySelectorAll("[data-testid=nav-first-steps], [data-testid=nav-guide]").Length);
         Assert.Equal("guide", layout.Find("[data-testid=nav-guide]").GetAttribute("href"));
     }
 

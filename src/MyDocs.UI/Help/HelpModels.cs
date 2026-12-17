@@ -1,32 +1,15 @@
 namespace MyDocs.UI.Help;
 
-/// <summary>Woran die Ersten Schritte einen Schritt selbst als erledigt erkennen.</summary>
-public enum StepCheck
-{
-    /// <summary>Nur von Hand abhaken.</summary>
-    Manual,
-
-    /// <summary>Abgehakt, sobald eine Seite aus <see cref="TutorialStep.Page"/> geöffnet wird.</summary>
-    PageOpened,
-
-    /// <summary>Abgehakt, sobald im Hilfefenster der Reiter „Hilfe“ geöffnet wird.</summary>
-    HelpOpened,
-}
-
-/// <summary>Ein Schritt der Ersten Schritte zum Abhaken.</summary>
+/// <summary>Ein Schritt der Ersten Schritte zum Lesen.</summary>
 /// <param name="Text">Was zu tun ist, in eingeschränktem Markdown (<see cref="HelpMarkdown"/>).</param>
-/// <param name="Page">
-/// Für <see cref="StepCheck.PageOpened"/>: die Adresse relativ zur Basis, leer für die Übersicht. Mehrere stehen durch
-/// <c>|</c> getrennt, <c>*</c> steht für genau einen Abschnitt, etwa eine Id.
-/// </param>
-public sealed record TutorialStep(string Title, string Text, StepCheck Check = StepCheck.Manual, string? Page = null);
+public sealed record TutorialStep(string Title, string Text);
 
-/// <summary>Ein Modul der Ersten Schritte: ein Kapitel auf dem Weg von der Einrichtung bis zum aufgeräumten Haushalt.</summary>
-/// <param name="Id">Kurzname für den Einsprung über <c>tutorial?chapter=…</c> und den Fortschritt; in allen Sprachen gleich.</param>
-/// <param name="Intro">Der Kernsatz des Moduls, in eingeschränktem Markdown (<see cref="HelpMarkdown"/>).</param>
-/// <param name="Steps">Die Schritte in ihrer Reihenfolge. Der Fortschritt merkt sich ihre Nummer: neue Schritte hinten anfügen.</param>
+/// <summary>Ein Kapitel der Ersten Schritte, auf dem Weg von der Einrichtung bis zum aufgeräumten Haushalt.</summary>
+/// <param name="Id">Kurzname für den Einsprung über <c>tutorial?chapter=…</c>; in allen Sprachen gleich.</param>
+/// <param name="Intro">Der Kernsatz des Kapitels, in eingeschränktem Markdown (<see cref="HelpMarkdown"/>).</param>
+/// <param name="Steps">Die Schritte in ihrer Reihenfolge.</param>
 /// <param name="Topics">Kurznamen der Themen der Anleitung, in denen es ausführlicher steht.</param>
-/// <param name="Role">Die Rolle, ohne die sich das Modul nicht ausführen lässt; angemeldet sieht es nur, wer sie hat. Leer: für alle.</param>
+/// <param name="Role">Die Rolle, ohne die sich das Kapitel nicht ausführen lässt; angemeldet sieht es nur, wer sie hat. Leer: für alle.</param>
 public sealed record TutorialChapter(string Id, string Title, string Icon, string Intro, TutorialStep[] Steps, string[] Topics, string? Role = null);
 
 /// <summary>Ein Thema der Anleitung: ein Ablauf, so wie man ihn in myDocs durchgeht.</summary>

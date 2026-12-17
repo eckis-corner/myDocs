@@ -669,30 +669,28 @@
   <data name="Format_xlsx" xml:space="preserve"><value>Excel</value></data>
   <data name="FormatsIntro" xml:space="preserve"><value>Which formats appear under “New document”. Custom formats are edited by checking them out in the desktop client; there is a preview only if the worker knows the format.</value></data>
   <data name="FormatsTitle" xml:space="preserve"><value>Formats</value></data>
+  <data name="HelpAllTopics" xml:space="preserve"><value>Whole guide</value></data>
+  <data name="HelpBack" xml:space="preserve"><value>Back</value></data>
   <data name="HelpClose" xml:space="preserve"><value>Close help</value></data>
   <data name="HelpCollapseAll" xml:space="preserve"><value>Collapse all</value></data>
   <data name="HelpExpandAll" xml:space="preserve"><value>Expand all</value></data>
-  <data name="HelpFirstSteps" xml:space="preserve"><value>First steps</value></data>
-  <data name="HelpFirstStepsAll" xml:space="preserve"><value>All modules</value></data>
-  <data name="HelpFirstStepsAuto" xml:space="preserve"><value>Ticked off automatically</value></data>
-  <data name="HelpFirstStepsChoose" xml:space="preserve"><value>Choose a module to get to know myDocs step by step.</value></data>
-  <data name="HelpFirstStepsFinished" xml:space="preserve"><value>Done: every step of this module is complete.</value></data>
-  <data name="HelpFirstStepsProgress" xml:space="preserve"><value>{0} of {1} steps done</value></data>
-  <data name="HelpFirstStepsRestart" xml:space="preserve"><value>Start over</value></data>
-  <data name="HelpFor" xml:space="preserve"><value>Help for</value></data>
+  <data name="HelpFirstStepsAll" xml:space="preserve"><value>All chapters</value></data>
+  <data name="HelpFirstStepsChoose" xml:space="preserve"><value>Choose a chapter to get to know myDocs step by step.</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>Guide for</value></data>
+  <data name="HelpForDialog" xml:space="preserve"><value>Help for this dialog</value></data>
   <data name="HelpGoTo" xml:space="preserve"><value>Go to “{0}”</value></data>
   <data name="HelpGuideText" xml:space="preserve"><value>Every procedure in myDocs step by step. Each topic says who carries it out.</value></data>
   <data name="HelpHowTo" xml:space="preserve"><value>How it works</value></data>
-  <data name="HelpInGuide" xml:space="preserve"><value>Open in the guide</value></data>
   <data name="HelpMoreInGuide" xml:space="preserve"><value>More in the guide</value></data>
+  <data name="HelpNewHere" xml:space="preserve"><value>New here? First steps</value></data>
   <data name="HelpNoHits" xml:space="preserve"><value>The guide has nothing on “{0}”.</value></data>
-  <data name="HelpNoTopics" xml:space="preserve"><value>This page has no help of its own. Every procedure is described in the guide.</value></data>
+  <data name="HelpNoTopics" xml:space="preserve"><value>There is no topic of its own for this page.</value></data>
+  <data name="HelpOpenBeside" xml:space="preserve"><value>Open in the panel on the right</value></data>
   <data name="HelpSearchLabel" xml:space="preserve"><value>Search the guide</value></data>
   <data name="HelpSearchPlaceholder" xml:space="preserve"><value>For example “inbox” or “cancellation”</value></data>
-  <data name="HelpTabHelp" xml:space="preserve"><value>Help</value></data>
   <data name="HelpTopicCount" xml:space="preserve"><value>{0} topics</value></data>
   <data name="HelpTopicCountOne" xml:space="preserve"><value>1 topic</value></data>
-  <data name="HelpWholeGuide" xml:space="preserve"><value>Open the whole guide</value></data>
+  <data name="HelpWholeGuide" xml:space="preserve"><value>Open as a page</value></data>
   <data name="HelpWindow" xml:space="preserve"><value>Help for this page</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Changes</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Areas</value></data>
@@ -951,6 +949,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="NavAreas" xml:space="preserve"><value>Areas</value></data>
   <data name="NavFirstSteps" xml:space="preserve"><value>First steps</value></data>
   <data name="NavGuide" xml:space="preserve"><value>Guide</value></data>
+  <data name="NavHelp" xml:space="preserve"><value>Help</value></data>
   <data name="NavHome" xml:space="preserve"><value>Overview</value></data>
   <data name="New" xml:space="preserve"><value>New</value></data>
   <data name="NewDocument" xml:space="preserve"><value>New document</value></data>

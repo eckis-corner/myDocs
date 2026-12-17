@@ -10,7 +10,7 @@ public static partial class HelpContent
 
     private static TutorialChapter[] GermanTutorial() =>
     [
-        new(WelcomeChapter, "myDocs in fünf Minuten", Icons.Material.Outlined.RocketLaunch,
+        new(WelcomeChapter, "myDocs in fünf Minuten", Icons.Material.Outlined.School,
             """
             myDocs verwaltet die Unterlagen eures Haushalts: Versicherungen, Konten, Verträge, Abos, Urkunden, Anschaffungen, Technik und Arztrechnungen. Statt in Ordnern liegt alles an **Einträgen** mit ihren Dokumenten, und eine **Wiedervorlage** sorgt dafür, dass nichts liegen bleibt.
             """,
@@ -38,19 +38,21 @@ public static partial class HelpContent
                     | Haushalt | Alle Personen des Haushalts |
                     | Aufräumen | Dokumente, deren Aufbewahrungsfrist abgelaufen ist |
                     | Verwaltung | Eine Seite mit Reitern: Protokoll und Papierkorb; für Administratoren auch die Einstellungen von Allgemein bis Sicherung, Benutzer und gesamtes Protokoll |
-                    | Erste Schritte, Anleitung | Diese Hilfe |
+                    | Hilfe | Erste Schritte und Anleitung |
                     | Konto | Benachrichtigungen, Sicherheit, Details, Geräte, myLife, Abmelden |
 
-                    > Oben rechts stehen die Suche, die Sprache, das Konto-Menü, das Fragezeichen für die Hilfe und der Schalter für hell und dunkel. Im Desktop-Client kommt in der Seitenleiste **In Bearbeitung** dazu.
+                    > Oben rechts stehen die Suche, die Sprache, das Konto-Menü, der Doktorhut für die Ersten Schritte, das Fragezeichen für die Anleitung und der Schalter für hell und dunkel. Im Desktop-Client kommt in der Seitenleiste **In Bearbeitung** dazu.
                     """),
-                new("Die Hilfe zur Seite",
+                new("Die Anleitung neben der Arbeit",
                     """
-                    Klicke oben in der Leiste auf das **Fragezeichen** oder hier oben auf **Hilfe**. Das Fenster zeigt dann die Abläufe zur Seite, auf der du stehst, und folgt dir auf andere Seiten und in Dialoge, solange es offen ist. Viele Dialoge haben ein eigenes Fragezeichen in der Titelzeile.
-                    """, StepCheck.HelpOpened),
+                    Klicke oben in der Leiste auf das **Fragezeichen**. Rechts erscheint die Anleitung: zuerst die Abläufe zur Seite, auf der du stehst, darunter die Suche und alle Teile. Öffnest du ein Thema, bleibt es stehen, während du auf anderen Seiten und in Dialogen arbeitest. **Zurück** führt wieder zur Übersicht. Viele Dialoge haben ein eigenes Fragezeichen in der Titelzeile.
+
+                    > Auf dem Handy liegt das Fenster über der Seite. Schließe es zum Arbeiten; das Fragezeichen bringt dich an dieselbe Stelle zurück.
+                    """),
                 new("Die ganze Anleitung",
                     """
-                    Klicke unten in der Seitenleiste auf **Anleitung**. Dort stehen alle Abläufe zum Nachschlagen, mit Suche. Diese Module findest du jederzeit wieder unter **Erste Schritte**.
-                    """, StepCheck.PageOpened, "guide"),
+                    Unten in der Seitenleiste öffnet **Hilfe → Anleitung** alle Abläufe groß auf einer eigenen Seite. Jedes Thema lässt sich dort auch **rechts im Fenster öffnen**. Diese Kapitel findest du jederzeit wieder unter **Hilfe → Erste Schritte** oder über den Doktorhut oben in der Leiste.
+                    """),
             ],
             ["anmelden", "rollen", "uebersicht"]),
 
@@ -94,7 +96,7 @@ public static partial class HelpContent
                     - Unter **Konto → Sicherheit** änderst du dein Passwort, richtest Passkeys ein und siehst, wann du einen Passkey zuletzt verwendet hast und wie viele Wiederherstellungscodes noch übrig sind.
                     - Unter **Konto → Details** änderst du Name und Vorname und hinterlegst ein Bild; es steht dann oben rechts statt des Kontosymbols.
                     - Abmelden geht oben rechts im Konto-Menü oder in der Seitenleiste unter **Konto → Abmelden**.
-                    """, StepCheck.PageOpened, "account/security"),
+                    """),
                 new("Smartphone verloren?",
                     """
                     Auf der Anmeldeseite **Kein Zugriff auf die App? Wiederherstellungscode verwenden** wählen. Jeder der 10 Codes gilt nur einmal. Sind alle verbraucht, setzt der Administrator deinen Zugang zurück, und du bekommst einen neuen Aktivierungslink.
@@ -112,7 +114,7 @@ public static partial class HelpContent
                 new("Der Haushalt",
                     """
                     Unter **Haushalt** stehen alle Personen: die mit eigenem Konto und die ohne, etwa Kinder als versicherte Personen. Personen kann man an Einträgen auswählen, zum Beispiel als Versicherte oder Kontoinhaber. Die **Anschrift** einer Person dient als Absender in Briefen.
-                    """, StepCheck.PageOpened, "household"),
+                    """),
                 new("Haushalt oder privat",
                     """
                     | Gehört | Wer sieht es | Wer ändert es |
@@ -143,7 +145,7 @@ public static partial class HelpContent
                     5. **Speichern**. Danach unter **Dokumente** die Police hochladen und als Dokumentart **Police / Versicherungsschein** wählen.
 
                     Aus Hauptfälligkeit und Kündigungsfrist berechnet myDocs den letzten Kündigungstermin und legt rechtzeitig den Vorgang **Kündigen oder verlängern?** an.
-                    """, StepCheck.PageOpened, "object/*"),
+                    """),
                 new("Gute Reihenfolge für den Anfang",
                     """
                     - **Ablageorte**: wo die Papiere liegen, etwa „Ordner Versicherungen im Arbeitszimmer“. Jeder Eintrag wählt seinen Ablageort aus dieser Liste.
@@ -172,7 +174,7 @@ public static partial class HelpContent
                     | Kamera | **Posteingang → Kamera**: Seiten fotografieren, sortieren, drehen, zuschneiden, als ein PDF ablegen |
                     | Scanner | Der Scanner legt in einen Ordner der Synology; myDocs holt die Scans alle 30 Sekunden ab |
                     | Mail | Rechnungen und Briefe an die Adresse des Mail-Eingangs weiterleiten; myDocs holt sie alle 2 Minuten ab |
-                    """, StepCheck.PageOpened, "inbox"),
+                    """),
                 new("Zuordnen",
                     """
                     1. Ein Dokument links in der Liste anklicken. Rechts erscheinen Vorschau und Angaben.
@@ -201,7 +203,7 @@ public static partial class HelpContent
                     | Frist | letzter Kündigungstermin, Ablaufdatum, Ende von Garantie oder Kredit, Abgabe der Steuererklärung |
                     | Aufgabe | von Hand, am Eintrag, unter **Vorgänge** oder beim Zuordnen im Posteingang |
                     | Folgevorgang | einen Wechsel des Zustands, etwa „gekündigt“: dann „Kündigungsbestätigung ablegen“ |
-                    """, StepCheck.PageOpened, "tasks"),
+                    """),
                 new("Einen Vorgang abschließen",
                     """
                     1. Den Vorgang unter **Vorgänge**, auf der Übersicht oder am Eintrag öffnen.
@@ -215,7 +217,7 @@ public static partial class HelpContent
                     - Nach 7 Tagen steht am Vorgang „seit 7 Tagen fällig“.
                     - Nach 14 Tagen geht eine Mail an alle Mitglieder, die ihn sehen dürfen.
                     - Unter **Konto → Benachrichtigungen** stellst du ein, wann deine **tägliche Zusammenfassung** kommt.
-                    """, StepCheck.PageOpened, "account/notifications"),
+                    """),
             ],
             ["vorgaenge", "pruefung", "fristen", "wiedervorlage-datei", "zurueckstellen", "benachrichtigungen"]),
 
@@ -232,17 +234,17 @@ public static partial class HelpContent
                     - **Posteingang** und **Zustand des Bestands**: Einträge mit fehlenden Angaben oder lange nicht geprüft.
 
                     Oben schaltest du zwischen **Meine** und **Haushalt** um.
-                    """, StepCheck.PageOpened, ""),
+                    """),
                 new("Finden",
                     """
                     Die **Suche** oben rechts durchsucht Titel, alle Felder, Notizen, Dokumentnamen und den erkannten Text von Scans, auch mit Tippfehlern und nach Teilen von Nummern.
-                    """, StepCheck.PageOpened, "search"),
+                    """),
                 new("Zahlungen, Steuern, Aufräumen",
                     """
                     - **Zahlungen** summiert alle laufenden Beiträge, gruppiert nach Bereich, Konto oder Zuständigkeit, und zeigt, was nach Kündigungen wegfällt.
                     - **Steuern** sammelt je Jahr alle steuerlich relevanten Dokumente nach Kategorie, für die Steuerberatung auch als ZIP.
                     - **Aufräumen** listet Dokumente, deren Aufbewahrungsfrist abgelaufen ist. myDocs löscht nie selbst.
-                    """, StepCheck.PageOpened, "payments|taxes|cleanup"),
+                    """),
             ],
             ["uebersicht", "suche", "zahlungen", "steuern", "aufraeumen"]),
 
@@ -261,13 +263,13 @@ public static partial class HelpContent
                 new("Kapiteldokumente",
                     """
                     Ein Kapiteldokument hat eine **Gliederung** aus Kapiteln, dazu Tabellen, Bilder, Fußnoten und Verweise. Du bearbeitest es mit **Im Editor bearbeiten**; der Arbeitsstand wird laufend gesichert. **Fassung speichern** macht daraus eine neue Version mit Änderungsnotiz. **Als PDF herunterladen** liefert Deckblatt, Inhaltsverzeichnis, Kopf- und Fußzeile im Design der Layoutvorlage.
-                    """, StepCheck.PageOpened, "documents/*/edit"),
+                    """),
                 new("Vorlagen",
                     """
                     Unter **Vorlagen** stehen drei Arten: **Dateivorlagen** für Word, Excel und andere Formate, **Kapitelvorlagen** als Gerüst für Kapiteldokumente und **Layoutvorlagen** für das Design des PDF. Eigene lädst du mit **Vorlage hochladen** hoch.
 
                     > Word- und Excel-Dateien bearbeitest du am besten im Desktop-Client: Er öffnet sie direkt in Office, und jede Speicherung wird eine Version. Im Browser geht es mit **In Word bearbeiten** am Dokument: Word speichert direkt zurück nach myDocs.
-                    """, StepCheck.PageOpened, "templates"),
+                    """),
             ],
             ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"], HouseholdRoles.Member),
 
@@ -311,7 +313,7 @@ public static partial class HelpContent
                     1. **Konto → myLife → Mit myLife verbinden**. Das Token erscheint nur jetzt.
                     2. **In myLife öffnen**. myLife fragt nach dem Entsperren, ob es sich mit myDocs verbinden soll.
                     3. In myLife unter **Abgleich mit myDocs** **Verschlüsselt übernehmen**.
-                    """, StepCheck.PageOpened, "account/mylife"),
+                    """),
                 new("Was übertragen wird",
                     """
                     - deine eigenen Einträge und die des Haushalts, für die du zuständig bist, solange am Eintrag **In myLife führen** an ist,
@@ -336,7 +338,7 @@ public static partial class HelpContent
                     3. **Verwaltung → Sicherung**: **Hauptschlüssel anzeigen**, ausdrucken und getrennt von der NAS aufbewahren.
                     4. Optional: Mail-Eingang, Scan-Ordner und ntfy einrichten, Formate und Standard-Layoutvorlage wählen.
                     5. Optional: unter **Verwaltung → Dokumentarten** Namen und Aufbewahrungsfristen anpassen, eigene Arten anlegen und überflüssige deaktivieren.
-                    """, StepCheck.PageOpened, "admin"),
+                    """),
                 new("Den Posteingang entlasten",
                     """
                     Was regelmäßig kommt, etwa Gehaltsabrechnung, Kontoauszug oder Lohnsteuerbescheinigung, erkennen **Posteingangsregeln** unter **Verwaltung → Posteingangsregeln** an Eingangskanal und Stichwörtern. Sie setzen Titel und Dokumentart, legen Scans des Haushalts in den Posteingang der richtigen Person und schlagen Einträge und Steuerkategorie vor.

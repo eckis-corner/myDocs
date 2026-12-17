@@ -669,30 +669,28 @@
   <data name="Format_xlsx" xml:space="preserve"><value>Excel</value></data>
   <data name="FormatsIntro" xml:space="preserve"><value>Welche Formate bei „Neues Dokument“ erscheinen. Eigene Formate bearbeitet man per Check-out im Desktop-Client; eine Vorschau gibt es nur, wenn der Worker das Format kennt.</value></data>
   <data name="FormatsTitle" xml:space="preserve"><value>Formate</value></data>
+  <data name="HelpAllTopics" xml:space="preserve"><value>Ganze Anleitung</value></data>
+  <data name="HelpBack" xml:space="preserve"><value>Zurück</value></data>
   <data name="HelpClose" xml:space="preserve"><value>Hilfe schließen</value></data>
   <data name="HelpCollapseAll" xml:space="preserve"><value>Alles zuklappen</value></data>
   <data name="HelpExpandAll" xml:space="preserve"><value>Alles aufklappen</value></data>
-  <data name="HelpFirstSteps" xml:space="preserve"><value>Erste Schritte</value></data>
-  <data name="HelpFirstStepsAll" xml:space="preserve"><value>Alle Module</value></data>
-  <data name="HelpFirstStepsAuto" xml:space="preserve"><value>Wird automatisch abgehakt</value></data>
-  <data name="HelpFirstStepsChoose" xml:space="preserve"><value>Wähle ein Modul. Schritt für Schritt lernst du so myDocs kennen.</value></data>
-  <data name="HelpFirstStepsFinished" xml:space="preserve"><value>Geschafft: Alle Schritte dieses Moduls sind erledigt.</value></data>
-  <data name="HelpFirstStepsProgress" xml:space="preserve"><value>{0} von {1} Schritten erledigt</value></data>
-  <data name="HelpFirstStepsRestart" xml:space="preserve"><value>Neu beginnen</value></data>
-  <data name="HelpFor" xml:space="preserve"><value>Hilfe zu</value></data>
+  <data name="HelpFirstStepsAll" xml:space="preserve"><value>Alle Kapitel</value></data>
+  <data name="HelpFirstStepsChoose" xml:space="preserve"><value>Wähle ein Kapitel. Schritt für Schritt lernst du so myDocs kennen.</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>Anleitung zu</value></data>
+  <data name="HelpForDialog" xml:space="preserve"><value>Hilfe zu diesem Dialog</value></data>
   <data name="HelpGoTo" xml:space="preserve"><value>Zu „{0}“</value></data>
   <data name="HelpGuideText" xml:space="preserve"><value>Alle Abläufe in myDocs Schritt für Schritt. Je Thema steht dabei, wer den Ablauf ausführt.</value></data>
   <data name="HelpHowTo" xml:space="preserve"><value>So geht's</value></data>
-  <data name="HelpInGuide" xml:space="preserve"><value>In der Anleitung öffnen</value></data>
   <data name="HelpMoreInGuide" xml:space="preserve"><value>Mehr dazu in der Anleitung</value></data>
+  <data name="HelpNewHere" xml:space="preserve"><value>Neu hier? Erste Schritte</value></data>
   <data name="HelpNoHits" xml:space="preserve"><value>Zu „{0}“ steht nichts in der Anleitung.</value></data>
-  <data name="HelpNoTopics" xml:space="preserve"><value>Zu dieser Seite gibt es keine eigene Hilfe. Alle Abläufe stehen in der Anleitung.</value></data>
+  <data name="HelpNoTopics" xml:space="preserve"><value>Zu dieser Seite gibt es kein eigenes Thema.</value></data>
+  <data name="HelpOpenBeside" xml:space="preserve"><value>Rechts im Fenster öffnen</value></data>
   <data name="HelpSearchLabel" xml:space="preserve"><value>Anleitung durchsuchen</value></data>
   <data name="HelpSearchPlaceholder" xml:space="preserve"><value>Etwa „Posteingang“ oder „Kündigung“</value></data>
-  <data name="HelpTabHelp" xml:space="preserve"><value>Hilfe</value></data>
   <data name="HelpTopicCount" xml:space="preserve"><value>{0} Themen</value></data>
   <data name="HelpTopicCountOne" xml:space="preserve"><value>1 Thema</value></data>
-  <data name="HelpWholeGuide" xml:space="preserve"><value>Ganze Anleitung öffnen</value></data>
+  <data name="HelpWholeGuide" xml:space="preserve"><value>Als Seite öffnen</value></data>
   <data name="HelpWindow" xml:space="preserve"><value>Hilfe zu dieser Seite</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Änderungen</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Bereiche</value></data>
@@ -951,6 +949,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="NavAreas" xml:space="preserve"><value>Bereiche</value></data>
   <data name="NavFirstSteps" xml:space="preserve"><value>Erste Schritte</value></data>
   <data name="NavGuide" xml:space="preserve"><value>Anleitung</value></data>
+  <data name="NavHelp" xml:space="preserve"><value>Hilfe</value></data>
   <data name="NavHome" xml:space="preserve"><value>Übersicht</value></data>
   <data name="New" xml:space="preserve"><value>Neu</value></data>
   <data name="NewDocument" xml:space="preserve"><value>Neues Dokument</value></data>

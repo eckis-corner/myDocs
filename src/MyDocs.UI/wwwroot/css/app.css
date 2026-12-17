@@ -872,7 +872,7 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .mydocs-help-topics { border: 1px solid var(--mud-palette-lines-default); }
 .mydocs-help-search { max-width: 480px; }
 
-/* Hilfefenster rechts (HelpPanel): Kopf mit den Reitern fest, darunter läuft der Inhalt. Es nimmt die Farben der Seite,
+/* Hilfefenster rechts (HelpPanel): Kopf fest, darunter läuft der Inhalt. Es nimmt die Farben der Seite,
    nicht die der dunklen Seitenleiste. */
 .mydocs-help-panel.mud-drawer {
     background: var(--mud-palette-surface);
@@ -895,9 +895,21 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 }
 .mydocs-help-chapter { align-items: center; gap: 12px; width: 100%; text-align: left; color: inherit; background: none; cursor: pointer; }
 .mydocs-help-chapter:hover { border-color: var(--mud-palette-primary); }
-.mydocs-help-step { min-width: 0; }
-.mydocs-help-active { border-color: var(--mud-palette-primary); border-left-width: 4px; }
-.mydocs-help-done .mydocs-help-step-title { text-decoration: line-through; color: var(--mud-palette-text-secondary); }
+.mydocs-help-panel .mydocs-help-part .mud-expand-panel-content { padding: 4px 8px 8px; }
+.mydocs-help-topic-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: var(--mud-default-borderradius);
+    text-align: left;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+}
+.mydocs-help-topic-link:hover { background: var(--mud-palette-action-default-hover); }
 
 /* Dialoge samt Abdunklung stehen neben dem offenen Hilfefenster. Unter 960 px reicht der Platz nicht: Es liegt dann über allem. */
 .mydocs-with-help .mud-dialog-container,

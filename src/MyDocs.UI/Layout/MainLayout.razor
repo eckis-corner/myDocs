@@ -35,13 +35,25 @@
         <UserMenu />
         @if (Help is { } help)
         {
+            @* Wie cleverDocs (270): Doktorhut für die Ersten Schritte, Fragezeichen für die Anleitung. Auf dem Handy ist dafür kein
+               Platz; dort führen „Hilfe“ in der Seitenleiste und der Verweis im Fenster zu den Ersten Schritten. *@
+            <div class="d-none d-sm-flex">
+                <MudTooltip Text="@L["NavFirstSteps"]">
+                    <MudIconButton Icon="@(help.ShowsFirstSteps ? Icons.Material.Filled.School : Icons.Material.Outlined.School)"
+                                   Color="Color.Inherit"
+                                   aria-label="@L["NavFirstSteps"]"
+                                   aria-pressed="@(help.ShowsFirstSteps ? "true" : "false")"
+                                   data-testid="first-steps-toggle"
+                                   OnClick="help.ToggleFirstStepsAsync" />
+                </MudTooltip>
+            </div>
             <MudTooltip Text="@L["HelpWindow"]">
-                <MudIconButton Icon="@(help.ShowsHelp ? Icons.Material.Filled.Help : Icons.Material.Filled.HelpOutline)"
+                <MudIconButton Icon="@(help.ShowsGuide ? Icons.Material.Filled.Help : Icons.Material.Filled.HelpOutline)"
                                Color="Color.Inherit"
                                aria-label="@L["HelpWindow"]"
-                               aria-pressed="@(help.ShowsHelp ? "true" : "false")"
+                               aria-pressed="@(help.ShowsGuide ? "true" : "false")"
                                data-testid="help-toggle"
-                               OnClick="help.ToggleHelpAsync" />
+                               OnClick="help.ToggleGuideAsync" />
             </MudTooltip>
         }
         <MudTooltip Text="@L["ToggleDarkMode"]">
@@ -85,12 +97,14 @@
                     <MudNavLink Href="household" Icon="@Icons.Material.Outlined.Diversity3" data-testid="nav-household">@L["HouseholdTitle"]</MudNavLink>
                     <MudNavLink Href="cleanup" Icon="@Icons.Material.Outlined.CleaningServices" data-testid="nav-cleanup">@L["CleanupTitle"]</MudNavLink>
                 </MudNavMenu>
-                @* Unten immer sichtbar: Verwaltung, darunter Erste Schritte und Anleitung direkt über „Konto“ (224, 225). *@
+                @* Unten immer sichtbar: Verwaltung, darunter „Hilfe“ mit Ersten Schritten und Anleitung direkt über „Konto“ (224, 225, 270). *@
                 <MudNavMenu Class="mydocs-nav mydocs-nav-account">
                     @* Verwaltung wie in myLife als eine Seite mit Reitern (Protokoll, Papierkorb; für Administratoren auch Einstellungen, Benutzer, Gesamtes Protokoll). *@
                     <MudNavLink Href="admin" Icon="@Icons.Material.Outlined.AdminPanelSettings" data-testid="nav-admin">@L["NavAdmin"]</MudNavLink>
-                    <MudNavLink OnClick="ShowFirstStepsAsync" Icon="@Icons.Material.Outlined.RocketLaunch" data-testid="nav-first-steps">@L["NavFirstSteps"]</MudNavLink>
-                    <MudNavLink Href="guide" Icon="@Icons.Material.Outlined.HelpOutline" data-testid="nav-guide">@L["NavGuide"]</MudNavLink>
+                    <MudNavGroup Title="@L["NavHelp"]" Icon="@Icons.Material.Outlined.HelpOutline" @bind-Expanded="_helpExpanded" data-testid="nav-help">
+                        <MudNavLink OnClick="ShowFirstStepsAsync" Icon="@Icons.Material.Outlined.School" data-testid="nav-first-steps">@L["NavFirstSteps"]</MudNavLink>
+                        <MudNavLink Href="guide" Icon="@Icons.Material.Outlined.MenuBook" data-testid="nav-guide">@L["NavGuide"]</MudNavLink>
+                    </MudNavGroup>
                     <MudNavGroup Title="@L["NavAccount"]" Icon="@Icons.Material.Outlined.AccountCircle" Expanded="false" data-testid="nav-account">
                         <MudNavLink Href="account/notifications" Icon="@Icons.Material.Outlined.NotificationsActive" data-testid="nav-notifications">@L["NotificationsTitle"]</MudNavLink>
                         <MudNavLink Href="account/calendar" Icon="@Icons.Material.Outlined.EditCalendar" data-testid="nav-calendar">@L["CalendarTitle"]</MudNavLink>
@@ -149,6 +163,7 @@
     private MudThemeProvider? _themeProvider;
     private bool _isDarkMode;
     private bool _drawerOpen = true;
+    private bool _helpExpanded, _onGuide;
     private string? _version;
     private int? _commitCount;
     private bool? _appliedLight;
@@ -180,6 +195,15 @@
         {
             // Die Versionsanzeige ist nur ein Hinweis; ohne Server bleibt die Fußzeile ohne Version.
         }
+    }
+
+    /// <summary>Wer auf die Seite „Anleitung“ kommt, sieht sie im Menü: Die Gruppe „Hilfe“ klappt auf und bleibt es, bis man sie zuklappt.</summary>
+    protected override void OnParametersSet()
+    {
+        var onGuide = ServiceProvider.GetService<NavigationManager>() is { } navigation
+            && navigation.ToBaseRelativePath(navigation.Uri).Split('?', '#')[0] == "guide";
+        _helpExpanded |= onGuide && !_onGuide;
+        _onGuide = onGuide;
     }
 
     /// <summary>Sprunglink „Zum Inhalt“ auf die aktuelle Seite (mit &lt;base href="/"&gt; sonst die Startseite).</summary>

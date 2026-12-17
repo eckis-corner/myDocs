@@ -12,7 +12,7 @@
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         <MudText Typo="Typo.h4" HtmlTag="h1">@L["NavGuide"]</MudText>
         <MudStack Row Wrap="Wrap.Wrap" Spacing="1">
-            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.RocketLaunch" OnClick="() => Help.ShowFirstStepsAsync()" data-testid="to-first-steps">@L["NavFirstSteps"]</MudButton>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.School" OnClick="() => Help.ShowFirstStepsAsync()" data-testid="to-first-steps">@L["NavFirstSteps"]</MudButton>
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.UnfoldMore" OnClick="ExpandAll" data-testid="expand-all">@L["HelpExpandAll"]</MudButton>
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.UnfoldLess" OnClick="CollapseAll">@L["HelpCollapseAll"]</MudButton>
         </MudStack>
@@ -59,11 +59,15 @@
                             <ChildContent>
                                 <HelpTopicContent Topic="topic" />
 
+                                <MudStack Row Wrap="Wrap.Wrap" Spacing="2">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" OnClick="() => Help.ShowTopicAsync(topic.Id)"
+                                           StartIcon="@Icons.Material.Outlined.ViewSidebar" data-testid="@($"open-beside-{topic.Id}")">@L["HelpOpenBeside"]</MudButton>
                                 @if (topic.Page is not null)
                                 {
                                     <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Href="@topic.Page"
                                                StartIcon="@Icons.Material.Outlined.OpenInNew">@L["HelpGoTo", topic.PageName ?? topic.Title]</MudButton>
                                 }
+                                </MudStack>
                             </ChildContent>
                         </MudExpansionPanel>
                     }
@@ -96,22 +100,7 @@
     }
 
     /// <summary>Die Teile mit den Themen, die zur Suche passen; ohne Suche alle.</summary>
-    private List<(GuidePart Part, GuideTopic[] Topics)> VisibleParts =>
-        Parts.Select(p => (p, p.Topics.Where(Matches).ToArray())).Where(x => x.Item2.Length > 0).ToList();
-
-    private bool Matches(GuideTopic topic)
-    {
-        if (string.IsNullOrWhiteSpace(_search))
-        {
-            return true;
-        }
-
-        var texts = new[] { topic.Title, topic.Who, topic.Intro }.Concat(topic.Steps).Concat(topic.Notes).ToList();
-
-        // Alle Begriffe müssen vorkommen, wie in der Volltextsuche.
-        return _search.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .All(term => texts.Any(t => t.Contains(term, StringComparison.CurrentCultureIgnoreCase)));
-    }
+    private IReadOnlyList<(GuidePart Part, GuideTopic[] Topics)> VisibleParts => HelpContent.Search(_search);
 
     private void SearchChanged(string? value)
     {

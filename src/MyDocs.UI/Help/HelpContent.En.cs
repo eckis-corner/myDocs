@@ -10,7 +10,7 @@ public static partial class HelpContent
 
     private static TutorialChapter[] EnglishTutorial() =>
     [
-        new(WelcomeChapter, "myDocs in five minutes", Icons.Material.Outlined.RocketLaunch,
+        new(WelcomeChapter, "myDocs in five minutes", Icons.Material.Outlined.School,
             """
             myDocs manages your household's records: insurance policies, accounts, contracts, subscriptions, certificates, purchases, tech and medical bills. Instead of folders, everything sits on **entries** with their documents, and **follow-ups** make sure nothing gets left behind.
             """,
@@ -38,19 +38,21 @@ public static partial class HelpContent
                     | Household | Everyone in the household |
                     | Clean up | Documents whose retention period has ended |
                     | Administration | One page with tabs: log and trash; for administrators also the settings from General to Backup, users and full log |
-                    | First steps, Guide | This help |
+                    | Help | First steps and guide |
                     | Account | Notifications, security, details, devices, myLife, log out |
 
-                    > At the top right are the search, the language, the account menu, the question mark for help and the light/dark switch. In the desktop client, the sidebar also shows **Being edited**.
+                    > At the top right are the search, the language, the account menu, the graduation cap for the first steps, the question mark for the guide and the light/dark switch. In the desktop client, the sidebar also shows **Being edited**.
                     """),
-                new("Help for the page",
+                new("The guide next to your work",
                     """
-                    Click the **question mark** in the bar at the top, or **Help** up here. The panel then shows the procedures for the page you are on, and follows you to other pages and into dialogs for as long as it is open. Many dialogs have their own question mark in the title bar.
-                    """, StepCheck.HelpOpened),
+                    Click the **question mark** in the bar at the top. The guide appears on the right: first the procedures for the page you are on, then the search and all parts. Once you open a topic, it stays put while you work on other pages and in dialogs. **Back** returns to the overview. Many dialogs have their own question mark in the title bar.
+
+                    > On a phone the panel covers the page. Close it to do the work; the question mark takes you back to the same place.
+                    """),
                 new("The whole guide",
                     """
-                    Click **Guide** at the bottom of the sidebar. It holds every procedure for reference, with a search. You can return to these modules at any time under **First steps**.
-                    """, StepCheck.PageOpened, "guide"),
+                    At the bottom of the sidebar, **Help → Guide** opens every procedure on a full page of its own. There, each topic can also be **opened in the panel on the right**. You can return to these chapters at any time under **Help → First steps** or with the graduation cap in the bar at the top.
+                    """),
             ],
             ["anmelden", "rollen", "uebersicht"]),
 
@@ -94,7 +96,7 @@ public static partial class HelpContent
                     - Under **Account → Security** you change your password, set up passkeys and see when you last used a passkey and how many recovery codes are left.
                     - Under **Account → Details** you change your first and last name and add a picture; it then appears at the top right instead of the account icon.
                     - To log out, use the account menu at the top right or **Account → Log out** in the sidebar.
-                    """, StepCheck.PageOpened, "account/security"),
+                    """),
                 new("Lost your phone?",
                     """
                     On the login page, choose **No access to the app? Use a recovery code**. Each of the 10 codes works only once. Once they are all used up, the administrator resets your access and you get a new activation link.
@@ -112,7 +114,7 @@ public static partial class HelpContent
                 new("The household",
                     """
                     **Household** lists everyone: people with an account of their own and people without one, such as children as insured persons. You can choose people on entries, for example as insured person or account holder. A person's **address** is used as the sender in letters.
-                    """, StepCheck.PageOpened, "household"),
+                    """),
                 new("Household or private",
                     """
                     | Belongs to | Who sees it | Who changes it |
@@ -143,7 +145,7 @@ public static partial class HelpContent
                     5. **Save**. Then upload the policy under **Documents** and choose the document type **Policy**.
 
                     From the main renewal date and the notice period, myDocs works out the last date for cancelling and creates the task **Cancel or renew?** in good time.
-                    """, StepCheck.PageOpened, "object/*"),
+                    """),
                 new("A good order to start with",
                     """
                     - **Storage places**: where the papers are kept, for example "Insurance folder in the study". Every entry picks its storage place from this list.
@@ -172,7 +174,7 @@ public static partial class HelpContent
                     | Camera | **Inbox → Camera**: photograph pages, sort, rotate and crop them, file them as one PDF |
                     | Scanner | The scanner saves to a folder on the Synology; myDocs collects the scans every 30 seconds |
                     | Email | Forward invoices and letters to the incoming mail address; myDocs collects them every 2 minutes |
-                    """, StepCheck.PageOpened, "inbox"),
+                    """),
                 new("Assigning",
                     """
                     1. Click a document in the list on the left. The preview and details appear on the right.
@@ -201,7 +203,7 @@ public static partial class HelpContent
                     | Deadline | last date for cancelling, expiry date, end of a warranty or loan, filing the tax return |
                     | To-do | by hand, on the entry, under **Tasks** or when assigning in the inbox |
                     | Follow-up | a change of state, such as "cancelled": then "File the cancellation confirmation" |
-                    """, StepCheck.PageOpened, "tasks"),
+                    """),
                 new("Completing a task",
                     """
                     1. Open the task under **Tasks**, on the overview or on the entry.
@@ -215,7 +217,7 @@ public static partial class HelpContent
                     - After 7 days, the task shows "due for 7 days".
                     - After 14 days, an email goes to every member who may see it.
                     - Under **Account → Notifications** you choose when your **daily summary** arrives.
-                    """, StepCheck.PageOpened, "account/notifications"),
+                    """),
             ],
             ["vorgaenge", "pruefung", "fristen", "wiedervorlage-datei", "zurueckstellen", "benachrichtigungen"]),
 
@@ -232,17 +234,17 @@ public static partial class HelpContent
                     - **Inbox** and **State of the records**: entries with missing details or not reviewed for a long time.
 
                     At the top you switch between **Mine** and **Household**.
-                    """, StepCheck.PageOpened, ""),
+                    """),
                 new("Finding things",
                     """
                     The **search** at the top right looks through titles, all fields, notes, document names and the recognised text of scans, even with typos and for parts of numbers.
-                    """, StepCheck.PageOpened, "search"),
+                    """),
                 new("Payments, taxes, clean up",
                     """
                     - **Payments** adds up all running premiums, grouped by area, account or person in charge, and shows what goes away after cancellations.
                     - **Taxes** collects all tax-relevant documents of a year by category, also as a ZIP for your tax adviser.
                     - **Clean up** lists documents whose retention period has ended. myDocs never deletes anything by itself.
-                    """, StepCheck.PageOpened, "payments|taxes|cleanup"),
+                    """),
             ],
             ["uebersicht", "suche", "zahlungen", "steuern", "aufraeumen"]),
 
@@ -261,13 +263,13 @@ public static partial class HelpContent
                 new("Chapter documents",
                     """
                     A chapter document has an **outline** of chapters, plus tables, images, footnotes and references. You work on it with **Edit in the editor**; your work in progress is saved as you go. **Save version** turns it into a new version with a note on what changed. **Download as PDF** gives you a cover page, table of contents, header and footer in the design of the layout template.
-                    """, StepCheck.PageOpened, "documents/*/edit"),
+                    """),
                 new("Templates",
                     """
                     **Templates** has three kinds: **File templates** for Word, Excel and other formats, **Chapter templates** as a framework for chapter documents and **Layout templates** for the PDF design. You add your own with **Upload template**.
 
                     > Word and Excel files are best edited in the desktop client: it opens them straight in Office, and every save becomes a version. In the browser, use **Edit in Word** on the document: Word saves straight back to myDocs.
-                    """, StepCheck.PageOpened, "templates"),
+                    """),
             ],
             ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"], HouseholdRoles.Member),
 
@@ -311,7 +313,7 @@ public static partial class HelpContent
                     1. **Account → myLife → Connect to myLife**. The token is shown only now.
                     2. **Open in myLife**. After unlocking, myLife asks whether it should connect to myDocs.
                     3. In myLife, under **Sync with myDocs**, choose **Take over encrypted**.
-                    """, StepCheck.PageOpened, "account/mylife"),
+                    """),
                 new("What is transferred",
                     """
                     - your own entries and the household entries you are in charge of, as long as **Keep in myLife** is on for the entry,
@@ -336,7 +338,7 @@ public static partial class HelpContent
                     3. **Administration → Backup**: **Show master key**, print it and keep it away from the NAS.
                     4. Optional: set up incoming mail, the scan folder and ntfy, choose formats and the default layout template.
                     5. Optional: under **Administration → Document types**, adjust names and retention periods, add your own types and deactivate the ones you do not need.
-                    """, StepCheck.PageOpened, "admin"),
+                    """),
                 new("Taking work off the inbox",
                     """
                     Whatever arrives regularly, such as payslips, bank statements or payroll tax certificates, is recognised by **inbox rules** under **Administration → Inbox rules**, by channel and keywords. They set title and document type, put household scans into the right person's inbox and suggest entries and a tax category.

@@ -648,6 +648,8 @@
   <data name="FileType_word" xml:space="preserve"><value>Word</value></data>
   <data name="Filter" xml:space="preserve"><value>Filtern</value></data>
   <data name="FirstName" xml:space="preserve"><value>Vorname</value></data>
+  <data name="FooterClient" xml:space="preserve"><value>Client {0}</value></data>
+  <data name="FooterServer" xml:space="preserve"><value>Server {0}</value></data>
   <data name="FormatAdd" xml:space="preserve"><value>Format hinzufügen</value></data>
   <data name="FormatExtension" xml:space="preserve"><value>Endung</value></data>
   <data name="FormatGroup_apple" xml:space="preserve"><value>Apple</value></data>

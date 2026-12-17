@@ -1157,7 +1157,7 @@ public static partial class HelpContent
                 ],
                 [
                     "The packages are not signed, which is why Windows and macOS warn during installation.",
-                    "The client **updates itself**, to the version running on your server: it downloads it in the background and offers **Restart now**; otherwise it arrives on the next start.",
+                    "The client **updates itself**, to the version running on your server: it downloads it in the background and offers **Restart now**; otherwise it arrives on the next start. The footer shows both versions, **Client** and **Server**.",
                     "**Log out** in the client revokes the device.",
                     "The detailed instructions are in `docs/betrieb/desktop.md`.",
                 ]),

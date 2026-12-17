@@ -25,9 +25,10 @@
                        aria-label="@L["OpenMenu"]"
                        OnClick="ToggleDrawer" />
         <AppLogo InAppBar />
-        @if (_version is not null)
+        @* Im Desktop-Client dessen eigene Version (274): Sie sagt, welche Oberfläche man vor sich hat. *@
+        @if ((_clientVersion ?? _version) is { } shown)
         {
-            <span class="mydocs-appbar-version d-none d-sm-inline" data-testid="appbar-version">v@(_version)</span>
+            <span class="mydocs-appbar-version d-none d-sm-inline" data-testid="appbar-version">v@(shown)</span>
         }
         <MudSpacer />
         <SearchBox />
@@ -147,8 +148,16 @@
             </ErrorBoundary>
         </MudContainer>
         <footer class="mydocs-footer">
-            <MudText Typo="Typo.caption">
-                @L["AppName"]@if (_version is not null)
+            <MudText Typo="Typo.caption" data-testid="footer-version">
+                @L["AppName"]@if (_clientVersion is not null)
+                {
+                    <text> · @L["FooterClient", _clientVersion]</text>
+                    @if (_version is not null)
+                    {
+                        <text> · @L["FooterServer", _version]@(_commitCount is { } n ? $" ({n})" : "")</text>
+                    }
+                }
+                else if (_version is not null)
                 {
                     @* Version mit der Zahl der Commits in Klammern, wie cleverProducts: „v1.7.0 (110)“. *@
                     <text> · v@(_version)@(_commitCount is { } n ? $" ({n})" : "")</text>
@@ -164,7 +173,7 @@
     private bool _isDarkMode;
     private bool _drawerOpen = true;
     private bool _helpExpanded, _onGuide;
-    private string? _version;
+    private string? _version, _clientVersion;
     private int? _commitCount;
     private bool? _appliedLight;
 
@@ -179,6 +188,8 @@
         {
             adminView.Changed += () => InvokeAsync(StateHasChanged);
         }
+
+        _clientVersion = ServiceProvider.GetService<IDesktopUpdates>()?.CurrentVersion;
 
         if (ServiceProvider.GetService<AppInfoClient>() is not { } appInfo)
         {

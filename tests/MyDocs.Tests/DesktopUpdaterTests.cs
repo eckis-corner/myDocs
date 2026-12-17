@@ -101,6 +101,8 @@ public sealed class DesktopUpdateBannerTests : BunitContext
 {
     private sealed class FakeUpdates : IDesktopUpdates
     {
+        public string? CurrentVersion => "1.1.0";
+
         public string? ReadyVersion { get; set; }
 
         public int Restarts { get; private set; }
@@ -140,6 +142,32 @@ public sealed class DesktopUpdateBannerTests : BunitContext
         provider.WaitForAssertion(() => Assert.Contains("Ungespeicherte Änderungen", provider.Markup, StringComparison.Ordinal));
         provider.FindAll("button").First(b => b.TextContent.Contains("Jetzt neu starten", StringComparison.Ordinal)).Click();
         banner.WaitForAssertion(() => Assert.Equal(1, updates.Restarts));
+    }
+
+    /// <summary>Der Client zeigt seine eigene Version und die des Servers (274), auch ohne Verbindung; der Browser nur die des Servers.</summary>
+    [Theory]
+    [InlineData(true, true, "v1.1.0", "myDocs · Client 1.1.0 · Server 1.2.0-ci.7 (118)")]
+    [InlineData(true, false, "v1.1.0", "myDocs · Client 1.1.0")]
+    [InlineData(false, true, "v1.2.0-ci.7", "myDocs · v1.2.0-ci.7 (118)")]
+    public void TheLayoutTellsClientAndServerVersionApart(bool desktop, bool online, string appBar, string footer)
+    {
+        var api = new FakeApi();
+        if (online)
+        {
+            api.OnJson("GET /api/info", new MyDocs.Shared.AppInfoDto("1.2.0-ci.7", CommitCount: 118));
+        }
+
+        Services.AddScoped(_ => new HttpClient(api) { BaseAddress = new Uri("http://localhost/") });
+        if (desktop)
+        {
+            Services.AddSingleton<IDesktopUpdates>(new FakeUpdates());
+        }
+
+        AddAuthorization();
+        var layout = Render<MyDocs.UI.Layout.MainLayout>(p => p.Add(l => l.Body, "<p>Inhalt</p>"));
+
+        layout.WaitForAssertion(() => Assert.Equal(footer, layout.Find("[data-testid=footer-version]").TextContent.Trim()));
+        Assert.Equal(appBar, layout.Find("[data-testid=appbar-version]").TextContent);
     }
 
     [Fact]

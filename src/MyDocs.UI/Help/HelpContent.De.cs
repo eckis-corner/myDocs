@@ -1157,7 +1157,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Die Pakete sind nicht signiert; deshalb warnen Windows und macOS bei der Installation.",
-                    "Der Client **aktualisiert sich selbst**, und zwar auf die Version, die auf eurem Server läuft: Er lädt sie im Hintergrund und bietet **Jetzt neu starten** an, sonst kommt sie beim nächsten Start.",
+                    "Der Client **aktualisiert sich selbst**, und zwar auf die Version, die auf eurem Server läuft: Er lädt sie im Hintergrund und bietet **Jetzt neu starten** an, sonst kommt sie beim nächsten Start. Unten in der Fußzeile stehen beide Versionen, **Client** und **Server**.",
                     "**Abmelden** im Client widerruft das Gerät.",
                     "Die ausführliche Anleitung steht in `docs/betrieb/desktop.md`.",
                 ]),

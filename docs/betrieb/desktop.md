@@ -19,6 +19,8 @@ Ohne Installation gibt es je System eine portable Fassung (`…-Portable.zip`); 
 
 Der installierte Client aktualisiert sich selbst: beim Start und alle 6 Stunden sucht er ein neueres Release, **aber höchstens bis zur Version des Servers**. So passen Client und Server immer zusammen, auch wenn ein neues Release schon da ist und die Synology noch nicht aktualisiert wurde. Das Update wird im Hintergrund geladen (meist nur die Unterschiede), dann erscheint oben **„Version … ist geladen“** mit **Jetzt neu starten**. Wer nicht neu startet, bekommt es beim nächsten Start. Ausgecheckte Dateien bleiben dabei ausgecheckt.
 
+Welche Version läuft, steht oben neben dem Logo (Client) und unten in der Fußzeile: **„Client 1.7.4 · Server 1.7.4“**. Menüs und Seiten kommen vom Client; fehlt dort etwas Neues, ist meist er noch älter als der Server. Ein Server mit dem Image `latest` zeigt eine Vorabnummer wie `1.7.5-ci.97`: der Stand aus `main` nach dem letzten Release.
+
 ## 2. Verbinden
 
 1. Adresse der Instanz eingeben, etwa `https://mydocs.eckis-corner.de`, und **Im Browser anmelden**.

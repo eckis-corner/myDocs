@@ -646,6 +646,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 272 | Erste Schritte ohne Haken | Die Kapitel sind nur noch zum Lesen: kein Abhaken, kein Fortschritt, kein automatisches Erkennen. Beim ersten Anmelden gehen sie auf breiten Bildschirmen weiter einmal von selbst auf. Schon gespeicherter Fortschritt im Browser wird nicht mehr gelesen. |
 | 273 | Menü „Hilfe“ | Ändert 225: Unten in der Seitenleiste fasst die Gruppe **Hilfe** über „Konto“ **Erste Schritte** (öffnet das Fenster) und **Anleitung** (öffnet die Seite `/guide`) zusammen. Die Seite bleibt vorerst; jedes Thema hat dort **Rechts im Fenster öffnen**. |
 
+## Runde 65 (17.12.2026, Version im Desktop-Client)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 274 | Version von Client und Server | Der Desktop-Client zeigte bisher nur die Version des Servers, obwohl Menüs und Seiten aus dem Client kommen; ein veralteter Client sah damit aktuell aus. Jetzt steht oben neben dem Logo die Version des **Clients** und in der Fußzeile beides: „Client 1.7.3 · Server 1.7.4-ci.95 (118)“. Ohne Verbindung steht dort nur die des Clients. Im Browser bleibt es bei der Version des Servers. |
+
 ## Offen
 
 | Thema | Was fehlt |

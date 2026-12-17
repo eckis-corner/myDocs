@@ -6,7 +6,7 @@
 
 <MudDialog>
     <TitleContent>
-        <HelpDialogTitle Dialog="Dialog" Topics="vorgaenge, pruefung, zurueckstellen" />
+        <HelpDialogTitle Dialog="Dialog" Topics="vorgaenge, pruefung, zurueckstellen, wiedervorlage-datei" />
     </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
@@ -63,7 +63,14 @@
                 </MudText>
             }
 
-            @if (_task is not null && CanEdit)
+            @if (_task?.Document is { } document)
+            {
+                <MudText Typo="Typo.body2">
+                    @L["TaskObjects"]: <MudLink Href="@ReminderView.Href(document.Id, document.ObjectId)" data-testid="task-dialog-document">@document.Title</MudLink>
+                </MudText>
+            }
+
+            @if (_task is { CanClose: true })
             {
                 <MudDivider />
                 @if (_closing)
@@ -140,7 +147,7 @@
             {
                 <MudDivider />
                 <MudText Typo="Typo.subtitle2"><b>@L["CommentsTitle"]</b></MudText>
-                <CommentList Comments="_comments" CanWrite="CanEdit" OnAdd="AddCommentAsync" OnDelete="DeleteCommentAsync" />
+                <CommentList Comments="_comments" CanWrite="_task.CanClose" OnAdd="AddCommentAsync" OnDelete="DeleteCommentAsync" />
             }
         </MudStack>
     </DialogContent>

@@ -3,6 +3,7 @@
 @inject DocumentKindDirectory Kinds
 @inject CatalogText Catalog
 @inject DocumentLinks Links
+@inject ReminderEditor Reminders
 @inject IDialogService Dialogs
 
 <ListViewSwitch View="@_view" ViewChanged="ViewChanged" All />
@@ -120,6 +121,7 @@ else
             { d => d.FileName, document.FileName },
             { d => d.Title, document.Title },
             { d => d.ContentType, document.PreviewType ?? document.ContentType },
+            { d => d.Remind, () => Reminders.EditAsync([document.Id]) },
         };
         await Dialogs.ShowAsync<DocumentPreviewDialog>(document.Title, parameters, new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
     }

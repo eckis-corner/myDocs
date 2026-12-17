@@ -14,6 +14,10 @@
         }
     </DialogContent>
     <DialogActions>
+        @if (Remind is not null)
+        {
+            <MudButton OnClick="() => Remind()" StartIcon="@Icons.Material.Outlined.NotificationAdd" data-testid="preview-reminder">@L["FileReminder"]</MudButton>
+        }
         <MudButton Href="@DownloadUrl" OnClick="OpenAsync" StartIcon="@Icons.Material.Filled.Download" data-testid="preview-download">@L["Download"]</MudButton>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => Dialog.Close()">@L["Close"]</MudButton>
     </DialogActions>
@@ -28,6 +32,9 @@
     [Parameter] public string? DownloadUrl { get; set; }
 
     [Parameter] public Guid DocumentId { get; set; }
+
+    /// <summary>Wiedervorlage setzen (266); null blendet die Schaltfläche aus.</summary>
+    [Parameter] public Func<Task>? Remind { get; set; }
 
     [Parameter] public string FileName { get; set; } = string.Empty;
 

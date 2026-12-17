@@ -175,11 +175,12 @@
   <data name="CalendarCancellations" xml:space="preserve"><value>Letzte Kündigungstage (nur Verträge mit Erinnerung)</value></data>
   <data name="CalendarDebits" xml:space="preserve"><value>Abbuchungen mit Betrag</value></data>
   <data name="CalendarEnds" xml:space="preserve"><value>Vertragsenden</value></data>
-  <data name="CalendarIntro" xml:space="preserve"><value>Termine deiner Verträge &amp; Abos in deiner Kalender-App. Sie ruft dafür eine geheime Adresse ab; wer die Adresse kennt, sieht diese Termine ohne Anmeldung.</value></data>
+  <data name="CalendarIntro" xml:space="preserve"><value>Termine deiner Verträge &amp; Abos und auf Wunsch deine Wiedervorlagen in deiner Kalender-App. Sie ruft dafür eine geheime Adresse ab; wer die Adresse kennt, sieht diese Termine ohne Anmeldung.</value></data>
   <data name="CalendarOff" xml:space="preserve"><value>Abschalten</value></data>
   <data name="CalendarOffConfirm" xml:space="preserve"><value>Die Adresse gilt dann nicht mehr, und deine Kalender-App bekommt keine Termine mehr.</value></data>
   <data name="CalendarOn" xml:space="preserve"><value>Kalender-Abo einschalten</value></data>
   <data name="CalendarOnce" xml:space="preserve"><value>Die Adresse erscheint nur jetzt. Füge sie in deiner Kalender-App als Abo hinzu.</value></data>
+  <data name="CalendarReminders" xml:space="preserve"><value>Wiedervorlagen von Dateien, mit Titel der Datei</value></data>
   <data name="CalendarRenew" xml:space="preserve"><value>Neue Adresse</value></data>
   <data name="CalendarRenewConfirm" xml:space="preserve"><value>Die bisherige Adresse gilt dann nicht mehr. Du musst die neue in deiner Kalender-App eintragen.</value></data>
   <data name="CalendarSince" xml:space="preserve"><value>Eingeschaltet, Adresse vom {0}</value></data>
@@ -329,6 +330,7 @@
   <data name="DashState" xml:space="preserve"><value>Zustand des Bestands</value></data>
   <data name="DashUnreviewed" xml:space="preserve"><value>{0} Einträge seit über 12 Monaten nicht geprüft</value></data>
   <data name="DeadlineKind_contract-end" xml:space="preserve"><value>endet nach Kündigung</value></data>
+  <data name="DeadlineKind_document" xml:space="preserve"><value>Wiedervorlage</value></data>
   <data name="DeadlineKind_expiry" xml:space="preserve"><value>läuft ab</value></data>
   <data name="DeadlineKind_task" xml:space="preserve"><value>Frist</value></data>
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
@@ -433,6 +435,9 @@
   <data name="DocumentError_no-file" xml:space="preserve"><value>Keine Datei erhalten.</value></data>
   <data name="DocumentError_not-found" xml:space="preserve"><value>Dieses Dokument gibt es nicht oder du darfst es nicht sehen.</value></data>
   <data name="DocumentError_not-locked" xml:space="preserve"><value>Das Dokument ist nicht ausgecheckt.</value></data>
+  <data name="DocumentError_reminder-date" xml:space="preserve"><value>Das Datum der Wiedervorlage darf nicht in der Vergangenheit liegen.</value></data>
+  <data name="DocumentError_reminder-invalid" xml:space="preserve"><value>Bitte Intervall (1 bis 120 Monate) und Hinweis prüfen.</value></data>
+  <data name="DocumentError_reminder-person" xml:space="preserve"><value>Diese Person darf die Datei nicht sehen. Bitte eine andere wählen.</value></data>
   <data name="DocumentError_task-title-required" xml:space="preserve"><value>Bitte einen Titel für den Vorgang eingeben.</value></data>
   <data name="DocumentError_title-required" xml:space="preserve"><value>Bitte eine Bezeichnung eingeben.</value></data>
   <data name="DocumentError_too-large" xml:space="preserve"><value>Die Datei ist zu groß (höchstens {1} MB).</value></data>
@@ -613,6 +618,27 @@
   <data name="EntryTrashEmpty" xml:space="preserve"><value>Keine Einträge im Papierkorb.</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Ablaufdatum</value></data>
+  <data name="FileReminder" xml:space="preserve"><value>Wiedervorlage</value></data>
+  <data name="FileReminderDue" xml:space="preserve"><value>Wiedervorlage fällig {0}</value></data>
+  <data name="FileReminderMonthly" xml:space="preserve"><value>jeden Monat</value></data>
+  <data name="FileReminderMonths" xml:space="preserve"><value>Wiederholen alle … Monate</value></data>
+  <data name="FileReminderMonthsHelp" xml:space="preserve"><value>Leer: einmalig</value></data>
+  <data name="FileReminderNote" xml:space="preserve"><value>Hinweis</value></data>
+  <data name="FileReminderNoteHelp" xml:space="preserve"><value>Was ist dann zu tun?</value></data>
+  <data name="FileReminderOn" xml:space="preserve"><value>Wieder vorlegen am</value></data>
+  <data name="FileReminderOpenHint" xml:space="preserve"><value>Diese Wiedervorlage ist fällig. Ein neues Datum verwirft den offenen Vorgang.</value></data>
+  <data name="FileReminderPlanned" xml:space="preserve"><value>Wiedervorlage {0}</value></data>
+  <data name="FileReminderQuick_month" xml:space="preserve"><value>1 Monat</value></data>
+  <data name="FileReminderQuick_quarter" xml:space="preserve"><value>3 Monate</value></data>
+  <data name="FileReminderQuick_week" xml:space="preserve"><value>1 Woche</value></data>
+  <data name="FileReminderQuick_year" xml:space="preserve"><value>1 Jahr</value></data>
+  <data name="FileReminderRemove" xml:space="preserve"><value>Wiedervorlage entfernen</value></data>
+  <data name="FileReminderRemoved" xml:space="preserve"><value>Wiedervorlage entfernt.</value></data>
+  <data name="FileReminderReplaces" xml:space="preserve"><value>{0} von {1} Dateien haben schon eine Wiedervorlage. Sie wird ersetzt.</value></data>
+  <data name="FileReminderSaved" xml:space="preserve"><value>Wiedervorlage am {0} gespeichert.</value></data>
+  <data name="FileReminderTitle" xml:space="preserve"><value>Wiedervorlage: {0}</value></data>
+  <data name="FileReminderTitleMany" xml:space="preserve"><value>Wiedervorlage für {0} Dateien</value></data>
+  <data name="FileRemindersPlanned" xml:space="preserve"><value>Geplante Wiedervorlagen von Dateien</value></data>
   <data name="FileType_excel" xml:space="preserve"><value>Excel</value></data>
   <data name="FileType_image" xml:space="preserve"><value>Bild</value></data>
   <data name="FileType_other" xml:space="preserve"><value>Datei</value></data>
@@ -710,6 +736,8 @@
   <data name="InboxNoPreview" xml:space="preserve"><value>Keine Vorschau. Die Datei lässt sich herunterladen.</value></data>
   <data name="InboxPrivate" xml:space="preserve"><value>Privat</value></data>
   <data name="InboxReceived" xml:space="preserve"><value>Eingang {0}</value></data>
+  <data name="InboxReminderOff" xml:space="preserve"><value>Die Wiedervorlage entfällt beim Zuordnen.</value></data>
+  <data name="InboxReminderSave" xml:space="preserve"><value>Nur Wiedervorlage speichern</value></data>
   <data name="InboxRestore" xml:space="preserve"><value>Zurückholen</value></data>
   <data name="InboxRuleActionObject" xml:space="preserve"><value>Eintrag: {0}</value></data>
   <data name="InboxRuleActionPerson" xml:space="preserve"><value>Posteingang: {0}</value></data>
@@ -1305,6 +1333,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TaskKind" xml:space="preserve"><value>Art</value></data>
   <data name="TaskKind_cleanup" xml:space="preserve"><value>Aufräumen</value></data>
   <data name="TaskKind_deadline" xml:space="preserve"><value>Frist</value></data>
+  <data name="TaskKind_document" xml:space="preserve"><value>Wiedervorlage</value></data>
   <data name="TaskKind_inbox" xml:space="preserve"><value>Posteingang</value></data>
   <data name="TaskKind_mylife-sync" xml:space="preserve"><value>myLife-Abgleich</value></data>
   <data name="TaskKind_review" xml:space="preserve"><value>Prüfung</value></data>
@@ -1340,6 +1369,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TaskTitle_cleanup" xml:space="preserve"><value>Aufräumen</value></data>
   <data name="TaskTitle_create-replacement" xml:space="preserve"><value>Ersatz anlegen</value></data>
   <data name="TaskTitle_direct-debit" xml:space="preserve"><value>Lastschrift prüfen</value></data>
+  <data name="TaskTitle_document" xml:space="preserve"><value>Datei wieder ansehen</value></data>
   <data name="TaskTitle_final-invoice" xml:space="preserve"><value>Letzte Abrechnung prüfen</value></data>
   <data name="TaskTitle_inbox" xml:space="preserve"><value>Posteingang abarbeiten</value></data>
   <data name="TaskTitle_loan-end" xml:space="preserve"><value>Kredit läuft aus: Anschluss klären</value></data>

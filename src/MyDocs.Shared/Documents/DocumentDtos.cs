@@ -82,6 +82,9 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
     /// gleichrangig: Es gibt keinen Haupteintrag, nur ein Dokument an mehreren Stellen.
     /// </summary>
     public IReadOnlyList<DocumentObjectRefDto> Objects { get; init; } = [];
+
+    /// <summary>Wiedervorlage (266); null ohne.</summary>
+    public DocumentReminderDto? Reminder { get; init; }
 }
 
 /// <summary>Ein Eintrag, zu dem ein Dokument gehört (228).</summary>
@@ -215,6 +218,9 @@ public sealed record InboxItemDto(Guid Id, string Title, string? Kind, DateOnly?
 
     /// <summary>Datumsangaben aus dem erkannten Text (256) zur Auswahl als Dokumentdatum; nur in der Liste des Posteingangs.</summary>
     public IReadOnlyList<DateOnly> DateSuggestions { get; init; } = [];
+
+    /// <summary>Wiedervorlage (266); bleibt beim Zuordnen erhalten.</summary>
+    public DocumentReminderDto? Reminder { get; init; }
 }
 
 /// <summary>
@@ -237,6 +243,9 @@ public sealed record InboxAssignRequest(string Title, string? Kind, DateOnly? Do
     public int? TaxYear { get; init; }
 
     public string? TaxCategory { get; init; }
+
+    /// <summary>Wiedervorlage setzen oder (ohne Datum) entfernen; null lässt sie, wie sie ist.</summary>
+    public DocumentReminderRequest? Reminder { get; init; }
 }
 
 /// <summary>Ergebnis der erneuten Analyse (258).</summary>
@@ -280,6 +289,11 @@ public static class DocumentErrors
     public const string Locked = "locked";
     public const string NotLocked = "not-locked";
     public const string WebDavType = "webdav-type";
+    public const string ReminderDate = "reminder-date";
+    public const string ReminderInvalid = "reminder-invalid";
+
+    /// <summary>Die gewählte Person darf das Dokument nicht sehen (268).</summary>
+    public const string ReminderPerson = "reminder-person";
 
     /// <summary>Im Archiv, weil alle Einträge nicht mehr laufen (259); von Hand nicht zurückzuholen.</summary>
     public const string ArchivedByEntry = "archived-by-entry";

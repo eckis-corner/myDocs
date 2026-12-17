@@ -14,7 +14,7 @@ namespace MyDocs.Server.Infrastructure.Notifications;
 /// <summary>
 /// Benachrichtigungen (14, 47): je Person eine tägliche Zusammenfassung zur gewählten Stunde, sofort nur bei
 /// Eskalationsstufe 3 an alle Mitglieder, die den Vorgang sehen dürfen. Mails nennen Titel von Vorgang und Eintrag,
-/// nie Feldwerte oder Dokumente; Push-Nachrichten nur Zahlen. Ohne Mail und ntfy passiert nichts.
+/// bei Wiedervorlagen den der Datei (269), nie Feldwerte oder Inhalte; Push-Nachrichten nur Zahlen. Ohne Mail und ntfy passiert nichts.
 /// </summary>
 public sealed partial class Notifier(
     MyDocsDbContext db, SettingsStore settings, MailOutbox outbox, IPushSender push, TaskAccess tasks, TimeProvider time, ILogger<Notifier> logger)
@@ -154,11 +154,12 @@ public sealed partial class Notifier(
         var ids = items.Select(t => t.Id).ToList();
         var titles = await db.TaskObjects.Where(l => ids.Contains(l.TaskId)).Join(db.Objects, l => l.ObjectId, o => o.Id, (l, o) => new { l.TaskId, o.Title })
             .ToListAsync(ct);
+        var documents = await db.Tasks.Where(t => ids.Contains(t.Id)).Join(db.Documents, t => t.DocumentId, d => d.Id, (t, d) => new { t.Id, d.Title }).ToDictionaryAsync(x => x.Id, x => x.Title, ct);
         var culture = MailTexts.Culture(language);
         return [.. items.Select(t =>
         {
             var title = t.TitleKey is { } key ? MailTexts.Phrase($"TaskTitle_{key}", language) ?? t.Title : t.Title;
-            var objectTitle = titles.FirstOrDefault(x => x.TaskId == t.Id)?.Title;
+            var objectTitle = titles.FirstOrDefault(x => x.TaskId == t.Id)?.Title ?? documents.GetValueOrDefault(t.Id);
             var date = t.DueOn?.ToString("d", culture) ?? string.Empty;
             return objectTitle is null ? $"• {date} {title}" : $"• {date} {objectTitle}: {title}";
         })];

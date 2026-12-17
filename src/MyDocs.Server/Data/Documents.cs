@@ -123,6 +123,21 @@ public sealed class Document
 
     /// <summary>Von Hand ins Archiv gelegt (259); unabhängig davon archiviert, wenn alle Einträge nicht mehr laufen.</summary>
     public DateTimeOffset? ArchivedAt { get; set; }
+
+    /// <summary>Wiedervorlage (266): nächster geplanter Termin; bleibt stehen, bis sein Vorgang erledigt oder verworfen ist.</summary>
+    public DateOnly? ReminderOn { get; set; }
+
+    /// <summary>Alle so viele Monate wieder (267); null: einmalig.</summary>
+    public int? ReminderMonths { get; set; }
+
+    /// <summary>Erster Termin der Reihe; von ihm aus zählt das Intervall, damit der 31. nicht zum 28. wird.</summary>
+    public DateOnly? ReminderStart { get; set; }
+
+    /// <summary>Wer den Vorgang bekommt; null: niemand Bestimmtes.</summary>
+    public Guid? ReminderPersonId { get; set; }
+
+    /// <summary>Hinweis, zugleich Titel des Vorgangs.</summary>
+    public string? ReminderNote { get; set; }
 }
 
 /// <summary>Übernommene Mail (148), damit sie nach einem Abbruch nicht zweimal in den Posteingang kommt.</summary>

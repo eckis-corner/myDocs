@@ -93,6 +93,15 @@ internal static class DashboardEndpoints
             }
         }
 
+        // Geplante Wiedervorlagen von Dateien (269); fällige stehen schon oben bei den Vorgängen.
+        foreach (var reminder in await ReminderEndpoints.PlannedAsync(mine, horizon, caller, access, db, ct))
+        {
+            deadlines.Add(new DeadlineItemDto(reminder.Reminder.On, DeadlineKinds.Document, reminder.ObjectId ?? Guid.Empty, reminder.Title, reminder.ObjectTypeKey ?? string.Empty, null)
+            {
+                DocumentId = reminder.DocumentId,
+            });
+        }
+
         // Zahlungen je Monat aus den regelmäßigen Zahlungen des Katalogs (wie die Übersicht in myLife, 62).
         var payments = new Dictionary<int, (decimal Monthly, int Count)>();
         foreach (var item in objects.Where(o => o.LifecycleState != LifecycleStates.Draft))
@@ -133,7 +142,7 @@ internal static class DashboardEndpoints
         }
 
         var myLifeSync = open.Count(t => t.Kind == TaskKinds.MyLifeSync);
-        var dtos = await TaskEndpoints.ToDtosAsync([.. overdue.Concat(thisWeek).DistinctBy(t => t.Id)], caller, tasks, db, ct);
+        var dtos = await TaskEndpoints.ToDtosAsync([.. overdue.Concat(thisWeek).DistinctBy(t => t.Id)], caller, access, tasks, db, ct);
         var byId = dtos.ToDictionary(d => d.Id);
         return TypedResults.Ok(new DashboardDto(
             [.. overdue.Select(t => byId[t.Id])],

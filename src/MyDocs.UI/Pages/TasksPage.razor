@@ -7,7 +7,7 @@
 @inject IDialogService Dialogs
 
 <PageTitle>@L["AppName"] – @L["TasksTitle"]</PageTitle>
-<WindowHelp Title="@L["TasksTitle"]" Topics="vorgaenge, pruefung, fristen, zurueckstellen" />
+<WindowHelp Title="@L["TasksTitle"]" Topics="vorgaenge, pruefung, fristen, zurueckstellen, wiedervorlage-datei" />
 
 <MudStack Spacing="3">
     <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
@@ -24,7 +24,11 @@
         }
     </MudStack>
     <MudText Typo="Typo.body2" Class="mydocs-muted">@L["TasksIntro"]</MudText>
-    <TaskTable Items="_tasks" OnChanged="LoadAsync" />
+    <TaskTable Items="_tasks" OnChanged="TasksChangedAsync" />
+    @if (_view == ListViews.Current)
+    {
+        <PlannedReminders @ref="_planned" Mine="_mine" />
+    }
 </MudStack>
 
 @code {
@@ -32,6 +36,16 @@
     private bool _mine = true;
     private string _view = ListViews.Current;
     private bool _canCreate;
+    private PlannedReminders? _planned;
+
+    private async Task TasksChangedAsync()
+    {
+        await LoadAsync();
+        if (_planned is not null)
+        {
+            await _planned.ReloadAsync();
+        }
+    }
 
     [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState>? AuthState { get; set; }
 

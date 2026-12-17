@@ -125,6 +125,18 @@ public sealed class DocumentClient(HttpClient http)
         return (await System.Net.Http.Json.HttpContentJsonExtensions.ReadFromJsonAsync<DocumentDto>(response.Content, ct))!;
     }
 
+    /// <summary>Wiedervorlage (266) setzen, ändern oder (ohne Datum) entfernen.</summary>
+    public Task<DocumentDto> SetReminderAsync(Guid id, DocumentReminderRequest request, CancellationToken ct = default) =>
+        http.SendAsync<DocumentReminderRequest, DocumentDto>(HttpMethod.Put, $"api/documents/{id}/reminder", request, ct);
+
+    /// <summary>Wer zuständig sein kann und wie viele der Dokumente schon eine Wiedervorlage haben.</summary>
+    public Task<ReminderOptionsDto> ReminderOptionsAsync(IReadOnlyList<Guid> ids, CancellationToken ct = default) =>
+        http.SendAsync<ReminderOptionsRequest, ReminderOptionsDto>(HttpMethod.Post, "api/documents/reminder-options", new ReminderOptionsRequest(ids), ct);
+
+    /// <summary>Geplante Wiedervorlagen (269): eigene oder alle sichtbaren.</summary>
+    public Task<List<PlannedReminderDto>> RemindersAsync(bool mine, CancellationToken ct = default) =>
+        http.GetAsync<List<PlannedReminderDto>>($"api/documents/reminders?scope={(mine ? "mine" : "all")}", ct);
+
     /// <summary>Dokumente mit abgelaufener Aufbewahrung (M6.2).</summary>
     public Task<List<CleanupItemDto>> CleanupAsync(CancellationToken ct = default) => http.GetAsync<List<CleanupItemDto>>("api/cleanup", ct);
 

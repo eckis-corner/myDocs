@@ -178,7 +178,7 @@ internal static class InboxEndpoints
     }
 
     private static async Task<IResult> AssignAsync(Guid id, InboxAssignRequest request, ClaimsPrincipal principal, ObjectAccess access,
-        MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)
+        Infrastructure.Documents.DocumentReminders reminders, MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await db.Documents.Where(InboxAccess.VisibleTo(caller)).FirstOrDefaultAsync(d => d.Id == id && !d.IsDeleted, ct) is not { } document)
@@ -230,6 +230,13 @@ internal static class InboxEndpoints
         if (wantsTask && (string.IsNullOrWhiteSpace(request.TaskTitle) || request.TaskTitle.Trim().Length > 200))
         {
             return ApiProblems.Of(DocumentErrors.TaskTitleRequired);
+        }
+
+        // Wiedervorlage (266): Nach dem Zuordnen gelten die Rechte der Einträge, auch für die Wahl der Person.
+        if (request.Reminder is { } reminder
+            && await reminders.SetAsync(document, reminder, (await reminders.AudienceAsync(ct)).Of(objects), caller.UserId, ct) is { } reminderError)
+        {
+            return ApiProblems.Of(reminderError);
         }
 
         var now = time.GetUtcNow();
@@ -362,6 +369,7 @@ internal static class InboxEndpoints
             Number = dto.Number,
             HasMacros = document.HasMacros,
             TaxSuggestion = dto.TaxSuggestion,
+            Reminder = dto.Reminder,
         };
     }
 }

@@ -44,6 +44,10 @@
             {
                 <span @onclick:stopPropagation="true"> · <MudLink Href="@target" Typo="Typo.body2" data-testid="task-open-page">@L["TaskOpenPage"]</MudLink></span>
             }
+            @if (context.Document is { } document)
+            {
+                <span @onclick:stopPropagation="true"> · <MudLink Href="@ReminderView.Href(document.Id, document.ObjectId)" Typo="Typo.body2" data-testid="task-document">@document.Title</MudLink></span>
+            }
             @if (ShowObjects && context.ObjectIds.Count > 0)
             {
                 <span class="mydocs-muted"> · @string.Join(", ", context.ObjectIds.Select(id => Directory.TitleOf(id) ?? "?"))</span>

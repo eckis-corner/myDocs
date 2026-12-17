@@ -217,7 +217,7 @@ public static partial class HelpContent
                     - Unter **Konto → Benachrichtigungen** stellst du ein, wann deine **tägliche Zusammenfassung** kommt.
                     """, StepCheck.PageOpened, "account/notifications"),
             ],
-            ["vorgaenge", "pruefung", "fristen", "zurueckstellen", "benachrichtigungen"]),
+            ["vorgaenge", "pruefung", "fristen", "wiedervorlage-datei", "zurueckstellen", "benachrichtigungen"]),
 
         new("ueberblick", "Den Überblick behalten", Icons.Material.Outlined.Dashboard,
             """
@@ -576,11 +576,11 @@ public static partial class HelpContent
 
             new("kalender", "Vertragstermine im Kalender", Icons.Material.Outlined.EditCalendar,
                 "Alle",
-                "Deine Kalender-App kann die Termine deiner Verträge & Abos als Abo anzeigen.",
+                "Deine Kalender-App kann die Termine deiner Verträge & Abos als Abo anzeigen, auf Wunsch auch deine Wiedervorlagen von Dateien.",
                 [
                     "**Konto → Kalender-Abo** öffnen und **Kalender-Abo einschalten**.",
                     "Die Adresse kopieren und in der Kalender-App als Abo hinzufügen. Sie erscheint nur jetzt.",
-                    "Wählen, was im Kalender steht: Kündigungstage, Vertragsenden, Abbuchungen.",
+                    "Wählen, was im Kalender steht: Kündigungstage, Vertragsenden, Abbuchungen, Wiedervorlagen von Dateien.",
                 ],
                 [
                     "Wer die Adresse kennt, sieht diese Termine. **Neue Adresse** macht die alte ungültig.",
@@ -897,6 +897,24 @@ public static partial class HelpContent
                     "Fristen sind etwa **Kündigen oder verlängern?**, **Verlängern oder ersetzen?** bei Ausweisen, **Garantie endet bald: Gerät prüfen und Mängel melden** vier Wochen vorher, **Kredit läuft aus: Anschluss klären**.",
                     "Am Steuerjahr entstehen **Steuererklärung abgeben** und nach dem Bescheid **Steuerbescheid prüfen: Einspruchsfrist läuft ab**.",
                     "Die Übersicht zeigt alle Fristen der nächsten 90 Tage.",
+                ]),
+
+            new("wiedervorlage-datei", "Wiedervorlage für eine Datei", Icons.Material.Outlined.NotificationAdd,
+                "Alle",
+                "Jede Datei kann eine Wiedervorlage bekommen, auch schon im Posteingang. Am gewählten Tag legt myDocs einen Vorgang an, der an die Datei erinnert.",
+                [
+                    "Im Menü der Datei oder in der Vorschau **Wiedervorlage** wählen. Im Posteingang steht der Schalter **Wiedervorlage** im Formular.",
+                    "Das Datum wählen oder eine Schnellwahl nutzen, etwa **1 Monat**. Auf Wunsch **Wiederholen alle … Monate**, eine zuständige Person und einen **Hinweis** angeben.",
+                    "Speichern. Am Tag steht der Vorgang unter **Vorgänge** und auf der Übersicht, dazu in der täglichen Zusammenfassung.",
+                    "Den Vorgang **erledigen**. Ein Ergebnis ist nicht nötig. Mit Wiederholung plant myDocs gleich den nächsten Termin.",
+                ],
+                [
+                    "Der Rhythmus zählt ab dem geplanten Tag, nicht ab dem Erledigen. **Verwerfen** überspringt nur diesen Termin.",
+                    "Ein neues Datum an der Datei verwirft den offenen Vorgang. **Wiedervorlage entfernen** beendet auch die Wiederholung.",
+                    "Setzen und ändern darf, wer die Datei bearbeiten darf; erledigen auch die zuständige Person. Den Vorgang sieht nur, wer die Datei sieht.",
+                    "Für mehrere Dateien auf einmal: **Auswählen** und dann **Wiedervorlage**. Vorhandene werden ersetzt.",
+                    "Alle geplanten stehen unten auf der Seite **Vorgänge**. Im **Kalender-Abo** lassen sie sich dazuschalten, dann mit Titel der Datei.",
+                    "Im Archiv bleibt die Wiedervorlage aktiv, im Papierkorb ruht sie.",
                 ]),
 
             new("zurueckstellen", "Zurückstellen und Eskalation", Icons.Material.Outlined.Snooze,

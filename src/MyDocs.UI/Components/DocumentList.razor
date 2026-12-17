@@ -12,6 +12,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 @inject WebDavOpener WebDav
+@inject ReminderEditor Reminders
 @implements IDisposable
 
 <MudPaper Class="pa-4" Elevation="1" data-testid="documents">
@@ -244,6 +245,12 @@
                                 @L["DocumentTax", taxYear, L[$"TaxCategory_{document.TaxCategory ?? TaxCategories.Other}"]]
                             </MudLink>
                         }
+                        @if (document.Reminder is { } reminder)
+                        {
+                            <MudText Typo="Typo.caption" Color="@(reminder.TaskOpen ? Color.Warning : Color.Primary)" data-testid="document-reminder">
+                                @(reminder.TaskOpen ? L["FileReminderDue", ReminderView.When(reminder, L)] : L["FileReminderPlanned", ReminderView.When(reminder, L)])@(reminder.Note is { } note ? $": {note}" : string.Empty)
+                            </MudText>
+                        }
                         @if (document.RetainUntil is { } retain)
                         {
                             <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="document-retention">
@@ -313,6 +320,7 @@
                         @if (CanEdit && document.CanEdit)
                         {
                             <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="() => EditAsync(document)">@L["Edit"]</MudMenuItem>
+                            <MudMenuItem Icon="@Icons.Material.Outlined.NotificationAdd" OnClick="() => RemindAsync(document.Id)" data-testid="document-remind">@L["FileReminder"]</MudMenuItem>
                             <MudMenuItem Icon="@Icons.Material.Outlined.Link" OnClick="() => AssignAsync(document)" data-testid="document-assign">@L["DocumentAssign"]</MudMenuItem>
                             <MudMenuItem Icon="@Icons.Material.Outlined.DriveFileMove" OnClick="() => MoveAsync(document)" data-testid="document-move">@L["DocumentMove"]</MudMenuItem>
                             <MudMenuItem Icon="@Icons.Material.Outlined.AutoAwesome" OnClick="() => RunAsync(() => Analyzer.RunAsync([document.Id]))"
@@ -420,10 +428,30 @@
         Snackbar.Add(archived ? L["DocumentArchived", document.Title] : L["DocumentUnarchived", document.Title], Severity.Success);
     });
 
-    private Task BulkDoneAsync()
+    private async Task BulkDoneAsync()
     {
         _selection.Clear();
-        return RunAsync(() => Task.CompletedTask);
+        await ReloadAsync();
+        await OnTasksChanged.InvokeAsync();
+    }
+
+    /// <summary>Neu laden, etwa nachdem eine Wiedervorlage erledigt ist.</summary>
+    public async Task ReloadAsync()
+    {
+        await RunAsync(() => Task.CompletedTask);
+        StateHasChanged();
+    }
+
+    /// <summary>Wiedervorlage (266) oder Mehrfachaktion: Vorgänge der Dateien können sich geändert haben.</summary>
+    [Parameter] public EventCallback OnTasksChanged { get; set; }
+
+    private async Task RemindAsync(Guid id)
+    {
+        if (await Reminders.EditAsync([id]))
+        {
+            await ReloadAsync();
+            await OnTasksChanged.InvokeAsync();
+        }
     }
 
     private bool _busy;
@@ -604,6 +632,7 @@
             { d => d.FileName, document.Current.FileName },
             { d => d.Title, document.Title },
             { d => d.ContentType, document.Current.PreviewType ?? document.Current.ContentType },
+            { d => d.Remind, CanEdit && document.CanEdit ? () => RemindAsync(document.Id) : null },
         };
         await Dialogs.ShowAsync<DocumentPreviewDialog>(document.Title, parameters, new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
     }

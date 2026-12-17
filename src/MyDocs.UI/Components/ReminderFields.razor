@@ -1,0 +1,58 @@
+@* Felder der Wiedervorlage (266): Datum mit Schnellwahl, Intervall, Person, Hinweis. *@
+@inject IStringLocalizer<SharedResource> L
+@inject ObjectDirectory Directory
+
+<MudStack Spacing="2" data-testid="reminder-fields">
+    <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        @foreach (var (key, date) in Quick)
+        {
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(Draft.On == date ? Color.Primary : Color.Default)" OnClick="() => SetDateAsync(date)"
+                     data-testid="@($"reminder-quick-{key}")">@L[$"FileReminderQuick_{key}"]</MudChip>
+        }
+    </MudStack>
+    <MudGrid Spacing="2">
+        <MudItem xs="12" sm="6">
+            <MudDatePicker Label="@L["FileReminderOn"]" Date="Draft.On" DateChanged="SetDateAsync" Variant="Variant.Outlined" Editable MinDate="DateTime.Today"
+                           UserAttributes="@(new() { ["data-testid"] = "reminder-on" })" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudNumericField T="int?" @bind-Value="Draft.Months" Label="@L["FileReminderMonths"]" HelperText="@L["FileReminderMonthsHelp"]" Variant="Variant.Outlined"
+                             Min="1" Max="DocumentReminderRules.MaxMonths" Clearable UserAttributes="@(new() { ["data-testid"] = "reminder-months" })" />
+        </MudItem>
+    </MudGrid>
+    <MudSelect T="Guid?" @bind-Value="Draft.PersonId" Label="@L["ObjectResponsible"]" Variant="Variant.Outlined" Clearable>
+        @foreach (var person in Directory.Accounts.Where(p => PersonIds is null || PersonIds.Contains(p.Id)))
+        {
+            <MudSelectItem T="Guid?" Value="@person.Id">@person.DisplayName</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField T="string" @bind-Value="Draft.Note" Label="@L["FileReminderNote"]" HelperText="@L["FileReminderNoteHelp"]" Variant="Variant.Outlined"
+                  MaxLength="DocumentReminderRules.MaxNoteLength" UserAttributes="@(new() { ["data-testid"] = "reminder-note" })" />
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public ReminderDraft Draft { get; set; } = default!;
+
+    /// <summary>Wer zuständig sein kann (268); null: alle mit Konto, der Server prüft beim Speichern.</summary>
+    [Parameter] public IReadOnlyCollection<Guid>? PersonIds { get; set; }
+
+    /// <summary>Datum gewählt: Der Aufrufer gibt damit seine Schaltfläche zum Speichern frei.</summary>
+    [Parameter] public EventCallback DateChanged { get; set; }
+
+    private Task SetDateAsync(DateTime? date)
+    {
+        Draft.On = date;
+        return DateChanged.InvokeAsync();
+    }
+
+    private static IEnumerable<(string Key, DateTime Date)> Quick =>
+        [("week", DateTime.Today.AddDays(7)), ("month", DateTime.Today.AddMonths(1)), ("quarter", DateTime.Today.AddMonths(3)), ("year", DateTime.Today.AddYears(1))];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Directory.Persons.Count == 0)
+        {
+            await Directory.LoadAsync();
+        }
+    }
+}

@@ -11,10 +11,10 @@ namespace MyDocs.Server.Infrastructure.Tasks;
 /// übernehmen, „wartet auf Dritte“ wieder vorlegen, Eskalation fortschreiben und „überfällig“ setzen. Jeder Schritt ist
 /// idempotent; ein zweiter Durchlauf am selben Tag ändert nichts.
 /// </summary>
-public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier notifier, MyLife.MyLifeBridge bridge, TimeProvider time)
+public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier notifier, MyLife.MyLifeBridge bridge, Documents.DocumentReminders reminders, TimeProvider time)
 {
     /// <summary>Was ein Durchlauf getan hat (für Tests und das Protokoll des Containers).</summary>
-    public sealed record Result(int Reviews, int Deadlines, int Lifecycle, int Resumed, int Escalated, int Overdue, int Inbox = 0, int MyLife = 0, int Cleanup = 0);
+    public sealed record Result(int Reviews, int Deadlines, int Lifecycle, int Resumed, int Escalated, int Overdue, int Inbox = 0, int MyLife = 0, int Cleanup = 0, int Documents = 0);
 
     public async Task<Result> RunAsync(CancellationToken ct)
     {
@@ -218,6 +218,10 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
             }
         }
 
+        // Wiedervorlagen von Dateien (266). Zwischendurch speichern, damit die Eskalation unten neue und verworfene Vorgänge kennt.
+        var documentTasks = await reminders.RunAsync(ct);
+        await db.SaveChangesAsync(ct);
+
         // Eskalation (14): Stufe 1 am Fälligkeitstag, 2 nach 7 Tagen, 3 nach 14 Tagen; bei Prüfungen danach „überfällig“.
         var open = await db.Tasks.Where(t => (t.State == TaskStates.Open || t.State == TaskStates.InProgress) && t.DueOn != null && t.DueOn <= today).ToListAsync(ct);
         var urgent = new List<Guid>();
@@ -249,7 +253,7 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
         await db.SaveChangesAsync(ct);
         // Sofort nur Stufe 3 (47); alles andere bringt die tägliche Zusammenfassung.
         await notifier.UrgentAsync(urgent, ct);
-        return new Result(reviews, deadlines, lifecycle, resumed, escalated, overdue, inboxTasks, myLife, cleanup);
+        return new Result(reviews, deadlines, lifecycle, resumed, escalated, overdue, inboxTasks, myLife, cleanup, documentTasks);
     }
 
     private void History(DocObject item, string field, string? old, string? value, DateTimeOffset now) =>
@@ -285,7 +289,7 @@ public sealed partial class ReviewService(IServiceScopeFactory scopes, TimeProvi
             {
                 await using var scope = scopes.CreateAsyncScope();
                 var result = await scope.ServiceProvider.GetRequiredService<ReviewEngine>().RunAsync(stoppingToken);
-                if (result.Reviews + result.Deadlines + result.Lifecycle + result.Resumed + result.Escalated + result.Overdue + result.Inbox + result.MyLife + result.Cleanup > 0)
+                if (result.Reviews + result.Deadlines + result.Lifecycle + result.Resumed + result.Escalated + result.Overdue + result.Inbox + result.MyLife + result.Cleanup + result.Documents > 0)
                 {
                     LogRun(logger, result.Reviews, result.Deadlines, result.Lifecycle, result.Escalated);
                 }

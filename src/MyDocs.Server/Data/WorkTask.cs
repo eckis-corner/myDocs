@@ -19,6 +19,9 @@ public sealed class WorkTask
 
     public string? Note { get; set; }
 
+    /// <summary>Dokument einer Wiedervorlage (266); der Vorgang hat dann keine Einträge und folgt den Rechten des Dokuments.</summary>
+    public Guid? DocumentId { get; set; }
+
     public Guid? ResponsiblePersonId { get; set; }
 
     public DateOnly? DueOn { get; set; }

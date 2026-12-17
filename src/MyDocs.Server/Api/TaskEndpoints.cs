@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Tasks;
 using MyDocs.Shared.Audit;
@@ -50,7 +51,7 @@ internal static class TaskEndpoints
         }
 
         var items = await query.OrderBy(t => t.DueOn ?? DateOnly.MaxValue).ThenBy(t => t.CreatedAt).Take(1000).ToListAsync(ct);
-        return TypedResults.Ok(await ToDtosAsync(items, caller, tasks, db, ct));
+        return TypedResults.Ok(await ToDtosAsync(items, caller, access, tasks, db, ct));
     }
 
     private static async Task<IResult> ObjectTasksAsync(Guid id, bool? open, ClaimsPrincipal principal, ObjectAccess access, TaskAccess tasks, MyDocsDbContext db, CancellationToken ct)
@@ -61,21 +62,23 @@ internal static class TaskEndpoints
             return NotFound();
         }
 
-        var query = tasks.Visible(caller).Where(t => db.TaskObjects.Any(l => l.TaskId == t.Id && l.ObjectId == id));
+        // Auch Wiedervorlagen der Dateien, die zu diesem Eintrag gehören (266).
+        var query = tasks.Visible(caller).Where(t => db.TaskObjects.Any(l => l.TaskId == t.Id && l.ObjectId == id)
+            || db.DocumentObjects.Any(l => l.DocumentId == t.DocumentId && l.ObjectId == id));
         if (open == true)
         {
             query = query.Where(t => t.State != TaskStates.Done && t.State != TaskStates.Discarded);
         }
 
         var items = await query.OrderBy(t => t.State == TaskStates.Done || t.State == TaskStates.Discarded).ThenBy(t => t.DueOn ?? DateOnly.MaxValue).ToListAsync(ct);
-        return TypedResults.Ok(await ToDtosAsync(items, caller, tasks, db, ct));
+        return TypedResults.Ok(await ToDtosAsync(items, caller, access, tasks, db, ct));
     }
 
     private static async Task<IResult> GetAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, TaskAccess tasks, MyDocsDbContext db, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         return await tasks.Visible(caller).FirstOrDefaultAsync(t => t.Id == id, ct) is { } task
-            ? TypedResults.Ok((await ToDtosAsync([task], caller, tasks, db, ct))[0])
+            ? TypedResults.Ok((await ToDtosAsync([task], caller, access, tasks, db, ct))[0])
             : NotFound();
     }
 
@@ -106,11 +109,11 @@ internal static class TaskEndpoints
         db.TaskObjects.AddRange(objectIds.Select(o => new TaskObject { TaskId = task.Id, ObjectId = o }));
         audit.Add(AuditActions.TaskCreated, caller.UserId, await OwnerAsync(db, objectIds, ct), objectIds.Count > 0 ? objectIds[0] : null, title: task.Title);
         await db.SaveChangesAsync(ct);
-        return TypedResults.Ok((await ToDtosAsync([task], caller, tasks, db, ct))[0]);
+        return TypedResults.Ok((await ToDtosAsync([task], caller, access, tasks, db, ct))[0]);
     }
 
     private static async Task<IResult> UpdateAsync(Guid id, TaskSaveRequest request, ClaimsPrincipal principal, ObjectAccess access, TaskAccess tasks,
-        MyDocsDbContext db, CancellationToken ct)
+        DocumentReminders reminders, MyDocsDbContext db, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await tasks.Visible(caller).FirstOrDefaultAsync(t => t.Id == id, ct) is not { } task)
@@ -126,6 +129,18 @@ internal static class TaskEndpoints
         if (await ValidateAsync(request, caller, access, db, ct) is { } problem)
         {
             return problem;
+        }
+
+        // Wiedervorlage einer Datei (268): keine Einträge, und zuständig nur, wer die Datei sieht.
+        if (task.DocumentId is { } documentId)
+        {
+            request = request with { ObjectIds = [] };
+            if (request.ResponsiblePersonId is { } person && person != task.ResponsiblePersonId
+                && await db.Documents.FirstAsync(d => d.Id == documentId, ct) is var document
+                && !(await reminders.AudienceAsync(ct)).Of(document, (await CleanupEndpoints.LinkedAsync(db, [documentId], ct)).GetValueOrDefault(documentId) ?? []).Contains(person))
+            {
+                return ApiProblems.Of(TaskErrors.ResponsibleInvalid);
+            }
         }
 
         db.Entry(task).Property(t => t.Version).OriginalValue = request.Version;
@@ -157,7 +172,7 @@ internal static class TaskEndpoints
             return ApiProblems.Of(TaskErrors.Conflict, StatusCodes.Status409Conflict);
         }
 
-        return TypedResults.Ok((await ToDtosAsync([task], caller, tasks, db, ct))[0]);
+        return TypedResults.Ok((await ToDtosAsync([task], caller, access, tasks, db, ct))[0]);
     }
 
     /// <summary>
@@ -165,7 +180,7 @@ internal static class TaskEndpoints
     /// Erledigte und verworfene Vorgänge lassen sich wieder öffnen.
     /// </summary>
     private static async Task<IResult> StateAsync(Guid id, TaskStateRequest request, ClaimsPrincipal principal, ObjectAccess access, TaskAccess tasks,
-        MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)
+        DocumentReminders reminders, MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await tasks.Visible(caller).FirstOrDefaultAsync(t => t.Id == id, ct) is not { } task)
@@ -173,7 +188,7 @@ internal static class TaskEndpoints
             return NotFound();
         }
 
-        if (!await tasks.CanEditAsync(caller, task, ct))
+        if (!await tasks.CanCloseAsync(caller, task, ct))
         {
             return Forbidden();
         }
@@ -220,7 +235,11 @@ internal static class TaskEndpoints
                 }
             }
 
-            audit.Add(AuditActions.TaskClosed, caller.UserId, await OwnerAsync(db, linked, ct), linked.Count > 0 ? linked[0] : null, title: task.Title,
+            await reminders.ClosedAsync(task, ct);
+            var owner = task.DocumentId is { } documentId
+                ? await DocumentEndpoints.OwnerAsync(db, documentId, ct) ?? await db.Documents.Where(d => d.Id == documentId).Select(d => d.InboxPersonId).FirstOrDefaultAsync(ct)
+                : await OwnerAsync(db, linked, ct);
+            audit.Add(AuditActions.TaskClosed, caller.UserId, owner, linked.Count > 0 ? linked[0] : null, task.DocumentId, task.Title,
                 details: string.Join(", ", new[] { request.State, task.Outcome }.Where(v => v is not null)));
         }
         else
@@ -240,7 +259,7 @@ internal static class TaskEndpoints
             return ApiProblems.Of(TaskErrors.Conflict, StatusCodes.Status409Conflict);
         }
 
-        return TypedResults.Ok((await ToDtosAsync([task], caller, tasks, db, ct))[0]);
+        return TypedResults.Ok((await ToDtosAsync([task], caller, access, tasks, db, ct))[0]);
     }
 
     /// <summary>
@@ -256,7 +275,7 @@ internal static class TaskEndpoints
             return NotFound();
         }
 
-        if (!await tasks.CanEditAsync(caller, task, ct))
+        if (!await tasks.CanCloseAsync(caller, task, ct))
         {
             return Forbidden();
         }
@@ -293,7 +312,7 @@ internal static class TaskEndpoints
             return ApiProblems.Of(TaskErrors.Conflict, StatusCodes.Status409Conflict);
         }
 
-        return TypedResults.Ok((await ToDtosAsync([task], caller, tasks, db, ct))[0]);
+        return TypedResults.Ok((await ToDtosAsync([task], caller, access, tasks, db, ct))[0]);
     }
 
     private static async Task<IResult> TaskCommentsAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, TaskAccess tasks, MyDocsDbContext db, CancellationToken ct)
@@ -322,7 +341,7 @@ internal static class TaskEndpoints
             return NotFound();
         }
 
-        if (!await tasks.CanEditAsync(caller, task, ct))
+        if (!await tasks.CanCloseAsync(caller, task, ct))
         {
             return Forbidden();
         }
@@ -444,12 +463,15 @@ internal static class TaskEndpoints
     private static Task<Guid?> OwnerAsync(MyDocsDbContext db, IReadOnlyCollection<Guid> objectIds, CancellationToken ct) =>
         db.Objects.Where(o => objectIds.Contains(o.Id) && o.OwnerPersonId != null).Select(o => o.OwnerPersonId).FirstOrDefaultAsync(ct);
 
-    internal static async Task<List<TaskDto>> ToDtosAsync(List<WorkTask> items, Caller caller, TaskAccess tasks, MyDocsDbContext db, CancellationToken ct)
+    internal static async Task<List<TaskDto>> ToDtosAsync(List<WorkTask> items, Caller caller, ObjectAccess access, TaskAccess tasks, MyDocsDbContext db, CancellationToken ct)
     {
         var ids = items.Select(t => t.Id).ToList();
         var links = await db.TaskObjects.Where(l => ids.Contains(l.TaskId)).ToListAsync(ct);
         var userIds = items.SelectMany(t => new[] { t.CreatedBy, t.ClosedBy ?? Guid.Empty }).Distinct().ToList();
         var names = await db.Users.Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct);
+        var documentIds = items.Where(t => t.DocumentId is not null).Select(t => t.DocumentId!.Value).Distinct().ToList();
+        var documents = documentIds.Count == 0 ? [] : await db.Documents.Where(d => documentIds.Contains(d.Id)).ToDictionaryAsync(d => d.Id, d => d.Title, ct);
+        var documentObjects = await ReminderEndpoints.FirstObjectsAsync(documentIds, caller, access, db, ct);
         var result = new List<TaskDto>();
         foreach (var t in items)
         {
@@ -460,6 +482,10 @@ internal static class TaskEndpoints
                 TitleKey = t.TitleKey,
                 EscalationLevel = t.EscalationLevel,
                 PostponedCount = t.PostponedCount,
+                MayClose = TaskAccess.IsResponsibleForDocument(caller, t),
+                Document = t.DocumentId is { } documentId && documents.TryGetValue(documentId, out var documentTitle)
+                    ? new TaskDocumentDto(documentId, documentTitle, documentObjects.GetValueOrDefault(documentId)?.Id)
+                    : null,
             });
         }
 

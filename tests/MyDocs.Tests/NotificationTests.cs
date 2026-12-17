@@ -214,4 +214,32 @@ public sealed class NotificationDigestTests(ServerFixture server) : Notification
         await ProcessOutboxAsync();
         Assert.Single(Server.Mail.Sent, m => m.To == email && IsDigest(m));
     }
+
+    /// <summary>Wiedervorlagen von Dateien (269) nennen die Datei, aber nur dem, der sie sieht (268).</summary>
+    [Fact]
+    public async Task TheDigestNamesTheFileOfAReminderOnlyToThoseWhoSeeIt()
+    {
+        using var admin = await TestAccounts.AdminAsync(Server);
+        await ConfigureAsync(admin);
+        var (emailCleo, emailDirk) = ($"cleo-{Guid.NewGuid():N}@example.test", $"dirk-{Guid.NewGuid():N}@example.test");
+        using var cleo = await TestAccounts.CreateAsync(Server, admin, emailCleo, "Cleo", HouseholdRoles.Member);
+        using var dirk = await TestAccounts.CreateAsync(Server, admin, emailDirk, "Dirk", HouseholdRoles.Member);
+        await SetOwnAsync(cleo, hour: 0);
+        await SetOwnAsync(dirk, hour: 0);
+        var person = (await TestAccounts.MeAsync(cleo)).PersonId!.Value;
+        var entry = await ObjectAsync(cleo, "Privat", person, person);
+        using var file = new MultipartFormDataContent { { new ByteArrayContent("Befund"u8.ToArray()), "file", "Laborbericht.txt" } };
+        var document = (await (await cleo.PostAsync(new Uri($"/api/objects/{entry}/documents", UriKind.Relative), file, Ct)).Content.ReadFromJsonAsync<MyDocs.Shared.Documents.DocumentDto>(Ct))!;
+        // Ohne zuständige Person ginge der Vorgang an alle Mitglieder, wenn die Rechte der Datei nicht griffen.
+        var set = await cleo.PutAsJsonAsync($"/api/documents/{document.Id}/reminder", new MyDocs.Shared.Documents.DocumentReminderRequest(Today, null, null, "Arzt anrufen"), Ct);
+        Assert.Equal(HttpStatusCode.OK, set.StatusCode);
+        await InScopeAsync(s => s.GetRequiredService<ReviewEngine>().RunAsync(Ct));
+
+        await InScopeAsync(s => s.GetRequiredService<Notifier>().SendDigestsAsync(Ct));
+        await ProcessOutboxAsync();
+
+        Assert.Contains(Server.Mail.Sent, m => m.To == emailCleo && m.Text.Contains("Laborbericht: Arzt anrufen", StringComparison.Ordinal));
+        Assert.DoesNotContain(Server.Mail.Sent, m => m.To != emailCleo && m.Text.Contains("Laborbericht", StringComparison.Ordinal));
+        Assert.DoesNotContain(Server.Mail.Sent, m => m.To != emailCleo && m.Text.Contains("Arzt anrufen", StringComparison.Ordinal));
+    }
 }

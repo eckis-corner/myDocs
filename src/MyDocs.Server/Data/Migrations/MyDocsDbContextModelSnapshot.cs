@@ -19,7 +19,7 @@ namespace MyDocs.Server.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -575,6 +575,10 @@ namespace MyDocs.Server.Data.Migrations
                     b.Property<bool>("Ends")
                         .HasColumnType("boolean")
                         .HasColumnName("ends");
+
+                    b.Property<bool>("Reminders")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reminders");
 
                     b.Property<byte[]>("TokenHash")
                         .IsRequired()
@@ -1163,6 +1167,27 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnName("number")
                         .HasDefaultValueSql("nextval('document_numbers')");
 
+                    b.Property<int?>("ReminderMonths")
+                        .HasColumnType("integer")
+                        .HasColumnName("reminder_months");
+
+                    b.Property<string>("ReminderNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reminder_note");
+
+                    b.Property<DateOnly?>("ReminderOn")
+                        .HasColumnType("date")
+                        .HasColumnName("reminder_on");
+
+                    b.Property<Guid?>("ReminderPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reminder_person_id");
+
+                    b.Property<DateOnly?>("ReminderStart")
+                        .HasColumnType("date")
+                        .HasColumnName("reminder_start");
+
                     b.Property<bool>("RenderCurrentLayout")
                         .HasColumnType("boolean")
                         .HasColumnName("render_current_layout");
@@ -1261,6 +1286,13 @@ namespace MyDocs.Server.Data.Migrations
                     b.HasIndex("Number")
                         .IsUnique()
                         .HasDatabaseName("ix_documents_number");
+
+                    b.HasIndex("ReminderOn")
+                        .HasDatabaseName("ix_documents_reminder_on")
+                        .HasFilter("reminder_on IS NOT NULL");
+
+                    b.HasIndex("ReminderPersonId")
+                        .HasDatabaseName("ix_documents_reminder_person_id");
 
                     b.HasIndex("SearchText")
                         .HasDatabaseName("ix_documents_search_text");
@@ -1992,6 +2024,10 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<Guid?>("DocumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id");
+
                     b.Property<DateOnly?>("DueOn")
                         .HasColumnType("date")
                         .HasColumnName("due_on");
@@ -2069,6 +2105,9 @@ namespace MyDocs.Server.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_tasks");
+
+                    b.HasIndex("DocumentId")
+                        .HasDatabaseName("ix_tasks_document_id");
 
                     b.HasIndex("ResponsiblePersonId")
                         .HasDatabaseName("ix_tasks_responsible_person_id");
@@ -2324,6 +2363,12 @@ namespace MyDocs.Server.Data.Migrations
                         .HasForeignKey("InboxPersonId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_documents_persons_inbox_person_id");
+
+                    b.HasOne("MyDocs.Server.Data.Person", null)
+                        .WithMany()
+                        .HasForeignKey("ReminderPersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_documents_persons_reminder_person_id");
                 });
 
             modelBuilder.Entity("MyDocs.Server.Data.DocumentAttachment", b =>
@@ -2507,6 +2552,12 @@ namespace MyDocs.Server.Data.Migrations
 
             modelBuilder.Entity("MyDocs.Server.Data.WorkTask", b =>
                 {
+                    b.HasOne("MyDocs.Server.Data.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_tasks_documents_document_id");
+
                     b.HasOne("MyDocs.Server.Data.Person", null)
                         .WithMany()
                         .HasForeignKey("ResponsiblePersonId")

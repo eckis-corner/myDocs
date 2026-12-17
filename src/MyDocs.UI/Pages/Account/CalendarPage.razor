@@ -9,7 +9,7 @@
 @inject IJSRuntime Js
 
 <PageTitle>@L["AppName"] – @L["CalendarTitle"]</PageTitle>
-<WindowHelp Title="@L["CalendarTitle"]" Topics="kalender, vertraege-termine" />
+<WindowHelp Title="@L["CalendarTitle"]" Topics="kalender, vertraege-termine, wiedervorlage-datei" />
 
 <MudStack Spacing="4">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["CalendarTitle"]</MudText>
@@ -46,6 +46,8 @@
                                    Label="@L["CalendarEnds"]" Disabled="_busy" data-testid="calendar-ends" />
                         <MudSwitch T="bool" Value="_feed.Options.Debits" ValueChanged="v => SaveAsync(_feed.Options with { Debits = v })" Color="Color.Primary"
                                    Label="@L["CalendarDebits"]" Disabled="_busy" data-testid="calendar-debits" />
+                        <MudSwitch T="bool" Value="_feed.Options.Reminders" ValueChanged="v => SaveAsync(_feed.Options with { Reminders = v })" Color="Color.Primary"
+                                   Label="@L["CalendarReminders"]" Disabled="_busy" data-testid="calendar-reminders" />
                     </div>
                     <MudStack Row Wrap="Wrap.Wrap">
                         <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Refresh" Disabled="_busy" OnClick="RenewAsync" data-testid="calendar-renew">@L["CalendarRenew"]</MudButton>

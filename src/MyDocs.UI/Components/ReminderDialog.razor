@@ -1,0 +1,56 @@
+@* Wiedervorlage einer oder mehrerer Dateien setzen, ändern oder entfernen (266). Speichern übernimmt der Aufrufer. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Topics="wiedervorlage-datei, zurueckstellen" />
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3">
+            @if (Current?.TaskOpen == true)
+            {
+                <MudAlert Severity="Severity.Info" Dense data-testid="reminder-open">@L["FileReminderOpenHint"]</MudAlert>
+            }
+            @if (Count > 1 && Options.Existing > 0)
+            {
+                <MudAlert Severity="Severity.Warning" Dense data-testid="reminder-replaces">@L["FileReminderReplaces", Options.Existing, Count]</MudAlert>
+            }
+            <ReminderFields Draft="_draft" PersonIds="Options.PersonIds" DateChanged="StateHasChanged" />
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        @if (Options.Existing > 0)
+        {
+            <MudButton Color="Color.Error" OnClick="() => Close(new DocumentReminderRequest(null))" data-testid="reminder-remove">@L["FileReminderRemove"]</MudButton>
+            <MudSpacer />
+        }
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_draft.On is null" OnClick="() => Close(_draft.ToRequest())" data-testid="reminder-save">@L["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private ReminderDraft _draft = new();
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>Bisherige Wiedervorlage, wenn es um eine einzelne Datei geht.</summary>
+    [Parameter] public DocumentReminderDto? Current { get; set; }
+
+    [Parameter] public int Count { get; set; } = 1;
+
+    [Parameter] public ReminderOptionsDto Options { get; set; } = new([], 0);
+
+    [Parameter] public Guid? DefaultPerson { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _draft = ReminderDraft.From(Current, DefaultPerson);
+        if (_draft.PersonId is { } person && !Options.PersonIds.Contains(person))
+        {
+            _draft.PersonId = null;
+        }
+    }
+
+    private void Close(DocumentReminderRequest request) => Dialog.Close(DialogResult.Ok(request));
+}

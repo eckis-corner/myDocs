@@ -39,7 +39,7 @@
                     {
                         <div class="d-flex align-center gap-2 mb-1">
                             <MudIcon Icon="@Icons.Material.Filled.Error" Color="Color.Error" Size="Size.Small" />
-                            <MudLink Href="tasks">@TaskView.Title(task, L)</MudLink>
+                            <MudLink Href="tasks">@(task.Document is { } file ? $"{file.Title}: {TaskView.Title(task, L)}" : TaskView.Title(task, L))</MudLink>
                             <MudText Typo="Typo.caption" Color="Color.Error">@task.DueOn?.ToString("d", CultureInfo.CurrentCulture)</MudText>
                         </div>
                     }
@@ -47,7 +47,7 @@
                     {
                         <div class="d-flex align-center gap-2 mb-1">
                             <MudIcon Icon="@Icons.Material.Outlined.Schedule" Color="Color.Warning" Size="Size.Small" />
-                            <MudLink Href="tasks">@TaskView.Title(task, L)</MudLink>
+                            <MudLink Href="tasks">@(task.Document is { } file ? $"{file.Title}: {TaskView.Title(task, L)}" : TaskView.Title(task, L))</MudLink>
                             <MudText Typo="Typo.caption" Class="mydocs-muted">@task.DueOn?.ToString("d", CultureInfo.CurrentCulture)</MudText>
                         </div>
                     }
@@ -64,7 +64,7 @@
                     {
                         <div class="d-flex align-center gap-2 mb-1">
                             <MudText Typo="Typo.body2" Style="min-width: 6rem">@deadline.Date.ToString("d", CultureInfo.CurrentCulture)</MudText>
-                            <MudLink Href="@($"object/{deadline.ObjectId}")">@deadline.ObjectTitle</MudLink>
+                            <MudLink Href="@(deadline.DocumentId is { } document ? ReminderView.Href(document, deadline.ObjectId) : $"object/{deadline.ObjectId}")">@deadline.ObjectTitle</MudLink>
                             <MudText Typo="Typo.caption" Class="mydocs-muted">@L[$"DeadlineKind_{deadline.Kind}"]</MudText>
                         </div>
                     }

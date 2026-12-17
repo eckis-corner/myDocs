@@ -12,7 +12,7 @@
 @inject TaskClient Tasks
 
 <PageTitle>@L["AppName"] – @(_item?.Data.Title ?? (_type is null ? string.Empty : Catalog.Type(_type)))</PageTitle>
-<WindowHelp Title="@(_item?.Data.Title ?? (_type is null ? string.Empty : Catalog.Type(_type)))" Topics="bearbeiten, dokumente, zustand, pruefung, dokument-angaben, dokument-eintraege, neues-dokument, office-im-browser, offline-lesen, mylife-umfang" />
+<WindowHelp Title="@(_item?.Data.Title ?? (_type is null ? string.Empty : Catalog.Type(_type)))" Topics="bearbeiten, dokumente, zustand, pruefung, dokument-angaben, dokument-eintraege, neues-dokument, office-im-browser, offline-lesen, mylife-umfang, wiedervorlage-datei" />
 
 @if (_error is not null)
 {
@@ -118,7 +118,7 @@ else
                 <ReviewPanel Item="_item" ItemChanged="item => _item = item" OnTaskCreated="LoadTasksAsync" />
             }
 
-            <DocumentList ObjectId="_item.Id" ObjectTitle="@_item.Data.Title" CanEdit="_item.CanEdit" MyLifeAvailable="MyDocsCatalog.GoesToMyLife(_item.TypeKey)" />
+            <DocumentList @ref="_documentList" OnTasksChanged="LoadTasksAsync" ObjectId="_item.Id" ObjectTitle="@_item.Data.Title" CanEdit="_item.CanEdit" MyLifeAvailable="MyDocsCatalog.GoesToMyLife(_item.TypeKey)" />
 
             @if (_item.TypeKey == "taxYear" && TaxYears.Parse(_item.Data.Get("year")) is { } taxYear)
             {
@@ -135,7 +135,7 @@ else
                     }
                 </MudStack>
                 <ListViewSwitch View="@_taskView" ViewChanged="view => _taskView = view" />
-                <TaskTable Items="TaskView.Of(_tasks, _taskView)" ShowObjects="false" OnChanged="LoadTasksAsync" />
+                <TaskTable Items="TaskView.Of(_tasks, _taskView)" ShowObjects="false" OnChanged="TasksChangedAsync" />
             </MudPaper>
 
             <MudPaper Class="pa-4" Elevation="1">
@@ -313,6 +313,17 @@ else
     }
 
     private string _taskView = ListViews.Current;
+    private DocumentList? _documentList;
+
+    /// <summary>Ein erledigter Vorgang kann die Wiedervorlage einer Datei weiterstellen oder beenden (267).</summary>
+    private async Task TasksChangedAsync()
+    {
+        await LoadTasksAsync();
+        if (_documentList is not null)
+        {
+            await _documentList.ReloadAsync();
+        }
+    }
 
     private async Task LoadTasksAsync()
     {

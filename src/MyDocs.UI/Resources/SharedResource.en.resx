@@ -175,11 +175,12 @@
   <data name="CalendarCancellations" xml:space="preserve"><value>Last days to cancel (only contracts with a reminder)</value></data>
   <data name="CalendarDebits" xml:space="preserve"><value>Payments with amount</value></data>
   <data name="CalendarEnds" xml:space="preserve"><value>Contract ends</value></data>
-  <data name="CalendarIntro" xml:space="preserve"><value>Dates of your contracts &amp; subscriptions in your calendar app. The app reads a secret address; anyone who knows the address can see these dates without signing in.</value></data>
+  <data name="CalendarIntro" xml:space="preserve"><value>Dates of your contracts &amp; subscriptions and, if you like, your follow-ups in your calendar app. The app reads a secret address; anyone who knows the address can see these dates without signing in.</value></data>
   <data name="CalendarOff" xml:space="preserve"><value>Turn off</value></data>
   <data name="CalendarOffConfirm" xml:space="preserve"><value>The address will stop working and your calendar app will no longer receive any dates.</value></data>
   <data name="CalendarOn" xml:space="preserve"><value>Turn on calendar subscription</value></data>
   <data name="CalendarOnce" xml:space="preserve"><value>The address is shown only now. Add it to your calendar app as a subscription.</value></data>
+  <data name="CalendarReminders" xml:space="preserve"><value>Follow-ups of files, with the title of the file</value></data>
   <data name="CalendarRenew" xml:space="preserve"><value>New address</value></data>
   <data name="CalendarRenewConfirm" xml:space="preserve"><value>The current address will stop working. You need to add the new one to your calendar app.</value></data>
   <data name="CalendarSince" xml:space="preserve"><value>Turned on, address created on {0}</value></data>
@@ -329,6 +330,7 @@
   <data name="DashState" xml:space="preserve"><value>State of the records</value></data>
   <data name="DashUnreviewed" xml:space="preserve"><value>{0} entries not reviewed for over 12 months</value></data>
   <data name="DeadlineKind_contract-end" xml:space="preserve"><value>ends after cancellation</value></data>
+  <data name="DeadlineKind_document" xml:space="preserve"><value>follow-up</value></data>
   <data name="DeadlineKind_expiry" xml:space="preserve"><value>expires</value></data>
   <data name="DeadlineKind_task" xml:space="preserve"><value>Deadline</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
@@ -433,6 +435,9 @@
   <data name="DocumentError_no-file" xml:space="preserve"><value>No file received.</value></data>
   <data name="DocumentError_not-found" xml:space="preserve"><value>This document does not exist or you may not see it.</value></data>
   <data name="DocumentError_not-locked" xml:space="preserve"><value>The document is not checked out.</value></data>
+  <data name="DocumentError_reminder-date" xml:space="preserve"><value>The follow-up date must not be in the past.</value></data>
+  <data name="DocumentError_reminder-invalid" xml:space="preserve"><value>Please check the interval (1 to 120 months) and the note.</value></data>
+  <data name="DocumentError_reminder-person" xml:space="preserve"><value>This person may not see the file. Please choose someone else.</value></data>
   <data name="DocumentError_task-title-required" xml:space="preserve"><value>Please enter a title for the task.</value></data>
   <data name="DocumentError_title-required" xml:space="preserve"><value>Please enter a title.</value></data>
   <data name="DocumentError_too-large" xml:space="preserve"><value>The file is too large (at most {1} MB).</value></data>
@@ -613,6 +618,27 @@
   <data name="EntryTrashEmpty" xml:space="preserve"><value>No entries in the trash.</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>An unexpected error has occurred.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Expiry date</value></data>
+  <data name="FileReminder" xml:space="preserve"><value>Follow-up</value></data>
+  <data name="FileReminderDue" xml:space="preserve"><value>Follow-up due {0}</value></data>
+  <data name="FileReminderMonthly" xml:space="preserve"><value>every month</value></data>
+  <data name="FileReminderMonths" xml:space="preserve"><value>Repeat every … months</value></data>
+  <data name="FileReminderMonthsHelp" xml:space="preserve"><value>Empty: once</value></data>
+  <data name="FileReminderNote" xml:space="preserve"><value>Note</value></data>
+  <data name="FileReminderNoteHelp" xml:space="preserve"><value>What needs to be done then?</value></data>
+  <data name="FileReminderOn" xml:space="preserve"><value>Follow up on</value></data>
+  <data name="FileReminderOpenHint" xml:space="preserve"><value>This follow-up is due. A new date discards the open task.</value></data>
+  <data name="FileReminderPlanned" xml:space="preserve"><value>Follow-up {0}</value></data>
+  <data name="FileReminderQuick_month" xml:space="preserve"><value>1 month</value></data>
+  <data name="FileReminderQuick_quarter" xml:space="preserve"><value>3 months</value></data>
+  <data name="FileReminderQuick_week" xml:space="preserve"><value>1 week</value></data>
+  <data name="FileReminderQuick_year" xml:space="preserve"><value>1 year</value></data>
+  <data name="FileReminderRemove" xml:space="preserve"><value>Remove follow-up</value></data>
+  <data name="FileReminderRemoved" xml:space="preserve"><value>Follow-up removed.</value></data>
+  <data name="FileReminderReplaces" xml:space="preserve"><value>{0} of {1} files already have a follow-up. It will be replaced.</value></data>
+  <data name="FileReminderSaved" xml:space="preserve"><value>Follow-up on {0} saved.</value></data>
+  <data name="FileReminderTitle" xml:space="preserve"><value>Follow-up: {0}</value></data>
+  <data name="FileReminderTitleMany" xml:space="preserve"><value>Follow-up for {0} files</value></data>
+  <data name="FileRemindersPlanned" xml:space="preserve"><value>Planned follow-ups of files</value></data>
   <data name="FileType_excel" xml:space="preserve"><value>Excel</value></data>
   <data name="FileType_image" xml:space="preserve"><value>Image</value></data>
   <data name="FileType_other" xml:space="preserve"><value>File</value></data>
@@ -710,6 +736,8 @@
   <data name="InboxNoPreview" xml:space="preserve"><value>No preview. The file can be downloaded.</value></data>
   <data name="InboxPrivate" xml:space="preserve"><value>Private</value></data>
   <data name="InboxReceived" xml:space="preserve"><value>Received {0}</value></data>
+  <data name="InboxReminderOff" xml:space="preserve"><value>The follow-up is removed when you assign the document.</value></data>
+  <data name="InboxReminderSave" xml:space="preserve"><value>Save follow-up only</value></data>
   <data name="InboxRestore" xml:space="preserve"><value>Restore</value></data>
   <data name="InboxRuleActionObject" xml:space="preserve"><value>Entry: {0}</value></data>
   <data name="InboxRuleActionPerson" xml:space="preserve"><value>Inbox: {0}</value></data>
@@ -1305,6 +1333,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TaskKind" xml:space="preserve"><value>Kind</value></data>
   <data name="TaskKind_cleanup" xml:space="preserve"><value>Clean-up</value></data>
   <data name="TaskKind_deadline" xml:space="preserve"><value>Deadline</value></data>
+  <data name="TaskKind_document" xml:space="preserve"><value>Follow-up</value></data>
   <data name="TaskKind_inbox" xml:space="preserve"><value>Inbox</value></data>
   <data name="TaskKind_mylife-sync" xml:space="preserve"><value>myLife sync</value></data>
   <data name="TaskKind_review" xml:space="preserve"><value>Review</value></data>
@@ -1340,6 +1369,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TaskTitle_cleanup" xml:space="preserve"><value>Clean up</value></data>
   <data name="TaskTitle_create-replacement" xml:space="preserve"><value>Create a replacement</value></data>
   <data name="TaskTitle_direct-debit" xml:space="preserve"><value>Check the direct debit</value></data>
+  <data name="TaskTitle_document" xml:space="preserve"><value>Look at the file again</value></data>
   <data name="TaskTitle_final-invoice" xml:space="preserve"><value>Check the final invoice</value></data>
   <data name="TaskTitle_inbox" xml:space="preserve"><value>Work through the inbox</value></data>
   <data name="TaskTitle_loan-end" xml:space="preserve"><value>Loan ends: arrange what comes next</value></data>

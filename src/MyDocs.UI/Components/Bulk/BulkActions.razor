@@ -7,11 +7,14 @@
 @inject ObjectDirectory Directory
 @inject DocumentAnalyzer Analyzer
 @inject IDialogService Dialogs
+@inject ReminderEditor Reminders
 
 @if (Documents.Count > 0)
 {
     <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Edit" Disabled="_busy" OnClick="EditDocumentsAsync"
                data-testid="bulk-edit">@(Objects.Count > 0 ? L["BulkEditDocuments", Documents.Count] : L["Edit"])</MudButton>
+    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NotificationAdd" Disabled="_busy" OnClick="RemindAsync"
+               data-testid="bulk-reminder">@L["FileReminder"]</MudButton>
     <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AutoAwesome" Disabled="_busy" OnClick="() => RunAsync(() => Analyzer.RunAsync(Documents))"
                data-testid="bulk-analyze">@L["DocumentAnalyze"]</MudButton>
     @if (!Inbox)
@@ -61,6 +64,24 @@
     [Parameter] public bool Archived { get; set; }
 
     private Task ArchiveAsync() => RunAsync(() => Runner.RunAsync(Documents, id => DocumentsApi.SetArchivedAsync(id, !Archived), "DocumentError"));
+
+    private async Task RemindAsync()
+    {
+        _busy = true;
+        try
+        {
+            if (!await Reminders.EditAsync(Documents))
+            {
+                return;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        await OnDone.InvokeAsync();
+    }
 
     private async Task EditDocumentsAsync()
     {

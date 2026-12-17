@@ -217,7 +217,7 @@ public static partial class HelpContent
                     - Under **Account → Notifications** you choose when your **daily summary** arrives.
                     """, StepCheck.PageOpened, "account/notifications"),
             ],
-            ["vorgaenge", "pruefung", "fristen", "zurueckstellen", "benachrichtigungen"]),
+            ["vorgaenge", "pruefung", "fristen", "wiedervorlage-datei", "zurueckstellen", "benachrichtigungen"]),
 
         new("ueberblick", "Keeping track", Icons.Material.Outlined.Dashboard,
             """
@@ -576,11 +576,11 @@ public static partial class HelpContent
 
             new("kalender", "Contract dates in your calendar", Icons.Material.Outlined.EditCalendar,
                 "Everyone",
-                "Your calendar app can show the dates of your contracts & subscriptions as a subscription.",
+                "Your calendar app can show the dates of your contracts & subscriptions as a subscription and, if you like, your follow-ups of files.",
                 [
                     "Open **Account → Calendar subscription** and choose **Turn on calendar subscription**.",
                     "Copy the address and add it to your calendar app as a subscription. It is shown only now.",
-                    "Choose what appears in the calendar: last days to cancel, contract ends, payments.",
+                    "Choose what appears in the calendar: last days to cancel, contract ends, payments, follow-ups of files.",
                 ],
                 [
                     "Anyone who knows the address can see these dates. **New address** makes the old one invalid.",
@@ -897,6 +897,24 @@ public static partial class HelpContent
                     "Deadlines include **Cancel or renew?**, **Renew or replace?** for identity documents, **Warranty ends soon: check the item and report defects** four weeks beforehand and **Loan ends: arrange what comes next**.",
                     "A tax year creates **File the tax return** and, after the assessment, **Check the tax assessment: objection period ends**.",
                     "The overview shows all deadlines in the next 90 days.",
+                ]),
+
+            new("wiedervorlage-datei", "Follow-up for a file", Icons.Material.Outlined.NotificationAdd,
+                "Everyone",
+                "Every file can have a follow-up, even in the inbox. On the chosen day myDocs creates a task that reminds you of the file.",
+                [
+                    "Choose **Follow-up** in the menu of the file or in the preview. In the inbox the **Follow-up** switch is part of the form.",
+                    "Choose the date or use a quick choice such as **1 month**. If you like, set **Repeat every … months**, a person in charge and a **Note**.",
+                    "Save. On that day the task appears under **Tasks** and on the overview, and in the daily summary.",
+                    "**Complete** the task. No result is needed. If it repeats, myDocs plans the next date right away.",
+                ],
+                [
+                    "The rhythm counts from the planned day, not from the day you complete it. **Discard** only skips this date.",
+                    "A new date on the file discards the open task. **Remove follow-up** also ends the repetition.",
+                    "Whoever may edit the file may set and change it; the person in charge may complete it too. Only people who can see the file see the task.",
+                    "For several files at once: **Select**, then **Follow-up**. Existing ones are replaced.",
+                    "All planned ones are at the bottom of the **Tasks** page. You can add them to the **calendar subscription**, then with the title of the file.",
+                    "In the archive the follow-up stays active, in the trash it rests.",
                 ]),
 
             new("zurueckstellen", "Postponing and escalation", Icons.Material.Outlined.Snooze,

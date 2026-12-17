@@ -194,6 +194,9 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.Property(x => x.SourceDetail).HasMaxLength(300);
             entity.HasIndex(x => new { x.InInbox, x.InboxPersonId }).HasFilter("in_inbox");
             entity.HasOne<Person>().WithMany().HasForeignKey(x => x.InboxPersonId).OnDelete(DeleteBehavior.SetNull);
+            entity.Property(x => x.ReminderNote).HasMaxLength(200);
+            entity.HasIndex(x => x.ReminderOn).HasFilter("reminder_on IS NOT NULL");
+            entity.HasOne<Person>().WithMany().HasForeignKey(x => x.ReminderPersonId).OnDelete(DeleteBehavior.SetNull);
             SearchColumns(entity);
             // Erkannter Text der aktuellen Version (25, M3.2): eigener Volltextindex, Trigramme nur für Teilwörter.
             entity.Property<NpgsqlTypes.NpgsqlTsVector?>("ContentVector")
@@ -390,6 +393,8 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.Property(x => x.Version).IsRowVersion();
             entity.HasIndex(x => new { x.State, x.DueOn });
             entity.HasIndex(x => x.RuleKey);
+            // Geht das Dokument endgültig, geht der Vorgang mit: Ohne Dokument wäre er für den ganzen Haushalt sichtbar.
+            entity.HasOne<Document>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Person>().WithMany().HasForeignKey(x => x.ResponsiblePersonId).OnDelete(DeleteBehavior.SetNull);
         });
 

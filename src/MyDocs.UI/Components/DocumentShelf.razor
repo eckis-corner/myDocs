@@ -2,6 +2,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject DocumentKindDirectory Kinds
 @inject DocumentClient Documents
+@inject ReminderEditor Reminders
 @inject DocumentLinks Links
 @inject IDialogService Dialogs
 @inject BulkRunner Runner
@@ -164,6 +165,7 @@
             { d => d.FileName, document.FileName },
             { d => d.Title, document.Title },
             { d => d.ContentType, document.PreviewType ?? document.ContentType },
+            { d => d.Remind, !Trash && document.CanEdit ? () => Reminders.EditAsync([document.Id]) : null },
         };
         await Dialogs.ShowAsync<DocumentPreviewDialog>(document.Title, parameters, new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
     }

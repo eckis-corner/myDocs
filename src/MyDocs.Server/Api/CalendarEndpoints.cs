@@ -6,10 +6,12 @@ using Microsoft.EntityFrameworkCore;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Shared.Audit;
 using MyDocs.Shared.Objects;
 using MyDocs.Shared.Payments;
+using MyDocs.Shared.Tasks;
 
 namespace MyDocs.Server.Api;
 
@@ -40,7 +42,7 @@ internal static class CalendarEndpoints
 
     private static CalendarFeedDto ToDto(CalendarFeed? feed, string? url = null) => feed is null
         ? new CalendarFeedDto(false, null, new CalendarFeedOptions())
-        : new CalendarFeedDto(true, feed.CreatedAt, new CalendarFeedOptions(feed.Cancellations, feed.Ends, feed.Debits), url);
+        : new CalendarFeedDto(true, feed.CreatedAt, new CalendarFeedOptions(feed.Cancellations, feed.Ends, feed.Debits, feed.Reminders), url);
 
     /// <summary>Neue Adresse; eine bestehende gilt danach nicht mehr. Die Einstellungen bleiben.</summary>
     private static async Task<IResult> RenewAsync(ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit, HttpRequest request, CancellationToken ct)
@@ -65,7 +67,7 @@ internal static class CalendarEndpoints
         var feed = await FindAsync(db, (await access.CallerAsync(principal, ct)).UserId, ct);
         if (feed is not null)
         {
-            (feed.Cancellations, feed.Ends, feed.Debits) = (options.Cancellations, options.Ends, options.Debits);
+            (feed.Cancellations, feed.Ends, feed.Debits, feed.Reminders) = (options.Cancellations, options.Ends, options.Debits, options.Reminders);
             await db.SaveChangesAsync(ct);
         }
 
@@ -85,7 +87,7 @@ internal static class CalendarEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<IResult> FeedAsync(string token, ObjectAccess access, MyDocsDbContext db, HttpRequest request, HttpResponse response, CancellationToken ct)
+    private static async Task<IResult> FeedAsync(string token, ObjectAccess access, DocumentReminders reminders, MyDocsDbContext db, HttpRequest request, HttpResponse response, CancellationToken ct)
     {
         // Die Rechte gelten bei jedem Abruf neu; gesperrte und gelöschte Konten bekommen nichts.
         var hash = Hash(token);
@@ -106,13 +108,66 @@ internal static class CalendarEndpoints
             _ => feed.Debits,
         });
         response.Headers.CacheControl = "private, no-store";
-        return TypedResults.Text(Write(events, user.Language == "en", MyLifeEndpoints.InstanceUrl(request), access.Now), "text/calendar", Encoding.UTF8);
+        var english = user.Language == "en";
+        var entries = events.Select(e => Entry(e, english)).ToList();
+        if (feed.Reminders)
+        {
+            entries.AddRange(await RemindersAsync(person.Id, english, reminders, db, ct));
+        }
+
+        return TypedResults.Text(Write(entries, feed.Reminders, english, MyLifeEndpoints.InstanceUrl(request), access.Now), "text/calendar", Encoding.UTF8);
+    }
+
+    /// <summary>Ein Termin im Kalender; <paramref name="Path"/> ist die Seite in myDocs.</summary>
+    private sealed record CalendarEntry(string Uid, DateOnly Date, string Summary, string Path);
+
+    private static CalendarEntry Entry(PaymentEvent item, bool english)
+    {
+        var date = item.Date!.Value;
+        var title = item.Item.Title;
+        var summary = item.Kind switch
+        {
+            PaymentEventKind.CancelBy => english ? $"Last day to cancel: {title}" : $"Letzter Kündigungstag: {title}",
+            PaymentEventKind.End => english ? $"Contract ends: {title}" : $"Vertrag endet: {title}",
+            _ => $"{title}: {item.Amount.ToString("N2", CultureInfo.GetCultureInfo(english ? "en-GB" : "de-DE"))} €",
+        };
+        return new CalendarEntry(string.Create(CultureInfo.InvariantCulture, $"{item.Item.Id}-{item.Kind}-{date:yyyyMMdd}"), date, summary, $"object/{item.Item.Id}");
+    }
+
+    /// <summary>
+    /// Wiedervorlagen von Dateien (269), für die die Person zuständig ist und die sie noch sehen darf. Ein zurückgestellter
+    /// Vorgang steht an seinem neuen Tag; die Kennung bleibt, damit der Termin im Kalender wandert.
+    /// </summary>
+    private static async Task<List<CalendarEntry>> RemindersAsync(Guid person, bool english, DocumentReminders reminders, MyDocsDbContext db, CancellationToken ct)
+    {
+        var documents = await db.Documents.AsNoTracking().Where(d => d.ReminderOn != null && d.ReminderPersonId == person && !d.IsDeleted).ToListAsync(ct);
+        var ids = documents.Select(d => d.Id).ToList();
+        var links = await CleanupEndpoints.LinkedAsync(db, ids, ct);
+        var tasks = await db.Tasks.AsNoTracking().Where(t => t.DocumentId != null && ids.Contains(t.DocumentId.Value) && t.State != TaskStates.Done && t.State != TaskStates.Discarded).ToListAsync(ct);
+        var audience = await reminders.AudienceAsync(ct);
+        var result = new List<CalendarEntry>();
+        foreach (var document in documents)
+        {
+            var objects = links.GetValueOrDefault(document.Id) ?? [];
+            if (!DocumentReminders.IsActive(document, objects) || !audience.Of(document, objects).Contains(person))
+            {
+                continue;
+            }
+
+            var on = document.ReminderOn!.Value;
+            var task = tasks.FirstOrDefault(t => t.RuleKey == DocumentReminders.RuleOf(document.Id, on));
+            var title = document.ReminderNote is { } note ? $"{document.Title} – {note}" : document.Title;
+            result.Add(new CalendarEntry(string.Create(CultureInfo.InvariantCulture, $"{document.Id}-Reminder-{on:yyyyMMdd}"), task is null ? on : task.WaitUntil ?? task.DueOn ?? on,
+                english ? $"Follow-up: {title}" : $"Wiedervorlage: {title}",
+                audience.FirstFor(person, objects) is { } item ? $"object/{item.Id}" : $"inbox?document={document.Id}"));
+        }
+
+        return result;
     }
 
     /// <summary>Ganztägige Termine ohne Alarm nach RFC 5545.</summary>
-    private static string Write(IEnumerable<PaymentEvent> events, bool english, string instance, DateTimeOffset now)
+    private static string Write(IEnumerable<CalendarEntry> events, bool withReminders, bool english, string instance, DateTimeOffset now)
     {
-        var culture = CultureInfo.GetCultureInfo(english ? "en-GB" : "de-DE");
         var text = new StringBuilder();
         void Line(string line)
         {
@@ -136,25 +191,17 @@ internal static class CalendarEndpoints
         Line("BEGIN:VCALENDAR");
         Line("VERSION:2.0");
         Line("PRODID:-//myDocs//DE");
-        Line($"X-WR-CALNAME:{(english ? "myDocs contracts" : "myDocs Verträge")}");
+        Line($"X-WR-CALNAME:{(withReminders ? "myDocs" : english ? "myDocs contracts" : "myDocs Verträge")}");
         Line("REFRESH-INTERVAL;VALUE=DURATION:PT12H");
         foreach (var item in events.OrderBy(e => e.Date))
         {
-            var date = item.Date!.Value;
-            var title = item.Item.Title;
-            var summary = item.Kind switch
-            {
-                PaymentEventKind.CancelBy => english ? $"Last day to cancel: {title}" : $"Letzter Kündigungstag: {title}",
-                PaymentEventKind.End => english ? $"Contract ends: {title}" : $"Vertrag endet: {title}",
-                _ => $"{title}: {item.Amount.ToString("N2", culture)} €",
-            };
             Line("BEGIN:VEVENT");
-            Line(string.Create(CultureInfo.InvariantCulture, $"UID:{item.Item.Id}-{item.Kind}-{date:yyyyMMdd}@mydocs"));
+            Line(string.Create(CultureInfo.InvariantCulture, $"UID:{item.Uid}@mydocs"));
             Line(string.Create(CultureInfo.InvariantCulture, $"DTSTAMP:{now.UtcDateTime:yyyyMMdd'T'HHmmss'Z'}"));
-            Line(string.Create(CultureInfo.InvariantCulture, $"DTSTART;VALUE=DATE:{date:yyyyMMdd}"));
-            Line(string.Create(CultureInfo.InvariantCulture, $"DTEND;VALUE=DATE:{date.AddDays(1):yyyyMMdd}"));
-            Line($"SUMMARY:{Escape(summary)}");
-            Line($"URL:{instance}object/{item.Item.Id}");
+            Line(string.Create(CultureInfo.InvariantCulture, $"DTSTART;VALUE=DATE:{item.Date:yyyyMMdd}"));
+            Line(string.Create(CultureInfo.InvariantCulture, $"DTEND;VALUE=DATE:{item.Date.AddDays(1):yyyyMMdd}"));
+            Line($"SUMMARY:{Escape(item.Summary)}");
+            Line($"URL:{instance}{item.Path}");
             Line("TRANSP:TRANSPARENT");
             Line("END:VEVENT");
         }

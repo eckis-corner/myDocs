@@ -3,7 +3,11 @@ using MyDocs.Shared.Tasks;
 namespace MyDocs.Shared.Dashboard;
 
 /// <summary>Eine Frist in den nächsten 90 Tagen: Frist-Vorgang, Ablaufdatum oder Ende nach Kündigung.</summary>
-public sealed record DeadlineItemDto(DateOnly Date, string Kind, Guid ObjectId, string ObjectTitle, string TypeKey, Guid? TaskId);
+public sealed record DeadlineItemDto(DateOnly Date, string Kind, Guid ObjectId, string ObjectTitle, string TypeKey, Guid? TaskId)
+{
+    /// <summary>Wiedervorlage einer Datei (269): <see cref="ObjectTitle"/> ist dann ihr Titel, <see cref="ObjectId"/> leer, wenn sie im Posteingang liegt.</summary>
+    public Guid? DocumentId { get; init; }
+}
 
 /// <summary>Monatliche Kosten eines Bereichs aus den regelmäßigen Zahlungen (Katalog: PaymentDefinition).</summary>
 public sealed record PaymentAreaDto(int Area, decimal Monthly, int Count);
@@ -42,4 +46,5 @@ public static class DeadlineKinds
     public const string Task = "task";
     public const string Expiry = "expiry";
     public const string ContractEnd = "contract-end";
+    public const string Document = "document";
 }

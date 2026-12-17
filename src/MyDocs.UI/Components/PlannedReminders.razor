@@ -1,0 +1,81 @@
+@* Geplante Wiedervorlagen von Dateien (269): alle an einer Stelle, mit Sprung zur Datei. Fällige stehen bei den Vorgängen. *@
+@inject IStringLocalizer<SharedResource> L
+@inject DocumentClient Documents
+@inject ObjectDirectory Directory
+@inject ReminderEditor Editor
+
+@if (_items is { Count: > 0 })
+{
+    <MudPaper Class="pa-4" Elevation="1" data-testid="planned-reminders">
+        <MudText Typo="Typo.subtitle1" HtmlTag="h2" Class="mb-2"><b>@L["FileRemindersPlanned"]</b></MudText>
+        <MudTable T="PlannedReminderDto" Items="_items" Dense Hover Elevation="0">
+            <HeaderContent>
+                <MudTh>@L["FileReminderOn"]</MudTh>
+                <MudTh>@L["DocumentTitle"]</MudTh>
+                <MudTh>@L["FileReminderNote"]</MudTh>
+                <MudTh>@L["ObjectResponsible"]</MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@L["FileReminderOn"]" Style="white-space: nowrap">@ReminderView.When(context.Reminder, L)</MudTd>
+                <MudTd DataLabel="@L["DocumentTitle"]">
+                    <span><MudLink Href="@ReminderView.Href(context.DocumentId, context.ObjectId)">@context.Title</MudLink>
+                    <span class="mydocs-muted"> · @(context.ObjectTitle ?? L["InboxTitle"])</span></span>
+                </MudTd>
+                <MudTd DataLabel="@L["FileReminderNote"]">@(context.Reminder.Note ?? "–")</MudTd>
+                <MudTd DataLabel="@L["ObjectResponsible"]">@(Directory.PersonName(context.Reminder.PersonId) ?? "–")</MudTd>
+                <MudTd Style="text-align: right">
+                    @if (context.CanEdit)
+                    {
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="@L["Edit"]" OnClick="() => EditAsync(context)" data-testid="planned-reminder-edit" />
+                    }
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudPaper>
+}
+
+@code {
+    private List<PlannedReminderDto>? _items;
+    private bool? _loaded;
+
+    [Parameter] public bool Mine { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loaded != Mine)
+        {
+            _loaded = Mine;
+            await ReloadAsync();
+        }
+    }
+
+    /// <summary>Nach dem Erledigen eines Vorgangs kann ein neuer Termin dazukommen.</summary>
+    public async Task ReloadAsync()
+    {
+        var mine = Mine;
+        List<PlannedReminderDto> items = [];
+        try
+        {
+            items = await Documents.RemindersAsync(mine);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            // Die Vorgänge darüber bleiben nutzbar; ohne Liste fehlt nur dieser Abschnitt.
+        }
+
+        if (mine == Mine)
+        {
+            _items = items;
+            StateHasChanged();
+        }
+    }
+
+    private async Task EditAsync(PlannedReminderDto item)
+    {
+        if (await Editor.EditAsync([item.DocumentId]))
+        {
+            await ReloadAsync();
+        }
+    }
+}

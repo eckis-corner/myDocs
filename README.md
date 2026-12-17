@@ -11,6 +11,7 @@ myDocs ist der Alltag, [myLife](https://github.com/eckis-corner/myLife) der Notf
 ## Merkmale (geplant)
 
 - **Objekte statt Ordner:** Typen aus dem gemeinsamen Katalog mit myLife, Formular und Datenblatt aus dem Schema
+- **Wiedervorlage für Dateien:** einmalig oder alle X Monate, mit Hinweis und zuständiger Person, auch schon im Posteingang
 - **Wiedervorlage mit Zwang:** Regeln je Typ (Prüfintervall, letzter Kündigungstermin, Ablauf), Eskalation, Ergebnis als Pflicht
 - **Lebenszyklus und Vorgänge:** Vertrag, Gültigkeit, Bestand, mit automatischen Folgevorgängen
 - **Posteingang:** Upload, Kamera, Scanner, Mail, Desktop-Ordner; OCR und Volltextsuche

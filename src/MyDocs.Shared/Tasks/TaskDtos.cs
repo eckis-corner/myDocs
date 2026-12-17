@@ -10,6 +10,9 @@ public static class TaskKinds
     public const string Cleanup = "cleanup";
     public const string MyLifeSync = "mylife-sync";
 
+    /// <summary>Wiedervorlage einer Datei (266); schließt ohne Pflichtergebnis.</summary>
+    public const string Document = "document";
+
     /// <summary>Diese Arten lassen sich nur mit einem Ergebnis abschließen (15).</summary>
     public static IReadOnlySet<string> NeedOutcome { get; } = new HashSet<string>(StringComparer.Ordinal) { Review, Deadline };
 }
@@ -56,7 +59,19 @@ public sealed record TaskDto(Guid Id, string Kind, string Title, string? Note, G
     public int EscalationLevel { get; init; }
 
     public int PostponedCount { get; init; }
+
+    /// <summary>Dokument einer Wiedervorlage (266).</summary>
+    public TaskDocumentDto? Document { get; init; }
+
+    /// <summary>Zuständig für eine Wiedervorlage, ohne das Dokument bearbeiten zu dürfen (268): erledigen geht, ändern nicht.</summary>
+    public bool MayClose { get; init; }
+
+    /// <summary>Status, Zurückstellen und Kommentare.</summary>
+    public bool CanClose => CanEdit || MayClose;
 }
+
+/// <summary>Dokument eines Vorgangs mit dem ersten Eintrag, den der Leser sieht; ohne Eintrag liegt es im Posteingang.</summary>
+public sealed record TaskDocumentDto(Guid Id, string Title, Guid? ObjectId);
 
 /// <summary>Neuer Vorgang von Hand oder Änderung der Angaben.</summary>
 public sealed record TaskSaveRequest(string Title, string? Note, Guid? ResponsiblePersonId, DateOnly? DueOn, string Priority, IReadOnlyList<Guid> ObjectIds, uint Version = 0);

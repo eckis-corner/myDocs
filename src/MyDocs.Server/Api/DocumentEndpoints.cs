@@ -431,7 +431,8 @@ internal static class DocumentEndpoints
         }));
     }
 
-    private static async Task<IResult> DeleteAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> DeleteAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit,
+        Infrastructure.Documents.DocumentReminders reminders, TimeProvider time, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document)
@@ -446,6 +447,8 @@ internal static class DocumentEndpoints
 
         document.IsDeleted = true;
         document.DeletedAt = time.GetUtcNow();
+        // Die Wiedervorlage ruht im Papierkorb (268); nach dem Wiederherstellen legt der Dienst sie wieder vor.
+        await reminders.DiscardAsync(id, caller.UserId, ct);
         audit.Add(AuditActions.DocumentDeleted, caller.UserId, await OwnerAsync(db, id, ct), documentId: id, title: document.Title);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
@@ -662,6 +665,7 @@ internal static class DocumentEndpoints
             TaxYear = document.TaxYear,
             TaxCategory = document.TaxCategory,
             TaxSuggestion = Infrastructure.Documents.TaxSuggestions.Visible(document),
+            Reminder = await ReminderEndpoints.ToDtoAsync(document, db, ct),
             Objects = [.. linked.Where(o => objects.Contains(o.Id)).OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase)
                 .Select(o => new DocumentObjectRefDto(o.Id, o.Title, o.TypeKey))],
         };

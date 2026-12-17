@@ -13,5 +13,8 @@ public sealed class CalendarFeed
 
     public bool Debits { get; set; }
 
+    /// <summary>Wiedervorlagen von Dateien mit Titel (269); aus, bis die Person sie einschaltet.</summary>
+    public bool Reminders { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

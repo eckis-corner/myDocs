@@ -14,9 +14,11 @@
 @inject DocumentAnalyzer Analyzer
 @inject NavigationManager Navigation
 @implements IDisposable
+@inject SessionService Session
+@inject DocumentClient Documents
 
 <PageTitle>@L["AppName"] – @L["InboxTitle"]</PageTitle>
-<WindowHelp Title="@L["InboxTitle"]" Topics="posteingang, zuordnen, analysieren, kamera, scanner, mail-eingang, eingangsordner" />
+<WindowHelp Title="@L["InboxTitle"]" Topics="posteingang, zuordnen, analysieren, kamera, scanner, mail-eingang, eingangsordner, wiedervorlage-datei" />
 
 <MudStack Spacing="3">
     <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
@@ -114,6 +116,12 @@
                                 <MudText Typo="Typo.caption" Class="mydocs-muted">
                                     <span data-testid="inbox-number">@item.Number</span> · @L[$"DocumentSource_{item.Source}"] · @L["InboxReceived", item.CreatedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]
                                 </MudText>
+                                @if (item.Reminder is { } reminder)
+                                {
+                                    <MudText Typo="Typo.caption" Color="@(reminder.TaskOpen ? Color.Warning : Color.Primary)" data-testid="inbox-item-reminder">
+                                        @(reminder.TaskOpen ? L["FileReminderDue", ReminderView.When(reminder, L)] : L["FileReminderPlanned", ReminderView.When(reminder, L)])
+                                    </MudText>
+                                }
                                 @if (item.Current.Processing == ProcessingStates.Pending)
                                 {
                                     <MudText Typo="Typo.caption" Color="Color.Info">@L["DocumentProcessing"]</MudText>
@@ -259,9 +267,24 @@
                                         </MudItem>
                                     </MudGrid>
                                 }
+                                <MudSwitch T="bool" @bind-Value="_withReminder" Color="Color.Primary" Label="@L["FileReminder"]" data-testid="inbox-reminder" />
+                                @if (_withReminder)
+                                {
+                                    <ReminderFields @key="selected.Id" Draft="_reminder" DateChanged="StateHasChanged" />
+                                    <div>
+                                        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.NotificationAdd" OnClick="SaveReminderAsync"
+                                                   Disabled="@(_busy || _reminder.On is null)" data-testid="inbox-reminder-save">@L["InboxReminderSave"]</MudButton>
+                                    </div>
+                                }
+                                else if (selected.Reminder is not null)
+                                {
+                                    <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="inbox-reminder-off">
+                                        @L["InboxReminderOff"] <MudLink Typo="Typo.caption" OnClick="SaveReminderAsync">@L["FileReminderRemove"]</MudLink>
+                                    </MudText>
+                                }
                                 <MudStack Row Wrap="Wrap.Wrap" Spacing="2">
                                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.AssignmentTurnedIn" OnClick="AssignAsync"
-                                               Disabled="@(_busy || _chosen.Count == 0 || (_taxRelevant && _taxYear is null))" data-testid="inbox-assign">@L["InboxAssign"]</MudButton>
+                                               Disabled="@(_busy || _chosen.Count == 0 || (_taxRelevant && _taxYear is null) || (_withReminder && _reminder.On is null))" data-testid="inbox-assign">@L["InboxAssign"]</MudButton>
                                     @if (selected.Household)
                                     {
                                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Person" OnClick="() => SetHouseholdAsync(false)" Disabled="_busy">@L["InboxTakeOver"]</MudButton>
@@ -302,6 +325,8 @@
     private bool _taxRelevant;
     private int? _taxYear;
     private DateTime? _date, _taskDue;
+    private bool _withReminder;
+    private ReminderDraft _reminder = new();
     private readonly List<ObjectSummaryDto> _chosen = [];
     private int _maxMb = 100;
     private readonly ListSelection<Guid> _selection = new();
@@ -515,6 +540,8 @@
         _withTask = false;
         _taskTitle = null;
         _taskDue = null;
+        _withReminder = item?.Reminder is not null;
+        _reminder = ReminderDraft.From(item?.Reminder, Session.Me?.PersonId);
         // Was eine Regel für den Posteingang (254) vorschlägt, ist gleich ausgewählt; gespeichert wird erst mit „Zuordnen“.
         foreach (var suggestion in item?.Suggestions.Where(s => s.Rule is not null) ?? [])
         {
@@ -639,6 +666,7 @@
         {
             TaxYear = _taxRelevant ? _taxYear : null,
             TaxCategory = _taxRelevant ? _taxCategory : null,
+            Reminder = ReminderChange(selected),
         };
         await RunAsync(async () =>
         {
@@ -648,6 +676,21 @@
             await LoadAsync();
         });
     }
+
+    /// <summary>Eingeschaltet setzt, ausgeschaltet entfernt sie eine vorhandene; sonst bleibt alles, wie es ist.</summary>
+    private DocumentReminderRequest? ReminderChange(InboxItemDto item) =>
+        _withReminder ? _reminder.ToRequest() : item.Reminder is not null ? new DocumentReminderRequest(null) : null;
+
+    /// <summary>Wiedervorlage schon im Posteingang speichern, ohne zuzuordnen (266); das übrige Formular behält seine Eingaben.</summary>
+    private Task SaveReminderAsync() => RunAsync(async () =>
+    {
+        if (_selected is { } selected && ReminderChange(selected) is { } request)
+        {
+            await Documents.SetReminderAsync(selected.Id, request);
+            Snackbar.Add(request.On is { } on ? L["FileReminderSaved", on.ToString("d", CultureInfo.CurrentCulture)] : L["FileReminderRemoved"], Severity.Success);
+            await LoadAsync(selected.Id);
+        }
+    });
 
     private Task SetHouseholdAsync(bool household) => RunAsync(async () =>
     {

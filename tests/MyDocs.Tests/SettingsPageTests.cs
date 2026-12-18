@@ -135,7 +135,7 @@ public sealed class SettingsPageTests : BunitContext
         Assert.Empty(page.FindAll("[data-testid=settings-save]"));
     }
 
-    /// <summary>Wie in myLife stehen alle Punkte der Verwaltung als Reiter auf einer Seite; ?tab= öffnet einen davon.</summary>
+    /// <summary>Wie in myLife stehen alle Punkte der Einstellungen als Reiter auf einer Seite; ?tab= öffnet einen davon.</summary>
     [Fact]
     public void DocumentKindsAreSortedByNameWithOtherLastAndShowTheirState()
     {

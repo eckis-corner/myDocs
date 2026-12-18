@@ -875,7 +875,7 @@ myDocs reports a problem an administrator has to solve: {problem} (since {since}
 
 {detail}
 
-Please look into it under Administration:
+Please look into it under Settings:
 {link}
 
 The same alert only comes again once the problem was solved, or after 24 hours at the earliest if something new happens. As long as the problem persists, myDocs shows administrators a notice.</value></data>
@@ -948,7 +948,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="MyLifeToken" xml:space="preserve"><value>Token for myLife</value></data>
   <data name="MyLifeTokenOnce" xml:space="preserve"><value>The token is shown only now. It only allows reading the entries above; whoever has it can read them.</value></data>
   <data name="NavAccount" xml:space="preserve"><value>Account</value></data>
-  <data name="NavAdmin" xml:space="preserve"><value>Administration</value></data>
+  <data name="NavAdmin" xml:space="preserve"><value>Settings</value></data>
   <data name="NavAreas" xml:space="preserve"><value>Areas</value></data>
   <data name="NavGuide" xml:space="preserve"><value>Guide</value></data>
   <data name="NavHelp" xml:space="preserve"><value>Help</value></data>
@@ -1297,7 +1297,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="SetupCodeHelp" xml:space="preserve"><value>Shown in the container log, for example in Container Manager under mydocs-app → Log. After every restart a new code applies.</value></data>
   <data name="SetupDone" xml:space="preserve"><value>Go to myDocs</value></data>
   <data name="SetupFinish" xml:space="preserve"><value>Create account</value></data>
-  <data name="SetupIntro" xml:space="preserve"><value>myDocs has not been set up yet. You are about to create the first account; it becomes the administrator. You create further accounts afterwards in the administration.</value></data>
+  <data name="SetupIntro" xml:space="preserve"><value>myDocs has not been set up yet. You are about to create the first account; it becomes the administrator. You create further accounts afterwards in the settings.</value></data>
   <data name="SetupNext" xml:space="preserve"><value>Next</value></data>
   <data name="SetupRecoverySaved" xml:space="preserve"><value>I have stored the codes safely.</value></data>
   <data name="SetupRecoveryText" xml:space="preserve"><value>These are your recovery codes. They get you into your account if you lose the device with the authenticator app. Print them or store them in your password manager. They will not be shown again.</value></data>

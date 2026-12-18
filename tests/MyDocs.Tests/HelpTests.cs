@@ -369,7 +369,7 @@ public sealed partial class HelpTests : BunitContext
         Assert.Equal((true, null), (help.ShowsGuide, help.TopicId));
     }
 
-    /// <summary>Angemeldet sieht man nur Kapitel, die man ausführen kann; die Verwaltung also nur als Administrator.</summary>
+    /// <summary>Angemeldet sieht man nur Kapitel, die man ausführen kann; die Einstellungen also nur als Administrator.</summary>
     [Fact]
     public async Task ModulesFollowTheRole()
     {
@@ -430,7 +430,7 @@ public sealed partial class HelpTests : BunitContext
         }
     }
 
-    /// <summary>In der unteren, immer sichtbaren Leiste: Verwaltung, darunter „Hilfe“ mit Tutorial und Anleitung direkt über „Konto“ (273).</summary>
+    /// <summary>In der unteren, immer sichtbaren Leiste: Einstellungen, darunter „Hilfe“ mit Tutorial und Anleitung direkt über „Konto“ (273).</summary>
     [Fact]
     public void HelpLinksSitDirectlyAboveAccount()
     {
@@ -448,7 +448,7 @@ public sealed partial class HelpTests : BunitContext
         Assert.Equal("guide", layout.Find("[data-testid=nav-guide]").GetAttribute("href"));
     }
 
-    /// <summary>Verwaltung ist wie in myLife ein Link auf eine Seite mit Reitern; Konto mit allen eigenen Seiten.</summary>
+    /// <summary>Einstellungen sind wie in myLife ein Link auf eine Seite mit Reitern; Konto mit allen eigenen Seiten.</summary>
     [Fact]
     public void AdministrationAndAccountHoldTheirPages()
     {

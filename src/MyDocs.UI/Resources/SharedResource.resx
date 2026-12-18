@@ -875,7 +875,7 @@ myDocs meldet ein Problem, das ein Administrator lösen muss: {problem} (seit {s
 
 {detail}
 
-Bitte sieh in der Verwaltung nach:
+Bitte sieh in den Einstellungen nach:
 {link}
 
 Dieselbe Meldung kommt erst wieder, wenn das Problem behoben war, oder frühestens nach 24 Stunden, wenn Neues dazukommt. Solange das Problem besteht, zeigt myDocs Administratoren einen Hinweis.</value></data>
@@ -948,7 +948,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="MyLifeToken" xml:space="preserve"><value>Token für myLife</value></data>
   <data name="MyLifeTokenOnce" xml:space="preserve"><value>Das Token erscheint nur jetzt. Es erlaubt nur das Lesen der Einträge oben; wer es hat, kann sie lesen.</value></data>
   <data name="NavAccount" xml:space="preserve"><value>Konto</value></data>
-  <data name="NavAdmin" xml:space="preserve"><value>Verwaltung</value></data>
+  <data name="NavAdmin" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="NavAreas" xml:space="preserve"><value>Bereiche</value></data>
   <data name="NavGuide" xml:space="preserve"><value>Anleitung</value></data>
   <data name="NavHelp" xml:space="preserve"><value>Hilfe</value></data>
@@ -1297,7 +1297,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="SetupCodeHelp" xml:space="preserve"><value>Steht im Protokoll des Containers, etwa im Container Manager unter mydocs-app → Protokoll. Nach jedem Neustart gilt ein neuer Code.</value></data>
   <data name="SetupDone" xml:space="preserve"><value>Zu myDocs</value></data>
   <data name="SetupFinish" xml:space="preserve"><value>Konto anlegen</value></data>
-  <data name="SetupIntro" xml:space="preserve"><value>myDocs ist noch nicht eingerichtet. Du legst jetzt das erste Konto an, es wird Administrator. Weitere Konten legst du danach in der Verwaltung an.</value></data>
+  <data name="SetupIntro" xml:space="preserve"><value>myDocs ist noch nicht eingerichtet. Du legst jetzt das erste Konto an, es wird Administrator. Weitere Konten legst du danach in den Einstellungen an.</value></data>
   <data name="SetupNext" xml:space="preserve"><value>Weiter</value></data>
   <data name="SetupRecoverySaved" xml:space="preserve"><value>Ich habe die Codes sicher aufbewahrt.</value></data>
   <data name="SetupRecoveryText" xml:space="preserve"><value>Das sind deine Wiederherstellungscodes. Mit ihnen kommst du in dein Konto, wenn das Gerät mit der Authenticator-App verloren geht. Drucke sie aus oder speichere sie im Passwortmanager. Sie werden nicht noch einmal angezeigt.</value></data>

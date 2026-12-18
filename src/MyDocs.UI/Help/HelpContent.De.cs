@@ -14,7 +14,7 @@ public static partial class HelpContent
             "myDocs verwaltet die Unterlagen eures Haushalts an **Einträgen** mit ihren Dokumenten; aus Fristen und Prüfregeln entstehen **Vorgänge**, damit nichts liegen bleibt. Dieses Tutorial führt dich in kleinen Aufgaben durch alles Wichtige. Hake ab, was du erledigt hast; vieles erkennt myDocs von selbst.",
             [
                 new("seitenleiste", "Die Seitenleiste kennenlernen",
-                    "Links stehen **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern**, **Posteingang** und eure **Bereiche** mit den Einträgen. Unten findest du **Verwaltung**, **Hilfe** und **Konto**. Klicke einmal hindurch.", Page: ""),
+                    "Links stehen **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern**, **Posteingang** und eure **Bereiche** mit den Einträgen. Unten findest du **Einstellungen**, **Hilfe** und **Konto**. Klicke einmal hindurch.", Page: ""),
                 new("anleitung", "Die Anleitung öffnen",
                     "Klicke oben auf das **Fragezeichen**. Rechts erscheinen die Abläufe zur Seite, auf der du stehst. Ein geöffnetes Thema bleibt stehen, während du daneben weiterarbeitest.", Check: "help"),
                 new("uebersicht", "Die Übersicht ansehen",
@@ -50,7 +50,7 @@ public static partial class HelpContent
                 new("kontakt", "Einen wichtigen Kontakt anlegen",
                     "Unter **Wichtige Kontakte** zum Beispiel deinen Versicherer oder deine Bank anlegen. Kontakte sind die Empfänger in Briefen.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
                 new("protokoll", "Das Protokoll ansehen",
-                    "Unter **Verwaltung → Protokoll** siehst du, was du getan hast und was andere mit deinen privaten Einträgen getan haben, auch jede Einsicht durch den Administrator.", Page: "admin?tab=audit"),
+                    "Unter **Einstellungen → Protokoll** siehst du, was du getan hast und was andere mit deinen privaten Einträgen getan haben, auch jede Einsicht durch den Administrator.", Page: "admin?tab=audit"),
             ],
             ["personen", "rollen", "privat-freigeben", "ablageorte", "protokoll"]),
 
@@ -138,7 +138,7 @@ public static partial class HelpContent
                 new("mehrere", "Ein Dokument an mehrere Einträge",
                     "Im Menü eines Dokuments **Einträge zuordnen …** wählen, etwa die Hausrat-Police zur Versicherung und zur Wohnung. Abgelegt ist sie trotzdem nur einmal."),
                 new("archiv", "Archiv und Papierkorb",
-                    "Was nicht mehr gilt, kommt ins **Archiv** und bleibt lesbar. Gelöschtes liegt 30 Tage im **Papierkorb** unter **Verwaltung** und lässt sich zurückholen.", Page: "admin?tab=trash"),
+                    "Was nicht mehr gilt, kommt ins **Archiv** und bleibt lesbar. Gelöschtes liegt 30 Tage im **Papierkorb** unter **Einstellungen** und lässt sich zurückholen.", Page: "admin?tab=trash"),
             ],
             ["mehrfachauswahl", "zustand", "dokument-eintraege", "archiv", "korrespondenz-ausbildung", "technik-netzwerk"], HouseholdRoles.Member),
 
@@ -183,14 +183,14 @@ public static partial class HelpContent
             ["mylife-verbinden", "mylife-umfang", "mylife-trennen"]),
 
         new(AdministrationChapter, "Für Administratoren", Icons.Material.Outlined.AdminPanelSettings,
-            "Als Administrator legst du Konten an, richtest Mail, Mail-Eingang und Scanner ein und kümmerst dich um **Sicherung und Hauptschlüssel**. Alle Seiten dazu stehen unter **Verwaltung**.",
+            "Als Administrator legst du Konten an, richtest Mail, Mail-Eingang und Scanner ein und kümmerst dich um **Sicherung und Hauptschlüssel**. Alle Seiten dazu stehen unter **Einstellungen**.",
             [
                 new("mail", "Adresse und Mailversand einrichten",
-                    "Unter **Verwaltung → Allgemein** und **E-Mail** die Adresse von myDocs und den Mailversand eintragen, dann **Speichern und Testmail an mich**.", Page: "admin?tab=mail", Check: "settings-changed"),
+                    "Unter **Einstellungen → Allgemein** und **E-Mail** die Adresse von myDocs und den Mailversand eintragen, dann **Speichern und Testmail an mich**.", Page: "admin?tab=mail", Check: "settings-changed"),
                 new("benutzer", "Konten anlegen",
-                    "Unter **Verwaltung → Benutzer** Konten für den Haushalt anlegen und die Aktivierungslinks weitergeben.", Page: "admin?tab=users", Check: "user-created"),
+                    "Unter **Einstellungen → Benutzer** Konten für den Haushalt anlegen und die Aktivierungslinks weitergeben.", Page: "admin?tab=users", Check: "user-created"),
                 new("hauptschluessel", "Den Hauptschlüssel sichern",
-                    "Unter **Verwaltung → Sicherung** **Hauptschlüssel anzeigen**, die 24 Wörter ausdrucken und getrennt von der NAS aufbewahren. Ohne ihn lassen sich die Dateien nicht wiederherstellen.", Page: "admin?tab=backup", Check: "master-key-shown"),
+                    "Unter **Einstellungen → Sicherung** **Hauptschlüssel anzeigen**, die 24 Wörter ausdrucken und getrennt von der NAS aufbewahren. Ohne ihn lassen sich die Dateien nicht wiederherstellen.", Page: "admin?tab=backup", Check: "master-key-shown"),
                 new("sicherung", "Die Sicherung prüfen",
                     "Die letzte Sicherung sollte von heute oder gestern sein, ohne Fehler. Unter **Verarbeitung** steht, ob der Worker bereit ist.", Page: "admin?tab=backup"),
                 new("regeln", "Posteingangsregeln anlegen",
@@ -208,7 +208,7 @@ public static partial class HelpContent
         [
             new("einrichtungsassistent", "Die Einrichtung durchlaufen", Icons.Material.Outlined.Key,
                 "Die erste Person einer neuen Instanz",
-                "Solange es noch kein Konto gibt, startet beim Aufruf von myDocs die **Einrichtung**. Das erste Konto wird Administrator. Weitere Konten legst du danach unter **Verwaltung → Benutzer** an.",
+                "Solange es noch kein Konto gibt, startet beim Aufruf von myDocs die **Einrichtung**. Das erste Konto wird Administrator. Weitere Konten legst du danach unter **Einstellungen → Benutzer** an.",
                 [
                     "myDocs im Browser öffnen. Die Einrichtung beginnt mit dem **Einrichtungscode**.",
                     "Den Code aus dem Protokoll des Containers eingeben, etwa im Container Manager unter `mydocs-app-1` → **Protokoll**, Zeile „Einrichtungscode für den Assistenten“.",
@@ -326,7 +326,7 @@ public static partial class HelpContent
                     "**Administrator**: zusätzlich Benutzer, Einstellungen, gesamtes Protokoll, Sicherung und Admin-Einsicht.",
                 ],
                 [
-                    "Die Rolle legt der Administrator unter **Verwaltung → Benutzer** fest. Administratoren sind immer Mitglied.",
+                    "Die Rolle legt der Administrator unter **Einstellungen → Benutzer** fest. Administratoren sind immer Mitglied.",
                 ]),
 
             new("personen", "Personen im Haushalt", Icons.Material.Outlined.Diversity3,
@@ -363,12 +363,12 @@ public static partial class HelpContent
                 "Alle",
                 "Das Protokoll zeigt, was du getan hast und was andere mit deinen privaten Einträgen und Dokumenten getan haben, auch jede Einsicht durch den Administrator.",
                 [
-                    "**Verwaltung → Protokoll** öffnen.",
+                    "**Einstellungen → Protokoll** öffnen.",
                     "Je Zeile stehen Zeitpunkt, wer, was und welchen Eintrag oder welches Dokument es betrifft.",
                 ],
                 [
                     "Abgelehnte Mails an den Mail-Eingang stehen hier mit dem Grund.",
-                    "Das Protokoll der ganzen Instanz sehen nur Administratoren unter **Verwaltung → Gesamtes Protokoll**.",
+                    "Das Protokoll der ganzen Instanz sehen nur Administratoren unter **Einstellungen → Gesamtes Protokoll**.",
                 ],
                 "admin?tab=audit", "Protokoll"),
         ]),
@@ -447,7 +447,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Haben zwei Personen denselben Eintrag gleichzeitig geändert, bekommt die zweite beim Speichern einen Hinweis. Dann neu laden und die Änderung noch einmal machen.",
-                    "Gelöschte Einträge holst du unter **Verwaltung → Papierkorb** mit **Wiederherstellen** zurück.",
+                    "Gelöschte Einträge holst du unter **Einstellungen → Papierkorb** mit **Wiederherstellen** zurück.",
                 ],
                 "admin?tab=trash", "Papierkorb"),
 
@@ -868,7 +868,7 @@ public static partial class HelpContent
                 [
                     "Gibt es etwas aufzuräumen, entsteht der Vorgang **Aufräumen** mit Link zur Seite; er schließt sich, wenn die Liste leer ist.",
                     "Policen und Verträge zählen erst ab dem Ende ihres Eintrags; Urkunden, Gehaltsabrechnungen und Befunde bleiben dauerhaft.",
-                    "Administratoren stellen unter **Verwaltung → Dokumentarten** Name und Frist jeder Art ein, legen eigene Arten an und deaktivieren, was nicht gebraucht wird. Eine neue Frist gilt auch für vorhandene Dokumente; vorher zeigt myDocs, wie viele dadurch fällig werden. Eine deaktivierte Art bleibt an ihren Dokumenten.",
+                    "Administratoren stellen unter **Einstellungen → Dokumentarten** Name und Frist jeder Art ein, legen eigene Arten an und deaktivieren, was nicht gebraucht wird. Eine neue Frist gilt auch für vorhandene Dokumente; vorher zeigt myDocs, wie viele dadurch fällig werden. Eine deaktivierte Art bleibt an ihren Dokumenten.",
                 ],
                 "cleanup", "Aufräumen"),
         ]),
@@ -888,7 +888,7 @@ public static partial class HelpContent
                 [
                     "Platzhalter wie `{{Eintrag.policyNumber}}` oder `{{Empfänger.Adresse}}` füllt myDocs beim Anlegen aus.",
                     "Im Desktop-Client öffnet sich eine Office-Datei sofort zum Bearbeiten; ein Kapiteldokument öffnet sich im Editor.",
-                    "Welche Formate erscheinen, legt der Administrator unter **Verwaltung → Formate** fest.",
+                    "Welche Formate erscheinen, legt der Administrator unter **Einstellungen → Formate** fest.",
                 ]),
 
 
@@ -970,7 +970,7 @@ public static partial class HelpContent
                     "Für eine überarbeitete Fassung in der Zeile der Vorlage **In Word bearbeiten** oder **Neue Version hochladen** wählen.",
                 ],
                 [
-                    "Die **Standard-Layoutvorlage** für alle Kapiteldokumente wählt der Administrator unter **Verwaltung → PDF**.",
+                    "Die **Standard-Layoutvorlage** für alle Kapiteldokumente wählt der Administrator unter **Einstellungen → PDF**.",
                     "Für die Prüfung braucht myDocs den Worker; ist er nicht erreichbar, steht das in der Meldung.",
                 ],
                 "templates", "Vorlagen"),
@@ -1120,7 +1120,7 @@ public static partial class HelpContent
                 "account/mylife", "myLife"),
         ]),
 
-        new(AdministrationPart, "Verwaltung",
+        new(AdministrationPart, "Einstellungen",
             "Für Administratoren: Installation, Benutzer, Einstellungen, Posteingangsregeln, Dokumentarten, Sicherung, Hauptschlüssel und Updates.",
         [
             new("installation", "myDocs installieren", Icons.Material.Outlined.Dns,
@@ -1143,7 +1143,7 @@ public static partial class HelpContent
                 "Administratoren",
                 "Nur Administratoren legen Konten an. Jedes neue Konto bekommt einen **Aktivierungslink**, den du selbst weitergibst; ist der Mailversand eingerichtet, geht er zusätzlich per Mail.",
                 [
-                    "**Verwaltung → Benutzer** öffnen.",
+                    "**Einstellungen → Benutzer** öffnen.",
                     "**Konto anlegen**: Name, E-Mail-Adresse, **Rolle im Haushalt** (Mitglied oder Gast) und bei Bedarf **Administrator**.",
                     "Den **Aktivierungslink** mit **Link kopieren** übernehmen und auf sicherem Weg weitergeben.",
                     "Unter **Aktionen** je Konto: **Bearbeiten**, **Sperren** und **Entsperren**, **Zugang zurücksetzen**.",
@@ -1159,7 +1159,7 @@ public static partial class HelpContent
                 "Administratoren",
                 "myDocs verschickt Mails für Aktivierungslinks, Zusammenfassungen und überfällige Vorgänge. Der Mail-Eingang holt weitergeleitete Rechnungen aus einem eigenen Postfach.",
                 [
-                    "**Verwaltung** öffnen.",
+                    "**Einstellungen** öffnen.",
                     "Im Reiter **Allgemein** die **Adresse von myDocs** eintragen, etwa `https://mydocs.example.org`.",
                     "Im Reiter **E-Mail** SMTP-Server, Port, Verschlüsselung, Benutzername, Passwort, Absenderadresse und Absendername eintragen, dann **Speichern und Testmail an mich**.",
                     "Optional im Reiter **ntfy** Server und Zugangstoken, dann **Speichern und testen**.",
@@ -1176,7 +1176,7 @@ public static partial class HelpContent
                 "Administratoren",
                 "Posteingangsregeln nehmen wiederkehrende Arbeit ab. Kommt etwa jeden Monat die Gehaltsabrechnung, setzt eine Regel Titel, Dokumentart und Steuerkategorie und schlägt die passenden Einträge vor. Auf Wunsch ordnet sie das Dokument auch gleich zu.",
                 [
-                    "**Verwaltung** öffnen, den Reiter **Posteingangsregeln** wählen und **Neue Regel**.",
+                    "**Einstellungen** öffnen, den Reiter **Posteingangsregeln** wählen und **Neue Regel**.",
                     "Unter **Name** angeben, wofür die Regel ist, etwa „Gehaltsabrechnung“.",
                     "Unter **Wenn** die Bedingung: einen **Eingangskanal** wie Scanner oder Mail (leer heißt alle Kanäle), **Stichwörter** durch Komma getrennt, oder beides. Dazu wählen: **Alle Stichwörter müssen vorkommen** oder **Ein Stichwort genügt**.",
                     "Unter **Dann** mindestens eine Wirkung: **Titel setzen**, **Dokumentart**, **Steuerkategorie vorschlagen**, **Einträge vorschlagen** (in der Liste ankreuzen, höchstens 20) und **In den Posteingang von**.",
@@ -1198,7 +1198,7 @@ public static partial class HelpContent
                 "Administratoren",
                 "Die Dokumentart, etwa „Rechnung“ oder „Police / Versicherungsschein“, bestimmt, wie lange ein Dokument aufbewahrt werden soll. Unter **Dokumentarten** passt du Namen und Fristen für den ganzen Haushalt an, legst eigene Arten an und blendest aus, was ihr nicht braucht.",
                 [
-                    "**Verwaltung** öffnen und den Reiter **Dokumentarten** wählen. Je Art stehen **Aufbewahrung** und wie viele **Dokumente** und **Vorlagen** sie verwenden.",
+                    "**Einstellungen** öffnen und den Reiter **Dokumentarten** wählen. Je Art stehen **Aufbewahrung** und wie viele **Dokumente** und **Vorlagen** sie verwenden.",
                     "Eine Art anklicken und **Name** oder **Aufbewahrung** ändern, etwa „Jahre ab Jahresende“ mit der Zahl der **Jahre** oder „dauerhaft“. **Speichern**.",
                     "Mit **Neue Dokumentart** eine eigene Art anlegen, etwa „Nebenkostenabrechnung“.",
                     "Im Menü (⋮) **Deaktivieren**, was ihr nicht braucht. Eine geänderte eingebaute Art holt **Zurücksetzen** auf Name und Frist des Grundbestands zurück.",
@@ -1213,9 +1213,9 @@ public static partial class HelpContent
 
             new("verarbeitung", "Verarbeitung, Formate und PDF", Icons.Material.Outlined.Memory,
                 "Administratoren",
-                "Der Worker erkennt Text in Scans, erzeugt Vorschauen und PDF. In den Reitern der **Verwaltung** siehst du seinen Zustand und legst fest, welche Formate und welche Standard-Layoutvorlage gelten.",
+                "Der Worker erkennt Text in Scans, erzeugt Vorschauen und PDF. In den Reitern der **Einstellungen** siehst du seinen Zustand und legst fest, welche Formate und welche Standard-Layoutvorlage gelten.",
                 [
-                    "**Verwaltung** öffnen.",
+                    "**Einstellungen** öffnen.",
                     "Im Reiter **Verarbeitung** prüfen: „Der Worker ist bereit.“, die Zahl der wartenden und fehlgeschlagenen Dateien und „Der Scan-Ordner wird beobachtet.“",
                     "Bei Fehlern **Fehlgeschlagene erneut verarbeiten**.",
                     "Im Reiter **Formate** festlegen, welche Formate bei „Neues Dokument“ erscheinen, oder mit **Format hinzufügen** ein eigenes anlegen.",
@@ -1234,7 +1234,7 @@ public static partial class HelpContent
                     "Oben rechts im Konto-Menü **Admin-Einsicht einschalten** und bestätigen. Ein gelbes Band zeigt, dass sie an ist.",
                     "Lesen, was nötig ist. Ändern geht nicht.",
                     "Mit dem Kreuz im Band oder **Admin-Einsicht ausschalten** beenden.",
-                    "**Verwaltung → Gesamtes Protokoll** zeigt Anmeldungen, Fehlversuche, Benutzerverwaltung und alle anderen Ereignisse.",
+                    "**Einstellungen → Gesamtes Protokoll** zeigt Anmeldungen, Fehlversuche, Benutzerverwaltung und alle anderen Ereignisse.",
                 ],
                 [
                     "Jeder Zugriff erscheint im Protokoll der betroffenen Person als „Admin-Einsicht“ mit deinem Namen.",
@@ -1247,7 +1247,7 @@ public static partial class HelpContent
                 "Administratoren",
                 "Damit eine gescheiterte Sicherung nicht erst auffällt, wenn man sie braucht, prüft myDocs alle 5 Minuten: **Sicherung** (fehlgeschlagen oder seit 2 Tagen keine), **Mailversand** (Mails nicht zustellbar), **Mail-Eingang** (Postfach seit 30 Minuten nicht erreichbar) und **Verarbeitung** (Dateien fehlgeschlagen).",
                 [
-                    "In der **Verwaltung** in den Reitern **E-Mail** und **ntfy** Mailversand und gegebenenfalls ntfy einrichten.",
+                    "In den **Einstellungen** in den Reitern **E-Mail** und **ntfy** Mailversand und gegebenenfalls ntfy einrichten.",
                     "Unter **Konto → Benachrichtigungen** ein eigenes ntfy-Thema eintragen, damit Meldungen auch ankommen, wenn der Mailversand gestört ist.",
                     "Kommt eine Meldung, oben in der App auf **Nachsehen** klicken und das Problem beheben.",
                 ],
@@ -1263,7 +1263,7 @@ public static partial class HelpContent
                 "Administratoren",
                 "Jede Speicherung eines Dokuments, besonders beim Bearbeiten im Desktop-Client, ist eine neue Version. Damit Speicher und Sicherungen nicht endlos wachsen, kann myDocs alte Versionen einmal täglich ausdünnen. Standardmäßig ist das aus.",
                 [
-                    "In der **Verwaltung** den Reiter **Allgemein** öffnen.",
+                    "In den **Einstellungen** den Reiter **Allgemein** öffnen.",
                     "Unter **Alte Versionen** die Fristen prüfen: In den ersten **30 Tagen** bleibt jede Version, bis **365 Tage** die letzte Version je Tag, danach die letzte je Monat.",
                     "**Vorschau** zeigt, wie viele Versionen mit diesen Fristen jetzt wegfielen.",
                     "**Alte Versionen ausdünnen** einschalten und **Speichern**. Der erste Lauf kommt mit dem nächsten Leeren des Papierkorbs, spätestens nach einem Tag.",
@@ -1280,7 +1280,7 @@ public static partial class HelpContent
                 "Administratoren, Betreiber",
                 "Ist `MYDOCS_BACKUP_KEY` gesetzt, legt myDocs jeden Tag um 3 Uhr eine verschlüsselte Sicherung im Ordner `data/app/backup` ab: Datenbank, Schlüssel und Dokumente.",
                 [
-                    "**Verwaltung** öffnen und den Reiter **Sicherung** wählen.",
+                    "**Einstellungen** öffnen und den Reiter **Sicherung** wählen.",
                     "**Letzte Sicherung**, **Nächste** und einen Fehler ansehen. **Jetzt sichern** erstellt sofort eine.",
                     "Uhrzeit, Anzahl der täglichen, wöchentlichen und monatlichen Sicherungen und **Dokumente mitsichern** im selben Reiter einstellen und **Speichern**.",
                     "Zum Zurückspielen das Projekt stoppen und per SSH `docker compose run --rm app restore /data/backup/<Datei>.mdbak --confirm` ausführen, dann das Projekt starten.",
@@ -1297,7 +1297,7 @@ public static partial class HelpContent
                 "Administratoren",
                 "Mit dem **Hauptschlüssel** sind alle Dokumente verschlüsselt. **Ohne ihn sind alle Dokumente verloren**, auch die in den Sicherungen.",
                 [
-                    "**Verwaltung** öffnen und den Reiter **Sicherung** wählen.",
+                    "**Einstellungen** öffnen und den Reiter **Sicherung** wählen.",
                     "Unter **Hauptschlüssel** den Code der Authenticator-App eingeben und **Hauptschlüssel anzeigen**.",
                     "Die 24 Wörter mit **Drucken** ausdrucken und **Ausblenden**.",
                     "Den Ausdruck zusammen mit dem Sicherungsschlüssel getrennt von der NAS aufbewahren, etwa beim Notfallordner.",
@@ -1315,10 +1315,10 @@ public static partial class HelpContent
                 [
                     "Das Skript `tools/update.sh` einmal in den Projektordner kopieren.",
                     "Per SSH im Projektordner `sudo sh update.sh` ausführen und mit `ja` bestätigen. Es sichert zuerst wie **Jetzt sichern**, zeigt Änderungen an der `docker-compose.yml` und übernimmt sie nur auf Nachfrage, holt die neuen Images und wartet, bis myDocs wieder bereit ist.",
-                    "Kurz anmelden und unter **Verwaltung** prüfen, dass Worker, Mailversand und Sicherung keinen Fehler zeigen.",
+                    "Kurz anmelden und unter **Einstellungen** prüfen, dass Worker, Mailversand und Sicherung keinen Fehler zeigen.",
                 ],
                 [
-                    "Von Hand: unter **Verwaltung → Sicherung** **Jetzt sichern**, dann im Projektordner `docker compose pull` und `docker compose up -d`, oder im Container Manager das Projekt stoppen, die Images aktualisieren und starten.",
+                    "Von Hand: unter **Einstellungen → Sicherung** **Jetzt sichern**, dann im Projektordner `docker compose pull` und `docker compose up -d`, oder im Container Manager das Projekt stoppen, die Images aktualisieren und starten.",
                     "Fehlen in der `.env` neue Einstellungen aus `.env.example`, zählt das Skript sie auf. Die alte `docker-compose.yml` bleibt als `.bak` liegen.",
                     "Mit einer festen Version in `MYDOCS_VERSION` kommt ein Update nur, wenn du die Zahl änderst.",
                     "Migrationen laufen nur vorwärts. Zurück geht es mit der alten Version und der Sicherung von vor dem Update.",

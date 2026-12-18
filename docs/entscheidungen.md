@@ -661,6 +661,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 277 | Fortschritt und Öffnen | Im Fenster ein Balken für alle Aufgaben, an jedem Kapitel „3 von 5“, ein Haken oder „Übersprungen“; am **Doktorhut** und hinter **Hilfe → Tutorial** die Zahl offener Kapitel. Abgeschlossen ist das Tutorial, wenn alle Kapitel erledigt oder übersprungen sind; dann gibt es einen **Glückwunsch**. Von selbst geht es weiter nur **einmal nach der ersten Anmeldung** auf breiten Bildschirmen auf; bestehende Konten bekommen ihre Haken aus dem Protokoll, das Fenster öffnet sich bei ihnen nicht. |
 | 278 | CI | Ändert 161: Die **Desktop-Pakete** entstehen nur noch bei einem Tag `v*`. Mit `main` und Tag zugleich gepusht bekam der zweite macOS-Job oft keinen Runner, und `main` war rot, obwohl alles stimmte; installierte Clients aktualisieren sich ohnehin nur aus Releases. Zwei Tests, die selten zufällig scheiterten (Hauptschlüssel mit umgedrehten Wörtern, Mehrfachauswahl), prüfen jetzt sicher. |
 
+## Runde 67 (18.12.2026, Menü „Einstellungen“)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 279 | Menü | Ändert 225: Der Menüpunkt **Verwaltung** heißt **Einstellungen** (englisch **Settings**), ebenso Seitentitel, Teil der Anleitung und alle Verweise in Tutorial, Anleitung, Einrichtung und Mails an Administratoren. Adresse (`/admin`), Reiter und Rechte bleiben gleich; das Kapitel **Für Administratoren** behält seinen Namen. |
+
 ## Offen
 
 | Thema | Was fehlt |

@@ -14,7 +14,7 @@ public static partial class HelpContent
             "myDocs keeps your household paperwork on **entries** with their documents; deadlines and review rules create **tasks** so that nothing gets forgotten. This tutorial takes you through everything important in small exercises. Tick off what you have done; myDocs recognises much of it by itself.",
             [
                 new("seitenleiste", "Get to know the sidebar",
-                    "On the left are **Overview**, **Search**, **Tasks**, **Payments**, **Taxes**, **Inbox** and your **areas** with their entries. At the bottom you find **Administration**, **Help** and **Account**. Click through them once.", Page: ""),
+                    "On the left are **Overview**, **Search**, **Tasks**, **Payments**, **Taxes**, **Inbox** and your **areas** with their entries. At the bottom you find **Settings**, **Help** and **Account**. Click through them once.", Page: ""),
                 new("anleitung", "Open the guide",
                     "Click the **question mark** at the top. On the right you see the procedures for the page you are on. An open topic stays put while you keep working next to it.", Check: "help"),
                 new("uebersicht", "Look at the overview",
@@ -50,7 +50,7 @@ public static partial class HelpContent
                 new("kontakt", "Create an important contact",
                     "Under **Important contacts** create, for example, your insurer or your bank. Contacts are the recipients of letters.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
                 new("protokoll", "Look at the log",
-                    "Under **Administration → Log** you see what you have done and what others have done with your private entries, including every look by the administrator.", Page: "admin?tab=audit"),
+                    "Under **Settings → Log** you see what you have done and what others have done with your private entries, including every look by the administrator.", Page: "admin?tab=audit"),
             ],
             ["personen", "rollen", "privat-freigeben", "ablageorte", "protokoll"]),
 
@@ -138,7 +138,7 @@ public static partial class HelpContent
                 new("mehrere", "One document on several entries",
                     "In a document's menu choose **Assign entries …**, for example the contents insurance policy to the insurance and to the flat. It is still stored only once."),
                 new("archiv", "Archive and recycle bin",
-                    "What no longer applies goes into the **archive** and stays readable. Deleted items stay in the **recycle bin** under **Administration** for 30 days and can be restored.", Page: "admin?tab=trash"),
+                    "What no longer applies goes into the **archive** and stays readable. Deleted items stay in the **recycle bin** under **Settings** for 30 days and can be restored.", Page: "admin?tab=trash"),
             ],
             ["mehrfachauswahl", "zustand", "dokument-eintraege", "archiv", "korrespondenz-ausbildung", "technik-netzwerk"], HouseholdRoles.Member),
 
@@ -183,14 +183,14 @@ public static partial class HelpContent
             ["mylife-verbinden", "mylife-umfang", "mylife-trennen"]),
 
         new(AdministrationChapter, "For administrators", Icons.Material.Outlined.AdminPanelSettings,
-            "As an administrator you create accounts, set up email, the mail inbox and the scanner and look after **backup and master key**. All pages for this are under **Administration**.",
+            "As an administrator you create accounts, set up email, the mail inbox and the scanner and look after **backup and master key**. All pages for this are under **Settings**.",
             [
                 new("mail", "Set up address and email",
-                    "Under **Administration → General** and **Email** enter the address of myDocs and the mail server, then **Save and send test mail to me**.", Page: "admin?tab=mail", Check: "settings-changed"),
+                    "Under **Settings → General** and **Email** enter the address of myDocs and the mail server, then **Save and send test mail to me**.", Page: "admin?tab=mail", Check: "settings-changed"),
                 new("benutzer", "Create accounts",
-                    "Under **Administration → Users** create accounts for the household and pass on the activation links.", Page: "admin?tab=users", Check: "user-created"),
+                    "Under **Settings → Users** create accounts for the household and pass on the activation links.", Page: "admin?tab=users", Check: "user-created"),
                 new("hauptschluessel", "Secure the master key",
-                    "Under **Administration → Backup** choose **Show master key**, print the 24 words and keep them away from the NAS. Without it the files cannot be restored.", Page: "admin?tab=backup", Check: "master-key-shown"),
+                    "Under **Settings → Backup** choose **Show master key**, print the 24 words and keep them away from the NAS. Without it the files cannot be restored.", Page: "admin?tab=backup", Check: "master-key-shown"),
                 new("sicherung", "Check the backup",
                     "The last backup should be from today or yesterday, without errors. **Processing** shows whether the worker is ready.", Page: "admin?tab=backup"),
                 new("regeln", "Create inbox rules",
@@ -208,7 +208,7 @@ public static partial class HelpContent
         [
             new("einrichtungsassistent", "Going through setup", Icons.Material.Outlined.Key,
                 "The first person on a new instance",
-                "As long as there is no account yet, opening myDocs starts **Setup**. The first account becomes administrator. You then create further accounts under **Administration → Users**.",
+                "As long as there is no account yet, opening myDocs starts **Setup**. The first account becomes administrator. You then create further accounts under **Settings → Users**.",
                 [
                     "Open myDocs in the browser. Setup starts with the **Setup code**.",
                     "Enter the code from the container log, for example in Container Manager under `mydocs-app-1` → **Log**, in the line with the setup code for the wizard.",
@@ -326,7 +326,7 @@ public static partial class HelpContent
                     "**Administrator**: in addition users, settings, full log, backup and admin view.",
                 ],
                 [
-                    "The administrator sets the role under **Administration → Users**. Administrators are always members.",
+                    "The administrator sets the role under **Settings → Users**. Administrators are always members.",
                 ]),
 
             new("personen", "People in the household", Icons.Material.Outlined.Diversity3,
@@ -363,12 +363,12 @@ public static partial class HelpContent
                 "Everyone",
                 "The log shows what you did and what others did with your private entries and documents, including every look by the administrator.",
                 [
-                    "Open **Administration → Log**.",
+                    "Open **Settings → Log**.",
                     "Each line shows the time, who, what and which entry or document it concerns.",
                 ],
                 [
                     "Emails rejected by incoming mail appear here with the reason.",
-                    "Only administrators see the log of the whole instance, under **Administration → Full log**.",
+                    "Only administrators see the log of the whole instance, under **Settings → Full log**.",
                 ],
                 "admin?tab=audit", "Log"),
         ]),
@@ -447,7 +447,7 @@ public static partial class HelpContent
                 ],
                 [
                     "If two people changed the same entry at the same time, the second gets a notice on saving. Then reload and make the change again.",
-                    "You bring deleted entries back under **Administration → Trash** with **Restore**.",
+                    "You bring deleted entries back under **Settings → Trash** with **Restore**.",
                 ],
                 "admin?tab=trash", "Trash"),
 
@@ -868,7 +868,7 @@ public static partial class HelpContent
                 [
                     "When there is something to clean up, the task **Clean up** appears with a link to the page; it closes once the list is empty.",
                     "Policies and contracts only count from the end of their entry; certificates, payslips and medical reports are kept permanently.",
-                    "Administrators set the name and period of each type under **Administration → Document types**, add their own types and deactivate those not needed. A new period also applies to existing documents; myDocs first shows how many become due. A deactivated type stays on its documents.",
+                    "Administrators set the name and period of each type under **Settings → Document types**, add their own types and deactivate those not needed. A new period also applies to existing documents; myDocs first shows how many become due. A deactivated type stays on its documents.",
                 ],
                 "cleanup", "Clean up"),
         ]),
@@ -888,7 +888,7 @@ public static partial class HelpContent
                 [
                     "myDocs fills in placeholders such as `{{Eintrag.policyNumber}}` or `{{Empfänger.Adresse}}` when creating.",
                     "In the desktop client, an Office file opens straight away for editing; a chapter document opens in the editor.",
-                    "Which formats appear is set by the administrator under **Administration → Formats**.",
+                    "Which formats appear is set by the administrator under **Settings → Formats**.",
                 ]),
 
 
@@ -970,7 +970,7 @@ public static partial class HelpContent
                     "For a revised version, choose **Edit in Word** or **Upload new version** in the template's row.",
                 ],
                 [
-                    "The administrator chooses the **Default layout template** for all chapter documents under **Administration → PDF**.",
+                    "The administrator chooses the **Default layout template** for all chapter documents under **Settings → PDF**.",
                     "The check needs the worker; if it cannot be reached, the message says so.",
                 ],
                 "templates", "Templates"),
@@ -1120,7 +1120,7 @@ public static partial class HelpContent
                 "account/mylife", "myLife"),
         ]),
 
-        new(AdministrationPart, "Administration",
+        new(AdministrationPart, "Settings",
             "For administrators: installation, users, settings, inbox rules, document types, backup, master key and updates.",
         [
             new("installation", "Installing myDocs", Icons.Material.Outlined.Dns,
@@ -1143,7 +1143,7 @@ public static partial class HelpContent
                 "Administrators",
                 "Only administrators create accounts. Every new account gets an **activation link** that you pass on yourself; if email is set up, it is also sent by email.",
                 [
-                    "Open **Administration → Users**.",
+                    "Open **Settings → Users**.",
                     "**Create account**: name, email address, **Role in the household** (member or guest) and, if needed, **Administrator**.",
                     "Take the **activation link** with **Copy link** and pass it on by a safe route.",
                     "Under **Actions** for each account: **Edit**, **Lock** and **Unlock**, **Reset access**.",
@@ -1159,7 +1159,7 @@ public static partial class HelpContent
                 "Administrators",
                 "myDocs sends emails for activation links, summaries and overdue tasks. Incoming mail collects forwarded invoices from a mailbox of its own.",
                 [
-                    "Open **Administration**.",
+                    "Open **Settings**.",
                     "On the **General** tab, enter the **Address of myDocs**, such as `https://mydocs.example.org`.",
                     "On the **Email** tab, enter the SMTP server, port, encryption, user name, password, sender address and sender name, then **Save and send me a test email**.",
                     "Optionally, on the **ntfy** tab, the server and access token, then **Save and test**.",
@@ -1176,7 +1176,7 @@ public static partial class HelpContent
                 "Administrators",
                 "Inbox rules take recurring work off your hands. If the payslip arrives every month, a rule sets its title, document type and tax category and suggests the matching entries. If you like, it also assigns the document right away.",
                 [
-                    "Open **Administration**, choose the **Inbox rules** tab and **New rule**.",
+                    "Open **Settings**, choose the **Inbox rules** tab and **New rule**.",
                     "Under **Name**, say what the rule is for, such as \"Payslip\".",
                     "Under **If**, the condition: a **Channel** such as Scanner or Email (empty means all channels), **Keywords** separated by commas, or both. Then choose **All keywords must occur** or **Any keyword is enough**.",
                     "Under **Then**, at least one effect: **Set title**, **Document type**, **Suggest tax category**, **Suggest entries** (tick them in the list, at most 20) and **Move to the inbox of**.",
@@ -1198,7 +1198,7 @@ public static partial class HelpContent
                 "Administrators",
                 "The document type, such as \"Invoice\" or \"Policy\", decides how long a document should be kept. Under **Document types** you adjust names and periods for the whole household, add your own types and hide the ones you do not need.",
                 [
-                    "Open **Administration** and choose the **Document types** tab. Each type shows its **Retention** and how many **Documents** and **Templates** use it.",
+                    "Open **Settings** and choose the **Document types** tab. Each type shows its **Retention** and how many **Documents** and **Templates** use it.",
                     "Click a type and change **Name** or **Retention**, such as \"years from the end of the year\" with the number of **Years**, or \"permanently\". **Save**.",
                     "Use **New document type** to add your own, such as \"Service charge statement\".",
                     "In the menu (⋮), **Deactivate** what you do not need. **Reset** brings a changed built-in type back to the name and period it came with.",
@@ -1213,9 +1213,9 @@ public static partial class HelpContent
 
             new("verarbeitung", "Processing, formats and PDF", Icons.Material.Outlined.Memory,
                 "Administrators",
-                "The worker recognises text in scans and creates previews and PDFs. The tabs of **Administration** show its state and decide which formats and which default layout template apply.",
+                "The worker recognises text in scans and creates previews and PDFs. The tabs of **Settings** show its state and decide which formats and which default layout template apply.",
                 [
-                    "Open **Administration**.",
+                    "Open **Settings**.",
                     "On the **Processing** tab, check: \"The worker is ready.\", the number of waiting and failed files and \"The scan folder is being watched.\"",
                     "If something failed, choose **Process failed ones again**.",
                     "On the **Formats** tab, decide which formats appear for \"New document\", or create one of your own with **Add format**.",
@@ -1234,7 +1234,7 @@ public static partial class HelpContent
                     "In the account menu at the top right, choose **Turn on admin view** and confirm. A yellow band shows that it is on.",
                     "Read what is necessary. Changing is not possible.",
                     "End it with the cross in the band or **Turn off admin view**.",
-                    "**Administration → Full log** shows logins, failed attempts, user management and all other events.",
+                    "**Settings → Full log** shows logins, failed attempts, user management and all other events.",
                 ],
                 [
                     "Every access appears in the log of the person concerned as admin view, with your name.",
@@ -1247,7 +1247,7 @@ public static partial class HelpContent
                 "Administrators",
                 "So that a failed backup does not only come to light when you need it, myDocs checks every 5 minutes: **backup** (failed or none for 2 days), **email sending** (emails cannot be delivered), **mail intake** (mailbox unreachable for 30 minutes) and **processing** (files failed).",
                 [
-                    "Set up email sending and, if you like, ntfy on the **Email** and **ntfy** tabs of **Administration**.",
+                    "Set up email sending and, if you like, ntfy on the **Email** and **ntfy** tabs of **Settings**.",
                     "Enter your own ntfy topic under **Account → Notifications** so that alerts also arrive when email sending is broken.",
                     "When an alert comes, click **Look into it** at the top of the app and fix the problem.",
                 ],
@@ -1263,7 +1263,7 @@ public static partial class HelpContent
                 "Administrators",
                 "Every time a document is saved, especially when editing in the desktop client, a new version is created. So that storage and backups do not grow forever, myDocs can thin out old versions once a day. This is off by default.",
                 [
-                    "Open the **General** tab in **Administration**.",
+                    "Open the **General** tab in **Settings**.",
                     "Check the periods under **Old versions**: for the first **30 days** every version stays, up to **365 days** the last version of each day, after that the last one of each month.",
                     "**Preview** shows how many versions these periods would remove now.",
                     "Switch on **Thin out old versions** and **Save**. The first run comes with the next emptying of the trash, within a day at the latest.",
@@ -1280,7 +1280,7 @@ public static partial class HelpContent
                 "Administrators, operators",
                 "If `MYDOCS_BACKUP_KEY` is set, myDocs saves an encrypted backup every day at 3 am in the folder `data/app/backup`: database, keys and documents.",
                 [
-                    "Open **Administration** and choose the **Backup** tab.",
+                    "Open **Settings** and choose the **Backup** tab.",
                     "Look at **Last backup**, **Next** and any error. **Back up now** creates one straight away.",
                     "Set the time, the number of daily, weekly and monthly backups and **Include documents** on the same tab and **Save**.",
                     "To restore, stop the project and run `docker compose run --rm app restore /data/backup/<file>.mdbak --confirm` over SSH, then start the project.",
@@ -1297,7 +1297,7 @@ public static partial class HelpContent
                 "Administrators",
                 "All documents are encrypted with the **master key**. **Without it, all documents are lost**, including those in the backups.",
                 [
-                    "Open **Administration** and choose the **Backup** tab.",
+                    "Open **Settings** and choose the **Backup** tab.",
                     "Under **Master key**, enter the code from the authenticator app and choose **Show master key**.",
                     "Print the 24 words with **Print** and choose **Hide**.",
                     "Keep the printout together with the backup key away from the NAS, for example with the emergency folder.",
@@ -1315,10 +1315,10 @@ public static partial class HelpContent
                 [
                     "Copy the script `tools/update.sh` into the project folder once.",
                     "Over SSH in the project folder, run `sudo sh update.sh` and confirm with `ja`. It first backs up like **Back up now**, shows changes to `docker-compose.yml` and only takes them over when you agree, pulls the new images and waits until myDocs is ready again.",
-                    "Log in briefly and check under **Administration** that worker, email and backup show no errors.",
+                    "Log in briefly and check under **Settings** that worker, email and backup show no errors.",
                 ],
                 [
-                    "By hand: under **Administration → Backup**, choose **Back up now**, then run `docker compose pull` and `docker compose up -d` in the project folder, or in Container Manager stop the project, update the images and start it.",
+                    "By hand: under **Settings → Backup**, choose **Back up now**, then run `docker compose pull` and `docker compose up -d` in the project folder, or in Container Manager stop the project, update the images and start it.",
                     "If the `.env` lacks new settings from `.env.example`, the script lists them. The old `docker-compose.yml` stays next to it as a `.bak` file.",
                     "With a fixed version in `MYDOCS_VERSION`, an update only comes when you change the number.",
                     "Migrations only run forwards. Going back needs the old version and the backup from before the update.",

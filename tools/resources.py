@@ -72,9 +72,9 @@ TEXTS: dict[str, tuple[str, str]] = {
     "SetupStepOf": ("Schritt {0} von {1}", "Step {0} of {1}"),
     "SetupIntro": (
         "myDocs ist noch nicht eingerichtet. Du legst jetzt das erste Konto an, es wird Administrator. Weitere Konten "
-        "legst du danach in der Verwaltung an.",
+        "legst du danach in den Einstellungen an.",
         "myDocs has not been set up yet. You are about to create the first account; it becomes the administrator. You "
-        "create further accounts afterwards in the administration.",
+        "create further accounts afterwards in the settings.",
     ),
     "SetupCode": ("Einrichtungscode", "Setup code"),
     "SetupCodeHelp": (
@@ -128,8 +128,8 @@ TEXTS: dict[str, tuple[str, str]] = {
     "Note": ("Notiz", "Note"),
     "Copied": ("In die Zwischenablage kopiert.", "Copied to the clipboard."),
     "CopyLink": ("Link kopieren", "Copy link"),
-    "NavAdmin": ("Verwaltung", "Administration"),
-    # Menü unten: Verwaltung, Hilfe mit Tutorial und Anleitung, Konto (wie myLife, Entscheidungen 224–226)
+    "NavAdmin": ("Einstellungen", "Settings"),
+    # Menü unten: Einstellungen (279), Hilfe mit Tutorial und Anleitung, Konto (wie myLife, Entscheidungen 224–226)
     "NavAccount": ("Konto", "Account"),
     "NavTutorial": ("Tutorial", "Tutorial"),
     "HelpWindow": ("Hilfe zu dieser Seite", "Help for this page"),
@@ -1173,7 +1173,7 @@ TEXTS: dict[str, tuple[str, str]] = {
     "AdminIntroMember": ("Dein Protokoll und der Papierkorb.", "Your log and the trash."),
     "Push_adminAlert_title": ("myDocs braucht einen Administrator", "myDocs needs an administrator"),
     "Mail_adminAlert_subject": ("myDocs: {problem}", "myDocs: {problem}"),
-    "Mail_adminAlert_body": ("Hallo {name},\n\nmyDocs meldet ein Problem, das ein Administrator lösen muss: {problem} (seit {since}).\n\n{detail}\n\nBitte sieh in der Verwaltung nach:\n{link}\n\nDieselbe Meldung kommt erst wieder, wenn das Problem behoben war, oder frühestens nach 24 Stunden, wenn Neues dazukommt. Solange das Problem besteht, zeigt myDocs Administratoren einen Hinweis.", "Hello {name},\n\nmyDocs reports a problem an administrator has to solve: {problem} (since {since}).\n\n{detail}\n\nPlease look into it under Administration:\n{link}\n\nThe same alert only comes again once the problem was solved, or after 24 hours at the earliest if something new happens. As long as the problem persists, myDocs shows administrators a notice."),
+    "Mail_adminAlert_body": ("Hallo {name},\n\nmyDocs meldet ein Problem, das ein Administrator lösen muss: {problem} (seit {since}).\n\n{detail}\n\nBitte sieh in den Einstellungen nach:\n{link}\n\nDieselbe Meldung kommt erst wieder, wenn das Problem behoben war, oder frühestens nach 24 Stunden, wenn Neues dazukommt. Solange das Problem besteht, zeigt myDocs Administratoren einen Hinweis.", "Hello {name},\n\nmyDocs reports a problem an administrator has to solve: {problem} (since {since}).\n\n{detail}\n\nPlease look into it under Settings:\n{link}\n\nThe same alert only comes again once the problem was solved, or after 24 hours at the earliest if something new happens. As long as the problem persists, myDocs shows administrators a notice."),
     # Mails (Platzhalter in geschweiften Klammern, Absätze durch Leerzeilen)
     "Mail_footer": ("Diese Mail kommt von myDocs. Benachrichtigungen lassen sich unter Konto → Benachrichtigungen ändern.", "This email comes from myDocs. Notifications can be changed under Account → Notifications."),
     "Mail_test_subject": ("myDocs: Testmail", "myDocs: test email"),

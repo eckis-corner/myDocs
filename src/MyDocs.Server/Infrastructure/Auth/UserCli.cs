@@ -47,7 +47,7 @@ internal static class UserCli
         await Console.Out.WriteLineAsync("Passwort, Authenticator-App, Wiederherstellungscodes und Passkeys sind gelöscht, alle Sitzungen und Geräte abgemeldet.");
         if (HouseholdAccounts.IsLocked(user))
         {
-            await Console.Out.WriteLineAsync("Achtung: Das Konto ist vom Administrator gesperrt und bleibt es, bis es in der Verwaltung entsperrt wird.");
+            await Console.Out.WriteLineAsync("Achtung: Das Konto ist vom Administrator gesperrt und bleibt es, bis es in den Einstellungen entsperrt wird.");
         }
 
         await Console.Out.WriteLineAsync("Aktivierungslink (7 Tage gültig, nur einmal verwendbar, nicht weitergeben):");

@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DocumentAnalyzer>();
         services.AddScoped<AdminViewService>();
         services.AddScoped<Help.HelpState>();
+        services.AddScoped<Help.TutorialProgress>();
         services.AddScoped<WebAuthnService>();
         services.AddScoped<DocumentLinks>();
         services.AddScoped<WebDavOpener>();

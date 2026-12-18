@@ -123,7 +123,10 @@ public sealed class BackupTests(ServerFixture server) : IClassFixture<ServerFixt
             Assert.True(MasterKey.Restore(restored, string.Join(' ', words)));
             Assert.Equal(await File.ReadAllBytesAsync(Path.Combine(server.DataDirectory, "keys", "master.key"), Ct),
                 await File.ReadAllBytesAsync(Path.Combine(restored, "keys", "master.key"), Ct));
-            Assert.False(MasterKey.Restore(restored, string.Join(' ', words.Reverse())));
+            // Falsches letztes Wort: Ein anderes niedrigstes Bit ändert nur die Prüfsumme, nie den Schlüssel; sie stimmt also sicher
+            // nicht mehr. (Umgedrehte Wörter wären bei 8 Bit Prüfsumme in einem von 256 Fällen trotzdem gültig.)
+            var last = Bip39.Words.ToList().IndexOf(words[^1]);
+            Assert.False(MasterKey.Restore(restored, string.Join(' ', words.Take(Bip39.WordCount - 1).Append(Bip39.Words[last ^ 1]))));
         }
         finally
         {

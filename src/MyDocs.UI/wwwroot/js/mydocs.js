@@ -2,7 +2,7 @@
 window.myDocs = {
     getStoredCulture: () => window.localStorage.getItem("mydocs.culture"),
     setStoredCulture: (culture) => window.localStorage.setItem("mydocs.culture", culture),
-    // Hilfefenster: Ansicht und Fortschritt der Ersten Schritte, je Konto, nur in diesem Browser.
+    // Hilfefenster: Ansicht, Thema und Kapitel je Konto, nur in diesem Browser; der Fortschritt im Tutorial liegt am Konto (276).
     getHelpState: (user) => window.localStorage.getItem("mydocs.help." + user),
     setHelpState: (user, state) => window.localStorage.setItem("mydocs.help." + user, state),
     // Leseposition im Hilfefenster: je Ansicht, solange die App läuft; die letzte auch über ein Neuladen hinweg.

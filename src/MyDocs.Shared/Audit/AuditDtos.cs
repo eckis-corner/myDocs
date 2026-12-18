@@ -77,6 +77,9 @@ public static class AuditActions
     public const string TemplateChanged = "template-changed";
     public const string TemplateDeleted = "template-deleted";
     public const string TemplateRestored = "template-restored";
+
+    /// <summary>Wiedervorlage an einer Datei gesetzt oder geändert (266); Details: Datum. Das Tutorial erkennt daran den Schritt (276).</summary>
+    public const string DocumentReminderSet = "document-reminder-set";
 }
 
 /// <summary>Ein Eintrag im Audit-Log. Details ohne Inhalte, höchstens Titel.</summary>

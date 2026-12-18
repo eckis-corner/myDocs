@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Inbox;
+using MyDocs.Server.Infrastructure.Audit;
 using MyDocs.Server.Infrastructure.Objects;
+using MyDocs.Shared.Audit;
 using MyDocs.Shared.Documents;
 using MyDocs.Shared.Tasks;
 
@@ -23,7 +25,7 @@ internal static class ReminderEndpoints
     }
 
     private static async Task<IResult> SetAsync(Guid id, DocumentReminderRequest request, ClaimsPrincipal principal, ObjectAccess access, DocumentReminders reminders,
-        MyDocsDbContext db, CancellationToken ct)
+        MyDocsDbContext db, AuditLog audit, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await DocumentEndpoints.FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document)
@@ -40,6 +42,12 @@ internal static class ReminderEndpoints
         if (await reminders.SetAsync(document, request, (await reminders.AudienceAsync(ct)).Of(document, objects), caller.UserId, ct) is { } error)
         {
             return ApiProblems.Of(error);
+        }
+
+        if (request.On is { } on)
+        {
+            audit.Add(AuditActions.DocumentReminderSet, caller.UserId, null, documentId: document.Id, title: document.Title,
+                details: on.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
 
         await db.SaveChangesAsync(ct);

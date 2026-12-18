@@ -43,7 +43,7 @@ public sealed class ObjectPickerTests : BunitContext
     }
 
     [Fact]
-    public void SeveralEntriesAreTickedInTheOpenList()
+    public async Task SeveralEntriesAreTickedInTheOpenList()
     {
         var router = Entry("techDevice", "Router");
         IEnumerable<ObjectSummaryDto> entries = [router, Entry("network", "Heimnetz"), Entry("techDevice", "Laptop")];
@@ -58,9 +58,12 @@ public sealed class ObjectPickerTests : BunitContext
         popover.WaitForAssertion(() => Assert.Equal(3, popover.FindAll("[data-testid=object-picker-option]").Count));
         Assert.Equal(2, popover.FindAll(".mydocs-object-picker-group").Count);
 
-        popover.FindAll("[data-testid=object-picker-option]").First(o => o.TextContent.Contains("Heimnetz", StringComparison.Ordinal)).Click();
+        // Erst weiter, wenn die Auswahl angekommen ist; sonst kreuzt der zweite Klick auf dem alten Stand an.
+        await popover.FindAll("[data-testid=object-picker-option]").First(o => o.TextContent.Contains("Heimnetz", StringComparison.Ordinal)).ClickAsync(new());
+        popover.WaitForAssertion(() => Assert.Single(selected));
         picker.Render(p => p.Add(c => c.Selected, selected));
-        popover.FindAll("[data-testid=object-picker-option]").First(o => o.TextContent.Contains("Router", StringComparison.Ordinal)).Click();
+        await popover.FindAll("[data-testid=object-picker-option]").First(o => o.TextContent.Contains("Router", StringComparison.Ordinal)).ClickAsync(new());
+        popover.WaitForAssertion(() => Assert.Equal(2, selected.Count));
 
         Assert.Equal(["Heimnetz", "Router"], selected.Select(o => o.Title));
         Assert.Equal(3, popover.FindAll("[data-testid=object-picker-option]").Count);

@@ -18,7 +18,7 @@ using MyDocs.UI.Pages;
 namespace MyDocs.Tests;
 
 /// <summary>
-/// Hilfefenster mit Ersten Schritten und Anleitung (224, 270) und das Menü unten in der Seitenleiste (225): Beide Sprachen
+/// Hilfefenster mit Tutorial und Anleitung (224, 270, 275) und das Menü unten in der Seitenleiste (225): Beide Sprachen
 /// sind gleich gegliedert, alle Texte bleiben im erlaubten Markdown, Verweise führen nie ins Leere, und Verwaltung,
 /// Hilfe und Konto stehen in dieser Reihenfolge unten.
 /// </summary>
@@ -308,15 +308,15 @@ public sealed partial class HelpTests : BunitContext
         panel.WaitForAssertion(() => Assert.NotNull(panel.Find("[data-testid=help-no-hits]")));
     }
 
-    /// <summary>Die Ersten Schritte sind zum Lesen (272); ein Thema daraus führt mit „Zurück“ wieder ins Kapitel.</summary>
+    /// <summary>Ohne Fortschritt vom Server (etwa offline) bleibt das Tutorial lesbar; ein Thema daraus führt mit „Zurück“ wieder ins Kapitel.</summary>
     [Fact]
-    public async Task FirstStepsAreForReadingAndLeadIntoTheGuideAndBack()
+    public async Task TheTutorialLeadsIntoTheGuideAndBack()
     {
         AddAuthorization();
         var help = Services.GetRequiredService<HelpState>();
         var chapter = HelpContent.Current.Tutorial[0];
         var panel = Render<HelpPanel>();
-        await panel.InvokeAsync(() => help.ToggleFirstStepsAsync());
+        await panel.InvokeAsync(() => help.ToggleTutorialAsync());
         await panel.Find($"[data-testid=chapter-{chapter.Id}]").ClickAsync(new());
 
         Assert.Equal(chapter.Steps.Select((step, i) => $"{i + 1}. {step.Title}"), panel.FindAll("[data-testid^=step-] h4").Select(e => e.TextContent));
@@ -329,11 +329,11 @@ public sealed partial class HelpTests : BunitContext
 
         await panel.Find("[data-testid=chapter-next]").ClickAsync(new());
         Assert.Equal(HelpContent.Current.Tutorial[1].Id, help.ChapterId);
-        await panel.InvokeAsync(() => help.ToggleFirstStepsAsync());
+        await panel.InvokeAsync(() => help.ToggleTutorialAsync());
         Assert.False(help.IsOpen);
     }
 
-    /// <summary>Beim ersten Mal gehen die Ersten Schritte von selbst auf; danach gilt, was der Browser für das Konto gespeichert hat.</summary>
+    /// <summary>Beim ersten Mal geht das Tutorial von selbst auf; danach gilt, was der Browser für das Konto gespeichert hat.</summary>
     [Fact]
     public async Task ThePanelOpensOnceAndThenRemembers()
     {
@@ -354,7 +354,7 @@ public sealed partial class HelpTests : BunitContext
 
         // Stand aus 1.7.2 mit abgehakten Schritten: Er zählt als „schon gesehen“, die Haken entfallen.
         await help.LoadAsync("bea");
-        Assert.Equal((false, HelpView.FirstSteps, "anmelden"), (help.IsOpen, help.View, help.ChapterId));
+        Assert.Equal((false, HelpView.Tutorial, "anmelden"), (help.IsOpen, help.View, help.ChapterId));
 
         await help.LoadAsync(null);
         await help.LoadAsync("cem");
@@ -378,7 +378,7 @@ public sealed partial class HelpTests : BunitContext
         var help = Services.GetRequiredService<HelpState>();
 
         var panel = Render<HelpPanel>();
-        await panel.InvokeAsync(() => help.ShowFirstStepsAsync());
+        await panel.InvokeAsync(() => help.ShowTutorialAsync());
         Assert.Empty(panel.FindAll($"[data-testid=chapter-{HelpContent.AdministrationChapter}]"));
 
         authorization.SetRoles("admin");
@@ -430,7 +430,7 @@ public sealed partial class HelpTests : BunitContext
         }
     }
 
-    /// <summary>In der unteren, immer sichtbaren Leiste: Verwaltung, darunter „Hilfe“ mit Ersten Schritten und Anleitung direkt über „Konto“ (273).</summary>
+    /// <summary>In der unteren, immer sichtbaren Leiste: Verwaltung, darunter „Hilfe“ mit Tutorial und Anleitung direkt über „Konto“ (273).</summary>
     [Fact]
     public void HelpLinksSitDirectlyAboveAccount()
     {
@@ -438,13 +438,13 @@ public sealed partial class HelpTests : BunitContext
 
         var layout = Render<MainLayout>(p => p.Add(x => x.Body, (RenderFragment)(_ => { })));
 
-        string[] order = ["nav-admin", "nav-help", "nav-first-steps", "nav-guide", "nav-account"];
+        string[] order = ["nav-admin", "nav-help", "nav-tutorial", "nav-guide", "nav-account"];
         var bottom = layout.Find(".mydocs-nav-account");
         var items = bottom.QuerySelectorAll("[data-testid]").Select(e => e.GetAttribute("data-testid")).Where(order.Contains).ToList();
         Assert.Equal(order, items);
         Assert.Empty(layout.Find(".mydocs-nav-main").QuerySelectorAll(
-            "[data-testid=nav-admin], [data-testid=nav-first-steps], [data-testid=nav-guide], [data-testid=nav-account], [data-testid=nav-trash]"));
-        Assert.Equal(2, layout.Find("[data-testid=nav-help]").QuerySelectorAll("[data-testid=nav-first-steps], [data-testid=nav-guide]").Length);
+            "[data-testid=nav-admin], [data-testid=nav-tutorial], [data-testid=nav-guide], [data-testid=nav-account], [data-testid=nav-trash]"));
+        Assert.Equal(2, layout.Find("[data-testid=nav-help]").QuerySelectorAll("[data-testid=nav-tutorial], [data-testid=nav-guide]").Length);
         Assert.Equal("guide", layout.Find("[data-testid=nav-guide]").GetAttribute("href"));
     }
 
@@ -481,7 +481,7 @@ public sealed partial class HelpTests : BunitContext
         Assert.Contains("POST /api/auth/logout", _api.Calls);
     }
 
-    /// <summary>Erste Schritte und Anleitung gehen ohne Anmeldung; die Seitenleiste bleibt dann leer.</summary>
+    /// <summary>Tutorial und Anleitung gehen ohne Anmeldung; die Seitenleiste bleibt dann leer.</summary>
     [Fact]
     public void HelpWorksWithoutLogin()
     {

@@ -652,6 +652,15 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 274 | Version von Client und Server | Der Desktop-Client zeigte bisher nur die Version des Servers, obwohl Menüs und Seiten aus dem Client kommen; ein veralteter Client sah damit aktuell aus. Jetzt steht oben neben dem Logo die Version des **Clients** und in der Fußzeile beides: „Client 1.7.3 · Server 1.7.4-ci.95 (118)“. Ohne Verbindung steht dort nur die des Clients. Im Browser bleibt es bei der Version des Servers. |
 
+## Runde 66 (18.12.2026, Tutorial zum Abhaken)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 275 | Tutorial | Ändert 272: Die **Ersten Schritte** heißen wieder **Tutorial** (Doktorhut, **Hilfe → Tutorial**, Fenster) und sind eine Einführung zum **Durcharbeiten und Abhaken**. Ein Lernpfad in der Reihenfolge, in der ein Haushalt startet, aus **13 Kapiteln** mit je 3 bis 6 **Aufgaben**: Willkommen, Konto absichern, Haushalt und Ablageorte, erste Einträge, Posteingang, Vorgänge und Wiedervorlage, Verträge und Abos, Überblick, Bestand pflegen, Dokumente schreiben, Desktop-Client, myLife, für Administratoren. Jede Aufgabe hat einen kurzen Text und meist **Hier hin**, das die passende Seite öffnet; das Fenster bleibt daneben. Kapitel und Aufgaben für eine Rolle sieht nur, wer sie hat (Gäste etwa nicht „Vorgang anlegen“). `/tutorial` bleibt gültig. |
+| 276 | Abhaken | Von Hand oder **von selbst, wenn man es getan hat**: Der Server liefert je Aktion des **Protokolls** den letzten Zeitpunkt der Person, neue Einträge auch je Art (`object-created:insurance`); welche Handlung zu welcher Aufgabe gehört, steht nur im Inhalt der Oberfläche. Es zählt auch, was vor dem Tutorial oder im Desktop-Client geschah. Neu im Protokoll: **Wiedervorlage gesetzt**. Ein herausgenommener Haken bleibt weg, bis die Handlung danach noch einmal geschieht. **Brauche ich nicht** je Aufgabe und je Kapitel (zählt als erledigt, zurücknehmbar), **Von vorn beginnen** für alles, auch das Erkannte. Gespeichert wird **am Konto** (`tutorial_marks`), gleich auf allen Geräten; der Stand aus dem Browser (bis 1.7.2) wird nicht übernommen. |
+| 277 | Fortschritt und Öffnen | Im Fenster ein Balken für alle Aufgaben, an jedem Kapitel „3 von 5“, ein Haken oder „Übersprungen“; am **Doktorhut** und hinter **Hilfe → Tutorial** die Zahl offener Kapitel. Abgeschlossen ist das Tutorial, wenn alle Kapitel erledigt oder übersprungen sind; dann gibt es einen **Glückwunsch**. Von selbst geht es weiter nur **einmal nach der ersten Anmeldung** auf breiten Bildschirmen auf; bestehende Konten bekommen ihre Haken aus dem Protokoll, das Fenster öffnet sich bei ihnen nicht. |
+| 278 | CI | Ändert 161: Die **Desktop-Pakete** entstehen nur noch bei einem Tag `v*`. Mit `main` und Tag zugleich gepusht bekam der zweite macOS-Job oft keinen Runner, und `main` war rot, obwohl alles stimmte; installierte Clients aktualisieren sich ohnehin nur aus Releases. Zwei Tests, die selten zufällig scheiterten (Hauptschlüssel mit umgedrehten Wörtern, Mehrfachauswahl), prüfen jetzt sicher. |
+
 ## Offen
 
 | Thema | Was fehlt |

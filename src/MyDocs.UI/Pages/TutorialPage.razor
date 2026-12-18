@@ -3,7 +3,7 @@
 @inject HelpState Help
 @inject NavigationManager Navigation
 
-@* Das frühere Tutorial steht als „Erste Schritte“ im Hilfefenster. Die Adresse bleibt für alte Links gültig und öffnet es neben der
+@* Das Tutorial steht im Hilfefenster. Die Adresse bleibt für alte Links gültig und öffnet es neben der
    Anleitung, auf Wunsch mit einem Kapitel: tutorial?chapter=…. Ohne Anmeldung erreichbar. *@
 
 @code {
@@ -12,7 +12,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await Help.ShowFirstStepsAsync(ChapterId);
+        await Help.ShowTutorialAsync(ChapterId);
         Navigation.NavigateTo("guide", replace: true);
     }
 }

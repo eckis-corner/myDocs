@@ -3,354 +3,200 @@ using MyDocs.Shared.Household;
 
 namespace MyDocs.UI.Help;
 
-/// <summary>Erste Schritte und Anleitung auf Englisch (britisches Englisch wie in den Ressourcen).</summary>
+/// <summary>Tutorial und Anleitung auf Englisch (britisches Englisch wie in den Ressourcen).</summary>
 public static partial class HelpContent
 {
     private static HelpTexts English() => new(EnglishTutorial(), EnglishGuide());
 
     private static TutorialChapter[] EnglishTutorial() =>
     [
-        new(WelcomeChapter, "myDocs in five minutes", Icons.Material.Outlined.School,
-            """
-            myDocs manages your household's records: insurance policies, accounts, contracts, subscriptions, certificates, purchases, tech and medical bills. Instead of folders, everything sits on **entries** with their documents, and **follow-ups** make sure nothing gets left behind.
-            """,
+        new(WelcomeChapter, "Welcome to myDocs", Icons.Material.Outlined.School,
+            "myDocs keeps your household paperwork on **entries** with their documents; deadlines and review rules create **tasks** so that nothing gets forgotten. This tutorial takes you through everything important in small exercises. Tick off what you have done; myDocs recognises much of it by itself.",
             [
-                new("How it works",
-                    """
-                    1. An administrator sets up myDocs and creates accounts for the household.
-                    2. In each area you create **entries**, such as "Personal liability" or "Current account", each with a data sheet of matching fields.
-                    3. Letters, invoices and scans arrive in the **inbox**, where you assign them to one or more entries. Text in scans and photos is recognised and searchable.
-                    4. Review rules, notice periods and expiry dates create **tasks**. Every task has a person in charge; myDocs sends reminders by email and, if needed, tells the whole household.
-                    5. **myLife** fetches what is needed in an emergency from myDocs, encrypted.
-                    """),
-                new("The sidebar",
-                    """
-                    | Menu item | What for |
-                    | --- | --- |
-                    | Overview | What is due, deadlines, payments, inbox and state of the records |
-                    | Search | Full-text search across entries and documents, including the text of scans |
-                    | Tasks | Reviews, deadlines and to-dos |
-                    | Payments | What goes out regularly, per month and per year |
-                    | Taxes | All tax-relevant documents of a year |
-                    | Inbox | What has come in and still needs assigning (members only) |
-                    | Areas | Your entries, from "About me" to "Storage places" |
-                    | Templates | Templates for letters, chapter documents and the PDF design (members only) |
-                    | Household | Everyone in the household |
-                    | Clean up | Documents whose retention period has ended |
-                    | Administration | One page with tabs: log and trash; for administrators also the settings from General to Backup, users and full log |
-                    | Help | First steps and guide |
-                    | Account | Notifications, security, details, devices, myLife, log out |
-
-                    > At the top right are the search, the language, the account menu, the graduation cap for the first steps, the question mark for the guide and the light/dark switch. In the desktop client, the sidebar also shows **Being edited**.
-                    """),
-                new("The guide next to your work",
-                    """
-                    Click the **question mark** in the bar at the top. The guide appears on the right: first the procedures for the page you are on, then the search and all parts. Once you open a topic, it stays put while you work on other pages and in dialogs. **Back** returns to the overview. Many dialogs have their own question mark in the title bar.
-
-                    > On a phone the panel covers the page. Close it to do the work; the question mark takes you back to the same place.
-                    """),
-                new("The whole guide",
-                    """
-                    At the bottom of the sidebar, **Help → Guide** opens every procedure on a full page of its own. There, each topic can also be **opened in the panel on the right**. You can return to these chapters at any time under **Help → First steps** or with the graduation cap in the bar at the top.
-                    """),
+                new("seitenleiste", "Get to know the sidebar",
+                    "On the left are **Overview**, **Search**, **Tasks**, **Payments**, **Taxes**, **Inbox** and your **areas** with their entries. At the bottom you find **Administration**, **Help** and **Account**. Click through them once.", Page: ""),
+                new("anleitung", "Open the guide",
+                    "Click the **question mark** at the top. On the right you see the procedures for the page you are on. An open topic stays put while you keep working next to it.", Check: "help"),
+                new("uebersicht", "Look at the overview",
+                    "The **Overview** shows what is due, deadlines in the next 90 days, regular payments and the inbox. At the top you switch between **Mine** and **Household**.", Page: ""),
+                new("suche", "Search for something",
+                    "Type a word into the search box at the top. Search finds titles, fields, notes and the recognised text of scans, even with typos and parts of numbers.", Page: "search"),
             ],
-            ["anmelden", "rollen", "uebersicht"]),
+            ["uebersicht", "suche", "rollen"]),
 
-        new("einrichten", "Setting up", Icons.Material.Outlined.Key,
-            """
-            How you get your account depends on whether myDocs is already running: the **first person** sets up the instance with the setup wizard and becomes administrator. **Everyone else** gets an **activation link** from the administrator.
-            """,
+        new("konto", "Secure your account", Icons.Material.Outlined.Security,
+            "To log in you need your password and a **second factor**: the code from the authenticator app or a passkey. Now set up what protects and informs you day to day.",
             [
-                new("What to have ready",
-                    """
-                    - about five minutes,
-                    - an **authenticator app** on your phone, such as Microsoft Authenticator, Aegis or 1Password,
-                    - a printer or your password manager for the **10 recovery codes**.
-                    """),
-                new("The first person (administrator)",
-                    """
-                    1. myDocs is installed (see the guide, part "Administration"). On the first visit, **Setup** starts.
-                    2. Enter the **setup code** from the container log.
-                    3. Choose a name, an email address and a password of at least 12 characters.
-                    4. Scan the QR code with the authenticator app and enter the code.
-                    5. Print the **recovery codes** or store them in your password manager, then **Create account**.
-                    """),
-                new("Everyone else (activation link)",
-                    """
-                    1. Open the link the administrator sent you by messenger or email.
-                    2. Set a password, set up the authenticator app, store the recovery codes, done.
-
-                    > The activation link works once and for 7 days. If it has expired, ask the administrator for a new one.
-                    """),
+                new("codes", "Keep your recovery codes",
+                    "Keep the **10 recovery codes** from the setup printed or in your password manager. Under **Account → Security** you see how many are left.", Page: "account/security"),
+                new("passkey", "Set up a passkey",
+                    "Under **Account → Security** choose **Add passkey**. From then on, a fingerprint, face or PIN is enough when you log in instead of the code from the app.", Page: "account/security", Check: "passkey-added"),
+                new("profil", "Check your name and picture",
+                    "Under **Account → Details** check your last and first name and add a picture; it then appears at the top right instead of the account icon.", Page: "account/profile", Check: "profile-changed|profile-picture-changed"),
+                new("benachrichtigungen", "Set up notifications",
+                    "Under **Account → Notifications** you choose when your **daily summary** arrives and, if you like, push messages to your phone.", Page: "account/notifications"),
             ],
-            ["einrichtungsassistent", "konto-aktivieren", "installation"]),
+            ["wiederherstellungscode", "passkeys", "passwort-aendern", "profilbild", "benachrichtigungen"]),
 
-        new("anmelden", "Logging in and staying safe", Icons.Material.Outlined.Login,
-            """
-            To log in you need your **email address**, your **password** and a **second factor**: the code from the authenticator app or a passkey.
-            """,
+        new("haushalt", "Household and storage places", Icons.Material.Outlined.Diversity3,
+            "myDocs has a **shared collection** for the household and **private** entries. Roles decide who may do what: members read and change the shared collection, guests only read.",
             [
-                new("Day to day",
-                    """
-                    - After the password, myDocs asks for the six-digit code. If you have set up a **passkey**, **Confirm with passkey** is enough instead: fingerprint, face or the device PIN.
-                    - Under **Account → Security** you change your password, set up passkeys and see when you last used a passkey and how many recovery codes are left.
-                    - Under **Account → Details** you change your first and last name and add a picture; it then appears at the top right instead of the account icon.
-                    - To log out, use the account menu at the top right or **Account → Log out** in the sidebar.
-                    """),
-                new("Lost your phone?",
-                    """
-                    On the login page, choose **No access to the app? Use a recovery code**. Each of the 10 codes works only once. Once they are all used up, the administrator resets your access and you get a new activation link.
-
-                    > After five wrong passwords, the account is locked for 15 minutes.
-                    """),
+                new("personen", "Look at the household",
+                    "Under **Household** you find all people, including children without an account of their own. A person's **address** is used as the sender in letters.", Page: "household"),
+                new("privat", "Household or private",
+                    "What belongs to the **household** is visible to everyone and members may change it. What belongs to **me** is only visible to you and to whoever you share it with. Each entry also has a person **responsible** for it."),
+                new("ablageort", "Create a storage place",
+                    "Open **Storage places** in the sidebar, choose **New: storage place** and enter something like \"Insurance folder in the study\". Entries pick their place from this list.", Page: "area/14", Check: "object-created:location", Role: HouseholdRoles.Member),
+                new("kontakt", "Create an important contact",
+                    "Under **Important contacts** create, for example, your insurer or your bank. Contacts are the recipients of letters.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
+                new("protokoll", "Look at the log",
+                    "Under **Administration → Log** you see what you have done and what others have done with your private entries, including every look by the administrator.", Page: "admin?tab=audit"),
             ],
-            ["anmelden", "wiederherstellungscode", "passkeys", "profilbild"]),
+            ["personen", "rollen", "privat-freigeben", "ablageorte", "protokoll"]),
 
-        new("haushalt", "Household, roles and private entries", Icons.Material.Outlined.Diversity3,
-            """
-            myDocs knows the **shared records** of the household and **private** entries. Roles decide who may do what: **members** read and change the shared records, **guests** only read.
-            """,
+        new("eintraege", "Your first entries", Icons.Material.Outlined.Inventory2,
+            "The collection is divided into **areas**, from \"About me\" through insurance and contracts to health and technology. Every entry has a data sheet with suitable fields and any number of documents.",
             [
-                new("The household",
-                    """
-                    **Household** lists everyone: people with an account of their own and people without one, such as children as insured persons. You can choose people on entries, for example as insured person or account holder. A person's **address** is used as the sender in letters.
-                    """),
-                new("Household or private",
-                    """
-                    | Belongs to | Who sees it | Who changes it |
-                    | --- | --- | --- |
-                    | Household | everyone in the household | all members |
-                    | Me (private) | only you and whoever you share it with | you and whoever you give "Can edit" |
-                    """),
-                new("Responsible",
-                    """
-                    Every entry has a person in charge. They get its tasks, such as the regular review. Only someone with an account can be in charge.
-
-                    > Under **Administration → Log** you see what you did and what others did with your private entries, including every look by the administrator.
-                    """),
+                new("bankkonto", "Create your current account",
+                    "Under **Bank accounts & securities** choose **New: bank account**, enter the bank, IBAN and account holder and **Save**. Later, payments are linked to this account.", Page: "object/new/bankAccount", Check: "object-created:bankAccount"),
+                new("versicherung", "Create an insurance policy",
+                    "Under **Insurance** create, for example, your personal liability insurance: insurer, policy number, premium and frequency, main due date and notice period. From this, myDocs works out the last day to cancel.", Page: "object/new/insurance", Check: "object-created:insurance"),
+                new("dokument", "Upload a document",
+                    "On the entry, upload the policy under **Documents** and choose **Policy / insurance certificate** as its kind. If you upload the same file again, the old versions are kept.", Check: "document-uploaded"),
+                new("aendern", "Change an entry",
+                    "Open an entry, change a field such as the premium and **save**. **History** shows who changed what and when.", Check: "object-changed"),
+                new("zustaendig", "Set owner and responsible person",
+                    "On the entry, **Belongs to** sets whether it belongs to the household or is private, and **Responsible** sets who looks after it. The responsible person receives its tasks."),
             ],
-            ["rollen", "personen", "privat-freigeben", "protokoll"]),
-
-        new("erfassen", "The first entries", Icons.Material.Outlined.Inventory2,
-            """
-            The records are divided into **areas**, from "About me" through insurance and contracts to purchases, health and tech. In each area you create **entries**. Every entry has a data sheet with matching fields and any number of **documents** with versions.
-            """,
-            [
-                new("An example: personal liability insurance",
-                    """
-                    1. In the sidebar under **Areas**, click **Insurance**.
-                    2. Choose **New: Insurance policy**.
-                    3. Enter the title, type "Personal liability", insurer, policy number, premium with frequency, main renewal date and notice period. Required fields are marked.
-                    4. Under **Belongs to**, choose whether the entry belongs to the household or is private, and under **Responsible**, who looks after it.
-                    5. **Save**. Then upload the policy under **Documents** and choose the document type **Policy**.
-
-                    From the main renewal date and the notice period, myDocs works out the last date for cancelling and creates the task **Cancel or renew?** in good time.
-                    """),
-                new("A good order to start with",
-                    """
-                    - **Storage places**: where the papers are kept, for example "Insurance folder in the study". Every entry picks its storage place from this list.
-                    - **Important contacts**: insurers, banks, doctors, tradespeople. They are the recipients in letters.
-                    - **Bank accounts & securities**: above all the current account the premiums are paid from.
-                    - **Insurance** and **Contracts & subscriptions**: everything with a premium and a notice period.
-                    - **Certificates & legal documents**: identity documents with expiry dates, certificates, powers of attorney.
-
-                    > New versions replace nothing: if you upload the same file again, the old versions are kept and can be downloaded.
-
-                    > If a document belongs to several entries, such as the household contents policy to both the insurance and the flat, file it only once and choose **Assign to entries …** in the document menu. Anything filed on the wrong entry you bring to the right place with **Move …**.
-                    """),
-            ],
-            ["eintrag-anlegen", "bearbeiten", "dokumente", "dokument-eintraege", "ablageorte", "zustand"]),
+            ["eintrag-anlegen", "dokumente", "dokument-angaben", "bearbeiten", "dokument-eintraege"], HouseholdRoles.Member),
 
         new("posteingang", "The inbox", Icons.Material.Outlined.Inbox,
-            """
-            Whatever comes in lands in the **inbox** first: uploaded files, photos from the camera, scans from the scanner and forwarded emails. It waits there until you assign it to an entry.
-            """,
+            "Everything that comes in lands in the **inbox** first: uploaded files, camera photos, scans and forwarded emails. It waits there until you assign it to an entry.",
             [
-                new("Four ways in",
-                    """
-                    | Way | How it works |
-                    | --- | --- |
-                    | Upload | **Inbox → Upload**, several files at once |
-                    | Camera | **Inbox → Camera**: photograph pages, sort, rotate and crop them, file them as one PDF |
-                    | Scanner | The scanner saves to a folder on the Synology; myDocs collects the scans every 30 seconds |
-                    | Email | Forward invoices and letters to the incoming mail address; myDocs collects them every 2 minutes |
-                    """),
-                new("Assigning",
-                    """
-                    1. Click a document in the list on the left. The preview and details appear on the right.
-                    2. Check the title, **Document type** and **Document date**.
-                    3. Under **Entries**, choose one or more entries: type part of the name and tick them in the list, which is grouped by type. If myDocs recognises a policy number or IBAN in the text, matching entries appear under **Suggestions:**; one click takes them over.
-                    4. If needed, **Create a task for it**, such as "Pay invoice" with a due date.
-                    5. **Assign**. The document now sits on every entry you chose.
-
-                    > If the administrator has set up rules under **Administration → Inbox rules**, they set the title and document type on arrival, hand household scans to the right person and preselect matching entries and the tax category. A rule title can contain placeholders such as {YYYY} for the current year or {LASTYEAR} for the year before. Dates found in the text are offered below the document date under **In the text:**. Checking and **Assign** stay with you, unless a rule assigns automatically.
-
-                    > What you upload or send by email is **private** at first. With **Give to the household**, the other members see it, and someone can **Take it over**. If something stays for more than a week, the task **Work through the inbox** appears.
-                    """),
+                new("hochladen", "Put something into the inbox",
+                    "Choose **Inbox → Upload** and upload a letter or an invoice. Text in scans and photos is recognised and becomes searchable.", Page: "inbox"),
+                new("zuordnen", "Assign a document",
+                    "Click the document, check the title, **document kind** and **date**, tick one or more entries under **Entries** and choose **Assign**. If myDocs recognises a policy number or IBAN, matching entries are suggested at the top.", Page: "inbox", Check: "document-assigned"),
+                new("haushalt", "Pass it to the household",
+                    "What you upload is **private** at first. With **Pass to household** the other members see it, and someone can **Take over** it.", Page: "inbox"),
+                new("kamera", "Capture with the camera",
+                    "On your phone choose **Inbox → Camera**: photograph pages, sort, rotate and crop them and save them as one PDF.", Page: "inbox/camera"),
+                new("mail", "By email or scanner",
+                    "Forward invoices to the **mail inbox** address or scan into the scan folder; myDocs collects both by itself. Your administrator knows the addresses."),
             ],
-            ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang", "posteingangsregeln"], HouseholdRoles.Member),
+            ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang"], HouseholdRoles.Member),
 
         new("wiedervorlage", "Tasks and follow-ups", Icons.Material.Outlined.EventRepeat,
-            """
-            At the heart of myDocs are **tasks**: reviews, deadlines and to-dos. Many arise by themselves from rules, others you create by hand. A task is only done once its **outcome** is settled.
-            """,
+            "Review rules, deadlines and follow-ups create **tasks** with a responsible person. myDocs reminds you by email and, if something is left lying, the whole household.",
             [
-                new("Where tasks come from",
-                    """
-                    | Kind | Created by |
-                    | --- | --- |
-                    | Review | the review rule of the type, such as every 12 months, or **Review now** on the entry |
-                    | Deadline | last date for cancelling, expiry date, end of a warranty or loan, filing the tax return |
-                    | To-do | by hand, on the entry, under **Tasks** or when assigning in the inbox |
-                    | Follow-up | a change of state, such as "cancelled": then "File the cancellation confirmation" |
-                    """),
-                new("Completing a task",
-                    """
-                    1. Open the task under **Tasks**, on the overview or on the entry.
-                    2. For a review, go through the data sheet and change it if needed.
-                    3. **Complete** and choose the outcome, such as **checked, unchanged** or **cancelled**. The entry then shows "Last reviewed" with today's date.
-
-                    If it cannot be done right now, **postpone** the task by up to 30 days with a reason, or set it to **Waiting for others** with a date on which it comes back.
-                    """),
-                new("When something is left lying",
-                    """
-                    - After 7 days, the task shows "due for 7 days".
-                    - After 14 days, an email goes to every member who may see it.
-                    - Under **Account → Notifications** you choose when your **daily summary** arrives.
-                    """),
+                new("ansehen", "Look at your tasks",
+                    "**Tasks** lists reviews, deadlines and to-dos, switchable at the top between **Mine** and **Household**, together with planned follow-ups.", Page: "tasks"),
+                new("anlegen", "Create a task",
+                    "Choose **New task**, for example \"Pay invoice\", set the due date and the responsible person and **Save**.", Page: "tasks", Check: "task-created", Role: HouseholdRoles.Member),
+                new("erledigen", "Complete a task",
+                    "Open a task, choose **Complete** and state the outcome. For a review, the entry then shows \"Last reviewed\" with today's date.", Page: "tasks", Check: "task-closed"),
+                new("zurueckstellen", "Understand postponing",
+                    "If now is not the right time, you **postpone** a task with a reason for at most 30 days. If it stays overdue for 14 days, everyone who may see it is informed."),
+                new("datei", "Set a follow-up on a file",
+                    "In a file's menu choose **Follow-up**: date, optionally an interval in months, responsible person and a note. On that day a task is created from it.", Check: "document-reminder-set", Role: HouseholdRoles.Member),
             ],
             ["vorgaenge", "pruefung", "fristen", "wiedervorlage-datei", "zurueckstellen", "benachrichtigungen"]),
 
-        new("ueberblick", "Keeping track", Icons.Material.Outlined.Dashboard,
-            """
-            The **overview** shows at a glance what is coming up. **Search**, **Payments**, **Taxes** and **Clean up** help you use the records and keep them small.
-            """,
+        new("vertraege", "Contracts and subscriptions", Icons.Material.Outlined.Autorenew,
+            "Under **Contracts & subscriptions** you keep track of terms, notice periods and prices. myDocs works out the last day to cancel and reminds you in good time.",
             [
-                new("On the overview",
-                    """
-                    - **Overdue and this week**: your tasks that are due.
-                    - **Deadlines in the next 90 days**: expiry dates, cancellation dates, contract ends.
-                    - **Regular payments** per month, per area.
-                    - **Inbox** and **State of the records**: entries with missing details or not reviewed for a long time.
-
-                    At the top you switch between **Mine** and **Household**.
-                    """),
-                new("Finding things",
-                    """
-                    The **search** at the top right looks through titles, all fields, notes, document names and the recognised text of scans, even with typos and for parts of numbers.
-                    """),
-                new("Payments, taxes, clean up",
-                    """
-                    - **Payments** adds up all running premiums, grouped by area, account or person in charge, and shows what goes away after cancellations.
-                    - **Taxes** collects all tax-relevant documents of a year by category, also as a ZIP for your tax adviser.
-                    - **Clean up** lists documents whose retention period has ended. myDocs never deletes anything by itself.
-                    """),
+                new("anlegen", "Create or import a contract",
+                    "Under **Contracts & subscriptions** create a contract, for example electricity or streaming, or **import** many at once from a spreadsheet.", Page: "area/5", Check: "object-created:contract"),
+                new("termine", "Check the cancellation date",
+                    "Enter the start, renewal and notice period. The contract then shows the **last day to cancel**, and in good time beforehand the task **Cancel or renew?** is created."),
+                new("kalender", "Subscribe to dates in your calendar",
+                    "Under **Account → Calendar subscription** create an address and subscribe to it in your calendar app. Cancellation days and contract ends then appear there.", Page: "account/calendar", Check: "calendar-created"),
             ],
-            ["uebersicht", "suche", "zahlungen", "steuern", "aufraeumen"]),
+            ["vertraege-importieren", "vertraege-termine", "kalender"], HouseholdRoles.Member),
 
-        new("schreiben", "Writing documents", Icons.Material.Outlined.EditNote,
-            """
-            myDocs creates new documents from **templates**: a cancellation letter in Word, a blank Excel workbook or a **chapter document** that you write in the browser and output as a PDF in your own design.
-            """,
+        new("ueberblick", "Keep track", Icons.Material.Outlined.Dashboard,
+            "**Payments**, **Taxes** and **Clean-up** help you use your collection and keep it small. Have a look at each page once.",
             [
-                new("A cancellation letter",
-                    """
-                    1. On the entry, such as the personal liability insurance, choose **New document** under **Documents**.
-                    2. Choose the **Template**, such as "Cancellation (letter)" or a Word template of your own.
-                    3. Choose the **Sender** and the **Recipient from contacts**, and adjust the **Subject** if needed.
-                    4. **Create**. Placeholders such as the policy number and address are already filled in.
-                    """),
-                new("Chapter documents",
-                    """
-                    A chapter document has an **outline** of chapters, plus tables, images, footnotes and references. You work on it with **Edit in the editor**; your work in progress is saved as you go. **Save version** turns it into a new version with a note on what changed. **Download as PDF** gives you a cover page, table of contents, header and footer in the design of the layout template.
-                    """),
-                new("Templates",
-                    """
-                    **Templates** has three kinds: **File templates** for Word, Excel and other formats, **Chapter templates** as a framework for chapter documents and **Layout templates** for the PDF design. You add your own with **Upload template**.
-
-                    > Word and Excel files are best edited in the desktop client: it opens them straight in Office, and every save becomes a version. In the browser, use **Edit in Word** on the document: Word saves straight back to myDocs.
-                    """),
+                new("zahlungen", "Look at payments",
+                    "**Payments** adds up all regular costs per month and year, by area, account or responsibility, and shows what goes away after cancellations.", Page: "payments"),
+                new("steuern", "Collect tax documents",
+                    "**Taxes** collects all tax-relevant documents of a year by category, also as a ZIP for your tax adviser.", Page: "taxes"),
+                new("aufraeumen", "Clean up",
+                    "**Clean-up** lists documents whose retention period has ended. myDocs never deletes anything by itself; you decide.", Page: "cleanup"),
+                new("zustand", "Fill in missing details",
+                    "On the **Overview**, **State of the collection** shows entries with missing details or not reviewed for a long time. Complete one of them.", Page: ""),
             ],
-            ["neues-dokument", "office-im-browser", "kapiteldokument", "pdf", "vorlagen", "layoutvorlage", "markdown"], HouseholdRoles.Member),
+            ["uebersicht", "zahlungen", "steuern", "steuerjahr", "aufraeumen"]),
+
+        new("bestand", "Maintain your collection", Icons.Material.Outlined.Checklist,
+            "Over time many things change: contracts end, ID cards are replaced, documents belong to several entries. This is how you keep the collection up to date.",
+            [
+                new("mehrfach", "Edit several at once",
+                    "In an area, tick entries and choose an action at the top, such as **Change responsible person** or **Delete**.", Page: "area/4"),
+                new("zustand", "Change the state",
+                    "When a contract has been cancelled or an ID card replaced, choose **Change state** on the entry. myDocs creates suitable follow-up tasks, such as \"File cancellation confirmation\"."),
+                new("mehrere", "One document on several entries",
+                    "In a document's menu choose **Assign entries …**, for example the contents insurance policy to the insurance and to the flat. It is still stored only once."),
+                new("archiv", "Archive and recycle bin",
+                    "What no longer applies goes into the **archive** and stays readable. Deleted items stay in the **recycle bin** under **Administration** for 30 days and can be restored.", Page: "admin?tab=trash"),
+            ],
+            ["mehrfachauswahl", "zustand", "dokument-eintraege", "archiv", "korrespondenz-ausbildung", "technik-netzwerk"], HouseholdRoles.Member),
+
+        new("schreiben", "Write documents", Icons.Material.Outlined.EditNote,
+            "myDocs creates new documents from **templates**: a cancellation letter in Word, an Excel list or a **chapter document** that you write in the browser and export as a PDF in your own design.",
+            [
+                new("brief", "A letter from a template",
+                    "On the entry, choose **New document** under **Documents**, then a template such as \"Cancellation (letter)\", sender and recipient. Placeholders such as the policy number are already filled in.", Check: "document-created"),
+                new("kapitel", "Write a chapter document",
+                    "You edit a chapter document with **Edit in editor**: chapters, tables, pictures and footnotes. **Save version** turns it into a new version, also as a PDF.", Check: "document-version-added"),
+                new("office", "Office files from the browser",
+                    "On a Word document choose **Edit in Word**: Word saves straight back to myDocs, and every save becomes a version."),
+                new("vorlage", "Upload your own template",
+                    "Under **Templates** choose **Upload template**, for example your letterhead in Word.", Page: "templates", Check: "template-created"),
+            ],
+            ["neues-dokument", "kapiteldokument", "pdf", "office-im-browser", "vorlagen", "layoutvorlage", "markdown"], HouseholdRoles.Member),
 
         new("desktop", "The desktop client", Icons.Material.Outlined.Computer,
-            """
-            The desktop client for Windows, macOS and Linux shows the same interface as the browser and can also **edit** Office files and watch an **inbox folder**.
-            """,
+            "The desktop client for Windows, macOS and Linux shows the same interface as the browser and can also **edit** Office files, watch an **inbox folder** and keep entries available **offline**.",
             [
-                new("Connecting",
-                    """
-                    1. Download the client from the release and start it.
-                    2. Enter the address of your instance and **Sign in in the browser**.
-                    3. Log in in the browser as usual and, at **Sign in a device**, choose **Allow**.
-                    """),
-                new("Editing Office files",
-                    """
-                    - Choose **Edit** on a document: the file is checked out and opens in the default app. Others see "Being edited by …".
-                    - **Every save** becomes a new version. Without a connection you can keep going; the upload happens as soon as myDocs can be reached.
-                    - **Done: check in** uploads the last version and releases the document.
-                    """),
-                new("Inbox folder",
-                    """
-                    Under **Inbox → Choose folder**, pick a folder. Whatever is saved there goes into your inbox.
-                    """),
-                new("Reading offline",
-                    """
-                    Click **Available offline** at the top of an entry. Its data sheet and documents are then stored encrypted on the computer and synced every hour. When the Synology cannot be reached, the client shows these entries for reading; **Log out** deletes the copies.
-
-                    > Under **Account → Devices** you see every connected client and can revoke a lost computer at once.
-                    """),
+                new("verbinden", "Connect the client",
+                    "Under **Account → Devices** download and install the client for your system, enter the address of your instance and choose **Allow** in the browser.", Page: "account/devices", Check: "device-added"),
+                new("bearbeiten", "Edit a file",
+                    "In the client choose **Edit** on a document. The file opens in Office, every save becomes a version, and **Done: check in** releases it again.", Check: "document-checked-out", Role: HouseholdRoles.Member),
+                new("ordner", "Choose an inbox folder",
+                    "In the client choose a folder under **Inbox → Choose folder**. Whatever lands there goes into your inbox.", Role: HouseholdRoles.Member),
+                new("offline", "Read entries offline",
+                    "Click **Available offline** on an entry. The data sheet and documents are then kept encrypted on the computer, even when the server cannot be reached."),
             ],
             ["desktop-verbinden", "office-bearbeiten", "eingangsordner", "offline-lesen", "geraete"]),
 
         new("mylife", "Together with myLife", Icons.Material.Outlined.Shield,
-            """
-            myDocs is for every day, myLife is for emergencies. What your family needs in an emergency, **myLife** fetches from myDocs and encrypts in the browser. myDocs only supplies it; the myLife server sees nothing in plain text.
-            """,
+            "myDocs is for everyday life, myLife for emergencies. What your family needs in an emergency, **myLife** fetches from myDocs and encrypts in the browser.",
             [
-                new("Connecting once",
-                    """
-                    1. **Account → myLife → Connect to myLife**. The token is shown only now.
-                    2. **Open in myLife**. After unlocking, myLife asks whether it should connect to myDocs.
-                    3. In myLife, under **Sync with myDocs**, choose **Take over encrypted**.
-                    """),
-                new("What is transferred",
-                    """
-                    - your own entries and the household entries you are in charge of, as long as **Keep in myLife** is on for the entry,
-                    - documents only if you mark them with **Copy to myLife** in the document menu, up to 25 MB per file.
-
-                    Purchases, invoices, health, and tech and network always stay in myDocs.
-
-                    > If changes wait 30 days without being taken over in myLife, you get the task **Sync myLife**.
-                    """),
+                new("verbinden", "Connect to myLife",
+                    "Choose **Account → myLife → Connect to myLife**, then **Open in myLife** and confirm the connection there.", Page: "account/mylife", Check: "mylife-connected"),
+                new("umfang", "Decide what is transferred",
+                    "Switch **Keep in myLife** on or off on the entry. Documents only go along if you mark them with **Transfer to myLife** in their menu."),
+                new("uebernehmen", "Take it over in myLife",
+                    "In myLife choose **Take over encrypted** under **Sync with myDocs**. If changes wait for 30 days, a task reminds you.", Check: "mylife-synced"),
             ],
             ["mylife-verbinden", "mylife-umfang", "mylife-trennen"]),
 
         new(AdministrationChapter, "For administrators", Icons.Material.Outlined.AdminPanelSettings,
-            """
-            As administrator you create accounts, set up email, incoming mail and the scanner, and look after **backup and master key**. All the pages for this are under **Administration**.
-            """,
+            "As an administrator you create accounts, set up email, the mail inbox and the scanner and look after **backup and master key**. All pages for this are under **Administration**.",
             [
-                new("After installing",
-                    """
-                    1. **Administration → General** and **Email**: enter the address of myDocs and the email settings, then **Save and send me a test email**.
-                    2. **Administration → Users**: create accounts for the household and pass on the activation links.
-                    3. **Administration → Backup**: **Show master key**, print it and keep it away from the NAS.
-                    4. Optional: set up incoming mail, the scan folder and ntfy, choose formats and the default layout template.
-                    5. Optional: under **Administration → Document types**, adjust names and retention periods, add your own types and deactivate the ones you do not need.
-                    """),
-                new("Taking work off the inbox",
-                    """
-                    Whatever arrives regularly, such as payslips, bank statements or payroll tax certificates, is recognised by **inbox rules** under **Administration → Inbox rules**, by channel and keywords. They set title and document type, put household scans into the right person's inbox and suggest entries and a tax category.
-                    """),
-                new("Regularly, about once a month",
-                    """
-                    - The last backup is from today or yesterday, without errors.
-                    - **Administration → Processing** says "The worker is ready." and nothing has failed.
-                    - Install updates, most easily with `tools/update.sh`; it backs up first by itself.
-
-                    > With the **admin view** in the account menu you also see other people's private entries, read-only. Every access appears in that person's log.
-                    """),
+                new("mail", "Set up address and email",
+                    "Under **Administration → General** and **Email** enter the address of myDocs and the mail server, then **Save and send test mail to me**.", Page: "admin?tab=mail", Check: "settings-changed"),
+                new("benutzer", "Create accounts",
+                    "Under **Administration → Users** create accounts for the household and pass on the activation links.", Page: "admin?tab=users", Check: "user-created"),
+                new("hauptschluessel", "Secure the master key",
+                    "Under **Administration → Backup** choose **Show master key**, print the 24 words and keep them away from the NAS. Without it the files cannot be restored.", Page: "admin?tab=backup", Check: "master-key-shown"),
+                new("sicherung", "Check the backup",
+                    "The last backup should be from today or yesterday, without errors. **Processing** shows whether the worker is ready.", Page: "admin?tab=backup"),
+                new("regeln", "Create inbox rules",
+                    "For what arrives regularly, such as payslips or bank statements, **inbox rules** recognise it and set title, document kind and entries by themselves.", Page: "admin?tab=inbox-rules"),
+                new("update", "Install updates",
+                    "You install updates on the server with `update.sh`; it makes a backup first. The desktop clients follow by themselves."),
             ],
             ["installation", "benutzer", "einstellungen", "posteingangsregeln", "dokumentarten", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"], HouseholdRoles.Admin),
     ];

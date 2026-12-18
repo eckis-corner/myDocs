@@ -12,7 +12,7 @@
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         <MudText Typo="Typo.h4" HtmlTag="h1">@L["NavGuide"]</MudText>
         <MudStack Row Wrap="Wrap.Wrap" Spacing="1">
-            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.School" OnClick="() => Help.ShowFirstStepsAsync()" data-testid="to-first-steps">@L["NavFirstSteps"]</MudButton>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.School" OnClick="() => Help.ShowTutorialAsync()" data-testid="to-first-steps">@L["NavTutorial"]</MudButton>
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.UnfoldMore" OnClick="ExpandAll" data-testid="expand-all">@L["HelpExpandAll"]</MudButton>
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.UnfoldLess" OnClick="CollapseAll">@L["HelpCollapseAll"]</MudButton>
         </MudStack>

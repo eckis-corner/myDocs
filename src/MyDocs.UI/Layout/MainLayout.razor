@@ -36,16 +36,19 @@
         <UserMenu />
         @if (Help is { } help)
         {
-            @* Wie cleverDocs (270): Doktorhut für die Ersten Schritte, Fragezeichen für die Anleitung. Auf dem Handy ist dafür kein
-               Platz; dort führen „Hilfe“ in der Seitenleiste und der Verweis im Fenster zu den Ersten Schritten. *@
+            @* Wie cleverDocs (270): Doktorhut für das Tutorial, mit der Zahl offener Kapitel (277), Fragezeichen für die Anleitung.
+               Auf dem Handy ist dafür kein Platz; dort führen „Hilfe“ in der Seitenleiste und der Verweis im Fenster zum Tutorial. *@
             <div class="d-none d-sm-flex">
-                <MudTooltip Text="@L["NavFirstSteps"]">
-                    <MudIconButton Icon="@(help.ShowsFirstSteps ? Icons.Material.Filled.School : Icons.Material.Outlined.School)"
+                <MudTooltip Text="@TutorialLabel">
+                    <MudBadge Content="@OpenChapters" Visible="@(OpenChapters > 0)" Color="Color.Primary" Overlap Dot="false" Class="mydocs-tutorial-badge"
+                              data-testid="tutorial-badge">
+                    <MudIconButton Icon="@(help.ShowsTutorial ? Icons.Material.Filled.School : Icons.Material.Outlined.School)"
                                    Color="Color.Inherit"
-                                   aria-label="@L["NavFirstSteps"]"
-                                   aria-pressed="@(help.ShowsFirstSteps ? "true" : "false")"
-                                   data-testid="first-steps-toggle"
-                                   OnClick="help.ToggleFirstStepsAsync" />
+                                   aria-label="@L["NavTutorial"]"
+                                   aria-pressed="@(help.ShowsTutorial ? "true" : "false")"
+                                   data-testid="tutorial-toggle"
+                                   OnClick="help.ToggleTutorialAsync" />
+                    </MudBadge>
                 </MudTooltip>
             </div>
             <MudTooltip Text="@L["HelpWindow"]">
@@ -98,12 +101,17 @@
                     <MudNavLink Href="household" Icon="@Icons.Material.Outlined.Diversity3" data-testid="nav-household">@L["HouseholdTitle"]</MudNavLink>
                     <MudNavLink Href="cleanup" Icon="@Icons.Material.Outlined.CleaningServices" data-testid="nav-cleanup">@L["CleanupTitle"]</MudNavLink>
                 </MudNavMenu>
-                @* Unten immer sichtbar: Verwaltung, darunter „Hilfe“ mit Ersten Schritten und Anleitung direkt über „Konto“ (224, 225, 270). *@
+                @* Unten immer sichtbar: Verwaltung, darunter „Hilfe“ mit Tutorial und Anleitung direkt über „Konto“ (224, 225, 270). *@
                 <MudNavMenu Class="mydocs-nav mydocs-nav-account">
                     @* Verwaltung wie in myLife als eine Seite mit Reitern (Protokoll, Papierkorb; für Administratoren auch Einstellungen, Benutzer, Gesamtes Protokoll). *@
                     <MudNavLink Href="admin" Icon="@Icons.Material.Outlined.AdminPanelSettings" data-testid="nav-admin">@L["NavAdmin"]</MudNavLink>
                     <MudNavGroup Title="@L["NavHelp"]" Icon="@Icons.Material.Outlined.HelpOutline" @bind-Expanded="_helpExpanded" data-testid="nav-help">
-                        <MudNavLink OnClick="ShowFirstStepsAsync" Icon="@Icons.Material.Outlined.School" data-testid="nav-first-steps">@L["NavFirstSteps"]</MudNavLink>
+                        <MudNavLink OnClick="ShowTutorialAsync" Icon="@Icons.Material.Outlined.School" data-testid="nav-tutorial">
+                            @L["NavTutorial"]@if (OpenChapters > 0)
+                            {
+                                <span class="mydocs-nav-count" data-testid="nav-tutorial-count">@OpenChapters</span>
+                            }
+                        </MudNavLink>
                         <MudNavLink Href="guide" Icon="@Icons.Material.Outlined.MenuBook" data-testid="nav-guide">@L["NavGuide"]</MudNavLink>
                     </MudNavGroup>
                     <MudNavGroup Title="@L["NavAccount"]" Icon="@Icons.Material.Outlined.AccountCircle" Expanded="false" data-testid="nav-account">
@@ -184,6 +192,11 @@
             help.Changed += Refresh;
         }
 
+        if (Tutorial is { } tutorial)
+        {
+            tutorial.Changed += Refresh;
+        }
+
         if (ServiceProvider.GetService<AdminViewService>() is { } adminView)
         {
             adminView.Changed += () => InvokeAsync(StateHasChanged);
@@ -215,6 +228,12 @@
             && navigation.ToBaseRelativePath(navigation.Uri).Split('?', '#')[0] == "guide";
         _helpExpanded |= onGuide && !_onGuide;
         _onGuide = onGuide;
+
+        // Nach einem Seitenwechsel kann eine Aufgabe erledigt sein; die Zahl am Doktorhut folgt (höchstens alle 15 s).
+        if (Tutorial is { } tutorial)
+        {
+            _ = tutorial.RefreshAsync();
+        }
     }
 
     /// <summary>Sprunglink „Zum Inhalt“ auf die aktuelle Seite (mit &lt;base href="/"&gt; sonst die Startseite).</summary>
@@ -237,10 +256,16 @@
 
     private HelpState? Help => ServiceProvider.GetService<HelpState>();
 
+    private TutorialProgress? Tutorial => ServiceProvider.GetService<TutorialProgress>();
+
+    private int OpenChapters => Tutorial?.OpenChapters ?? 0;
+
+    private string TutorialLabel => OpenChapters > 0 ? L["TutorialOpenChapters", OpenChapters] : L["NavTutorial"];
+
     private void Refresh() => InvokeAsync(StateHasChanged);
 
-    /// <summary>„Erste Schritte“ in der Seitenleiste öffnet die Auswahl im Hilfefenster.</summary>
-    private Task ShowFirstStepsAsync() => Help?.ShowFirstStepsAsync() ?? Task.CompletedTask;
+    /// <summary>„Tutorial“ in der Seitenleiste öffnet die Auswahl im Hilfefenster.</summary>
+    private Task ShowTutorialAsync() => Help?.ShowTutorialAsync() ?? Task.CompletedTask;
 
     private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
 
@@ -252,6 +277,11 @@
         if (Help is { } help)
         {
             help.Changed -= Refresh;
+        }
+
+        if (Tutorial is { } tutorial)
+        {
+            tutorial.Changed -= Refresh;
         }
     }
 }

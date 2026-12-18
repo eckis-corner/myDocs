@@ -267,6 +267,7 @@ app.MapWebDavEndpoints(maxRequestBytes);
 app.MapMyLifeEndpoints();
 app.MapPaymentEndpoints();
 app.MapCalendarEndpoints();
+app.MapTutorialEndpoints();
 app.MapCleanupEndpoints();
 app.MapReminderEndpoints();
 app.MapDocumentKindEndpoints();

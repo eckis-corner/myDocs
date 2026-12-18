@@ -218,6 +218,8 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 
 **Hilfefenster ✅ (15.12.2026):** Die Hilfe fährt wie in cleverProducts von rechts herein und folgt Seite, Reiter und Dialog; das Tutorial ist darin als **Erste Schritte** zum Abhaken aufgegangen (265). Abnahme-Checkliste Teil 23.
 
+**Tutorial zum Abhaken ✅ (18.12.2026, 275–278):** Aus den Ersten Schritten wird wieder das **Tutorial**: 13 Kapitel mit 56 Aufgaben zum Durcharbeiten, mit **Hier hin** zur passenden Seite, Haken von Hand oder von selbst aus dem Protokoll, „Brauche ich nicht“ und „Von vorn beginnen“. Der Fortschritt liegt am Konto; die Zahl offener Kapitel steht am Doktorhut.
+
 **Anleitung im Hilfefenster ✅ (17.12.2026):** Wie in cleverDocs steht die Anleitung rechts neben der Arbeit; ein geöffnetes Thema bleibt beim Seitenwechsel stehen. Erste Schritte ohne Abhaken, Menügruppe **Hilfe** (Entscheidungen 270 bis 273).
 
 ## Als Nächstes

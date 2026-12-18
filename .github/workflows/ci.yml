@@ -140,8 +140,11 @@ jobs:
   # Desktop-Client (M4.4, 241): Velopack-Pakete je Plattform; bei einem Tag v* zusätzlich als Release, aus dem
   # sich installierte Clients aktualisieren. Beide macOS-Pakete entstehen in einem Job (osx-x64 per
   # Cross-Compile auf dem arm64-Runner): macOS-Runner sind knapp, und zwei Mac-Jobs je Lauf blieben oft ohne Runner.
+  # Nur bei einem Tag (278): Mit Tag und main zugleich gepusht bekam der zweite Mac-Job oft keinen Runner, und main
+  # war rot, obwohl alles stimmte. Installierte Clients aktualisieren sich ohnehin nur aus Releases.
   desktop:
     needs: build-test
+    if: startsWith(github.ref, 'refs/tags/v')
     strategy:
       fail-fast: false
       matrix:

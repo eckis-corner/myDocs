@@ -1948,6 +1948,33 @@ namespace MyDocs.Server.Data.Migrations
                     b.ToTable("task_objects", (string)null);
                 });
 
+            modelBuilder.Entity("MyDocs.Server.Data.TutorialMark", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("key");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("state");
+
+                    b.HasKey("UserId", "Key")
+                        .HasName("pk_tutorial_marks");
+
+                    b.ToTable("tutorial_marks", (string)null);
+                });
+
             modelBuilder.Entity("MyDocs.Server.Data.WebDavSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2533,6 +2560,16 @@ namespace MyDocs.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_task_objects_tasks_task_id");
+                });
+
+            modelBuilder.Entity("MyDocs.Server.Data.TutorialMark", b =>
+                {
+                    b.HasOne("MyDocs.Server.Data.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tutorial_marks_users_user_id");
                 });
 
             modelBuilder.Entity("MyDocs.Server.Data.WebDavSession", b =>

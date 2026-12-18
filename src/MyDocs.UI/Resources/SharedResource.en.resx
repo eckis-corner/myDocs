@@ -56,6 +56,7 @@
   <data name="Audit_document-deleted" xml:space="preserve"><value>Document deleted</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Document opened</value></data>
   <data name="Audit_document-kind-changed" xml:space="preserve"><value>Document type changed</value></data>
+  <data name="Audit_document-reminder-set" xml:space="preserve"><value>Follow-up set</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Document restored</value></data>
   <data name="Audit_document-unarchived" xml:space="preserve"><value>Document taken out of the archive</value></data>
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Document removed from entry</value></data>
@@ -676,15 +677,13 @@
   <data name="HelpClose" xml:space="preserve"><value>Close help</value></data>
   <data name="HelpCollapseAll" xml:space="preserve"><value>Collapse all</value></data>
   <data name="HelpExpandAll" xml:space="preserve"><value>Expand all</value></data>
-  <data name="HelpFirstStepsAll" xml:space="preserve"><value>All chapters</value></data>
-  <data name="HelpFirstStepsChoose" xml:space="preserve"><value>Choose a chapter to get to know myDocs step by step.</value></data>
   <data name="HelpFor" xml:space="preserve"><value>Guide for</value></data>
   <data name="HelpForDialog" xml:space="preserve"><value>Help for this dialog</value></data>
   <data name="HelpGoTo" xml:space="preserve"><value>Go to “{0}”</value></data>
   <data name="HelpGuideText" xml:space="preserve"><value>Every procedure in myDocs step by step. Each topic says who carries it out.</value></data>
   <data name="HelpHowTo" xml:space="preserve"><value>How it works</value></data>
   <data name="HelpMoreInGuide" xml:space="preserve"><value>More in the guide</value></data>
-  <data name="HelpNewHere" xml:space="preserve"><value>New here? First steps</value></data>
+  <data name="HelpNewHere" xml:space="preserve"><value>New here? Go to the tutorial</value></data>
   <data name="HelpNoHits" xml:space="preserve"><value>The guide has nothing on “{0}”.</value></data>
   <data name="HelpNoTopics" xml:space="preserve"><value>There is no topic of its own for this page.</value></data>
   <data name="HelpOpenBeside" xml:space="preserve"><value>Open in the panel on the right</value></data>
@@ -692,6 +691,8 @@
   <data name="HelpSearchPlaceholder" xml:space="preserve"><value>For example “inbox” or “cancellation”</value></data>
   <data name="HelpTopicCount" xml:space="preserve"><value>{0} topics</value></data>
   <data name="HelpTopicCountOne" xml:space="preserve"><value>1 topic</value></data>
+  <data name="HelpTutorialAll" xml:space="preserve"><value>All chapters</value></data>
+  <data name="HelpTutorialChoose" xml:space="preserve"><value>Work through the chapters in order and tick off what you have done. myDocs recognises much of it by itself.</value></data>
   <data name="HelpWholeGuide" xml:space="preserve"><value>Open as a page</value></data>
   <data name="HelpWindow" xml:space="preserve"><value>Help for this page</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Changes</value></data>
@@ -949,10 +950,10 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="NavAccount" xml:space="preserve"><value>Account</value></data>
   <data name="NavAdmin" xml:space="preserve"><value>Administration</value></data>
   <data name="NavAreas" xml:space="preserve"><value>Areas</value></data>
-  <data name="NavFirstSteps" xml:space="preserve"><value>First steps</value></data>
   <data name="NavGuide" xml:space="preserve"><value>Guide</value></data>
   <data name="NavHelp" xml:space="preserve"><value>Help</value></data>
   <data name="NavHome" xml:space="preserve"><value>Overview</value></data>
+  <data name="NavTutorial" xml:space="preserve"><value>Tutorial</value></data>
   <data name="New" xml:space="preserve"><value>New</value></data>
   <data name="NewDocument" xml:space="preserve"><value>New document</value></data>
   <data name="NewDocumentAt" xml:space="preserve"><value>The document is created on the entry “{0}”.</value></data>
@@ -1508,6 +1509,22 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TotpCode" xml:space="preserve"><value>Code from the authenticator app</value></data>
   <data name="TrashIntro" xml:space="preserve"><value>Deleted entries and documents can be restored here for 30 days.</value></data>
   <data name="TrashTitle" xml:space="preserve"><value>Trash</value></data>
+  <data name="TutorialAuto" xml:space="preserve"><value>Recognised automatically</value></data>
+  <data name="TutorialChapterDone" xml:space="preserve"><value>Done</value></data>
+  <data name="TutorialChapterProgress" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="TutorialChapterSkipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="TutorialCompleted" xml:space="preserve"><value>Well done! You have completed the tutorial. The guide helps you whenever you want to look something up.</value></data>
+  <data name="TutorialCompletedToast" xml:space="preserve"><value>Tutorial completed. Congratulations!</value></data>
+  <data name="TutorialGoTo" xml:space="preserve"><value>Go there</value></data>
+  <data name="TutorialLoadFailed" xml:space="preserve"><value>Progress cannot be loaded right now.</value></data>
+  <data name="TutorialOpenChapters" xml:space="preserve"><value>Tutorial: {0} chapters open</value></data>
+  <data name="TutorialProgress" xml:space="preserve"><value>{0} of {1} tasks done</value></data>
+  <data name="TutorialRestart" xml:space="preserve"><value>Start again</value></data>
+  <data name="TutorialRestartConfirm" xml:space="preserve"><value>All ticks are removed, including skipped chapters. What you have done so far no longer counts; only new actions tick themselves off again.</value></data>
+  <data name="TutorialSkip" xml:space="preserve"><value>Not needed</value></data>
+  <data name="TutorialSkipChapter" xml:space="preserve"><value>Skip this chapter</value></data>
+  <data name="TutorialUnskip" xml:space="preserve"><value>Needed after all</value></data>
+  <data name="TutorialUnskipChapter" xml:space="preserve"><value>Take up this chapter again</value></data>
   <data name="UserActivationUntil" xml:space="preserve"><value>Link valid until {0}</value></data>
   <data name="UserCreate" xml:space="preserve"><value>Create account</value></data>
   <data name="UserCreatedAt" xml:space="preserve"><value>Created</value></data>

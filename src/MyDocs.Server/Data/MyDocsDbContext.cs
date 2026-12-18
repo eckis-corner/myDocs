@@ -61,6 +61,8 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
 
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
 
+    public DbSet<TutorialMark> TutorialMarks => Set<TutorialMark>();
+
     public DbSet<WorkTask> Tasks => Set<WorkTask>();
 
     public DbSet<TaskObject> TaskObjects => Set<TaskObject>();
@@ -324,6 +326,15 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
             entity.HasKey(x => x.UserId);
             entity.Property(x => x.SyncedFingerprint).HasMaxLength(64);
             entity.HasIndex(x => x.TokenHash).IsUnique();
+            entity.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<TutorialMark>(entity =>
+        {
+            entity.ToTable("tutorial_marks");
+            entity.HasKey(x => new { x.UserId, x.Key });
+            entity.Property(x => x.Key).HasMaxLength(MyDocs.Shared.Tutorial.TutorialMarks.MaxKeyLength);
+            entity.Property(x => x.State).HasMaxLength(10);
             entity.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 

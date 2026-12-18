@@ -851,7 +851,7 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .chapter-outline .chapter-item.selected { background-color: var(--mud-palette-primary-hover); }
 .text-editor textarea { font-family: "JetBrains Mono NL", "Cascadia Mono", Consolas, "Courier New", monospace; font-size: .9rem; line-height: 1.5; }
 
-/* Erste Schritte und Anleitung (224): Texte aus HelpMarkdown, wie in myLife. */
+/* Tutorial und Anleitung (224): Texte aus HelpMarkdown, wie in myLife. */
 .mydocs-help-text p { margin: 0 0 0.75rem; }
 .mydocs-help-text p:last-child { margin-bottom: 0; }
 .mydocs-help-text ul,
@@ -945,4 +945,20 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 
 .mydocs-object-picker .mydocs-object-picker-option {
     padding-left: 32px;
+}
+
+/* Tutorial zum Abhaken (275, 277). */
+.mydocs-tutorial-step { display: flex; align-items: flex-start; gap: 4px; }
+.mydocs-tutorial-step .mud-checkbox { margin-left: -12px; }
+.mydocs-tutorial-skipped { opacity: 0.6; }
+.mydocs-tutorial-step[data-state="done"] h4,
+.mydocs-tutorial-step[data-state="recognised"] h4 { text-decoration: line-through; text-decoration-color: var(--mud-palette-text-disabled); }
+.mydocs-nav-count {
+    margin-left: 8px;
+    padding: 0 7px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    line-height: 18px;
+    background: var(--mydocs-accent, var(--mud-palette-primary));
+    color: #1b2a38;
 }

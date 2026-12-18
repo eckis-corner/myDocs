@@ -10,8 +10,8 @@ public enum HelpView
     /// <summary>Die Anleitung: Themen zur angezeigten Seite, Suche und alle Teile, oder ein geöffnetes Thema.</summary>
     Guide,
 
-    /// <summary>Die Ersten Schritte, Kapitel zum Lesen.</summary>
-    FirstSteps,
+    /// <summary>Das Tutorial: Kapitel mit Aufgaben zum Abhaken (275).</summary>
+    Tutorial,
 }
 
 public enum HelpContextKind
@@ -42,8 +42,8 @@ public sealed partial class HelpState(IJSRuntime js)
     /// <summary>Schon vor dem Laden bewusst geöffnet, etwa über <c>/tutorial</c>: Das Gespeicherte überschreibt die Ansicht dann nicht.</summary>
     private bool _chosen;
 
-    /// <summary>Das Thema wurde aus einem Kapitel der Ersten Schritte geöffnet: „Zurück“ führt dorthin.</summary>
-    private bool _fromFirstSteps;
+    /// <summary>Das Thema wurde aus einem Kapitel der Tutorial geöffnet: „Zurück“ führt dorthin.</summary>
+    private bool _fromTutorial;
 
     public bool IsOpen { get; private set; }
 
@@ -52,7 +52,7 @@ public sealed partial class HelpState(IJSRuntime js)
     /// <summary>Das geöffnete Thema der Anleitung; null zeigt die Übersicht.</summary>
     public string? TopicId { get; private set; }
 
-    /// <summary>Das geöffnete Kapitel der Ersten Schritte; null zeigt die Auswahl.</summary>
+    /// <summary>Das geöffnete Kapitel der Tutorial; null zeigt die Auswahl.</summary>
     public string? ChapterId { get; private set; }
 
     /// <summary>Ein Thema oder Kapitel wurde gerade neu gewählt und beginnt oben; sonst gilt die gemerkte Leseposition.</summary>
@@ -60,7 +60,7 @@ public sealed partial class HelpState(IJSRuntime js)
 
     public bool ShowsGuide => IsOpen && View == HelpView.Guide;
 
-    public bool ShowsFirstSteps => IsOpen && View == HelpView.FirstSteps;
+    public bool ShowsTutorial => IsOpen && View == HelpView.Tutorial;
 
     public event Action? Changed;
 
@@ -111,8 +111,8 @@ public sealed partial class HelpState(IJSRuntime js)
     /// </summary>
     public Task ToggleGuideAsync() => !ShowsGuide ? ShowAsync(HelpView.Guide) : TopicId is null ? CloseAsync() : ShowOverviewAsync();
 
-    /// <summary>Der Doktorhut: öffnet die Ersten Schritte dort, wo man war, oder schließt das Fenster.</summary>
-    public Task ToggleFirstStepsAsync() => ShowsFirstSteps ? CloseAsync() : ShowAsync(HelpView.FirstSteps);
+    /// <summary>Der Doktorhut: öffnet die Tutorial dort, wo man war, oder schließt das Fenster.</summary>
+    public Task ToggleTutorialAsync() => ShowsTutorial ? CloseAsync() : ShowAsync(HelpView.Tutorial);
 
     /// <summary>Die Übersicht zur angezeigten Seite. Das Fragezeichen eines Dialogs nimmt sie und schließt deshalb nie.</summary>
     public Task ShowOverviewAsync()
@@ -124,7 +124,7 @@ public sealed partial class HelpState(IJSRuntime js)
     /// <summary>Öffnet ein Thema der Anleitung; einen unbekannten Kurznamen beantwortet die Übersicht.</summary>
     public Task ShowTopicAsync(string topicId)
     {
-        _fromFirstSteps = ShowsFirstSteps;
+        _fromTutorial = ShowsTutorial;
         TopicId = HelpContent.Topic(topicId)?.Id;
         return ShowAsync(HelpView.Guide, startsAtTop: true);
     }
@@ -133,14 +133,14 @@ public sealed partial class HelpState(IJSRuntime js)
     public Task LeaveTopicAsync()
     {
         TopicId = null;
-        return ShowAsync(_fromFirstSteps ? HelpView.FirstSteps : HelpView.Guide);
+        return ShowAsync(_fromTutorial ? HelpView.Tutorial : HelpView.Guide);
     }
 
-    /// <summary>Öffnet die Ersten Schritte mit einem Kapitel oder, ohne bekannten Kurznamen, mit der Auswahl.</summary>
-    public Task ShowFirstStepsAsync(string? chapterId = null)
+    /// <summary>Öffnet die Tutorial mit einem Kapitel oder, ohne bekannten Kurznamen, mit der Auswahl.</summary>
+    public Task ShowTutorialAsync(string? chapterId = null)
     {
         ChapterId = HelpContent.Current.Tutorial.Any(c => c.Id == chapterId) ? chapterId : null;
-        return ShowAsync(HelpView.FirstSteps, startsAtTop: ChapterId is not null);
+        return ShowAsync(HelpView.Tutorial, startsAtTop: ChapterId is not null);
     }
 
     public Task CloseAsync()
@@ -167,7 +167,7 @@ public sealed partial class HelpState(IJSRuntime js)
     }
 
     /// <summary>
-    /// Nach der Anmeldung: lädt die Ansicht dieses Kontos. Beim allerersten Mal gehen die Ersten Schritte von
+    /// Nach der Anmeldung: lädt die Ansicht dieses Kontos. Beim allerersten Mal gehen die Tutorial von
     /// selbst auf. Auf schmalen Bildschirmen, wo das Fenster alles verdecken würde, bleibt es zu. Nach der Abmeldung
     /// (<paramref name="userId"/> leer) ist alles zurückgesetzt.
     /// </summary>
@@ -181,7 +181,7 @@ public sealed partial class HelpState(IJSRuntime js)
         _userId = userId;
         if (userId is null)
         {
-            (IsOpen, View, TopicId, ChapterId, _chosen, _fromFirstSteps) = (false, HelpView.Guide, null, null, false, false);
+            (IsOpen, View, TopicId, ChapterId, _chosen, _fromTutorial) = (false, HelpView.Guide, null, null, false, false);
             Changed?.Invoke();
             return;
         }
@@ -195,13 +195,13 @@ public sealed partial class HelpState(IJSRuntime js)
 
         if (!_chosen && stored is not null)
         {
-            (IsOpen, View, ChapterId) = (stored.Open && wide, stored.FirstSteps ? HelpView.FirstSteps : HelpView.Guide, stored.Chapter);
+            (IsOpen, View, ChapterId) = (stored.Open && wide, stored.FirstSteps ? HelpView.Tutorial : HelpView.Guide, stored.Chapter);
             TopicId = stored.Topic is { } topic ? HelpContent.Topic(topic)?.Id : null;
             StartsAtTop = false;
         }
         else if (!_chosen && wide)
         {
-            (IsOpen, View, ChapterId) = (true, HelpView.FirstSteps, HelpContent.WelcomeChapter);
+            (IsOpen, View, ChapterId) = (true, HelpView.Tutorial, HelpContent.WelcomeChapter);
             await SaveAsync();
         }
 
@@ -215,7 +215,7 @@ public sealed partial class HelpState(IJSRuntime js)
     {
         if (_userId is not null)
         {
-            var stored = new Stored(IsOpen, View == HelpView.FirstSteps, ChapterId, TopicId);
+            var stored = new Stored(IsOpen, View == HelpView.Tutorial, ChapterId, TopicId);
             await js.InvokeVoidAsync("myDocs.setHelpState", _userId, JsonSerializer.Serialize(stored, StoredJson.Default.Stored));
         }
     }
@@ -232,6 +232,7 @@ public sealed partial class HelpState(IJSRuntime js)
         }
     }
 
+    /// <summary>„FirstSteps“ heißt so seit 1.7.3 und bleibt, damit gespeicherte Stände gültig bleiben; gemeint ist das Tutorial.</summary>
     internal sealed record Stored(bool Open, bool FirstSteps, string? Chapter, string? Topic = null);
 
     [JsonSerializable(typeof(Stored))]

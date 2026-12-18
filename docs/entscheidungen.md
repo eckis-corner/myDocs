@@ -679,11 +679,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 281 | Beendete Verträge | Im Bereich **Verträge & Abos** stehen Verträge im Zustand **beendet** nicht mehr in der Liste. Über der Liste zeigt **Beendete einblenden (n)** sie wieder, **Beendete ausblenden** nimmt sie heraus; beim Wechsel des Bereichs sind sie wieder ausgeblendet. Gekündigte bleiben sichtbar, bis sie enden. Nur in der Liste, nicht in der Monatsübersicht (beendete zahlen nichts); Suche, Zahlungen und das Archiv sind unverändert. Andere Bereiche mit Verträgen (Versicherungen, Konten, Kredite) bleiben, wie sie sind. |
 
-## Runde 70 (18.12.2026, Arten der Versicherung alphabetisch)
+## Runde 70 (18.12.2026, Versicherungen: Art alphabetisch, eigene Spalten)
 
 | Nr. | Thema | Entscheidung |
 | ---: | --- | --- |
 | 282 | Auswahl „Art“ | Die **Art einer Versicherung** steht im Formular **alphabetisch** nach ihrem Namen in der Sprache der Oberfläche, **Sonstige** am Ende. Umgesetzt in MyCommon (`ObjectCatalog.IsSortedByName`, `CatalogText.Options`), damit myLife dieselbe Reihenfolge bekommt; gespeichert werden weiter dieselben Schlüssel. Andere Listen bleiben in ihrer Reihenfolge, weil sie eine natürliche haben (Rhythmus, Fristen) oder kurz sind; weitere lassen sich in `SortedByName` aufnehmen. Wirkt in myDocs, sobald MyCommon in einer neuen Version eingebunden ist. |
+| 283 | Spalten bei Versicherungen | Im Bereich **Versicherungen** ist die Spalte **Angaben** aufgeteilt in **Art** (der Versicherung) und **Versicherer**, beide sortierbar und vom Filter durchsucht; die Spalte mit der Art des Eintrags entfällt, weil alle Versicherungen sind. Weitere Bereiche mit nur einer Art können so eigene Spalten bekommen (`ColumnsByType` in `AreaPage`). |
 
 ## Offen
 

@@ -442,7 +442,7 @@ public static partial class HelpContent
                     "**Speichern**.",
                 ],
                 [
-                    "Der Bereich zeigt alle Einträge mit Art, Angaben, **Gehört**, **Zuständig** und Ablaufdatum, bei Verträgen statt der Art **Nächste Abbuchung** und **Kündbar bis**; **Filtern** sucht in der Liste.",
+                    "Der Bereich zeigt alle Einträge mit Art, Angaben, **Gehört**, **Zuständig** und Ablaufdatum, bei Verträgen statt der Art **Nächste Abbuchung** und **Kündbar bis**, bei Versicherungen statt Art und Angaben die **Art** der Versicherung und den **Versicherer**; **Filtern** sucht in der Liste.",
                     "Felder für Kontakte, Konten, Versicherungen, Verträge, Geräte oder Ablageorte verweisen auf andere Einträge. Am Ziel steht dann **Verweise von**.",
                     "Gäste sehen keinen Knopf **Neu**.",
                 ]),

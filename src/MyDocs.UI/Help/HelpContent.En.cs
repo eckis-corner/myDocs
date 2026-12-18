@@ -442,7 +442,7 @@ public static partial class HelpContent
                     "**Save**.",
                 ],
                 [
-                    "The area lists all entries with type, details, **Belongs to**, **Responsible** and expiry date, for contracts **Next payment** and **Cancel by** instead of the type; **Filter** searches the list.",
+                    "The area lists all entries with type, details, **Belongs to**, **Responsible** and expiry date, for contracts **Next payment** and **Cancel by** instead of the type, for insurance the **Type** of insurance and the **Insurer** instead of type and details; **Filter** searches the list.",
                     "Fields for contacts, accounts, insurance policies, contracts, devices or storage places refer to other entries. The target then shows **Referenced by**.",
                     "Guests do not see a **New** button.",
                 ]),

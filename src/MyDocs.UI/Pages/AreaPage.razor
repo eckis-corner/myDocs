@@ -98,11 +98,21 @@ else
                         <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Terms(o).NextDebit ?? DateOnly.MaxValue">@L["ContractNextDebit"]</MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="CancelOrder">@L["ContractCancelBy"]</MudTableSortLabel></MudTh>
                     }
-                    else
+                    else if (_columns.Count == 0)
                     {
                         <MudTh>@L["ObjectType"]</MudTh>
                     }
-                    <MudTh>@L["ObjectSummary"]</MudTh>
+                    @if (_columns.Count == 0)
+                    {
+                        <MudTh>@L["ObjectSummary"]</MudTh>
+                    }
+                    else
+                    {
+                        @foreach (var field in _columns)
+                        {
+                            <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Column(o, field)">@Catalog.Field(_types[0], field)</MudTableSortLabel></MudTh>
+                        }
+                    }
                     <MudTh>@L["ObjectOwner"]</MudTh>
                     <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Directory.PersonName(o.ResponsiblePersonId)">@L["ObjectResponsible"]</MudTableSortLabel></MudTh>
                     <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => o.ExpiresOn ?? DateOnly.MaxValue">@L["Expiry_default"]</MudTableSortLabel></MudTh>
@@ -142,11 +152,21 @@ else
                             }
                         </MudTd>
                     }
-                    else
+                    else if (_columns.Count == 0)
                     {
                         <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
                     }
-                    <MudTd DataLabel="@L["ObjectSummary"]" Class="mydocs-muted">@Summary(context)</MudTd>
+                    @if (_columns.Count == 0)
+                    {
+                        <MudTd DataLabel="@L["ObjectSummary"]" Class="mydocs-muted">@Summary(context)</MudTd>
+                    }
+                    else
+                    {
+                        @foreach (var field in _columns)
+                        {
+                            <MudTd DataLabel="@Catalog.Field(_types[0], field)" data-testid="@($"row-{field.Key}")">@(Column(context, field) is { Length: > 0 } shown ? shown : "–")</MudTd>
+                        }
+                    }
                     <MudTd DataLabel="@L["ObjectOwner"]">@(context.OwnerPersonId is null ? L["OwnerHousehold"] : Directory.PersonName(context.OwnerPersonId))</MudTd>
                     <MudTd DataLabel="@L["ObjectResponsible"]" data-testid="object-row-responsible">@(Directory.PersonName(context.ResponsiblePersonId) ?? "–")</MudTd>
                     <MudTd DataLabel="@L["Expiry_default"]">@(context.ExpiresOn?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
@@ -167,6 +187,17 @@ else
 
     /// <summary>Bereich „Verträge & Abos“: mit Terminen und Monatsübersicht (261).</summary>
     private bool _contracts, _months;
+
+    /// <summary>
+    /// Felder, die in Bereichen mit nur einer Art eigene Spalten statt „Angaben“ bekommen (283); die Spalte „Art“ des Eintrags
+    /// entfällt dort, weil alle dieselbe haben.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> ColumnsByType = new(StringComparer.Ordinal)
+    {
+        ["insurance"] = ["insuranceKind", "insurer"],
+    };
+
+    private List<FieldDefinition> _columns = [];
 
     /// <summary>Beendete Verträge und Abos zeigen (281); beim Wechsel des Bereichs wieder aus.</summary>
     private bool _showEnded;
@@ -194,6 +225,9 @@ else
         _selection.SetActive(false);
         _types = [.. MyDocsCatalog.TypesIn(Number)];
         _contracts = _types is [{ Key: ContractTerms.TypeKey }];
+        _columns = _types is [var only] && ColumnsByType.TryGetValue(only.Key, out var keys)
+            ? [.. keys.Select(k => only.Fields.First(f => f.Key == k))]
+            : [];
         _canCreate = AuthState is not null && (await AuthState).User.IsInRole(HouseholdRoles.Member);
         await LoadAsync();
     }
@@ -240,6 +274,9 @@ else
             .Select(f => Catalog.Display(f, values.Get(f.Key), Directory.TitleOf)));
     }
 
+    private string Column(ObjectSummaryDto item, FieldDefinition field) =>
+        new ObjectData { Fields = item.Fields }.Get(field.Key) is { Length: > 0 } value ? Catalog.Display(field, value, Directory.TitleOf) : string.Empty;
+
     private static bool IsEnded(ObjectSummaryDto item) => item.LifecycleState == LifecycleStates.Ended;
 
     private int EndedCount => _items?.Count(IsEnded) ?? 0;
@@ -251,7 +288,8 @@ else
         (!_contracts || _showEnded || !IsEnded(item))
         && (string.IsNullOrWhiteSpace(_filter)
         || item.Title.Contains(_filter, StringComparison.CurrentCultureIgnoreCase)
-        || Summary(item).Contains(_filter, StringComparison.CurrentCultureIgnoreCase));
+        || Summary(item).Contains(_filter, StringComparison.CurrentCultureIgnoreCase)
+        || _columns.Any(f => Column(item, f).Contains(_filter, StringComparison.CurrentCultureIgnoreCase)));
 
     /// <summary>Im Auswahlmodus kreuzt ein Klick auf die Zeile an, sonst öffnet er den Eintrag.</summary>
     private void Open(TableRowClickEventArgs<ObjectSummaryDto> row)

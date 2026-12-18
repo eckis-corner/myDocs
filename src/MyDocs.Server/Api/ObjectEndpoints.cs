@@ -90,8 +90,9 @@ internal static class ObjectEndpoints
             return Forbidden();
         }
 
-        if (request.OwnerPersonId is { } owner && owner != caller.PersonId)
+        if (request.OwnerPersonId is { } owner && (owner != caller.PersonId || type.Key == ObjectCatalog.CompanyType))
         {
+            // Firmen gehören immer dem Haushalt (284): ihr Name steht in den Feldern anderer Einträge.
             return ApiProblems.Of(ObjectErrors.OwnerInvalid);
         }
 
@@ -105,6 +106,7 @@ internal static class ObjectEndpoints
             return problem;
         }
 
+        await CompanyLinks.NormalizeAsync(db, type, request.Data, ct);
         var now = time.GetUtcNow();
         var item = new DocObject
         {
@@ -153,7 +155,7 @@ internal static class ObjectEndpoints
             var allowed = item.OwnerPersonId is null
                 ? request.OwnerPersonId == caller.PersonId && item.ResponsiblePersonId == caller.PersonId
                 : item.OwnerPersonId == caller.PersonId && request.OwnerPersonId is null && caller.IsMember;
-            if (!allowed)
+            if (!allowed || type.Key == ObjectCatalog.CompanyType)
             {
                 return ApiProblems.Of(ObjectErrors.OwnerInvalid);
             }
@@ -164,6 +166,9 @@ internal static class ObjectEndpoints
             return problem;
         }
 
+        await CompanyLinks.NormalizeAsync(db, type, request.Data, ct);
+        var oldTitle = item.Title;
+
         db.Entry(item).Property(o => o.Version).OriginalValue = request.Version;
         var previousOwner = item.OwnerPersonId;
         var before = Snapshot(item);
@@ -173,6 +178,7 @@ internal static class ObjectEndpoints
         item.UpdatedAt = time.GetUtcNow();
         var changes = AddHistory(db, item, before, Snapshot(item), caller.UserId, item.UpdatedAt);
         audit.Add(AuditActions.ObjectChanged, caller.UserId, item.OwnerPersonId ?? previousOwner, item.Id, title: item.Title, details: string.Join(", ", changes));
+        await CompanyLinks.PropagateRenameAsync(db, item, oldTitle, caller.UserId, item.UpdatedAt, ct);
         if (item.OwnerPersonId is null)
         {
             // Im Haushalt gibt es keine Freigaben; sie gelten nur für private Objekte.
@@ -483,7 +489,7 @@ internal static class ObjectEndpoints
 
     internal static ObjectSummaryDto Summary(DocObject o) =>
         new(o.Id, o.TypeKey, o.Title, o.OwnerPersonId, o.ResponsiblePersonId, o.ExpiresOn, o.UpdatedAt, o.Fields, o.LifecycleState, o.LifecycleDate,
-            o.LastReviewedOn, o.OverdueSince) { Prices = o.Prices };
+            o.LastReviewedOn, o.OverdueSince) { Prices = o.Prices, Locations = o.Locations };
 
     private static async Task<ObjectDto> ToDtoAsync(DocObject item, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
     {

@@ -40,7 +40,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 ## 4. Einträge (als A und B)
 
 - [ ] Je Bereich mindestens ein Testeintrag, etwa Girokonto (IBAN), Haftpflicht, Stromvertrag, Ausweis mit Ablaufdatum
-- [ ] Unter „Ablageorte“ zwei Orte; bei einem Schließfach den Ablageort des Schlüssels gewählt; das Datenblatt des Ablageorts zeigt „Verweise von“
+- [ ] Unter „Ablageorte“ zwei Orte; bei einem Schließfach den Ablageort des Schlüssels gewählt; das Datenblatt des Ablageorts zeigt „Verwendet in“
 - [ ] Pflichtfeld leer lassen: Hinweis direkt am Feld
 - [ ] B ändert den Eintrag von A; die Änderungen erscheinen unter „Änderungen“ mit Name, Zeit, alt → neu
 - [ ] A und B bearbeiten denselben Eintrag gleichzeitig: wer zuletzt speichert, bekommt den Hinweis auf die Änderung des anderen
@@ -477,6 +477,10 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 
 - [ ] Dokument an einem Eintrag **Ins Archiv**: verschwindet unter **Aktuell**, steht unter **Archiv**; **Aus dem Archiv holen** bringt es zurück
 - [ ] Vertrag auf **beendet** setzen: seine Dokumente liegen im Archiv; zurück auf **aktiv**: wieder aktuell
+- [ ] Nach dem Update stehen unter **Wichtige Kontakte** Firmen für die bisherigen Versicherer, Banken und Anbieter; die Einträge sind mit ihnen verknüpft (Symbol im Feld), ein privat verliehener Kredit nicht
+- [ ] Beim Anlegen einer Versicherung im Feld **Versicherer** tippen: Versicherungen stehen oben; „‚…‘ als Firma anlegen“ legt die Firma an und verknüpft sie
+- [ ] Unter **Versicherungsmakler** einen Kontakt oder eine Firma wählen; das Datenblatt der Firma zeigt **Verwendet in**
+- [ ] Eine Firma umbenennen: Der neue Name steht in den Einträgen, die Änderungen zeigen ihn; eine Firma lässt sich nicht privat stellen
 - [ ] Im Bereich **Versicherungen** stehen **Art** und **Versicherer** als eigene Spalten; beim Anlegen ist die Auswahl **Art** alphabetisch, **Sonstige** am Ende
 - [ ] Im Bereich **Verträge & Abos** fehlt der beendete Vertrag in der Liste; **Beendete einblenden (1)** zeigt ihn, **Beendete ausblenden** nimmt ihn wieder heraus
 - [ ] Dokument löschen, über **Papierkorb** der Liste **Wiederherstellen**

@@ -52,7 +52,7 @@ public static partial class HelpContent
                 new("protokoll", "Das Protokoll ansehen",
                     "Unter **Einstellungen → Protokoll** siehst du, was du getan hast und was andere mit deinen privaten Einträgen getan haben, auch jede Einsicht durch den Administrator.", Page: "admin?tab=audit"),
             ],
-            ["personen", "rollen", "privat-freigeben", "ablageorte", "protokoll"]),
+            ["personen", "rollen", "privat-freigeben", "ablageorte", "firmen", "protokoll"]),
 
         new("eintraege", "Die ersten Einträge", Icons.Material.Outlined.Inventory2,
             "Der Bestand ist in **Bereiche** gegliedert, von „Über mich“ über Versicherungen und Verträge bis zu Gesundheit und Technik. Jeder Eintrag hat ein Datenblatt mit passenden Feldern und beliebig viele Dokumente.",
@@ -443,7 +443,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Der Bereich zeigt alle Einträge mit Art, Angaben, **Gehört**, **Zuständig** und Ablaufdatum, bei Verträgen statt der Art **Nächste Abbuchung** und **Kündbar bis**, bei Versicherungen statt Art und Angaben die **Art** der Versicherung und den **Versicherer**; **Filtern** sucht in der Liste.",
-                    "Felder für Kontakte, Konten, Versicherungen, Verträge, Geräte oder Ablageorte verweisen auf andere Einträge. Am Ziel steht dann **Verweise von**.",
+                    "Felder für Kontakte, Konten, Versicherungen, Verträge, Geräte oder Ablageorte verweisen auf andere Einträge. Am Ziel steht dann **Verweise von**, bei Ablageorten und Firmen **Verwendet in**.",
                     "Gäste sehen keinen Knopf **Neu**.",
                 ]),
 
@@ -565,10 +565,28 @@ public static partial class HelpContent
                     "Am Eintrag im passenden Feld den Ort wählen, etwa **Aufbewahrungsort** beim Wertgegenstand oder **Ablageort Zulassungsbescheinigung Teil II** beim Fahrzeug.",
                 ],
                 [
-                    "Das Datenblatt eines Ablageorts zeigt unter **Verweise von** alles, was dort liegt.",
+                    "Das Datenblatt eines Ablageorts zeigt unter **Verwendet in** alles, was dort liegt.",
                     "Ablageorte gehen mit nach myLife, damit die Familie die Originale findet.",
                 ],
                 "area/14", "Ablageorte"),
+
+            new("firmen", "Firmen: Versicherer, Banken, Anbieter", Icons.Material.Outlined.Business,
+                "Mitglieder",
+                "Firmen stehen unter **Wichtige Kontakte** und werden in Feldern wie **Versicherer**, **Bank**, **Anbieter**, **Herausgeber (Bank)** bei Karten, **Gläubiger bzw. Schuldner** bei Krediten und bei Kontakten unter **Firma** gewählt. So stehen Telefon, Schadenhotline und Kundenportal einmal an der Firma, nicht in jedem Eintrag.",
+                [
+                    "Im Feld, etwa **Versicherer**, zu tippen beginnen. Die Liste zeigt die Firmen der passenden Branche zuerst, beim Versicherer also Versicherungen.",
+                    "Eine Firma wählen. Gibt es sie noch nicht, **„…“ als Firma anlegen** wählen: Sie entsteht mit diesem Namen und der passenden Branche.",
+                    "Weitere Angaben wie Telefon, **Telefon Schaden / Notfall**, Website und **Kundenportal** unter **Wichtige Kontakte** an der Firma ergänzen.",
+                    "Bei einer Versicherung unter **Versicherungsmakler** einen Kontakt (Ansprechpartner) oder eine Firma wählen; den Kontakt verbindest du über sein Feld **Firma** mit dem Maklerbüro.",
+                ],
+                [
+                    "Freier Text ohne Firma bleibt möglich; das Feld sagt dann „Nicht mit einer Firma verknüpft“. Heißt eine Firma genauso, verknüpft myDocs beim Speichern von selbst.",
+                    "Benennst du eine Firma um, ändert sich der Name in allen Einträgen. Das Datenblatt der Firma zeigt unter **Verwendet in**, wo sie vorkommt.",
+                    "Firmen gehören immer dem Haushalt. Wird eine gelöscht, behalten die Einträge ihren Namen als Text.",
+                    "Beim Update auf diese Version hat myDocs aus den bisherigen Namen einmalig Firmen angelegt und verknüpft; beim Kredit nur, wenn du ihn schuldest.",
+                    "Firmen gehen mit nach myLife; dort lassen sie sich genauso wählen und anlegen.",
+                ],
+                "area/10", "Wichtige Kontakte"),
 
             new("dokumente", "Dokumente hochladen und Versionen", Icons.Material.Outlined.AttachFile,
                 "Mitglieder",

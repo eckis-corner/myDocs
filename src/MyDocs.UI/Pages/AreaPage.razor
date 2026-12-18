@@ -7,7 +7,7 @@
 @inject ObjectDirectory Directory
 
 <PageTitle>@L["AppName"] – @Catalog.Area(Number)</PageTitle>
-<WindowHelp Title="@Catalog.Area(Number)" Topics="eintrag-anlegen, bereiche, mehrfachauswahl, archiv" />
+<WindowHelp Title="@Catalog.Area(Number)" Topics="@(Number == 10 ? "eintrag-anlegen, firmen, bereiche, mehrfachauswahl, archiv" : "eintrag-anlegen, bereiche, mehrfachauswahl, archiv")" />
 
 @if (MyDocsCatalog.Areas.All(a => a.Number != Number))
 {

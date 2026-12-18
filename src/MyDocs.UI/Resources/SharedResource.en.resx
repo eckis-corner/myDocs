@@ -275,6 +275,10 @@
   <data name="CommentSend" xml:space="preserve"><value>Send</value></data>
   <data name="CommentsNone" xml:space="preserve"><value>No comments yet.</value></data>
   <data name="CommentsTitle" xml:space="preserve"><value>Comments</value></data>
+  <data name="CompanyCreate" xml:space="preserve"><value>Create company “{0}”</value></data>
+  <data name="CompanyCreated" xml:space="preserve"><value>Company “{0}” created.</value></data>
+  <data name="CompanyHousehold" xml:space="preserve"><value>Companies always belong to the household so that their name is visible in every entry.</value></data>
+  <data name="CompanyNotLinked" xml:space="preserve"><value>Not linked to a company. Choose “Create company” in the list to keep it in “Important contacts”.</value></data>
   <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="ContractAnytime" xml:space="preserve"><value>any time</value></data>
   <data name="ContractAssumed" xml:space="preserve"><value>assumed</value></data>
@@ -1027,6 +1031,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ObjectSummary" xml:space="preserve"><value>Details</value></data>
   <data name="ObjectTitle" xml:space="preserve"><value>Title</value></data>
   <data name="ObjectType" xml:space="preserve"><value>Type</value></data>
+  <data name="ObjectUsedIn" xml:space="preserve"><value>Used in</value></data>
   <data name="OfflineDocuments" xml:space="preserve"><value>{0} documents, {1}</value></data>
   <data name="OfflineEmpty" xml:space="preserve"><value>No entry yet. Click the “Available offline” icon at the top of an entry.</value></data>
   <data name="OfflineFilter" xml:space="preserve"><value>Filter entries</value></data>

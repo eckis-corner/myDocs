@@ -81,6 +81,9 @@ internal static class TestDataCli
         var time = services.GetRequiredService<TimeProvider>();
         var seed = new Seed(user.Id, person, time.GetUtcNow());
         seed.Build();
+        // Firmen aus Versicherer, Bank, Anbieter … wie beim Update (284), als Testdaten gekennzeichnet.
+        var companies = await db.Objects.Where(o => !o.IsDeleted && o.TypeKey == ObjectCatalog.CompanyType).ToListAsync();
+        seed.Items.AddRange(CompanyUpgrade.Link(seed.Items, companies, person.Id, time.GetUtcNow(), Marker));
         foreach (var item in seed.Items)
         {
             SearchIndex.Update(item);

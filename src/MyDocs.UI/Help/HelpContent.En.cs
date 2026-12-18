@@ -52,7 +52,7 @@ public static partial class HelpContent
                 new("protokoll", "Look at the log",
                     "Under **Settings → Log** you see what you have done and what others have done with your private entries, including every look by the administrator.", Page: "admin?tab=audit"),
             ],
-            ["personen", "rollen", "privat-freigeben", "ablageorte", "protokoll"]),
+            ["personen", "rollen", "privat-freigeben", "ablageorte", "firmen", "protokoll"]),
 
         new("eintraege", "Your first entries", Icons.Material.Outlined.Inventory2,
             "The collection is divided into **areas**, from \"About me\" through insurance and contracts to health and technology. Every entry has a data sheet with suitable fields and any number of documents.",
@@ -443,7 +443,7 @@ public static partial class HelpContent
                 ],
                 [
                     "The area lists all entries with type, details, **Belongs to**, **Responsible** and expiry date, for contracts **Next payment** and **Cancel by** instead of the type, for insurance the **Type** of insurance and the **Insurer** instead of type and details; **Filter** searches the list.",
-                    "Fields for contacts, accounts, insurance policies, contracts, devices or storage places refer to other entries. The target then shows **Referenced by**.",
+                    "Fields for contacts, accounts, insurance policies, contracts, devices or storage places refer to other entries. The target then shows **Referenced by**, for storage places and companies **Used in**.",
                     "Guests do not see a **New** button.",
                 ]),
 
@@ -565,10 +565,28 @@ public static partial class HelpContent
                     "On the entry, choose the place in the matching field, such as **Storage location** for a valuable or the place of the registration certificate for a vehicle.",
                 ],
                 [
-                    "The data sheet of a storage place lists everything kept there under **Referenced by**.",
+                    "The data sheet of a storage place lists everything kept there under **Used in**.",
                     "Storage places go to myLife too, so the family can find the originals.",
                 ],
                 "area/14", "Storage places"),
+
+            new("firmen", "Companies: insurers, banks, providers", Icons.Material.Outlined.Business,
+                "Members",
+                "Companies are kept under **Important contacts** and chosen in fields such as **Insurer**, **Bank**, **Provider**, **Issuing bank** for cards, **Lender or borrower** for loans and, for contacts, **Company**. Phone, claims hotline and customer portal are then stored once at the company, not in every entry.",
+                [
+                    "Start typing in the field, such as **Insurer**. The list shows companies of the matching industry first, for the insurer the insurance companies.",
+                    "Choose a company. If it does not exist yet, choose **Create company \"...\"**: it is created with this name and the matching industry.",
+                    "Add more details such as phone, **Claims / emergency phone**, website and **Customer portal** at the company under **Important contacts**.",
+                    "For an insurance policy, choose a contact (contact person) or a company under **Insurance broker**; link the contact to the broker's office with its **Company** field.",
+                ],
+                [
+                    "Free text without a company is still possible; the field then says \"Not linked to a company\". If a company has the same name, myDocs links it when saving.",
+                    "If you rename a company, the name changes in all entries. The data sheet of the company shows where it is used under **Used in**.",
+                    "Companies always belong to the household. If one is deleted, the entries keep its name as text.",
+                    "With the update to this version, myDocs created and linked companies once from the existing names; for loans only if you owe them.",
+                    "Companies go to myLife too; there they can be chosen and created the same way.",
+                ],
+                "area/10", "Important contacts"),
 
             new("dokumente", "Uploading documents and versions", Icons.Material.Outlined.AttachFile,
                 "Members",

@@ -275,6 +275,10 @@
   <data name="CommentSend" xml:space="preserve"><value>Senden</value></data>
   <data name="CommentsNone" xml:space="preserve"><value>Noch keine Kommentare.</value></data>
   <data name="CommentsTitle" xml:space="preserve"><value>Kommentare</value></data>
+  <data name="CompanyCreate" xml:space="preserve"><value>„{0}“ als Firma anlegen</value></data>
+  <data name="CompanyCreated" xml:space="preserve"><value>Firma „{0}“ angelegt.</value></data>
+  <data name="CompanyHousehold" xml:space="preserve"><value>Firmen gehören immer dem Haushalt, damit ihr Name in allen Einträgen sichtbar ist.</value></data>
+  <data name="CompanyNotLinked" xml:space="preserve"><value>Nicht mit einer Firma verknüpft. In der Liste „als Firma anlegen“ wählen, um sie in „Wichtige Kontakte“ zu führen.</value></data>
   <data name="Confirm" xml:space="preserve"><value>Bestätigen</value></data>
   <data name="ContractAnytime" xml:space="preserve"><value>jederzeit</value></data>
   <data name="ContractAssumed" xml:space="preserve"><value>angenommen</value></data>
@@ -1027,6 +1031,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ObjectSummary" xml:space="preserve"><value>Angaben</value></data>
   <data name="ObjectTitle" xml:space="preserve"><value>Titel</value></data>
   <data name="ObjectType" xml:space="preserve"><value>Art</value></data>
+  <data name="ObjectUsedIn" xml:space="preserve"><value>Verwendet in</value></data>
   <data name="OfflineDocuments" xml:space="preserve"><value>{0} Dokumente, {1}</value></data>
   <data name="OfflineEmpty" xml:space="preserve"><value>Noch kein Eintrag. Am Eintrag oben das Symbol „Offline verfügbar“ anklicken.</value></data>
   <data name="OfflineFilter" xml:space="preserve"><value>Einträge filtern</value></data>

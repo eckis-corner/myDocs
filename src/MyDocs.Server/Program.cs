@@ -293,6 +293,7 @@ app.Services.GetRequiredService<MyDocs.Server.Infrastructure.Files.MasterKey>();
 await MyDocs.Server.Infrastructure.Templates.TemplateSeeder.EnsureAsync(app.Services);
 await MyDocs.Server.Infrastructure.Search.SearchIndex.BackfillAsync(app.Services);
 await MyDocs.Server.Infrastructure.Objects.NoticeUpgrade.RunAsync(app.Services);
+await MyDocs.Server.Infrastructure.Objects.CompanyUpgrade.RunAsync(app.Services);
 
 await app.RunAsync();
 return 0;

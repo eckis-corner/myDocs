@@ -220,6 +220,10 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 
 **Beendete Verträge ausblenden ✅ (18.12.2026, 281):** Der Bereich „Verträge & Abos“ blendet beendete Verträge aus; **Beendete einblenden** holt sie zurück.
 
+**Firmen ✅ (18.12.2026, 284–288):** Neue Art **Firma** unter „Wichtige Kontakte“; Versicherer, Bank, Anbieter, Kartenherausgeber, Kreditgeber und die Firma beim Kontakt wählen aus der Firmenliste (passende Branche zuerst) oder legen gleich eine an. Versicherungsmakler als Kontakt oder Firma. Beim Update werden aus den bisherigen Namen einmal Firmen angelegt. Auch in myLife; MyCommon mit neuem Feldtyp.
+
+**Versicherungen ✅ (18.12.2026, 282, 283):** Auswahl „Art“ alphabetisch, Spalten **Art** und **Versicherer** statt „Angaben“.
+
 **Anleitung abgeglichen ✅ (18.12.2026, 280):** Tutorial und Anleitung stimmen wieder mit der App überein; neuer Teil **Grundlagen** mit Menü und Kopfleiste, Hilfe und einer Übersicht aller Bereiche.
 
 **Menü „Einstellungen“ ✅ (18.12.2026, 279):** „Verwaltung“ heißt im Menü, auf der Seite und in allen Hilfetexten jetzt **Einstellungen**.

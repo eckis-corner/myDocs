@@ -37,7 +37,7 @@
         @if (_incoming.Count > 0)
         {
             <tr>
-                <th scope="row">@L["ObjectLinkedFrom"]</th>
+                <th scope="row">@(Type.Key is ObjectCatalog.CompanyType or ObjectCatalog.LocationType ? L["ObjectUsedIn"] : L["ObjectLinkedFrom"])</th>
                 <td>
                     @foreach (var other in _incoming)
                     {
@@ -50,7 +50,7 @@
                             {
                                 @other.Title
                             }
-                            <span class="mydocs-muted">(@Catalog.Type(other.TypeKey))</span>
+                            <span class="mydocs-muted ml-1">(@Catalog.Type(other.TypeKey))</span>
                         </div>
                     }
                 </td>

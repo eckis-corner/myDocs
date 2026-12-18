@@ -47,8 +47,8 @@ Falsches, widerrufenes oder gesperrtes Token: 401 mit `{ "title": "invalid-token
 }
 ```
 
-- **Umfang (163):** eigene private Einträge der Person und Haushaltseinträge, für die sie zuständig ist, jeweils mit „In myLife führen“; dazu die Ablageorte (Typ `location`), auf die sie verweisen.
-- **Felder** wie im Katalog von [my-common](https://github.com/eckis-corner/my-common) in kanonischer Form (wie in [format.md von myLife](https://github.com/eckis-corner/myLife/blob/main/docs/format.md)). Verweisfelder zeigen nur auf Einträge in `objects`; andere sind entfernt. Ablageort-Felder enthalten den Namen, `locations` die ID.
+- **Umfang (163):** eigene private Einträge der Person und Haushaltseinträge, für die sie zuständig ist, jeweils mit „In myLife führen“; dazu die Ablageorte (Typ `location`) und Firmen (Typ `company`, 284), auf die sie verweisen.
+- **Felder** wie im Katalog von [my-common](https://github.com/eckis-corner/my-common) in kanonischer Form (wie in [format.md von myLife](https://github.com/eckis-corner/myLife/blob/main/docs/format.md)). Verweisfelder zeigen nur auf Einträge in `objects`; andere sind entfernt. Ablageort- und Firmenfelder enthalten den Namen, `locations` die ID (Schlüssel ist das Feld).
 - **Lebenszyklus:** `lifecycleState` ist einer der Zustände von myDocs (`draft`, `active`, `cancelled`, `ended`, `valid`, `expiring`, `expired`, `replaced`, `present`, `disposed`, `archived`) oder fehlt. `ended` ist `true` bei `ended`, `archived`, `expired`, `replaced`, `disposed`; myLife setzt dann den Status *beendet* (29).
 - **`overdueSince`:** Die Prüfung in myDocs ist seit diesem Tag überfällig (14); myLife zeigt „Stand ungeprüft seit …“.
 - **Dokumente (58):** nur markierte, höchstens 25 MB, die aktuelle Version. `hash` ändert sich mit dem Inhalt (HMAC-SHA-256 des Klartexts mit einem Schlüssel von myDocs, kein Prüfwert für den Inhalt).

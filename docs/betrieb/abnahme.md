@@ -29,7 +29,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 3. Benutzer und Haushalt (als A)
 
-- [ ] Verwaltung → Benutzer: B als Mitglied und C als Gast angelegt, Aktivierungslinks kopiert
+- [ ] Einstellungen → Benutzer: B als Mitglied und C als Gast angelegt, Aktivierungslinks kopiert
 - [ ] B und C aktivieren ihr Konto über den Link (im privaten Fenster des Browsers oder auf dem Smartphone); ein zweites Öffnen des Links sagt „ungültig“
 - [ ] Haushalt: alle drei als Personen sichtbar; als A ein Kind ohne Konto mit Geburtsdatum hinzugefügt
 - [ ] Als C: Haushalt nur lesbar, kein Knopf „Person hinzufügen“
@@ -40,7 +40,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 ## 4. Einträge (als A und B)
 
 - [ ] Je Bereich mindestens ein Testeintrag, etwa Girokonto (IBAN), Haftpflicht, Stromvertrag, Ausweis mit Ablaufdatum
-- [ ] Unter „Ablageorte“ zwei Orte; bei einem Schließfach den Ablageort des Schlüssels gewählt; das Datenblatt des Ablageorts zeigt „Verweise von“
+- [ ] Unter „Ablageorte“ zwei Orte; bei einem Schließfach den Ablageort des Schlüssels gewählt; das Datenblatt des Ablageorts zeigt „Verwendet in“
 - [ ] Pflichtfeld leer lassen: Hinweis direkt am Feld
 - [ ] B ändert den Eintrag von A; die Änderungen erscheinen unter „Änderungen“ mit Name, Zeit, alt → neu
 - [ ] A und B bearbeiten denselben Eintrag gleichzeitig: wer zuletzt speichert, bekommt den Hinweis auf die Änderung des anderen
@@ -68,15 +68,15 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 7. Protokoll und Admin-Einsicht
 
-- [ ] Verwaltung → Protokoll (als B): eigene Aktionen und die Freigabe aus Teil 4
-- [ ] Verwaltung → Gesamtes Protokoll (als A): Anmeldungen, Fehlversuche aus Teil 2, Benutzerverwaltung; IPs gekürzt
+- [ ] Einstellungen → Protokoll (als B): eigene Aktionen und die Freigabe aus Teil 4
+- [ ] Einstellungen → Gesamtes Protokoll (als A): Anmeldungen, Fehlversuche aus Teil 2, Benutzerverwaltung; IPs gekürzt
 - [ ] A schaltet die Admin-Einsicht ein (Rückfrage, gelbes Band): Der private Eintrag von B ist sichtbar, aber nicht änderbar
 - [ ] Im Protokoll von B steht „Admin-Einsicht“ mit dem Namen von A
 - [ ] Neu laden: Admin-Einsicht ist aus
 
 ## 8. Sicherung und Rücksicherung
 
-- [ ] Verwaltung → Sicherung: kein Hinweis „kein Sicherungsschlüssel“; „Jetzt sichern“, die Sicherung erscheint in der Liste und unter `data/app/backup`
+- [ ] Einstellungen → Sicherung: kein Hinweis „kein Sicherungsschlüssel“; „Jetzt sichern“, die Sicherung erscheint in der Liste und unter `data/app/backup`
 - [ ] Hauptschlüssel mit Code angezeigt, **ausgedruckt** und getrennt von der NAS abgelegt; im Protokoll steht „Hauptschlüssel angezeigt“
 - [ ] Am nächsten Morgen: Sicherung um 3 Uhr ist da
 - [ ] **Rücksicherung geprobt:** einen Testeintrag löschen, Projekt stoppen, `restore … --confirm` wie in [installation.md](installation.md), Abschnitt 7, Projekt starten – der Eintrag und sein Dokument sind wieder da
@@ -84,7 +84,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 9. Einstellungen und Mail (M2, als A)
 
-- [ ] Verwaltung → Allgemein und E-Mail: Adresse `https://mydocs.eckis-corner.de`, eigenes SMTP-Konto, **Speichern und Testmail an mich** kommt an
+- [ ] Einstellungen → Allgemein und E-Mail: Adresse `https://mydocs.eckis-corner.de`, eigenes SMTP-Konto, **Speichern und Testmail an mich** kommt an
 - [ ] Neu laden: beim Passwort steht „Hinterlegt“, das Passwort selbst ist nicht zu sehen
 - [ ] Optional ntfy: Server eingetragen, Test an ein abonniertes Thema kommt in der App an
 - [ ] Ein neues Konto D anlegen: Der Aktivierungslink kommt zusätzlich per Mail, der Link darin funktioniert
@@ -114,7 +114,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 13. Verarbeitung und Volltext (M3.1, M3.2)
 
-- [ ] Verwaltung → Verarbeitung: „Der Worker ist bereit.“, „0 fehlgeschlagen“
+- [ ] Einstellungen → Verarbeitung: „Der Worker ist bereit.“, „0 fehlgeschlagen“
 - [ ] Ein Brief, mit dem Handy fotografiert und als JPEG hochgeladen: kurz „Wird verarbeitet …“, dann Vorschaubild; die Vorschau ist ein PDF, gerade ausgerichtet
 - [ ] Ein Scan als PDF ohne Text (vom Scanner): Die Suche nach einem Wort aus dem Brief findet das Dokument und zeigt die Stelle
 - [ ] Eine Word- und eine Excel-Datei: Vorschaubild und Vorschau als PDF, der Download ist die Originaldatei
@@ -144,7 +144,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 
 ## 16. Scan-Ordner (M3.5)
 
-- [ ] Verwaltung → Verarbeitung: „Der Scan-Ordner wird beobachtet.“
+- [ ] Einstellungen → Verarbeitung: „Der Scan-Ordner wird beobachtet.“
 - [ ] Einen Brief ins Ziel des Haushalts scannen: Nach spätestens einer Minute liegt er im Posteingang des Haushalts („Scanner“), die Datei ist aus dem Ordner verschwunden
 - [ ] Einen mehrseitigen Brief scannen: Er kommt als ein Dokument mit allen Seiten an, nicht vorzeitig
 - [ ] In das Ziel von B scannen: Er liegt im privaten Posteingang von B, A sieht ihn nicht
@@ -232,7 +232,7 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Haushalt: A hat eine Anschrift (sie wird zum Absender)
 - [ ] Ein Kontakt „Muster Versicherung AG“ mit mehrzeiliger Anschrift
 - [ ] Eine Versicherung „Privathaftpflicht“ mit Versicherer „Muster Versicherung AG“ und Versicherungsnummer „PHV-55443“
-- [ ] Verwaltung → Verarbeitung: „Der Worker ist bereit.“
+- [ ] Einstellungen → Verarbeitung: „Der Worker ist bereit.“
 
 **Punkt 1: Word-Brief aus einer Dateivorlage**
 
@@ -319,11 +319,11 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 
 ## 23. Hilfe und Menü (als A und C)
 
-- [ ] Seitenleiste: oben das Hauptmenü bis „Aufräumen“, unten immer sichtbar **Verwaltung**, **Hilfe** (Tutorial, Anleitung), **Konto**; mit aufgeklapptem „Verwaltung“ und „Konto“ scrollt die untere Leiste selbst
-- [ ] Als A: unter **Verwaltung** Protokoll, Papierkorb, Einstellungen, Benutzer, Gesamtes Protokoll, Sicherung; als C nur Protokoll und Papierkorb
+- [ ] Seitenleiste: oben das Hauptmenü bis „Aufräumen“, unten immer sichtbar **Einstellungen**, **Hilfe** (Tutorial, Anleitung), **Konto**; mit aufgeklappten „Einstellungen“ und „Konto“ scrollt die untere Leiste selbst
+- [ ] Als A: unter **Einstellungen** Protokoll, Papierkorb, Allgemein, Benutzer, Gesamtes Protokoll, Sicherung; als C nur Protokoll und Papierkorb
 - [ ] **Konto**: Benachrichtigungen, Sicherheit, Geräte, myLife, Abmelden; **Konto → Abmelden** führt zur Anmeldung (im Desktop-Client zu „Verbinden“)
 - [ ] Konto-Menü oben rechts: Name, Sicherheit, als A die Admin-Einsicht, Abmelden
-- [ ] **❓** oben in der Leiste: Das Hilfefenster fährt von rechts herein, die Seite rückt ein; **Hilfe** zeigt beim Wechsel der Seite deren Themen, auch je Reiter der Verwaltung
+- [ ] **❓** oben in der Leiste: Das Hilfefenster fährt von rechts herein, die Seite rückt ein; **Hilfe** zeigt beim Wechsel der Seite deren Themen, auch je Reiter der Einstellungen
 - [ ] **Haushalt → Person hinzufügen**: Der Dialog steht neben dem Hilfefenster, sein ❓ zeigt das passende Thema; das Fenster lässt sich dabei scrollen und schließen
 - [ ] **Tutorial** (Doktorhut): Kapitel mit Aufgaben zum Abhaken; ein neuer Eintrag hakt „Eine Versicherung anlegen“ von selbst ab; die Haken sind auch auf einem anderen Gerät da; die Zahl am Doktorhut sinkt mit jedem erledigten Kapitel
 - [ ] Auf dem Smartphone liegt das Hilfefenster über der Seite und lässt sich mit dem Kreuz schließen
@@ -401,7 +401,7 @@ Voraussetzung: Es gibt zwei Releases, etwa `v1.0.0` und `v1.0.1`, und die Synolo
 
 Voraussetzung: Ein Word-Dokument mit vielen Versionen, etwa durch mehrmaliges Speichern im Desktop-Client über einige Tage.
 
-- [ ] **Verwaltung → Allgemein → Alte Versionen**: Der Schalter ist aus, die Fristen stehen auf 30 und 365 Tagen
+- [ ] **Einstellungen → Allgemein → Alte Versionen**: Der Schalter ist aus, die Fristen stehen auf 30 und 365 Tagen
 - [ ] **Je Tag eine Version bis** auf 10 Tage → **Vorschau** markiert die Fristen als Fehler; zurück auf 365 → **Vorschau** nennt eine Zahl (mit frischen Versionen meist „keine Version“)
 - [ ] Zum Ausprobieren **Alle Versionen behalten** auf 1 Tag → **Vorschau** zählt die Speicherungen von vorgestern und älter, außer der letzten je Tag
 - [ ] Einschalten, **Speichern**; am nächsten Tag hat das Dokument weniger Versionen, die erste und die aktuelle sind noch da, die Nummern haben Lücken
@@ -438,19 +438,19 @@ Voraussetzung: Microsoft Office auf Windows und/oder Mac, LibreOffice zum Vergle
 
 ## 34. Dokumentarten (253, als A)
 
-- [ ] **Verwaltung → Dokumentarten**: die eingebauten Arten mit Aufbewahrung und den Spalten **Dokumente** und **Vorlagen**; nach jeder Spalte sortierbar
+- [ ] **Einstellungen → Dokumentarten**: die eingebauten Arten mit Aufbewahrung und den Spalten **Dokumente** und **Vorlagen**; nach jeder Spalte sortierbar
 - [ ] „Rechnung“ anklicken, Frist von 2 auf 1 Jahr ab Jahresende → gibt es alte Rechnungen, nennt myDocs vorher ihre Zahl; **Trotzdem speichern** → sie stehen unter **Aufräumen**, gelöscht ist nichts. Danach wieder auf 2 Jahre
 - [ ] Namen von „Schreiben“ in „Brief“ ändern → in den Auswahllisten (Posteingang, Dokumentangaben) und im Englischen steht „Brief“; **Zurücksetzen** holt Name und Frist zurück, die Markierung „angepasst“ verschwindet
 - [ ] **Neue Dokumentart** „Nebenkostenabrechnung“, 3 Jahre ab Jahresende → erscheint als „eigene“ in den Auswahllisten; einem Dokument zuweisen → **Löschen** ist gesperrt
 - [ ] Eine unbenutzte eigene Art anlegen und **Löschen** → weg; eine eingebaute Art lässt sich nicht löschen
 - [ ] „Garantieschein“ **Deaktivieren** → nicht mehr in den Auswahllisten; ein Dokument mit Garantieschein zeigt die Art weiter; wieder **Aktivieren**
-- [ ] Als B: kein Reiter **Dokumentarten** in der Verwaltung
+- [ ] Als B: kein Reiter **Dokumentarten** in den Einstellungen
 
 ## 35. Posteingangsregeln (254–258, als A und B)
 
 Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; zwei Einträge für B, etwa „Girokonto“ und „Arbeitgeber“.
 
-- [ ] Als A **Verwaltung → Posteingangsregeln → Neue Regel** ohne Bedingung oder ohne Wirkung → Hinweis, **Speichern** gesperrt
+- [ ] Als A **Einstellungen → Posteingangsregeln → Neue Regel** ohne Bedingung oder ohne Wirkung → Hinweis, **Speichern** gesperrt
 - [ ] Regel „Gehaltsabrechnung“: Stichwörter `Gehaltsabrechnung, Entgelt`, **Ein Stichwort genügt**; **Titel setzen** `Gehaltsabrechnung {JJJJ}-{MM}`, Dokumentart „Gehaltsabrechnung“, **Steuerkategorie vorschlagen** „Arbeit & Beruf“, unter **Einträge vorschlagen** beide Einträge in der nach Art gruppierten Liste ankreuzen (die Liste bleibt offen), **In den Posteingang von** B → in der Übersicht eine Zeile mit je einem Chip pro Wirkung und Eintrag
 - [ ] Eine Gehaltsabrechnung in den Posteingang des Haushalts scannen → sie liegt im privaten Posteingang von B, mit Titel „Gehaltsabrechnung <Jahr>-<Monat>“ und Dokumentart „Gehaltsabrechnung“
 - [ ] Als B beim Zuordnen: beide Einträge unter **Vorschläge:** mit „Regel „Gehaltsabrechnung““ und schon angekreuzt; **Steuerlich relevant** ist an, Steuerjahr und Kategorie vorausgefüllt mit „erkannt: Regel „Gehaltsabrechnung““
@@ -470,13 +470,19 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 
 ## 36. Hilfe zu den neuen Funktionen (als A)
 
-- [ ] **Anleitung**: Suche nach „Posteingangsregel“ und „Dokumentart“ findet die Themen **Regeln für den Posteingang** und **Dokumentarten und Aufbewahrungsfristen**; ihre Knöpfe führen in die richtigen Reiter der Verwaltung
+- [ ] **Anleitung**: Suche nach „Posteingangsregel“ und „Dokumentart“ findet die Themen **Regeln für den Posteingang** und **Dokumentarten und Aufbewahrungsfristen**; ihre Knöpfe führen in die richtigen Reiter der Einstellungen
 - [ ] **Tutorial → Für Administratoren** verweist auf beide Themen; dasselbe auf Englisch
 
 ## 37. Archiv und Papierkorb (als B)
 
 - [ ] Dokument an einem Eintrag **Ins Archiv**: verschwindet unter **Aktuell**, steht unter **Archiv**; **Aus dem Archiv holen** bringt es zurück
 - [ ] Vertrag auf **beendet** setzen: seine Dokumente liegen im Archiv; zurück auf **aktiv**: wieder aktuell
+- [ ] Nach dem Update stehen unter **Wichtige Kontakte** Firmen für die bisherigen Versicherer, Banken und Anbieter; die Einträge sind mit ihnen verknüpft (Symbol im Feld), ein privat verliehener Kredit nicht
+- [ ] Beim Anlegen einer Versicherung im Feld **Versicherer** tippen: Versicherungen stehen oben; „‚…‘ als Firma anlegen“ legt die Firma an und verknüpft sie
+- [ ] Unter **Versicherungsmakler** einen Kontakt oder eine Firma wählen; das Datenblatt der Firma zeigt **Verwendet in**
+- [ ] Eine Firma umbenennen: Der neue Name steht in den Einträgen, die Änderungen zeigen ihn; eine Firma lässt sich nicht privat stellen
+- [ ] Im Bereich **Versicherungen** stehen **Art** und **Versicherer** als eigene Spalten; beim Anlegen ist die Auswahl **Art** alphabetisch, **Sonstige** am Ende
+- [ ] Im Bereich **Verträge & Abos** fehlt der beendete Vertrag in der Liste; **Beendete einblenden (1)** zeigt ihn, **Beendete ausblenden** nimmt ihn wieder heraus
 - [ ] Dokument löschen, über **Papierkorb** der Liste **Wiederherstellen**
 - [ ] **Steuern**: Ein archiviertes Dokument des Jahres steht weiter unter **Alle** und im ZIP
 

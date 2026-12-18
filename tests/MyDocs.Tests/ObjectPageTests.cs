@@ -44,10 +44,51 @@ public sealed class ObjectPageTests : BunitContext
         var page = Render<AreaPage>(p => p.Add(a => a.Number, 4));
 
         page.WaitForAssertion(() => Assert.Contains("Haftpflicht", page.Markup, StringComparison.Ordinal));
-        Assert.Contains("Privathaftpflicht · HUK", page.Markup, StringComparison.Ordinal);
+        // Versicherungen: „Angaben“ aufgeteilt in Art und Versicherer (283), ohne die Spalte mit der Art des Eintrags.
+        Assert.Equal("Privathaftpflicht", page.Find("[data-testid=row-insuranceKind]").TextContent.Trim());
+        Assert.Equal("HUK", page.Find("[data-testid=row-insurer]").TextContent.Trim());
+        var headers = page.FindAll("[data-testid=objects] th").Select(h => h.TextContent.Trim()).ToList();
+        Assert.Contains("Art", headers);
+        Assert.Contains("Versicherer", headers);
+        Assert.DoesNotContain("Angaben", headers);
         Assert.Contains("Haushalt", page.Markup, StringComparison.Ordinal);
         Assert.Equal("Anna", page.Find("[data-testid=object-row-responsible]").TextContent.Trim());
         Assert.NotEmpty(page.FindAll("[data-testid=new-object]"));
+    }
+
+    /// <summary>Beendete Verträge und Abos sind ausgeblendet (281); ein Knopf holt sie zurück und blendet sie wieder aus.</summary>
+    [Fact]
+    public async Task EndedContractsAreHiddenUntilShown()
+    {
+        _api.OnJson("GET /api/objects", new List<ObjectSummaryDto>
+        {
+            new(Guid.NewGuid(), "contract", "Strom", null, Anna, null, DateTimeOffset.UtcNow, [], LifecycleStates.Active),
+            new(Guid.NewGuid(), "contract", "Fitnessstudio", null, Anna, null, DateTimeOffset.UtcNow, [], LifecycleStates.Ended),
+            new(Guid.NewGuid(), "contract", "Zeitung", null, Anna, null, DateTimeOffset.UtcNow, [], LifecycleStates.Cancelled),
+        });
+        var page = Render<AreaPage>(p => p.Add(a => a.Number, 5));
+
+        page.WaitForAssertion(() => Assert.Contains("Strom", page.Find("[data-testid=objects]").TextContent, StringComparison.Ordinal));
+        Assert.DoesNotContain("Fitnessstudio", page.Find("[data-testid=objects]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Zeitung", page.Find("[data-testid=objects]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("Beendete einblenden (1)", page.Find("[data-testid=toggle-ended]").TextContent.Trim());
+
+        await page.Find("[data-testid=toggle-ended]").ClickAsync(new());
+        Assert.Contains("Fitnessstudio", page.Find("[data-testid=objects]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("Beendete ausblenden", page.Find("[data-testid=toggle-ended]").TextContent.Trim());
+
+        await page.Find("[data-testid=toggle-ended]").ClickAsync(new());
+        Assert.DoesNotContain("Fitnessstudio", page.Find("[data-testid=objects]").TextContent, StringComparison.Ordinal);
+    }
+
+    /// <summary>Ohne beendete Verträge gibt es den Knopf nicht, in anderen Bereichen nie.</summary>
+    [Fact]
+    public void OtherAreasHaveNoButtonForEndedEntries()
+    {
+        var page = Render<AreaPage>(p => p.Add(a => a.Number, 4));
+
+        page.WaitForAssertion(() => Assert.Contains("Haftpflicht", page.Markup, StringComparison.Ordinal));
+        Assert.Empty(page.FindAll("[data-testid=toggle-ended]"));
     }
 
     [Fact]

@@ -275,6 +275,10 @@
   <data name="CommentSend" xml:space="preserve"><value>Senden</value></data>
   <data name="CommentsNone" xml:space="preserve"><value>Noch keine Kommentare.</value></data>
   <data name="CommentsTitle" xml:space="preserve"><value>Kommentare</value></data>
+  <data name="CompanyCreate" xml:space="preserve"><value>„{0}“ als Firma anlegen</value></data>
+  <data name="CompanyCreated" xml:space="preserve"><value>Firma „{0}“ angelegt.</value></data>
+  <data name="CompanyHousehold" xml:space="preserve"><value>Firmen gehören immer dem Haushalt, damit ihr Name in allen Einträgen sichtbar ist.</value></data>
+  <data name="CompanyNotLinked" xml:space="preserve"><value>Nicht mit einer Firma verknüpft. In der Liste „als Firma anlegen“ wählen, um sie in „Wichtige Kontakte“ zu führen.</value></data>
   <data name="Confirm" xml:space="preserve"><value>Bestätigen</value></data>
   <data name="ContractAnytime" xml:space="preserve"><value>jederzeit</value></data>
   <data name="ContractAssumed" xml:space="preserve"><value>angenommen</value></data>
@@ -311,6 +315,8 @@
   <data name="ContractNextDebit" xml:space="preserve"><value>Nächste Abbuchung</value></data>
   <data name="ContractNoDebits" xml:space="preserve"><value>Für die Summe seit Beginn fehlt der Beginn oder der Rhythmus, oder es wurde noch nichts abgebucht.</value></data>
   <data name="ContractTerms" xml:space="preserve"><value>Termine</value></data>
+  <data name="ContractsHideEnded" xml:space="preserve"><value>Beendete ausblenden</value></data>
+  <data name="ContractsShowEnded" xml:space="preserve"><value>Beendete einblenden ({0})</value></data>
   <data name="Copied" xml:space="preserve"><value>In die Zwischenablage kopiert.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Link kopieren</value></data>
@@ -875,7 +881,7 @@ myDocs meldet ein Problem, das ein Administrator lösen muss: {problem} (seit {s
 
 {detail}
 
-Bitte sieh in der Verwaltung nach:
+Bitte sieh in den Einstellungen nach:
 {link}
 
 Dieselbe Meldung kommt erst wieder, wenn das Problem behoben war, oder frühestens nach 24 Stunden, wenn Neues dazukommt. Solange das Problem besteht, zeigt myDocs Administratoren einen Hinweis.</value></data>
@@ -948,7 +954,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="MyLifeToken" xml:space="preserve"><value>Token für myLife</value></data>
   <data name="MyLifeTokenOnce" xml:space="preserve"><value>Das Token erscheint nur jetzt. Es erlaubt nur das Lesen der Einträge oben; wer es hat, kann sie lesen.</value></data>
   <data name="NavAccount" xml:space="preserve"><value>Konto</value></data>
-  <data name="NavAdmin" xml:space="preserve"><value>Verwaltung</value></data>
+  <data name="NavAdmin" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="NavAreas" xml:space="preserve"><value>Bereiche</value></data>
   <data name="NavGuide" xml:space="preserve"><value>Anleitung</value></data>
   <data name="NavHelp" xml:space="preserve"><value>Hilfe</value></data>
@@ -1025,6 +1031,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ObjectSummary" xml:space="preserve"><value>Angaben</value></data>
   <data name="ObjectTitle" xml:space="preserve"><value>Titel</value></data>
   <data name="ObjectType" xml:space="preserve"><value>Art</value></data>
+  <data name="ObjectUsedIn" xml:space="preserve"><value>Verwendet in</value></data>
   <data name="OfflineDocuments" xml:space="preserve"><value>{0} Dokumente, {1}</value></data>
   <data name="OfflineEmpty" xml:space="preserve"><value>Noch kein Eintrag. Am Eintrag oben das Symbol „Offline verfügbar“ anklicken.</value></data>
   <data name="OfflineFilter" xml:space="preserve"><value>Einträge filtern</value></data>
@@ -1128,7 +1135,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PersonAddress" xml:space="preserve"><value>Anschrift</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Mehrzeilig; Absender in Briefen.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Person hinzufügen</value></data>
-  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>{0} aus dem Haushalt entfernen? Das Konto wird gesperrt; private Einträge und Dokumente bleiben erhalten. Entsperren unter Administration → Benutzer holt die Person zurück.</value></data>
+  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>{0} aus dem Haushalt entfernen? Das Konto wird gesperrt; private Einträge und Dokumente bleiben erhalten. Entsperren unter Einstellungen → Benutzer holt die Person zurück.</value></data>
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>{0} entfernen?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Konto</value></data>
   <data name="PersonNameFromAccount" xml:space="preserve"><value>Der Name gehört zum Konto und wird dort mit geändert.</value></data>
@@ -1297,7 +1304,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="SetupCodeHelp" xml:space="preserve"><value>Steht im Protokoll des Containers, etwa im Container Manager unter mydocs-app → Protokoll. Nach jedem Neustart gilt ein neuer Code.</value></data>
   <data name="SetupDone" xml:space="preserve"><value>Zu myDocs</value></data>
   <data name="SetupFinish" xml:space="preserve"><value>Konto anlegen</value></data>
-  <data name="SetupIntro" xml:space="preserve"><value>myDocs ist noch nicht eingerichtet. Du legst jetzt das erste Konto an, es wird Administrator. Weitere Konten legst du danach in der Verwaltung an.</value></data>
+  <data name="SetupIntro" xml:space="preserve"><value>myDocs ist noch nicht eingerichtet. Du legst jetzt das erste Konto an, es wird Administrator. Weitere Konten legst du danach in den Einstellungen an.</value></data>
   <data name="SetupNext" xml:space="preserve"><value>Weiter</value></data>
   <data name="SetupRecoverySaved" xml:space="preserve"><value>Ich habe die Codes sicher aufbewahrt.</value></data>
   <data name="SetupRecoveryText" xml:space="preserve"><value>Das sind deine Wiederherstellungscodes. Mit ihnen kommst du in dein Konto, wenn das Gerät mit der Authenticator-App verloren geht. Drucke sie aus oder speichere sie im Passwortmanager. Sie werden nicht noch einmal angezeigt.</value></data>

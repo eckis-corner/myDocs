@@ -1,6 +1,6 @@
 #!/bin/sh
 # Aktualisiert myDocs auf der Synology (Entscheidung 228):
-#   1. sichert vorher (wie „Jetzt sichern“ in der Verwaltung),
+#   1. sichert vorher (wie „Jetzt sichern“ in den Einstellungen),
 #   2. vergleicht docker-compose.yml und .env mit dem Stand im Repository und bietet die neue docker-compose.yml an,
 #   3. holt die neuen Images (App und Worker) und startet das Projekt neu; Migrationen laufen beim Start,
 #   4. wartet, bis myDocs wieder bereit ist, und zeigt die neue Version,
@@ -71,7 +71,7 @@ if ! ask "Jetzt aktualisieren? myDocs ist dabei etwa eine Minute nicht erreichba
     exit 1
 fi
 
-# 1. Sicherung. Ältere Versionen kennen den Befehl „backup“ noch nicht; dann von Hand in der Verwaltung.
+# 1. Sicherung. Ältere Versionen kennen den Befehl „backup“ noch nicht; dann von Hand in den Einstellungen.
 echo
 echo "== Sicherung"
 if in_app env LC_ALL=C grep -a -q BackupNowAsync MyDocs.Server.dll 2>/dev/null; then
@@ -87,7 +87,7 @@ if in_app env LC_ALL=C grep -a -q BackupNowAsync MyDocs.Server.dll 2>/dev/null; 
     fi
 else
     echo "Diese Version kann noch nicht von der Kommandozeile sichern."
-    echo "Bitte jetzt in myDocs unter Verwaltung → Sicherung auf „Jetzt sichern“ klicken und warten, bis die Sicherung in der Liste steht."
+    echo "Bitte jetzt in myDocs unter Einstellungen → Sicherung auf „Jetzt sichern“ klicken und warten, bis die Sicherung in der Liste steht."
     ask "Gesichert, weitermachen?" || { echo "Abgebrochen, nichts geändert."; exit 1; }
 fi
 
@@ -158,7 +158,7 @@ if $has_curl; then
     echo
     echo "Fertig: ${before:-?} → $(current_version || echo '?')"
 else
-    echo "Fertig. Bitte kurz anmelden und unter Verwaltung nachsehen, ob Sicherung und Mailversand keinen Fehler zeigen."
+    echo "Fertig. Bitte kurz anmelden und unter Einstellungen nachsehen, ob Sicherung und Mailversand keinen Fehler zeigen."
 fi
 
 # 5. Desktop-Clients: die Installer aus dem GitHub-Release der laufenden Version (bei einer Vorabversion aus main das

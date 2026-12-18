@@ -75,12 +75,15 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
         // Zusatztypen (7) gehen nie nach myLife, auch wenn ihr Schalter in alten Daten noch an ist.
         var items = (await Scope(person.Id).ToListAsync(ct)).Where(o => MyDocsCatalog.GoesToMyLife(o.TypeKey)).ToList();
 
-        // Ablageorte, auf die diese Einträge verweisen, kommen mit, auch wenn jemand anderes für sie zuständig ist (63).
+        // Ablageorte und Firmen, auf die diese Einträge verweisen, kommen mit, auch wenn jemand anderes für sie zuständig
+        // ist (63, 284): verknüpft im Feld oder, wie der Versicherungsmakler, als Verweis.
         var ids = items.Select(i => i.Id).ToHashSet();
-        var wanted = items.SelectMany(i => i.Locations.Values).Where(id => !ids.Contains(id)).Distinct().ToList();
+        var wanted = items.SelectMany(i => i.Locations.Values.Concat(i.Fields.Values.Select(v => Guid.TryParse(v, out var g) ? g : Guid.Empty)))
+            .Where(id => id != Guid.Empty && !ids.Contains(id)).Distinct().ToList();
         if (wanted.Count > 0)
         {
-            items.AddRange(await db.Objects.Where(o => wanted.Contains(o.Id) && !o.IsDeleted && o.MyLifeSync && o.TypeKey == ObjectCatalog.LocationType
+            items.AddRange(await db.Objects.Where(o => wanted.Contains(o.Id) && !o.IsDeleted && o.MyLifeSync
+                && (o.TypeKey == ObjectCatalog.LocationType || o.TypeKey == ObjectCatalog.CompanyType)
                 && (o.OwnerPersonId == null || o.OwnerPersonId == person.Id)).ToListAsync(ct));
             ids = items.Select(i => i.Id).ToHashSet();
         }

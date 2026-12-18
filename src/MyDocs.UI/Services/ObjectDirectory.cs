@@ -47,11 +47,16 @@ public sealed class ObjectDirectory(ObjectClient objects, PersonClient persons)
 
     public IEnumerable<ObjectSummaryDto> Locations => OfTypes([MyCommon.Catalog.ObjectCatalog.LocationType]);
 
-    /// <summary>Objekte, die per Verweisfeld oder Ablageort auf <paramref name="id"/> zeigen (Verknüpfung in beide Richtungen).</summary>
+    public IEnumerable<ObjectSummaryDto> Companies => OfTypes([MyCommon.Catalog.ObjectCatalog.CompanyType]);
+
+    /// <summary>Einen gerade angelegten Eintrag aufnehmen, etwa eine Firma aus der Auswahl eines Felds (284).</summary>
+    public void Add(ObjectSummaryDto item) => _objects[item.Id] = item;
+
+    /// <summary>Objekte, die per Verweisfeld, Ablageort oder Firma auf <paramref name="id"/> zeigen (Verknüpfung in beide Richtungen).</summary>
     public IEnumerable<ObjectSummaryDto> ReferencesTo(Guid id)
     {
         var text = id.ToString();
-        return _objects.Values.Where(o => o.Id != id && o.Fields.ContainsValue(text))
+        return _objects.Values.Where(o => o.Id != id && (o.Fields.ContainsValue(text) || o.Locations.ContainsValue(id)))
             .OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase);
     }
 }

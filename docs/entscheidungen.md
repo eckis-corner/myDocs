@@ -661,6 +661,41 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 277 | Fortschritt und Öffnen | Im Fenster ein Balken für alle Aufgaben, an jedem Kapitel „3 von 5“, ein Haken oder „Übersprungen“; am **Doktorhut** und hinter **Hilfe → Tutorial** die Zahl offener Kapitel. Abgeschlossen ist das Tutorial, wenn alle Kapitel erledigt oder übersprungen sind; dann gibt es einen **Glückwunsch**. Von selbst geht es weiter nur **einmal nach der ersten Anmeldung** auf breiten Bildschirmen auf; bestehende Konten bekommen ihre Haken aus dem Protokoll, das Fenster öffnet sich bei ihnen nicht. |
 | 278 | CI | Ändert 161: Die **Desktop-Pakete** entstehen nur noch bei einem Tag `v*`. Mit `main` und Tag zugleich gepusht bekam der zweite macOS-Job oft keinen Runner, und `main` war rot, obwohl alles stimmte; installierte Clients aktualisieren sich ohnehin nur aus Releases. Zwei Tests, die selten zufällig scheiterten (Hauptschlüssel mit umgedrehten Wörtern, Mehrfachauswahl), prüfen jetzt sicher. |
 
+## Runde 67 (18.12.2026, Menü „Einstellungen“)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 279 | Menü | Ändert 225: Der Menüpunkt **Verwaltung** heißt **Einstellungen** (englisch **Settings**), ebenso Seitentitel, Teil der Anleitung und alle Verweise in Tutorial, Anleitung, Einrichtung und Mails an Administratoren. Adresse (`/admin`), Reiter und Rechte bleiben gleich; das Kapitel **Für Administratoren** behält seinen Namen. |
+
+## Runde 68 (18.12.2026, Anleitung mit dem Code abgeglichen)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 280 | Anleitung | Ändert 224: Alle Themen von Tutorial und Anleitung sind mit Oberfläche und Server abgeglichen; Falsches ist berichtigt (etwa Knöpfe beim Einrichten, „Neue Version hochladen“, „Änderungen“ statt „Verlauf“, Prüfregeln nur für einige Arten, Installer unter **Konto → Geräte**). Neu ist der Teil **Grundlagen** mit **Menü und Kopfleiste** (Sprache, Hell/Dunkel, Version), **Tutorial und Anleitung** und **Bereiche und Arten** mit allen Bereichen; ergänzt sind unter anderem Kommentare, Preise und Termine von Verträgen, Folgevorgänge bei „läuft ab“ und „abgelaufen“, PDF-Einstellungen, Vorlagen hochladen, Zurücksetzen per `reset-user.sh` und die Liste der Sicherungen. Neue Funktionen bekommen ihre Hilfe im selben Schritt. |
+
+## Runde 69 (18.12.2026, beendete Verträge ausblenden)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 281 | Beendete Verträge | Im Bereich **Verträge & Abos** stehen Verträge im Zustand **beendet** nicht mehr in der Liste. Über der Liste zeigt **Beendete einblenden (n)** sie wieder, **Beendete ausblenden** nimmt sie heraus; beim Wechsel des Bereichs sind sie wieder ausgeblendet. Gekündigte bleiben sichtbar, bis sie enden. Nur in der Liste, nicht in der Monatsübersicht (beendete zahlen nichts); Suche, Zahlungen und das Archiv sind unverändert. Andere Bereiche mit Verträgen (Versicherungen, Konten, Kredite) bleiben, wie sie sind. |
+
+## Runde 70 (18.12.2026, Versicherungen: Art alphabetisch, eigene Spalten)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 282 | Auswahl „Art“ | Die **Art einer Versicherung** steht im Formular **alphabetisch** nach ihrem Namen in der Sprache der Oberfläche, **Sonstige** am Ende. Umgesetzt in MyCommon (`ObjectCatalog.IsSortedByName`, `CatalogText.Options`), damit myLife dieselbe Reihenfolge bekommt; gespeichert werden weiter dieselben Schlüssel. Andere Listen bleiben in ihrer Reihenfolge, weil sie eine natürliche haben (Rhythmus, Fristen) oder kurz sind; weitere lassen sich in `SortedByName` aufnehmen. Wirkt in myDocs, sobald MyCommon in einer neuen Version eingebunden ist. |
+| 283 | Spalten bei Versicherungen | Im Bereich **Versicherungen** ist die Spalte **Angaben** aufgeteilt in **Art** (der Versicherung) und **Versicherer**, beide sortierbar und vom Filter durchsucht; die Spalte mit der Art des Eintrags entfällt, weil alle Versicherungen sind. Weitere Bereiche mit nur einer Art können so eigene Spalten bekommen (`ColumnsByType` in `AreaPage`). |
+
+## Runde 71 (18.12.2026, Firmen)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 284 | Firmen | Neue Art **Firma** im Bereich **Wichtige Kontakte** (im gemeinsamen Katalog, MyCommon, also auch in myLife): Titel = Name, dazu **Branche** (Versicherung, Bank, Versicherungsmakler, Versorger, Telekommunikation, Handel, Behörde, Sonstige), Telefon, E-Mail, Website, Adresse, **Telefon Schaden / Notfall**, **Kundenportal**, „Im Todesfall benachrichtigen“. Firmen gehören **immer dem Haushalt**, nie privat, damit ihr Name in allen Einträgen sichtbar ist (Server lehnt privat ab). |
+| 285 | Firmenfelder | Neuer Feldtyp **Company** wie der Ablageort (143): Der Name steht im Feld, die Verknüpfung getrennt unter `Locations` (Schlüssel = Feld); ohne Verknüpfung ist es Freitext. Firmenfelder: **Versicherer** (Branche Versicherung), **Bank** bei Konto, Depot („Bank / Broker“) und Schließfach, **Herausgeber (Bank)** bei Karten, **Gläubiger bzw. Schuldner** bei Krediten (Branche Bank), **Anbieter** bei Verträgen und **Firma** beim Kontakt. Die Auswahl zeigt die Firmen der passenden Branche zuerst und bietet „‚…‘ als Firma anlegen“ (nur mit Namen und Branche). Der Server prüft Verknüpfungen (nur auf Felder der Art, nur auf Einträge der passenden Art; eine Verknüpfung auf einen Eintrag im Papierkorb bleibt), verknüpft Freitext mit einer gleichnamigen Firma (Groß-/Kleinschreibung egal) und trägt eine Umbenennung von Firma oder Ablageort mit Historie in die verknüpften Einträge. Gelöscht behalten die Einträge den Namen als Text. |
+| 286 | Versicherungsmakler | Das Feld `broker` der Versicherung hieß wegen des gleichnamigen Depotfelds „Bank / Broker“; es heißt jetzt **Versicherungsmakler** und verweist auf einen **Kontakt oder eine Firma**: ein Makler mit Ansprechpartner als Kontakt (dessen Feld **Firma** auf das Maklerbüro zeigt) oder nur das Büro als Firma. |
+| 287 | Bestand | Beim ersten Start mit Firmen legt myDocs aus den Namen in allen Firmenfeldern **einmal** Firmen an und verknüpft sie (Merker `upgrade.companies` in den Systemeinstellungen, damit später bewusst freier Text frei bleibt); gleiche Namen ohne Rücksicht auf Groß-/Kleinschreibung werden eine Firma, die Branche kommt aus dem Feld. Beim Kredit nur, wenn ich ihn schulde; verliehenes Geld hat meist eine Person als Gegenüber. Zuständig für die neue Firma ist, wer für den ersten Eintrag zuständig ist. Die Testdaten bekommen ihre Firmen ebenso. |
+| 288 | Verwendet in | Listen tragen die Verknüpfungen mit (`ObjectSummaryDto.Locations`); das Datenblatt einer Firma oder eines Ablageorts zeigt **Verwendet in** mit allen verknüpften Einträgen (vorher fehlten Ablageorte dort, obwohl die Anleitung es versprach), ebenso der Offline-Stand. Nach myLife gehen Firmen wie Ablageorte mit, auch wenn jemand anderes für sie zuständig ist, ebenso eine Firma, auf die der Makler verweist. myLife wählt und legt Firmen genauso an und trägt Umbenennungen nach. |
+
 ## Offen
 
 | Thema | Was fehlt |

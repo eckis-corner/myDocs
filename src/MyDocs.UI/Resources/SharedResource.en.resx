@@ -275,6 +275,10 @@
   <data name="CommentSend" xml:space="preserve"><value>Send</value></data>
   <data name="CommentsNone" xml:space="preserve"><value>No comments yet.</value></data>
   <data name="CommentsTitle" xml:space="preserve"><value>Comments</value></data>
+  <data name="CompanyCreate" xml:space="preserve"><value>Create company “{0}”</value></data>
+  <data name="CompanyCreated" xml:space="preserve"><value>Company “{0}” created.</value></data>
+  <data name="CompanyHousehold" xml:space="preserve"><value>Companies always belong to the household so that their name is visible in every entry.</value></data>
+  <data name="CompanyNotLinked" xml:space="preserve"><value>Not linked to a company. Choose “Create company” in the list to keep it in “Important contacts”.</value></data>
   <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="ContractAnytime" xml:space="preserve"><value>any time</value></data>
   <data name="ContractAssumed" xml:space="preserve"><value>assumed</value></data>
@@ -311,6 +315,8 @@
   <data name="ContractNextDebit" xml:space="preserve"><value>Next payment</value></data>
   <data name="ContractNoDebits" xml:space="preserve"><value>The total needs a start date and a frequency, or nothing has been paid yet.</value></data>
   <data name="ContractTerms" xml:space="preserve"><value>Dates</value></data>
+  <data name="ContractsHideEnded" xml:space="preserve"><value>Hide ended</value></data>
+  <data name="ContractsShowEnded" xml:space="preserve"><value>Show ended ({0})</value></data>
   <data name="Copied" xml:space="preserve"><value>Copied to the clipboard.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Copy link</value></data>
@@ -875,7 +881,7 @@ myDocs reports a problem an administrator has to solve: {problem} (since {since}
 
 {detail}
 
-Please look into it under Administration:
+Please look into it under Settings:
 {link}
 
 The same alert only comes again once the problem was solved, or after 24 hours at the earliest if something new happens. As long as the problem persists, myDocs shows administrators a notice.</value></data>
@@ -948,7 +954,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="MyLifeToken" xml:space="preserve"><value>Token for myLife</value></data>
   <data name="MyLifeTokenOnce" xml:space="preserve"><value>The token is shown only now. It only allows reading the entries above; whoever has it can read them.</value></data>
   <data name="NavAccount" xml:space="preserve"><value>Account</value></data>
-  <data name="NavAdmin" xml:space="preserve"><value>Administration</value></data>
+  <data name="NavAdmin" xml:space="preserve"><value>Settings</value></data>
   <data name="NavAreas" xml:space="preserve"><value>Areas</value></data>
   <data name="NavGuide" xml:space="preserve"><value>Guide</value></data>
   <data name="NavHelp" xml:space="preserve"><value>Help</value></data>
@@ -1025,6 +1031,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="ObjectSummary" xml:space="preserve"><value>Details</value></data>
   <data name="ObjectTitle" xml:space="preserve"><value>Title</value></data>
   <data name="ObjectType" xml:space="preserve"><value>Type</value></data>
+  <data name="ObjectUsedIn" xml:space="preserve"><value>Used in</value></data>
   <data name="OfflineDocuments" xml:space="preserve"><value>{0} documents, {1}</value></data>
   <data name="OfflineEmpty" xml:space="preserve"><value>No entry yet. Click the “Available offline” icon at the top of an entry.</value></data>
   <data name="OfflineFilter" xml:space="preserve"><value>Filter entries</value></data>
@@ -1128,7 +1135,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PersonAddress" xml:space="preserve"><value>Address</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Several lines; sender in letters.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Add person</value></data>
-  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>Remove {0} from the household? The account will be locked; private entries and documents are kept. Unlocking it under Administration → Users brings the person back.</value></data>
+  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>Remove {0} from the household? The account will be locked; private entries and documents are kept. Unlocking it under Settings → Users brings the person back.</value></data>
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>Remove {0}?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Account</value></data>
   <data name="PersonNameFromAccount" xml:space="preserve"><value>The name belongs to the account and is changed there as well.</value></data>
@@ -1297,7 +1304,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="SetupCodeHelp" xml:space="preserve"><value>Shown in the container log, for example in Container Manager under mydocs-app → Log. After every restart a new code applies.</value></data>
   <data name="SetupDone" xml:space="preserve"><value>Go to myDocs</value></data>
   <data name="SetupFinish" xml:space="preserve"><value>Create account</value></data>
-  <data name="SetupIntro" xml:space="preserve"><value>myDocs has not been set up yet. You are about to create the first account; it becomes the administrator. You create further accounts afterwards in the administration.</value></data>
+  <data name="SetupIntro" xml:space="preserve"><value>myDocs has not been set up yet. You are about to create the first account; it becomes the administrator. You create further accounts afterwards in the settings.</value></data>
   <data name="SetupNext" xml:space="preserve"><value>Next</value></data>
   <data name="SetupRecoverySaved" xml:space="preserve"><value>I have stored the codes safely.</value></data>
   <data name="SetupRecoveryText" xml:space="preserve"><value>These are your recovery codes. They get you into your account if you lose the device with the authenticator app. Print them or store them in your password manager. They will not be shown again.</value></data>

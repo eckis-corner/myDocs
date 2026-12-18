@@ -56,7 +56,7 @@ Kontrolle im LAN: `http://<IP-der-Synology>:8090/health/ready` liefert `Healthy`
 
 > Meldet der Download eines Images `unauthorized`, ist das Paket auf GitHub noch privat: GitHub → Profil → Packages → `mydocs` bzw. `mydocs-worker` → Package settings → Change visibility → Public.
 
-Kontrolle des Workers: **Verwaltung → Verarbeitung** zeigt „Der Worker ist bereit.“ Beim ersten Start mit Worker werden alle schon vorhandenen Dokumente einmal verarbeitet; das kann bei vielen Scans einige Zeit dauern.
+Kontrolle des Workers: **Einstellungen → Verarbeitung** zeigt „Der Worker ist bereit.“ Beim ersten Start mit Worker werden alle schon vorhandenen Dokumente einmal verarbeitet; das kann bei vielen Scans einige Zeit dauern.
 
 Beim ersten Start legt myDocs den **Hauptschlüssel** `data/app/keys/master.key` an (Abschnitt 7). Er verschlüsselt alle Dokumente.
 
@@ -70,7 +70,7 @@ Beim ersten Start legt myDocs den **Hauptschlüssel** `data/app/keys/master.key`
 | SSL | *Request a new SSL Certificate* (Let's Encrypt) · *Force SSL* an · *HTTP/2 Support* an · *HSTS Enabled* an |
 | Advanced | `client_max_body_size 110m;` – Dateien sind bis 100 MB groß. Ohne diese Zeile lehnt nginx größere Uploads ab. |
 
-Für **In Word bearbeiten** (WebDAV, 252) braucht es nichts weiter: Der Proxy reicht auch die WebDAV-Methoden (PROPFIND, LOCK, PUT …) durch. Office verlangt HTTPS mit gültigem Zertifikat und eine eingetragene **Adresse der Instanz** (Verwaltung → Allgemein), sonst baut myDocs die Adresse aus der Anfrage.
+Für **In Word bearbeiten** (WebDAV, 252) braucht es nichts weiter: Der Proxy reicht auch die WebDAV-Methoden (PROPFIND, LOCK, PUT …) durch. Office verlangt HTTPS mit gültigem Zertifikat und eine eingetragene **Adresse der Instanz** (Einstellungen → Allgemein), sonst baut myDocs die Adresse aus der Anfrage.
 
 Die App nimmt `X-Forwarded-*`-Header nur aus privaten Netzen an (10.x, 172.16–31.x, 192.168.x). Läuft der Proxy in einem anderen Netz, dieses zusätzlich über die Umgebungsvariable `MyDocs__TrustedProxyNetworks__5=<Netz/Präfix>` in der Compose-Datei eintragen.
 
@@ -86,11 +86,11 @@ myDocs ist noch nicht eingerichtet. Einrichtungscode für den Assistenten: ABCD-
 
 Nach jedem Neustart des Containers gilt ein neuer Code. Sobald das erste Konto mit Authenticator-App angelegt ist, gibt es keinen Code mehr.
 
-Der Assistent führt durch Konto, Passwort (mindestens 12 Zeichen), Authenticator-App (QR-Code) und **10 Wiederherstellungscodes** (ausdrucken oder im Passwortmanager speichern). Unter **Konto → Sicherheit** lässt sich danach ein **Passkey** hinzufügen; er ersetzt bei der Anmeldung den Code der App. Danach legt der Administrator unter **Verwaltung → Benutzer** weitere Konten an und gibt jedem den angezeigten **Aktivierungslink** weiter (einmal gültig, 7 Tage). Ist der Mailversand eingerichtet (Abschnitt 6a), geht der Link zusätzlich per Mail an das Konto.
+Der Assistent führt durch Konto, Passwort (mindestens 12 Zeichen), Authenticator-App (QR-Code) und **10 Wiederherstellungscodes** (ausdrucken oder im Passwortmanager speichern). Unter **Konto → Sicherheit** lässt sich danach ein **Passkey** hinzufügen; er ersetzt bei der Anmeldung den Code der App. Danach legt der Administrator unter **Einstellungen → Benutzer** weitere Konten an und gibt jedem den angezeigten **Aktivierungslink** weiter (einmal gültig, 7 Tage). Ist der Mailversand eingerichtet (Abschnitt 6a), geht der Link zusätzlich per Mail an das Konto.
 
 ## 6a. Mailversand und Push-Nachrichten
 
-Unter **Verwaltung** in den Reitern **Allgemein**, **E-Mail** und **ntfy**:
+In den **Einstellungen** in den Reitern **Allgemein**, **E-Mail** und **ntfy**:
 
 - **Adresse von myDocs:** `https://mydocs.eckis-corner.de`. Sie steht in den Links der Mails.
 - **Mailversand:** ein **eigenes** SMTP-Konto für myDocs, nicht das von myLife. Typisch ist Port 587 mit STARTTLS oder Port 465 mit SSL/TLS, dazu Benutzername, Passwort und Absenderadresse. **Speichern und Testmail an mich** schickt sofort eine Mail an die eigene Adresse und zeigt einen Fehler direkt an.
@@ -119,7 +119,7 @@ Der Scanner (oder das Multifunktionsgerät) legt Scans per SMB oder FTP in einem
 4. Am Scanner Ziele anlegen:
    - `\\<Synology>\scan\mydocs` → **Posteingang des Haushalts**
    - `\\<Synology>\scan\mydocs\<E-Mail-Adresse des Kontos>`, etwa `…\mydocs\bea@example.de` → **privater Posteingang** dieser Person. Den Unterordner einmal anlegen; er muss genau wie die Anmeldeadresse heißen. **Danach den `chown`-Befehl aus Schritt 2 wiederholen**, sonst darf myDocs die Scans darin nicht löschen.
-5. Kontrolle: **Verwaltung → Verarbeitung** zeigt „Der Scan-Ordner wird beobachtet.“
+5. Kontrolle: **Einstellungen → Verarbeitung** zeigt „Der Scan-Ordner wird beobachtet.“
 
 Übernommen werden PDF und Bilder (JPEG, PNG, TIFF). Andere Dateien und zu große kommen in den Unterordner `_fehler`; dort löscht man sie von Hand.
 
@@ -128,7 +128,7 @@ Der Scanner (oder das Multifunktionsgerät) legt Scans per SMB oder FTP in einem
 Mitglieder leiten Rechnungen und Briefe an ein **eigenes Postfach** weiter; myDocs holt sie alle 2 Minuten ab.
 
 1. Beim Mail-Anbieter ein Postfach nur für myDocs anlegen, etwa `dokumente@eckis-corner.de` (nicht das Konto für den Versand und nicht das von myLife).
-2. **Verwaltung → Mail-Eingang (IMAP):** Server (meist Port 993 mit SSL/TLS), Benutzername, Passwort, Ordner `INBOX`.
+2. **Einstellungen → Mail-Eingang (IMAP):** Server (meist Port 993 mit SSL/TLS), Benutzername, Passwort, Ordner `INBOX`.
 3. **Prüfender Mailserver (authserv-id):** In einer an dieses Postfach geschickten Mail den Quelltext ansehen; die Zeile `Authentication-Results:` beginnt mit dem Namen des Mailservers, etwa `mx.example.org;`. Diesen Namen eintragen. Dann zählen nur Prüfergebnisse dieses Servers, nicht solche, die ein Absender in seine Mail geschrieben hat.
 4. **Speichern und Postfach testen** zeigt, wie viele Mails warten.
 
@@ -150,7 +150,7 @@ In myLife gehört auch ein Eintrag **myDocs-Wiederherstellung** (auf der Seite �
 
 ### Hauptschlüssel ausdrucken
 
-Unter **Verwaltung → Sicherung → Hauptschlüssel** den Code der Authenticator-App eingeben: myDocs zeigt den Hauptschlüssel als **24 Wörter**. Ausdrucken und zusammen mit dem Ausdruck von `MYDOCS_BACKUP_KEY` getrennt von der NAS aufbewahren, etwa beim Notfallordner. Die Anzeige steht im Protokoll.
+Unter **Einstellungen → Sicherung → Hauptschlüssel** den Code der Authenticator-App eingeben: myDocs zeigt den Hauptschlüssel als **24 Wörter**. Ausdrucken und zusammen mit dem Ausdruck von `MYDOCS_BACKUP_KEY` getrennt von der NAS aufbewahren, etwa beim Notfallordner. Die Anzeige steht im Protokoll.
 
 **Ohne Hauptschlüssel sind alle Dokumente verloren**, auch die in den Sicherungen. In der Sicherung ist er zwar enthalten, aber nur zusammen mit dem Sicherungsschlüssel nutzbar.
 
@@ -162,7 +162,7 @@ Ist `MYDOCS_BACKUP_KEY` gesetzt, legt myDocs **jeden Tag** um 3 Uhr eine verschl
 - den Ordner `data/app/keys` (Schlüsselring von Data Protection und **Hauptschlüssel**),
 - die **Dokumente** aus `data/app/files`, so verschlüsselt, wie sie dort liegen.
 
-Aufbewahrt werden die neueste Sicherung je Tag (7), je Woche (4) und je Monat (6). Unter **Verwaltung → Sicherung** stehen letzte Sicherung, nächster Lauf, ein Fehler und der Knopf **Jetzt sichern**; im selben Reiter stellt der Administrator Uhrzeit und Generationen ein. Bis zum ersten Speichern dort gelten die Umgebungsvariablen `MyDocs__BackupHour`, `MyDocs__BackupKeepDaily`, `MyDocs__BackupKeepWeekly`, `MyDocs__BackupKeepMonthly` und `MyDocs__BackupIncludeDocuments`.
+Aufbewahrt werden die neueste Sicherung je Tag (7), je Woche (4) und je Monat (6). Unter **Einstellungen → Sicherung** stehen letzte Sicherung, nächster Lauf, ein Fehler und der Knopf **Jetzt sichern**; im selben Reiter stellt der Administrator Uhrzeit und Generationen ein. Bis zum ersten Speichern dort gelten die Umgebungsvariablen `MyDocs__BackupHour`, `MyDocs__BackupKeepDaily`, `MyDocs__BackupKeepWeekly`, `MyDocs__BackupKeepMonthly` und `MyDocs__BackupIncludeDocuments`.
 
 ### Hyper Backup
 
@@ -196,7 +196,7 @@ sudo docker compose run --rm app master-key restore "wort1 wort2 … wort24" --c
 
 ### Konto zurücksetzen, wenn niemand mehr hineinkommt
 
-Hat eine Person Passwort, Authenticator-App und Passkey verloren, setzt ein Administrator das Konto unter **Verwaltung → Benutzer → Zurücksetzen** zurück. Ist man selbst der einzige Administrator, geht das per SSH mit dem Skript [`tools/reset-user.sh`](../../tools/reset-user.sh) (einmal in den Projektordner kopieren):
+Hat eine Person Passwort, Authenticator-App und Passkey verloren, setzt ein Administrator das Konto unter **Einstellungen → Benutzer → Zurücksetzen** zurück. Ist man selbst der einzige Administrator, geht das per SSH mit dem Skript [`tools/reset-user.sh`](../../tools/reset-user.sh) (einmal in den Projektordner kopieren):
 
 ```bash
 cd /volume1/docker/mydocs
@@ -216,7 +216,7 @@ sudo sh update.sh
 
 Nach der Rückfrage (`ja`):
 
-1. **Sicherung** wie „Jetzt sichern“. Ohne `MYDOCS_BACKUP_KEY` oder wenn sie fehlschlägt, fragt das Skript, ob es trotzdem weitergehen soll. Versionen vor dem Befehl `backup` können das noch nicht; dann bittet es, in der Verwaltung auf **Jetzt sichern** zu klicken.
+1. **Sicherung** wie „Jetzt sichern“. Ohne `MYDOCS_BACKUP_KEY` oder wenn sie fehlschlägt, fragt das Skript, ob es trotzdem weitergehen soll. Versionen vor dem Befehl `backup` können das noch nicht; dann bittet es, in den Einstellungen auf **Jetzt sichern** zu klicken.
 2. **Projektdateien:** Es vergleicht die `docker-compose.yml` mit dem Stand im Repository (bei `MYDOCS_VERSION=latest` mit `main`, sonst mit dem Tag der Version), zeigt die Unterschiede und übernimmt die neue nur auf Nachfrage; die alte bleibt als `docker-compose.yml.<Datum>.bak` liegen. Neue Einstellungen aus `.env.example`, die in der `.env` fehlen, zählt es auf.
 3. **Update:** `docker compose pull` und `up -d` für App und Worker.
 4. Es wartet, bis `/health/ready` antwortet, und zeigt alte und neue Version.
@@ -224,7 +224,7 @@ Nach der Rückfrage (`ja`):
 
 Zum Schluss bietet es an, alte Images zu löschen.
 
-Von Hand geht es so: Vor jedem Update unter **Verwaltung → Sicherung** auf **Jetzt sichern** klicken. Dann:
+Von Hand geht es so: Vor jedem Update unter **Einstellungen → Sicherung** auf **Jetzt sichern** klicken. Dann:
 
 ```bash
 cd /volume1/docker/mydocs

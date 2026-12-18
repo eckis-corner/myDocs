@@ -158,7 +158,7 @@ public sealed class OfflineStore(DesktopPaths paths, ISecretStore secrets, Func<
                     .Select(v => Guid.TryParse(v, out var target) ? target : Guid.Empty)
                     .Where(target => target != id && summaries.ContainsKey(target)).Distinct()
                     .Select(target => new OfflineLink(target, summaries[target].Title, summaries[target].TypeKey)).ToList();
-                var incoming = summaries.Values.Where(o => o.Id != id && o.Fields.ContainsValue(text))
+                var incoming = summaries.Values.Where(o => o.Id != id && (o.Fields.ContainsValue(text) || o.Locations.ContainsValue(id)))
                     .Select(o => new OfflineLink(o.Id, o.Title, o.TypeKey)).ToList();
                 entries.Add(new OfflineEntry(item, copies, references, incoming, persons, time.GetUtcNow()));
             }

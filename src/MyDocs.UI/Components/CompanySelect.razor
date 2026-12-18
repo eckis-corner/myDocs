@@ -1,0 +1,123 @@
+@* Firmenfeld (284): wählt aus den Firmen unter „Wichtige Kontakte“, die der passenden Branche zuerst; ein neuer Name lässt
+   sich gleich als Firma anlegen, freier Text bleibt möglich. Speichert Verweis und Namen wie ein Ablageort. *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject ObjectDirectory Directory
+@inject ObjectClient Objects
+@inject SessionService Session
+@inject ISnackbar Snackbar
+
+<MudAutocomplete T="string" Value="@Data.Get(Field.Key)" ValueChanged="SelectAsync" SearchFunc="SearchAsync" ToStringFunc="Show"
+                 Label="@Label" Variant="Variant.Outlined" Clearable Required="Required" Error="@Error" ErrorText="@ErrorText" HelperText="@Helper"
+                 CoerceText="false" CoerceValue MaxItems="null" ResetValueOnEmptyText
+                 Adornment="@(Linked ? Adornment.Start : Adornment.None)" AdornmentIcon="@Icons.Material.Outlined.Business"
+                 UserAttributes="@(new() { ["data-testid"] = $"field-{Field.Key}" })">
+    <ItemTemplate>
+        @if (NewName(context) is { } name)
+        {
+            <span data-testid="company-create"><MudIcon Icon="@Icons.Material.Filled.Add" Size="Size.Small" Class="mr-1" Style="vertical-align: middle" />@L["CompanyCreate", name]</span>
+        }
+        else
+        {
+            <span>@context</span>
+            @if (IndustryOf(context) is { Length: > 0 } industry)
+            {
+                <span class="mydocs-muted ml-2">@Catalog.Option("industry", industry)</span>
+            }
+        }
+    </ItemTemplate>
+</MudAutocomplete>
+
+@code {
+    /// <summary>Kennzeichnet in der Liste den Eintrag „als Firma anlegen“; kommt in keinem Namen vor.</summary>
+    private const string CreateMarker = "\u0001";
+
+    [Parameter, EditorRequired] public ObjectData Data { get; set; } = default!;
+
+    [Parameter, EditorRequired] public FieldDefinition Field { get; set; } = default!;
+
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public bool Required { get; set; }
+
+    [Parameter] public bool Error { get; set; }
+
+    [Parameter] public string? ErrorText { get; set; }
+
+    [Parameter] public string? HelperText { get; set; }
+
+    private bool Linked => Data.Locations.ContainsKey(Field.Key);
+
+    private string? Helper => Data.Get(Field.Key).Length > 0 && !Linked ? L["CompanyNotLinked"].Value : HelperText;
+
+    private static string? NewName(string? value) => value is not null && value.StartsWith(CreateMarker, StringComparison.Ordinal) ? value[1..] : null;
+
+    private static string Show(string? value) => NewName(value) ?? value ?? string.Empty;
+
+    private ObjectSummaryDto? Find(string name) =>
+        Directory.Companies.FirstOrDefault(c => string.Equals(c.Title.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private string? IndustryOf(string name) => Find(name)?.Fields.GetValueOrDefault("industry");
+
+    /// <summary>Die Firmen zum Text, die der passenden Branche zuerst; dazu „als Firma anlegen“, wenn es den Namen noch nicht gibt.</summary>
+    private Task<IEnumerable<string>> SearchAsync(string? text, CancellationToken ct)
+    {
+        var typed = text?.Trim() ?? string.Empty;
+        var names = Directory.Companies
+            .Where(c => typed.Length == 0 || c.Title.Contains(typed, StringComparison.CurrentCultureIgnoreCase))
+            .OrderBy(c => Field.Industry is not null && c.Fields.GetValueOrDefault("industry") == Field.Industry ? 0 : 1)
+            .ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Select(c => c.Title).ToList();
+        if (typed.Length > 0 && Find(typed) is null)
+        {
+            names.Add(CreateMarker + typed);
+        }
+
+        return Task.FromResult<IEnumerable<string>>(names);
+    }
+
+    private async Task SelectAsync(string? value)
+    {
+        if (NewName(value) is { } name)
+        {
+            await CreateAsync(name);
+        }
+        else if (string.IsNullOrWhiteSpace(value))
+        {
+            Data.SetLocation(Field.Key, null, null);
+        }
+        else if (Find(value) is { } company)
+        {
+            Data.SetLocation(Field.Key, company.Id, company.Title);
+        }
+        else
+        {
+            Data.Locations.Remove(Field.Key);
+            Data.Set(Field.Key, value);
+        }
+    }
+
+    private async Task CreateAsync(string name)
+    {
+        var data = new ObjectData { Title = name };
+        if (Field.Industry is { } industry)
+        {
+            data.Set("industry", industry);
+        }
+
+        try
+        {
+            var created = await Objects.CreateAsync(new ObjectSaveRequest(ObjectCatalog.CompanyType, data, null, Session.Me?.PersonId));
+            Directory.Add(new ObjectSummaryDto(created.Id, created.TypeKey, created.Data.Title, null, created.ResponsiblePersonId, null, created.UpdatedAt,
+                new Dictionary<string, string>(created.Data.Fields)));
+            Data.SetLocation(Field.Key, created.Id, created.Data.Title);
+            Snackbar.Add(L["CompanyCreated", created.Data.Title], Severity.Success);
+        }
+        catch (ApiException exception)
+        {
+            Data.Locations.Remove(Field.Key);
+            Data.Set(Field.Key, name);
+            Snackbar.Add(L[$"ObjectError_{exception.Code}"], Severity.Error);
+        }
+    }
+}

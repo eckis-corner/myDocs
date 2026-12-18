@@ -12,7 +12,10 @@ public sealed class ObjectData : IEditableFieldValues
 
     public Dictionary<string, string> Fields { get; set; } = [];
 
-    /// <summary>Ablageort-Felder: Feldschlüssel → ID des Ablageorts; der Name steht zusätzlich im Feld (wie myLife, 143).</summary>
+    /// <summary>
+    /// Ablageort- und Firmenfelder: Feldschlüssel → ID des Ablageorts oder der Firma; der Name steht zusätzlich im Feld
+    /// (wie myLife, 143, 284). Ohne Eintrag hier ist der Feldwert Freitext.
+    /// </summary>
     public Dictionary<string, Guid> Locations { get; set; } = [];
 
     public string? Notes { get; set; }
@@ -73,6 +76,9 @@ public sealed record ObjectSummaryDto(Guid Id, string TypeKey, string Title, Gui
 {
     /// <summary>Preisliste eines Vertrags (262).</summary>
     public List<PriceEntry> Prices { get; init; } = [];
+
+    /// <summary>Verknüpfte Ablageorte und Firmen (wie <see cref="ObjectData.Locations"/>), für „Verwendet in“ (284).</summary>
+    public Dictionary<string, Guid> Locations { get; init; } = [];
 }
 
 /// <summary>Ein Objekt mit allem, was die Objektseite braucht, und den Rechten des Aufrufers.</summary>

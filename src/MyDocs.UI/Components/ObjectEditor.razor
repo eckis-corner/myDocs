@@ -10,8 +10,16 @@
 
     <CatalogFields Type="Type" Values="Data" Errors="Errors" Choices="Choices">
         <LocationField Context="place">
-            <LocationSelect Data="Data" Key="@place.Field.Key" Label="@place.Label" Required="place.Required" Error="@place.Error"
-                            ErrorText="@place.ErrorText" HelperText="@place.HelperText" />
+            @if (place.Field.Type == MyCommon.Catalog.FieldType.Company)
+            {
+                <CompanySelect Data="Data" Field="@place.Field" Label="@place.Label" Required="place.Required" Error="@place.Error"
+                               ErrorText="@place.ErrorText" HelperText="@place.HelperText" />
+            }
+            else
+            {
+                <LocationSelect Data="Data" Key="@place.Field.Key" Label="@place.Label" Required="place.Required" Error="@place.Error"
+                                ErrorText="@place.ErrorText" HelperText="@place.HelperText" />
+            }
         </LocationField>
     </CatalogFields>
 
@@ -19,7 +27,8 @@
     <MudGrid Spacing="2">
         <MudItem xs="12" sm="6">
             <MudSelect T="bool" Value="Private" ValueChanged="SetPrivate" Label="@L["ObjectOwner"]" Variant="Variant.Outlined"
-                       Disabled="!CanChangeOwner" HelperText="@L["ObjectOwnerHelp"]" UserAttributes="@(new() { ["data-testid"] = "object-owner" })">
+                       Disabled="@(!CanChangeOwner || Type.Key == ObjectCatalog.CompanyType)"
+                       HelperText="@(Type.Key == ObjectCatalog.CompanyType ? L["CompanyHousehold"] : L["ObjectOwnerHelp"])" UserAttributes="@(new() { ["data-testid"] = "object-owner" })">
                 <MudSelectItem T="bool" Value="false">@L["OwnerHousehold"]</MudSelectItem>
                 <MudSelectItem T="bool" Value="true">@(OwnerName ?? L["OwnerMe"])</MudSelectItem>
             </MudSelect>

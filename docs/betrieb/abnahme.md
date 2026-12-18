@@ -477,6 +477,7 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 
 - [ ] Dokument an einem Eintrag **Ins Archiv**: verschwindet unter **Aktuell**, steht unter **Archiv**; **Aus dem Archiv holen** bringt es zurück
 - [ ] Vertrag auf **beendet** setzen: seine Dokumente liegen im Archiv; zurück auf **aktiv**: wieder aktuell
+- [ ] Im Bereich **Verträge & Abos** fehlt der beendete Vertrag in der Liste; **Beendete einblenden (1)** zeigt ihn, **Beendete ausblenden** nimmt ihn wieder heraus
 - [ ] Dokument löschen, über **Papierkorb** der Liste **Wiederherstellen**
 - [ ] **Steuern**: Ein archiviertes Dokument des Jahres steht weiter unter **Alle** und im ZIP
 

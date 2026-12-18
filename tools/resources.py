@@ -1827,6 +1827,8 @@ TEXTS: dict[str, tuple[str, str]] = {
     "ContractAssumed": ("angenommen", "assumed"),
     "ContractEnds": ("Endet am", "Ends on"),
     "ContractEndsIfCancelled": ("Endet bei Kündigung am", "Ends on, if cancelled"),
+    "ContractsShowEnded": ("Beendete einblenden ({0})", "Show ended ({0})"),
+    "ContractsHideEnded": ("Beendete ausblenden", "Hide ended"),
     "ContractNext30Days": ("In den nächsten 30 Tagen: {0} €", "In the next 30 days: €{0}"),
     "ContractCosts": ("Kosten", "Costs"),
     "ContractCostTotal": ("Bisher {0} in {1} Abbuchungen seit {2}", "{0} so far in {1} payments since {2}"),

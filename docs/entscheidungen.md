@@ -673,6 +673,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 280 | Anleitung | Ändert 224: Alle Themen von Tutorial und Anleitung sind mit Oberfläche und Server abgeglichen; Falsches ist berichtigt (etwa Knöpfe beim Einrichten, „Neue Version hochladen“, „Änderungen“ statt „Verlauf“, Prüfregeln nur für einige Arten, Installer unter **Konto → Geräte**). Neu ist der Teil **Grundlagen** mit **Menü und Kopfleiste** (Sprache, Hell/Dunkel, Version), **Tutorial und Anleitung** und **Bereiche und Arten** mit allen Bereichen; ergänzt sind unter anderem Kommentare, Preise und Termine von Verträgen, Folgevorgänge bei „läuft ab“ und „abgelaufen“, PDF-Einstellungen, Vorlagen hochladen, Zurücksetzen per `reset-user.sh` und die Liste der Sicherungen. Neue Funktionen bekommen ihre Hilfe im selben Schritt. |
 
+## Runde 69 (18.12.2026, beendete Verträge ausblenden)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 281 | Beendete Verträge | Im Bereich **Verträge & Abos** stehen Verträge im Zustand **beendet** nicht mehr in der Liste. Über der Liste zeigt **Beendete einblenden (n)** sie wieder, **Beendete ausblenden** nimmt sie heraus; beim Wechsel des Bereichs sind sie wieder ausgeblendet. Gekündigte bleiben sichtbar, bis sie enden. Nur in der Liste, nicht in der Monatsübersicht (beendete zahlen nichts); Suche, Zahlungen und das Archiv sind unverändert. Andere Bereiche mit Verträgen (Versicherungen, Konten, Kredite) bleiben, wie sie sind. |
+
 ## Offen
 
 | Thema | Was fehlt |

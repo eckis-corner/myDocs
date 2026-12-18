@@ -311,6 +311,8 @@
   <data name="ContractNextDebit" xml:space="preserve"><value>Next payment</value></data>
   <data name="ContractNoDebits" xml:space="preserve"><value>The total needs a start date and a frequency, or nothing has been paid yet.</value></data>
   <data name="ContractTerms" xml:space="preserve"><value>Dates</value></data>
+  <data name="ContractsHideEnded" xml:space="preserve"><value>Hide ended</value></data>
+  <data name="ContractsShowEnded" xml:space="preserve"><value>Show ended ({0})</value></data>
   <data name="Copied" xml:space="preserve"><value>Copied to the clipboard.</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Copy link</value></data>

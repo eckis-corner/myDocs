@@ -218,6 +218,8 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 
 **Hilfefenster ✅ (15.12.2026):** Die Hilfe fährt wie in cleverProducts von rechts herein und folgt Seite, Reiter und Dialog; das Tutorial ist darin als **Erste Schritte** zum Abhaken aufgegangen (265). Abnahme-Checkliste Teil 23.
 
+**Beendete Verträge ausblenden ✅ (18.12.2026, 281):** Der Bereich „Verträge & Abos“ blendet beendete Verträge aus; **Beendete einblenden** holt sie zurück.
+
 **Anleitung abgeglichen ✅ (18.12.2026, 280):** Tutorial und Anleitung stimmen wieder mit der App überein; neuer Teil **Grundlagen** mit Menü und Kopfleiste, Hilfe und einer Übersicht aller Bereiche.
 
 **Menü „Einstellungen“ ✅ (18.12.2026, 279):** „Verwaltung“ heißt im Menü, auf der Seite und in allen Hilfetexten jetzt **Einstellungen**.

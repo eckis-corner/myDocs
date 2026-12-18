@@ -474,7 +474,7 @@ public static partial class HelpContent
                 [
                     "Fehlen „Danach“ oder die Frist, rechnet myDocs vorsichtig weiter und schreibt **angenommen** dazu.",
                     "Für mehrere Verträge zugleich stellst du die Erinnerung über **Auswählen** und **Bearbeiten** ein.",
-                    "Gekündigte und von selbst endende Verträge werden nach ihrem Ende automatisch beendet.",
+                    "Gekündigte und von selbst endende Verträge werden nach ihrem Ende automatisch beendet. Beendete blendet der Bereich aus; **Beendete einblenden** über der Liste holt sie zurück.",
                     "Am Vertrag stehen unter **Termine** **Nächste Abbuchung**, **Kündbar bis** und das Ende. Unter **Kosten** stehen die Preise mit Änderung in Prozent, die Summe bisher und die **Letzten Abbuchungen**; **Preis eintragen** nimmt frühere Preise und angekündigte Erhöhungen auf, die am Stichtag von selbst gelten.",
                     "Der Bereich **Verträge & Abos** zeigt über der Liste, was in den nächsten 30 Tagen abgeht; **Monate** zeigt die Abbuchungen je Monat.",
                 ]),

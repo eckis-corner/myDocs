@@ -474,7 +474,7 @@ public static partial class HelpContent
                 [
                     "If the renewal or the notice period is missing, myDocs calculates cautiously and marks the date as **assumed**.",
                     "To set the reminder for several contracts at once, use **Select** and **Edit**.",
-                    "Cancelled contracts and those that end by themselves are set to ended automatically after their end date.",
+                    "Cancelled contracts and those that end by themselves are set to ended automatically after their end date. The area hides ended ones; **Show ended** above the list brings them back.",
                     "On the contract, **Dates** shows **Next payment**, **Cancel by** and the end. **Costs** shows the prices with the change in per cent, the total so far and the **Latest payments**; **Add price** records earlier prices and announced increases, which apply by themselves from their date.",
                     "Above the list, the area **Contracts & subscriptions** shows what is paid in the next 30 days; **Months** shows the payments per month.",
                 ]),

@@ -14,7 +14,7 @@ public static partial class HelpContent
             "myDocs verwaltet die Unterlagen eures Haushalts an **Einträgen** mit ihren Dokumenten; aus Fristen und Prüfregeln entstehen **Vorgänge**, damit nichts liegen bleibt. Dieses Tutorial führt dich in kleinen Aufgaben durch alles Wichtige. Hake ab, was du erledigt hast; vieles erkennt myDocs von selbst.",
             [
                 new("seitenleiste", "Die Seitenleiste kennenlernen",
-                    "Links stehen **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern**, **Posteingang** und eure **Bereiche** mit den Einträgen. Unten findest du **Einstellungen**, **Hilfe** und **Konto**. Klicke einmal hindurch.", Page: ""),
+                    "Links stehen **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern**, **Posteingang**, eure **Bereiche** mit den Einträgen, **Vorlagen**, **Haushalt** und **Aufräumen**. Unten findest du **Einstellungen**, **Hilfe** und **Konto**. Klicke einmal hindurch.", Page: ""),
                 new("anleitung", "Die Anleitung öffnen",
                     "Klicke oben auf das **Fragezeichen**. Rechts erscheinen die Abläufe zur Seite, auf der du stehst. Ein geöffnetes Thema bleibt stehen, während du daneben weiterarbeitest.", Check: "help"),
                 new("uebersicht", "Die Übersicht ansehen",
@@ -22,7 +22,7 @@ public static partial class HelpContent
                 new("suche", "Etwas suchen",
                     "Gib oben ins Suchfeld ein Wort ein. Die Suche findet Titel, Felder, Notizen und den erkannten Text von Scans, auch mit Tippfehlern und nach Teilen von Nummern.", Page: "search"),
             ],
-            ["uebersicht", "suche", "rollen"]),
+            ["oberflaeche", "hilfe", "bereiche", "uebersicht", "suche", "rollen"]),
 
         new("konto", "Dein Konto absichern", Icons.Material.Outlined.Security,
             "Zur Anmeldung brauchst du dein Passwort und einen **zweiten Faktor**: den Code aus der Authenticator-App oder einen Passkey. Richte jetzt ein, was dich im Alltag schützt und informiert.",
@@ -58,13 +58,13 @@ public static partial class HelpContent
             "Der Bestand ist in **Bereiche** gegliedert, von „Über mich“ über Versicherungen und Verträge bis zu Gesundheit und Technik. Jeder Eintrag hat ein Datenblatt mit passenden Feldern und beliebig viele Dokumente.",
             [
                 new("bankkonto", "Dein Girokonto anlegen",
-                    "Unter **Bankkonten & Depots** **Neu: Bankkonto** wählen, Bank, IBAN und Kontoinhaber eintragen und **Speichern**. Von diesem Konto gehen später die Beiträge ab.", Page: "object/new/bankAccount", Check: "object-created:bankAccount"),
+                    "Unter **Bankkonten & Depots** **Neu** und dann **Bankkonto** wählen, Bank, IBAN und Kontoinhaber eintragen und **Speichern**. Von diesem Konto gehen später die Beiträge ab.", Page: "object/new/bankAccount", Check: "object-created:bankAccount"),
                 new("versicherung", "Eine Versicherung anlegen",
                     "Unter **Versicherungen** zum Beispiel die Privathaftpflicht anlegen: Versicherer, Policennummer, Beitrag mit Rhythmus, Hauptfälligkeit und Kündigungsfrist. Daraus berechnet myDocs den letzten Kündigungstermin.", Page: "object/new/insurance", Check: "object-created:insurance"),
                 new("dokument", "Ein Dokument hochladen",
-                    "Am Eintrag unter **Dokumente** die Police hochladen und als Art **Police / Versicherungsschein** wählen. Lädst du dieselbe Datei neu hoch, bleiben die alten Versionen erhalten.", Check: "document-uploaded"),
+                    "Am Eintrag unter **Dokumente** die Police hochladen und als Art **Police / Versicherungsschein** wählen. Eine überarbeitete Fassung lädst du später mit **Neue Version hochladen** hoch; die alten Versionen bleiben erhalten.", Check: "document-uploaded"),
                 new("aendern", "Einen Eintrag ändern",
-                    "Öffne einen Eintrag, ändere ein Feld, etwa den Beitrag, und **speichere**. Unter **Verlauf** steht, wer wann was geändert hat.", Check: "object-changed"),
+                    "Öffne einen Eintrag, ändere ein Feld, etwa den Beitrag, und **speichere**. Unter **Änderungen** steht, wer wann was geändert hat.", Check: "object-changed"),
                 new("zustaendig", "Gehört und Zuständig setzen",
                     "Am Eintrag legst du unter **Gehört** fest, ob er dem Haushalt gehört oder privat ist, und unter **Zuständig**, wer sich kümmert. Die zuständige Person bekommt die Vorgänge dazu."),
             ],
@@ -76,13 +76,13 @@ public static partial class HelpContent
                 new("hochladen", "Etwas in den Posteingang laden",
                     "**Posteingang → Hochladen** wählen und einen Brief oder eine Rechnung hochladen. Texte in Scans und Fotos werden erkannt und sind danach durchsuchbar.", Page: "inbox"),
                 new("zuordnen", "Ein Dokument zuordnen",
-                    "Das Dokument anklicken, Titel, **Dokumentart** und **Datum** prüfen, unter **Einträge** einen oder mehrere Einträge ankreuzen und **Zuordnen**. Erkennt myDocs eine Policennummer oder IBAN, stehen passende Einträge als Vorschlag oben.", Page: "inbox", Check: "document-assigned"),
+                    "Das Dokument anklicken, **Bezeichnung**, **Dokumentart** und **Datum des Dokuments** prüfen, unter **Einträge** einen oder mehrere Einträge ankreuzen und **Zuordnen**. Erkennt myDocs eine Policennummer oder IBAN, stehen passende Einträge als Vorschlag oben.", Page: "inbox", Check: "document-assigned"),
                 new("haushalt", "An den Haushalt geben",
-                    "Was du hochlädst, ist zuerst **privat**. Mit **An den Haushalt geben** sehen es die anderen Mitglieder, und jemand kann es **Selbst übernehmen**.", Page: "inbox"),
+                    "Was du hochlädst, ist zuerst **privat**, außer du schaltest vorher **In den Posteingang des Haushalts** ein. Mit **An den Haushalt geben** sehen es die anderen Mitglieder, und jemand kann es **Selbst übernehmen**.", Page: "inbox"),
                 new("kamera", "Mit der Kamera erfassen",
                     "Auf dem Handy **Posteingang → Kamera** wählen: Seiten fotografieren, sortieren, drehen, zuschneiden und als ein PDF ablegen.", Page: "inbox/camera"),
                 new("mail", "Per Mail oder Scanner",
-                    "Leite Rechnungen an die Adresse des **Mail-Eingangs** weiter oder scanne in den Scan-Ordner; myDocs holt beides selbst ab. Die Adressen kennt euer Administrator."),
+                    "Leite Rechnungen an die Adresse des **Mail-Eingangs** weiter oder scanne in den Scan-Ordner; myDocs holt beides selbst ab. Die Adresse des Mail-Eingangs steht unter **Konto → Benachrichtigungen**, den Scan-Ordner kennt euer Administrator."),
             ],
             ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang"], HouseholdRoles.Member),
 
@@ -132,7 +132,7 @@ public static partial class HelpContent
             "Mit der Zeit ändert sich vieles: Verträge enden, Ausweise werden ersetzt, Dokumente gehören zu mehreren Einträgen. So hältst du den Bestand aktuell.",
             [
                 new("mehrfach", "Mehrere auf einmal bearbeiten",
-                    "In einem Bereich Einträge ankreuzen und oben eine Aktion wählen, etwa **Zuständig ändern** oder **Löschen**.", Page: "area/4"),
+                    "In einem Bereich **Auswählen** einschalten, Einträge ankreuzen und **Bearbeiten** wählen, dann etwa **Zuständig** ankreuzen und ändern. Auch **Löschen** geht so.", Page: "area/4"),
                 new("zustand", "Den Zustand ändern",
                     "Ist ein Vertrag gekündigt oder ein Ausweis ersetzt, am Eintrag **Zustand ändern** wählen. myDocs legt passende Folgevorgänge an, etwa „Kündigungsbestätigung ablegen“."),
                 new("mehrere", "Ein Dokument an mehrere Einträge",
@@ -192,7 +192,7 @@ public static partial class HelpContent
                 new("hauptschluessel", "Den Hauptschlüssel sichern",
                     "Unter **Einstellungen → Sicherung** **Hauptschlüssel anzeigen**, die 24 Wörter ausdrucken und getrennt von der NAS aufbewahren. Ohne ihn lassen sich die Dateien nicht wiederherstellen.", Page: "admin?tab=backup", Check: "master-key-shown"),
                 new("sicherung", "Die Sicherung prüfen",
-                    "Die letzte Sicherung sollte von heute oder gestern sein, ohne Fehler. Unter **Verarbeitung** steht, ob der Worker bereit ist.", Page: "admin?tab=backup"),
+                    "Die letzte Sicherung sollte von heute oder gestern sein, ohne Fehler. Im Reiter **Verarbeitung** steht, ob der Worker bereit ist.", Page: "admin?tab=backup"),
                 new("regeln", "Posteingangsregeln anlegen",
                     "Was regelmäßig kommt, etwa Gehaltsabrechnung oder Kontoauszug, erkennen **Posteingangsregeln** und setzen Titel, Dokumentart und Einträge selbst.", Page: "admin?tab=inbox-rules"),
                 new("update", "Updates einspielen",
@@ -210,11 +210,11 @@ public static partial class HelpContent
                 "Die erste Person einer neuen Instanz",
                 "Solange es noch kein Konto gibt, startet beim Aufruf von myDocs die **Einrichtung**. Das erste Konto wird Administrator. Weitere Konten legst du danach unter **Einstellungen → Benutzer** an.",
                 [
-                    "myDocs im Browser öffnen. Die Einrichtung beginnt mit dem **Einrichtungscode**.",
+                    "myDocs im Browser öffnen. Die Einrichtung hat drei Schritte und beginnt mit dem Feld **Einrichtungscode**.",
                     "Den Code aus dem Protokoll des Containers eingeben, etwa im Container Manager unter `mydocs-app-1` → **Protokoll**, Zeile „Einrichtungscode für den Assistenten“.",
-                    "Name, E-Mail-Adresse und ein Passwort mit mindestens 12 Zeichen eingeben. Ein Satz aus mehreren Wörtern ist leicht zu merken und sicher.",
-                    "Den QR-Code mit der Authenticator-App scannen und den sechsstelligen Code eingeben. Ohne Kamera den angezeigten Schlüssel abtippen.",
-                    "Die 10 **Wiederherstellungscodes** drucken oder im Passwortmanager speichern, **Ich habe die Codes sicher aufbewahrt.** bestätigen und **Konto anlegen**.",
+                    "Im selben Formular **Name**, **Vorname**, E-Mail-Adresse und ein Passwort mit mindestens 12 Zeichen eingeben, dann **Weiter**. Ein Satz aus mehreren Wörtern ist leicht zu merken und sicher.",
+                    "Den QR-Code mit der Authenticator-App scannen, den sechsstelligen Code eingeben und **Konto anlegen**. Ohne Kamera den angezeigten Schlüssel abtippen.",
+                    "Die 10 **Wiederherstellungscodes** drucken oder im Passwortmanager speichern, **Ich habe die Codes sicher aufbewahrt.** bestätigen und **Zu myDocs**.",
                 ],
                 [
                     "Nach jedem Neustart des Containers gilt ein neuer Einrichtungscode. Sobald das erste Konto angelegt ist, gibt es keinen Code mehr, und `/setup` leitet zur Anmeldung.",
@@ -228,11 +228,11 @@ public static partial class HelpContent
                 [
                     "Den Aktivierungslink öffnen. Die Seite begrüßt dich mit deinem Namen.",
                     "Ein Passwort mit mindestens 12 Zeichen wählen.",
-                    "Die Authenticator-App einrichten: QR-Code scannen, Code eingeben.",
-                    "Die Wiederherstellungscodes sichern und **Konto aktivieren**.",
+                    "Die Authenticator-App einrichten: QR-Code scannen, Code eingeben und **Konto aktivieren**.",
+                    "Die Wiederherstellungscodes sichern, das Aufbewahren bestätigen und **Zu myDocs**.",
                 ],
                 [
-                    "Der Link gilt einmal und 7 Tage lang. Ein zweites Öffnen sagt „ungültig“; dann hilft nur ein neuer Link vom Administrator.",
+                    "Der Link gilt 7 Tage, bis das Konto aktiviert ist; öffnen lässt er sich bis dahin mehrmals. Danach, nach Ablauf oder wenn der Administrator einen neuen Link erzeugt hat, sagt er „ungültig“.",
                     "Wer den Link hat, kann das Konto aktivieren. Er gehört deshalb nur auf sicherem Weg zu dir.",
                 ]),
         ]),
@@ -314,6 +314,60 @@ public static partial class HelpContent
                 "account/profile", "Details"),
         ]),
 
+        new("grundlagen", "Grundlagen",
+            "Wie myDocs aufgebaut ist und wie du dich zurechtfindest.",
+        [
+            new("oberflaeche", "Menü und Kopfleiste", Icons.Material.Outlined.Menu,
+                "Alle",
+                "Links steht die **Seitenleiste** mit allen Seiten, oben die **Kopfleiste** mit Suche, Sprache, Konto und Hilfe.",
+                [
+                    "Oben in der Seitenleiste: **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern** und **Posteingang**, dann die **Bereiche** mit den Einträgen, **Vorlagen**, **Haushalt** und **Aufräumen**. Im Desktop-Client kommen **In Bearbeitung** und **Offline verfügbar** dazu.",
+                    "Unten stehen immer **Einstellungen**, **Hilfe** mit **Tutorial** und **Anleitung** und **Konto** mit deinen eigenen Seiten und **Abmelden**.",
+                    "In der Kopfleiste suchst du im **Suchfeld** über alles. Rechts daneben wählst du die **Sprache**, öffnest das **Konto-Menü**, den **Doktorhut** für das Tutorial und das **Fragezeichen** für die Hilfe zur Seite und schaltest mit **Hell/Dunkel umschalten** das Design um.",
+                    "Auf schmalen Bildschirmen öffnet das Menüsymbol links oben die Seitenleiste.",
+                ],
+                [
+                    "Unter **Einstellungen** sehen alle ihr **Protokoll** und den **Papierkorb**; Administratoren richten dort außerdem die ganze Instanz ein.",
+                    "Die Sprache merkt sich der Browser; ohne eigene Wahl gilt die Sprache des Browsers. Die Sprache der Mails stellst du unter **Konto → Benachrichtigungen** ein.",
+                    "Hell oder dunkel richtet sich beim Start nach deinem System; der Schalter gilt bis zum nächsten Laden der Seite.",
+                    "Neben dem Logo und unten auf jeder Seite steht die Version. Im Desktop-Client steht oben die des Clients, unten die des Servers.",
+                ]),
+
+            new("hilfe", "Tutorial und Anleitung", Icons.Material.Outlined.School,
+                "Alle",
+                "Die Hilfe öffnet sich rechts neben der Arbeit. Das **Tutorial** führt in kleinen Aufgaben durch myDocs, die **Anleitung** beschreibt jeden Ablauf.",
+                [
+                    "Oben auf das **Fragezeichen** klicken. Das Fenster zeigt die Themen zur Seite und zum Reiter, auf dem du stehst; ein geöffnetes Thema bleibt beim Seitenwechsel stehen.",
+                    "Unter **Anleitung durchsuchen** ein Stichwort eingeben. **Als Seite öffnen** zeigt die ganze Anleitung, **Rechts im Fenster öffnen** holt ein Thema zurück ins Fenster.",
+                    "Den **Doktorhut** anklicken, ein Kapitel wählen und die Aufgaben der Reihe nach erledigen. **Hier hin** öffnet die passende Seite, das Tutorial bleibt daneben.",
+                    "Erledigtes abhaken. Vieles erkennt myDocs am Protokoll von selbst und schreibt **Von selbst erkannt** dazu.",
+                    "Was du nicht brauchst, mit **Brauche ich nicht** überspringen, ein ganzes Kapitel mit **Kapitel brauche ich nicht**.",
+                ],
+                [
+                    "Die Zahl am Doktorhut und hinter **Hilfe → Tutorial** sagt, wie viele Kapitel noch offen sind. Sind alle erledigt oder übersprungen, gratuliert myDocs.",
+                    "Der Fortschritt hängt an deinem Konto und ist auf allen Geräten gleich. **Von vorn beginnen** in der Kapitelübersicht nimmt alle Haken weg, auch die erkannten.",
+                    "Nach der ersten Anmeldung öffnet sich das Tutorial einmal von selbst.",
+                    "Dialoge haben oben ein eigenes **Fragezeichen** mit ihren Themen.",
+                ]),
+
+            new("bereiche", "Bereiche und Arten", Icons.Material.Outlined.Folder,
+                "Alle",
+                "Der Bestand ist in **Bereiche** gegliedert. Jeder Bereich hat eine oder mehrere **Arten** von Einträgen; die Art bestimmt Felder, Zustände, Prüfungen und Fristen.",
+                [
+                    "In der Seitenleiste **Bereiche** aufklappen und einen Bereich öffnen.",
+                    "Einen Eintrag anklicken, um sein Datenblatt mit Dokumenten, Vorgängen und Kommentaren zu öffnen.",
+                    "Für einen neuen Eintrag **Neu** und die Art wählen; hat der Bereich nur eine Art, heißt der Knopf **Neu:** mit ihrem Namen.",
+                ],
+                [
+                    "**Über mich**: Persönliche Daten, Ausweisdokument, Schule / Ausbildung. **Bankkonten & Depots**: Bankkonto, Depot, Schließfach. **Kreditkarten**: Karte. **Kredite & Darlehen**: Kredit / Darlehen.",
+                    "**Versicherungen**: Versicherung. **Verträge & Abos**: Vertrag / Abo. **Urkunden & Dokumente**: Urkunde / Dokument, Korrespondenz. **Immobilien, Fahrzeuge & Vermögen**: Immobilie, Fahrzeug, Wertgegenstand / Vermögen.",
+                    "**Digitaler Nachlass**: Online-Konto, Domain, Krypto-Wallet, Gerät. **Passwortmanager**. **Wichtige Kontakte**: Kontakt. **Einkommen, Rente & Steuern**: Arbeitgeber / Einkommen, Altersvorsorge, Steuern, Steuerjahr.",
+                    "**Anschaffungen & Rechnungen**: Anschaffung, Rechnung / Beleg. **Gesundheit**: Arzt / Behandlung, Arztrechnung. **Technik & Netzwerk**: Technikgerät, Netzwerk. **Ablageorte**: wo die Papiere liegen.",
+                    "Anschaffungen, Gesundheit und Technik bleiben in myDocs; die übrigen Bereiche gibt es genauso in myLife.",
+                ],
+                "area/0", "Über mich"),
+        ]),
+
         new("haushalt", "Haushalt, Rechte und Protokoll",
             "Personen, Rollen, private Einträge, Freigaben und wer was gesehen hat.",
         [
@@ -369,6 +423,7 @@ public static partial class HelpContent
                 [
                     "Abgelehnte Mails an den Mail-Eingang stehen hier mit dem Grund.",
                     "Das Protokoll der ganzen Instanz sehen nur Administratoren unter **Einstellungen → Gesamtes Protokoll**.",
+                    "Das Filterfeld sucht in allen Spalten; ein Klick auf den Betreff öffnet den Eintrag. Geladen werden die letzten 500 Ereignisse.",
                 ],
                 "admin?tab=audit", "Protokoll"),
         ]),
@@ -381,14 +436,14 @@ public static partial class HelpContent
                 "Ein Eintrag steht für eine Sache des Haushalts: eine Versicherung, ein Konto, einen Vertrag, einen Ausweis, eine Anschaffung. Welche Felder er hat, hängt von seiner **Art** ab.",
                 [
                     "In der Seitenleiste unter **Bereiche** den Bereich öffnen, etwa **Verträge & Abos**.",
-                    "**Neu** wählen. Gibt es im Bereich mehrere Arten, die Art aus der Liste wählen, etwa **Vertrag / Abo**.",
+                    "**Neu** wählen und die Art aus der Liste, etwa **Bankkonto**. Hat der Bereich nur eine Art, heißt der Knopf gleich **Neu: Vertrag / Abo** oder ähnlich.",
                     "**Titel** und die Felder ausfüllen. Pflichtfelder sind markiert; ein Fehler steht direkt am Feld.",
-                    "**Gehört** und **Zuständig** wählen, bei Bedarf den **Aufbewahrungsort** der Papiere.",
+                    "**Gehört** und **Zuständig** wählen. Wo es auf den Ort ankommt, etwa bei Wertgegenständen oder Schließfächern, gibt es ein Feld für den Ablageort.",
                     "**Speichern**.",
                 ],
                 [
-                    "Der Bereich zeigt alle Einträge mit Art, Angaben, Zuständigkeit und Ablaufdatum; **Filtern** sucht in der Liste.",
-                    "Personen-, Konto- und Kontaktfelder verweisen auf andere Einträge. Am Ziel steht dann **Verweise von**.",
+                    "Der Bereich zeigt alle Einträge mit Art, Angaben, **Gehört**, **Zuständig** und Ablaufdatum, bei Verträgen statt der Art **Nächste Abbuchung** und **Kündbar bis**; **Filtern** sucht in der Liste.",
+                    "Felder für Kontakte, Konten, Versicherungen, Verträge, Geräte oder Ablageorte verweisen auf andere Einträge. Am Ziel steht dann **Verweise von**.",
                     "Gäste sehen keinen Knopf **Neu**.",
                 ]),
 
@@ -402,7 +457,8 @@ public static partial class HelpContent
                     "**Importieren**. Danach führt ein Klick auf den Titel zum neuen Eintrag.",
                 ],
                 [
-                    "Verträge, die es mit demselben Titel schon gibt, sind nicht angekreuzt.",
+                    "Gelesen werden die Spalten Name, Währung, Preis, Kategorie, Zyklus, Beginn, Ende, Zahlungskonto und Notizen; alles Weitere kommt in die Notizen.",
+                    "Verträge, die es mit demselben Titel schon gibt, tragen „Gibt es schon“ und sind nicht angekreuzt.",
                     "Liegt das Ende in der Vergangenheit, kommt der Vertrag als beendet an. Läuft er weiter, nimm den Haken weg.",
                 ],
                 "import/contracts", "Verträge & Abos importieren"),
@@ -411,15 +467,16 @@ public static partial class HelpContent
                 "Mitglieder",
                 "myDocs rechnet für jeden Vertrag aus, wann er das nächste Mal abgebucht wird und bis wann du kündigen kannst.",
                 [
-                    "Am Vertrag **Beginn**, **Zahlungsrhythmus**, **Danach** und **Kündigungsfrist** auswählen; bei einer Mindestlaufzeit auch deren Ende.",
+                    "Am Vertrag **Beginn**, **Rhythmus**, **Danach** und **Kündigungsfrist** auswählen; bei einer Mindestlaufzeit auch **Mindestlaufzeit bis**.",
                     "Unter **An Kündigung erinnern** wählen, wie viele Wochen vorher ein Vorgang kommen soll.",
-                    "Ändert sich der Preis, den neuen Betrag eintragen und beim Speichern **Neuer Preis** mit dem Tag wählen, ab dem er gilt.",
+                    "Ändert sich der Preis, den neuen Betrag eintragen. Beim Speichern fragt **Betrag geändert**: **Neuer Preis** mit dem Tag, ab dem er gilt, oder **Nur korrigieren**.",
                 ],
                 [
                     "Fehlen „Danach“ oder die Frist, rechnet myDocs vorsichtig weiter und schreibt **angenommen** dazu.",
                     "Für mehrere Verträge zugleich stellst du die Erinnerung über **Auswählen** und **Bearbeiten** ein.",
                     "Gekündigte und von selbst endende Verträge werden nach ihrem Ende automatisch beendet.",
-                    "Unter **Kosten** trägst du auch frühere Preise und angekündigte Erhöhungen ein.",
+                    "Am Vertrag stehen unter **Termine** **Nächste Abbuchung**, **Kündbar bis** und das Ende. Unter **Kosten** stehen die Preise mit Änderung in Prozent, die Summe bisher und die **Letzten Abbuchungen**; **Preis eintragen** nimmt frühere Preise und angekündigte Erhöhungen auf, die am Stichtag von selbst gelten.",
+                    "Der Bereich **Verträge & Abos** zeigt über der Liste, was in den nächsten 30 Tagen abgeht; **Monate** zeigt die Abbuchungen je Monat.",
                 ]),
 
             new("kalender", "Vertragstermine im Kalender", Icons.Material.Outlined.EditCalendar,
@@ -428,10 +485,11 @@ public static partial class HelpContent
                 [
                     "**Konto → Kalender-Abo** öffnen und **Kalender-Abo einschalten**.",
                     "Die Adresse kopieren und in der Kalender-App als Abo hinzufügen. Sie erscheint nur jetzt.",
-                    "Wählen, was im Kalender steht: Kündigungstage, Vertragsenden, Abbuchungen, Wiedervorlagen von Dateien.",
+                    "Wählen, was im Kalender steht: letzte Kündigungstage (nur für Verträge mit **An Kündigung erinnern**), Vertragsenden, Abbuchungen, Wiedervorlagen von Dateien.",
                 ],
                 [
-                    "Wer die Adresse kennt, sieht diese Termine. **Neue Adresse** macht die alte ungültig.",
+                    "Wer die Adresse kennt, sieht diese Termine. **Neue Adresse** macht die alte ungültig, **Abschalten** beendet das Abo.",
+                    "Im Kalender stehen nur Verträge, die dir gehören oder für die du zuständig bist.",
                     "Die Kalender-App muss myDocs erreichen können. Wie oft sie nachsieht, bestimmt sie selbst.",
                 ],
                 "account/calendar", "Kalender-Abo"),
@@ -448,6 +506,7 @@ public static partial class HelpContent
                 [
                     "Haben zwei Personen denselben Eintrag gleichzeitig geändert, bekommt die zweite beim Speichern einen Hinweis. Dann neu laden und die Änderung noch einmal machen.",
                     "Gelöschte Einträge holst du unter **Einstellungen → Papierkorb** mit **Wiederherstellen** zurück.",
+                    "Unter **Kommentare** hinterlässt, wer den Eintrag bearbeiten darf, eine Notiz für die anderen und schickt sie mit **Senden**; eigene Kommentare lassen sich wieder löschen.",
                 ],
                 "admin?tab=trash", "Papierkorb"),
 
@@ -473,36 +532,37 @@ public static partial class HelpContent
                     "Den Eintrag öffnen und **Zustand ändern** wählen.",
                     "Den **Neuen Zustand** wählen und, wo verlangt, das Datum, etwa **Gekündigt zum**.",
                     "Bei „ersetzt“ unter **Ersetzt durch** den Nachfolger derselben Art wählen.",
-                    "Bestätigen. Der Dialog nennt vorher, welche Vorgänge myDocs dazu anlegt.",
+                    "**Speichern**. Der Dialog nennt vorher, welche Vorgänge myDocs dazu anlegt.",
                 ],
                 [
-                    "Gekündigt: Vorgang „Kündigungsbestätigung ablegen“, fällig in 14 Tagen. Beendet: „Letzte Abrechnung prüfen“ und „Lastschrift prüfen“. Abgegeben: „Zugehörige Verträge prüfen“.",
+                    "Gekündigt: Vorgang „Kündigungsbestätigung ablegen“, fällig in 14 Tagen. Beendet: „Letzte Abrechnung prüfen“ und „Lastschrift prüfen“, fällig in 30 Tagen. Abgegeben: „Zugehörige Verträge prüfen“.",
+                    "„läuft ab“ und „abgelaufen“ setzt myDocs selbst aus dem Ablaufdatum, etwa bei Ausweisen und Karten. Dazu kommen die Frist „Verlängern oder ersetzen?“ und danach der Vorgang „Ersatz anlegen“, fällig in 7 Tagen.",
                     "Gekündigte Verträge laufen bis zu ihrem Datum in den Zahlungen mit.",
                     "**archiviert** nimmt einen Eintrag aus den Listen; die Suche findet ihn weiterhin.",
                 ]),
 
             new("archiv", "Archiv und Papierkorb", Icons.Material.Outlined.Archive,
                 "Alle; ändern können Mitglieder",
-                "Über jeder Liste wechselst du zwischen **Aktuell**, **Archiv** und **Papierkorb**. Im Archiv liegen Dokumente, die nicht mehr aktuell sind, im Papierkorb Gelöschtes.",
+                "Über jeder Liste wechselst du zwischen **Aktuell**, **Archiv** und **Papierkorb**. Im Archiv liegen Einträge und Dokumente, die nicht mehr aktuell sind, im Papierkorb Gelöschtes.",
                 [
                     "Den Eintrag öffnen und im Menü am Dokument (⋮) **Ins Archiv** wählen. Für mehrere zugleich **Auswählen** einschalten.",
                     "Über der Liste **Archiv** wählen, um archivierte Dokumente zu sehen. **Aus dem Archiv holen** macht ein Dokument wieder aktuell.",
                     "Unter **Papierkorb** holt **Wiederherstellen** Gelöschtes 30 Tage lang zurück.",
                 ],
                 [
-                    "Sind alle Einträge eines Dokuments beendet, ersetzt, abgegeben, erledigt oder archiviert, liegt es von selbst im Archiv. Läuft einer wieder, ist auch das Dokument wieder aktuell.",
+                    "Sind alle Einträge eines Dokuments beendet, ersetzt, abgegeben, erledigt oder archiviert, liegt es von selbst im Archiv. Läuft einer wieder, ist auch das Dokument wieder aktuell. Solange steht dort „Im Archiv, weil kein Eintrag mehr läuft“ statt **Aus dem Archiv holen**.",
                     "**Suche**, **Steuern** und **Aufräumen** zeigen unter **Alle** auch archivierte Dokumente, damit nichts fehlt.",
                     "Bei Vorgängen stehen im Archiv die erledigten, bei Vorlagen die ausgeblendeten.",
                 ]),
 
             new("ablageorte", "Ablageorte pflegen", Icons.Material.Outlined.Place,
                 "Mitglieder",
-                "Ablageorte sagen, wo die Papiere liegen: ein Ordner, eine Schublade, ein Schließfach. Jeder Eintrag wählt seinen Ablageort aus dieser Liste.",
+                "Ablageorte sagen, wo die Papiere liegen: ein Ordner, eine Schublade, ein Schließfach. Einträge, bei denen es auf den Ort ankommt, wählen ihn aus dieser Liste.",
                 [
                     "In der Seitenleiste **Ablageorte** öffnen, den letzten Bereich.",
                     "**Neu: Ablageort** wählen, Titel und Beschreibung eintragen, etwa „Ordner Versicherungen im Arbeitszimmer“.",
                     "Bei einem Schließfach (Bereich „Bankkonten & Depots“) den Ablageort des Schlüssels wählen.",
-                    "Am Eintrag im Feld **Aufbewahrungsort** den Ort wählen.",
+                    "Am Eintrag im passenden Feld den Ort wählen, etwa **Aufbewahrungsort** beim Wertgegenstand oder **Ablageort Zulassungsbescheinigung Teil II** beim Fahrzeug.",
                 ],
                 [
                     "Das Datenblatt eines Ablageorts zeigt unter **Verweise von** alles, was dort liegt.",
@@ -512,12 +572,12 @@ public static partial class HelpContent
 
             new("dokumente", "Dokumente hochladen und Versionen", Icons.Material.Outlined.AttachFile,
                 "Mitglieder",
-                "An jedem Eintrag liegen beliebig viele Dokumente: Policen, Verträge, Schreiben, Fotos und Office-Dateien bis 100 MB. Der Worker erkennt den Text in Scans und Fotos und erzeugt Vorschauen.",
+                "An jedem Eintrag liegen beliebig viele Dokumente: Policen, Verträge, Schreiben, Fotos und Office-Dateien bis zur eingestellten Größe, anfangs 100 MB. Der Worker erkennt den Text in Scans und Fotos und erzeugt Vorschauen.",
                 [
                     "Den Eintrag öffnen und unter **Dokumente** **Hochladen** wählen oder Dateien in die Ablagefläche ziehen.",
-                    "Kurz steht „Wird verarbeitet …“, danach erscheint das Vorschaubild.",
+                    "Kurz steht „Wird verarbeitet …“. Danach zeigt das Symbol vor dem Namen beim Darüberfahren ein Vorschaubild.",
                     "Mit einem Klick auf das Dokument öffnet sich die **Vorschau**; **Herunterladen** liefert immer die Originaldatei.",
-                    "Im Menü am Dokument (⋮) **Neue Version hochladen**. Die Spalte **Versionen** zeigt dann „2 Versionen“; ältere lassen sich herunterladen.",
+                    "Für eine überarbeitete Fassung in der Zeile des Dokuments **Neue Version hochladen** (Pfeil nach oben). Die Spalte **Versionen** zählt mit; ältere Versionen lädst du im Menü (⋮) herunter.",
                 ],
                 [
                     "Office-Dateien haben als Vorschau ein PDF, die Originaldatei bleibt unverändert.",
@@ -525,6 +585,8 @@ public static partial class HelpContent
                     "Ein Dokument kann an mehreren Einträgen hängen, etwa eine Rechnung an Anschaffung und Versicherung; siehe „Ein Dokument an mehreren Einträgen und verschieben“.",
                     "Ein Klick auf eine Spaltenüberschrift sortiert die Liste, ein zweiter dreht die Reihenfolge um. Das Filtersymbol rechts blendet unter den Überschriften Filter für Typ, Titel, Dokumentart und Datum ein, für Größe (in MB) und Versionen jeweils von–bis.",
                     "Gelöschte Dokumente kommen mit allen Versionen in den Papierkorb.",
+                    "**Hochladen** legt immer ein neues Dokument an, auch bei derselben Datei. Höchstens 20 Dateien gehen auf einmal.",
+                    "Scheitert die Texterkennung, steht das an der Zeile. Ist eine Datei im Desktop-Client ausgecheckt, steht „In Bearbeitung von …“ dabei.",
                 ]),
 
             new("dokument-eintraege", "Ein Dokument an mehreren Einträgen und verschieben", Icons.Material.Outlined.Link,
@@ -553,7 +615,8 @@ public static partial class HelpContent
                 ],
                 [
                     "An der Liste steht danach „aufbewahren bis …“ oder „dauerhaft aufbewahren“.",
-                    "Rechnungen und Belege an einer Anschaffung bleiben, solange es den Gegenstand gibt.",
+                    "Rechnungen und Belege an einer Anschaffung oder einem Technikgerät zählen ihre Frist erst ab dem Ende des Eintrags, also wenn der Gegenstand abgegeben ist.",
+                    "Im Menü am Dokument stehen **Dauerhaft behalten** und **Aufbewahrung nach Regel**. Schlägt myDocs ein Steuerjahr vor, übernimmst du es dort mit **Übernehmen** oder lehnst mit **Nicht steuerlich** ab.",
                     "Jedes Dokument hat eine feste **Dokumentnummer** wie D-000123. Sie steht in der Liste vor dem Dateinamen und oben in **Bearbeiten**; sie ändert sich nie und wird nach dem Löschen nicht neu vergeben.",
                 ]),
 
@@ -586,7 +649,7 @@ public static partial class HelpContent
                     "Passwörter gehören nicht in myDocs. Unter **Eintrag im Passwortmanager** steht nur, wo das Passwort liegt.",
                     "Einmal im Jahr kommt die Prüfung: Läuft das Gerät noch, ist die Firmware aktuell, stimmt die Doku? Vier Wochen vor dem Ende der Garantie kommt eine eigene Frist.",
                     "Den Kaufbeleg hebt myDocs auf, solange das Gerät da ist. Ist es verkauft oder entsorgt, den Zustand auf **abgegeben** setzen; danach läuft die Frist für den Beleg.",
-                    "Geräte, die im Notfall wichtig sind, etwa das NAS, zusätzlich unter **Digitales** als **Gerät** anlegen und unter **Gerät für den Notfall (myLife)** verknüpfen. Nur dieser Eintrag geht nach myLife.",
+                    "Geräte, die im Notfall wichtig sind, etwa das NAS, zusätzlich unter **Digitaler Nachlass** als **Gerät** anlegen und unter **Gerät für den Notfall (myLife)** verknüpfen. Nur dieser Eintrag geht nach myLife.",
                 ]),
 
             new("suche", "Suchen", Icons.Material.Outlined.Search,
@@ -602,6 +665,7 @@ public static partial class HelpContent
                     "Eine Dokumentnummer wie **D-000123** (oder kurz D123) findet genau dieses Dokument.",
                     "Private Einträge anderer findet die Suche nicht.",
                     "Die Adresse enthält Begriff und Filter; so lässt sich eine Suche als Lesezeichen speichern.",
+                    "Über den Treffern wechselst du zwischen **Alle**, **Archiv** und **Papierkorb**.",
                 ],
                 "search", "Suche"),
         ]),
@@ -622,6 +686,8 @@ public static partial class HelpContent
                     "Liegt ein Dokument länger als eine Woche, entsteht der Vorgang **Posteingang abarbeiten**.",
                     "Eine Markdown-Datei (.md) wird beim Hochladen zum Kapiteldokument.",
                     "Gäste haben keinen Posteingang.",
+                    "Dateien ziehst du auch einfach auf die Seite. Höchstens 20 gehen auf einmal; die Größengrenze legt der Administrator fest.",
+                    "Soll ein Dokument noch liegen bleiben, setzt **Nur Wiedervorlage speichern** eine Erinnerung, ohne es zuzuordnen.",
                 ],
                 "inbox", "Posteingang"),
 
@@ -632,7 +698,7 @@ public static partial class HelpContent
                     "Im Posteingang das Dokument auswählen.",
                     "**Bezeichnung**, **Dokumentart** und **Datum des Dokuments** prüfen. Steht darunter **Im Text:**, übernimmt ein Klick ein im Dokument gefundenes Datum.",
                     "Unter **Einträge** mindestens einen Eintrag wählen: einen Teil des Namens eintippen und in der Liste ankreuzen. Sie ist nach Art gruppiert und bleibt beim Ankreuzen offen, so wählst du mehrere auf einmal. Ein Klick auf einen der **Vorschläge:** übernimmt ihn.",
-                    "Ist es steuerlich relevant, **Steuerlich relevant** einschalten. Bei Lohnsteuerbescheinigungen oder Spendenquittungen und wenn eine Posteingangsregel eine Steuerkategorie vorschlägt, ist das schon geschehen und das Steuerjahr vorausgefüllt.",
+                    "Ist es steuerlich relevant, **Steuerlich relevant** einschalten. Bei Bescheinigungen und Bescheiden, die myDocs am Text erkennt, etwa Lohnsteuerbescheinigung, Steuerbescheid, Spendenquittung oder Nebenkostenabrechnung, und wenn eine Posteingangsregel eine Steuerkategorie vorschlägt, ist das schon geschehen und das Steuerjahr vorausgefüllt.",
                     "Optional **Vorgang dazu anlegen**: **Was ist zu tun?** und **Fällig am**.",
                     "**Zuordnen**.",
                 ],
@@ -667,6 +733,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Das Dokument heißt zunächst „Kamera …“ und lässt sich beim Zuordnen umbenennen.",
+                    "Bis zu 50 Seiten gehen in ein Dokument. Mit **In den Posteingang des Haushalts** landet es gleich bei allen Mitgliedern.",
                 ],
                 "inbox/camera", "Kamera"),
 
@@ -693,9 +760,9 @@ public static partial class HelpContent
                     "Eine Mail mit Anhang an diese Adresse weiterleiten. Nach spätestens 2 Minuten liegt der Anhang im Posteingang, mit Absender und Betreff.",
                 ],
                 [
-                    "Angenommen werden nur Mails von deiner Anmeldeadresse und deinen weiteren Adressen, mit bestandener Absenderprüfung. Abgelehnte Mails stehen mit Grund in deinem Protokoll.",
+                    "Angenommen werden nur Mails von deiner Anmeldeadresse und deinen weiteren Adressen, mit bestandener Absenderprüfung. Abgelehnte Mails stehen mit Grund unter **Einstellungen → Protokoll**.",
                     "Eine Mail ohne Anhang wird selbst zum Dokument. Mit **Mailtext immer als Dokument, auch mit Anhängen** kommt der Text immer mit.",
-                    "ZIP- und HTML-Anhänge nimmt myDocs nicht an.",
+                    "Angenommen werden PDF, Bilder, Office-Dateien und Text, wenn der Inhalt zur Endung passt; ZIP- und HTML-Anhänge nicht. Mails über 50 MB lehnt myDocs ab.",
                 ],
                 "account/notifications", "Benachrichtigungen"),
         ]),
@@ -708,7 +775,7 @@ public static partial class HelpContent
                 "Ein Vorgang sagt, was zu tun ist, bis wann und wer zuständig ist. Er kann einen oder mehrere Einträge betreffen.",
                 [
                     "**Vorgänge** öffnen. Oben zwischen **Meine** und **Haushalt** umschalten; unter **Archiv** stehen erledigte, unter **Papierkorb** verworfene.",
-                    "**Neuer Vorgang**: **Was ist zu tun?**, **Fällig**, **Zuständig**, die betroffenen Einträge und bei Bedarf **Wichtig**.",
+                    "**Neuer Vorgang**: **Was ist zu tun?**, **Zuständig**, **Fällig**, bei Bedarf **Wichtig** und eine **Notiz**. Einen Vorgang zu einem Eintrag legst du am Eintrag unter **Vorgänge** an.",
                     "Einen Vorgang öffnen und den Status setzen: **In Arbeit**, **Wartet auf Dritte** mit **Wieder vorlegen am** oder **Erledigen**.",
                     "Unter **Kommentare** Notizen für die anderen hinterlassen.",
                 ],
@@ -716,12 +783,14 @@ public static partial class HelpContent
                     "Bei Prüfungen und Fristen gehört zum Erledigen ein **Ergebnis**: geprüft, unverändert, geändert, gekündigt oder ersetzt.",
                     "Am Eintrag stehen unter **Vorgänge** alle, die ihn betreffen; dort lässt sich auch ein neuer anlegen.",
                     "**Verwerfen** schließt einen Vorgang, der sich erledigt hat; **Wieder öffnen** holt ihn zurück.",
+                    "**Wartet auf Dritte** wird am gewählten Datum von selbst wieder offen, mit einem Kommentar dazu.",
+                    "Vorgänge, die myDocs selbst anlegt, etwa **Posteingang**, **Aufräumen** oder **myLife-Abgleich**, haben einen Link **öffnen** zur passenden Seite.",
                 ],
                 "tasks", "Vorgänge"),
 
             new("pruefung", "Die regelmäßige Prüfung", Icons.Material.Outlined.FactCheck,
                 "Mitglieder",
-                "Jede Art hat eine Prüfregel, etwa „alle 12 Monate“. Ist sie fällig, entsteht der Vorgang **Prüfen, ob alles noch stimmt** bei der zuständigen Person.",
+                "Versicherungen, Kredite, Bankkonten, Depots, Technikgeräte und Netzwerke prüft myDocs alle 12 Monate, Verträge alle 6 und Urkunden alle 24 Monate. Ist eine Prüfung fällig, entsteht der Vorgang **Prüfen, ob alles noch stimmt** bei der zuständigen Person.",
                 [
                     "Am Eintrag unter **Prüfung** stehen **Zuletzt geprüft** und **Nächste Prüfung**.",
                     "**Jetzt prüfen** legt die Prüfung sofort an.",
@@ -729,7 +798,7 @@ public static partial class HelpContent
                     "Unter **Eigene Regel** lässt sich die Prüfung für diesen Eintrag ändern: **Prüfen alle … Monate** oder **Nächste Prüfung fest am**.",
                 ],
                 [
-                    "Leer heißt: Regel der Art. 0 heißt: keine regelmäßige Prüfung.",
+                    "Leer heißt: Regel der Art. 0 heißt: keine regelmäßige Prüfung. Andere Arten, etwa Ausweise oder Immobilien, prüft myDocs nur mit eigener Regel.",
                     "Ist eine Prüfung länger überfällig, zeigt myLife nach dem Abgleich „Stand ungeprüft seit …“.",
                 ]),
 
@@ -774,7 +843,7 @@ public static partial class HelpContent
                     "Bestätigen. Die Begründung steht danach in den Kommentaren, der Vorgang zählt „… zurückgestellt“.",
                 ],
                 [
-                    "Nach 7 Tagen steht am Vorgang „seit 7 Tagen fällig“, nach 14 Tagen „Haushalt informiert“: Dann geht eine Mail an alle Mitglieder, die ihn sehen dürfen.",
+                    "Nach 7 Tagen steht am Vorgang „seit 7 Tagen fällig“, nach 14 Tagen „Haushalt informiert“: Dann geht eine Mail und, wo eingerichtet, eine Push-Nachricht an alle Mitglieder, die ihn sehen dürfen.",
                     "Wartest du auf eine Antwort, ist **Wartet auf Dritte** mit Datum besser als Zurückstellen.",
                 ]),
 
@@ -783,7 +852,7 @@ public static partial class HelpContent
                 "Einmal am Tag schickt myDocs eine **Zusammenfassung**: deine überfälligen Vorgänge, was in den nächsten 7 Tagen fällig ist und was bei anderen seit über einer Woche liegt.",
                 [
                     "**Konto → Benachrichtigungen** öffnen.",
-                    "**Zusammenfassung schicken** an- oder ausschalten und die **Uhrzeit** wählen.",
+                    "**Zusammenfassung schicken** an- oder ausschalten und die **Uhrzeit** wählen; sie gilt in der Zeitzone des Servers.",
                     "Die **Sprache der Mails** wählen.",
                     "Optional ein **Thema** für Push-Nachrichten mit ntfy eintragen, am besten mit **Zufällig**, und in der ntfy-App abonnieren.",
                     "**Speichern** oder **Speichern und testen**.",
@@ -806,10 +875,12 @@ public static partial class HelpContent
                 [
                     "**Übersicht** öffnen.",
                     "Oben **Meine** oder **Haushalt** wählen. „Meine“ zeigt, wofür du zuständig bist und was dir gehört.",
-                    "Einen Vorgang, eine Frist oder ein Dokument anklicken, um es zu öffnen.",
+                    "Eine Frist oder ein Dokument anklicken, um es zu öffnen; ein Vorgang führt zur Seite **Vorgänge**.",
                 ],
                 [
                     "Unter **Zustand des Bestands** stehen Einträge mit fehlenden Angaben, Einträge, die seit über 12 Monaten nicht geprüft sind, und was auf den Abgleich mit myLife wartet.",
+                    "**Regelmäßige Zahlungen** zeigt die Summe im Monat je Bereich. Der Schalter **Preisänderung zum Vorjahr (nur Verträge & Abos)** zeigt dazu, um wie viel Prozent deine Verträge teurer geworden sind; **Alle Zahlungen** führt weiter.",
+                    "Darunter führen die Kacheln der **Bereiche** direkt zu ihren Einträgen.",
                 ],
                 "./", "Übersicht"),
 
@@ -825,6 +896,7 @@ public static partial class HelpContent
                 [
                     "Je Monat ist ein Zwölftel der Jahressumme. Zahlungen ohne Rhythmus stehen in der Liste, aber nicht in den Summen.",
                     "Gekündigte Verträge laufen bis zu ihrem Datum mit, mit dem Hinweis „gekündigt zum …“.",
+                    "Unter **Nur gekündigte** schränkt **gekündigt zum (bis)** auf Kündigungen bis zu einem Tag ein. In **Monate** stehen Zahlungen ohne Termin unter **Ohne Termin**.",
                 ],
                 "payments", "Zahlungen"),
 
@@ -834,13 +906,14 @@ public static partial class HelpContent
                 [
                     "**Steuern** öffnen und das Steuerjahr wählen.",
                     "Unter **Vorschläge** stehen Dokumente, die nach Art und Text steuerlich aussehen: **Übernehmen** markiert sie, **Nicht steuerlich** lässt den Vorschlag nicht wiederkommen.",
-                    "Unter **Einträge des Jahres** stehen Rechnungen und Arztrechnungen mit Betrag.",
+                    "Unter **Einträge des Jahres** stehen Rechnungen, Arztrechnungen und das Steuerjahr selbst mit Betrag.",
                     "**Als ZIP herunterladen**: je Kategorie ein nummerierter Ordner und eine Übersicht als CSV für Excel.",
                 ],
                 [
                     "Ein Dokument gehört dazu, wenn es selbst ein Steuerjahr hat oder an einer Rechnung oder Arztrechnung hängt, die für das Jahr steuerlich relevant ist („über den Eintrag“).",
                     "Private Dokumente anderer erscheinen nicht.",
                     "Im Desktop-Client gibt es den ZIP-Export nicht.",
+                    "Beim Öffnen ist das Vorjahr gewählt. Im ZIP heißen die Dateien „Datum Titel“; dazu kommt eine Übersicht als CSV mit Semikolon, auch mit den Einträgen des Jahres.",
                 ],
                 "taxes", "Steuern"),
 
@@ -886,7 +959,7 @@ public static partial class HelpContent
                     "**Bezeichnung** und **Dokumentart** prüfen und **Anlegen**.",
                 ],
                 [
-                    "Platzhalter wie `{{Eintrag.policyNumber}}` oder `{{Empfänger.Adresse}}` füllt myDocs beim Anlegen aus.",
+                    "Platzhalter wie `{{Eintrag.policyNumber}}` oder `{{Empfänger.Adresse}}` füllt myDocs beim Anlegen aus, in Word- und Writer-Dateien.",
                     "Im Desktop-Client öffnet sich eine Office-Datei sofort zum Bearbeiten; ein Kapiteldokument öffnet sich im Editor.",
                     "Welche Formate erscheinen, legt der Administrator unter **Einstellungen → Formate** fest.",
                 ]),
@@ -929,7 +1002,7 @@ public static partial class HelpContent
                 "Aus einem Kapiteldokument entsteht ein PDF im Design einer Layoutvorlage: mit Deckblatt, Inhaltsverzeichnis, nummerierten Kapiteln, Kopf- und Fußzeile, Mitgeltenden Dokumenten und Änderungsverzeichnis.",
                 [
                     "Im Editor **PDF-Einstellungen** öffnen: **Layoutvorlage**, **Inhaltsverzeichnis**, **Deckblatt**, **Kapitel nummerieren**, **Mitgeltende Dokumente am Ende** und mehr. „wie übergeordnet“ übernimmt die Einstellung der Vorlage.",
-                    "**Vorschau (PDF)** zeigt den Arbeitsstand mit dem Wasserzeichen „Entwurf“.",
+                    "**Vorschau (PDF)** zeigt den Arbeitsstand, solange die Einstellung an ist mit dem Wasserzeichen „Entwurf“.",
                     "Nach **Fassung speichern** im Menü am Dokument (⋮) **Als PDF herunterladen** oder **Als Word herunterladen**.",
                     "**PDF als eigenes Dokument ablegen** legt das PDF als festes Dokument an denselben Eintrag.",
                 ],
@@ -938,6 +1011,8 @@ public static partial class HelpContent
                     "**Brief (DIN 5008)** setzt Anschrift, Datum und Betreff wie in einem Geschäftsbrief; Kapitel sind dann nur Abschnitte.",
                     "Mitgeltende Dokumente entstehen aus den Verweisen auf Dokumente, mit Nummer, Titel und Datum. Im Markdown geht ein Verweis auch per Nummer: `[[dokument:D-000123|Text]]`.",
                     "Der Platzhalter `{{Dokumentnummer}}` zeigt die Nummer des Dokuments, etwa im Deckblatt oder in der Fußzeile einer Layoutvorlage.",
+                    "Weitere PDF-Einstellungen: **Kapitel der Ebene 1 auf neuer Seite**, **Änderungsverzeichnis**, **Mitgeltende ausblenden, wenn keine**, **Leere Kapitel ausblenden**, **Tabellen gebändert** und **Wasserzeichen „Entwurf“ in der Vorschau**.",
+                    "Es gilt die nächste Stufe, die etwas festlegt: das Dokument vor der Layoutvorlage, diese vor **Einstellungen → PDF**. Kapitelvorlagen bringen ihre PDF-Einstellungen unter **Name und Angaben bearbeiten** mit.",
                 ]),
 
             new("vorlagen", "Vorlagen verwalten", Icons.Material.Outlined.FileCopy,
@@ -945,17 +1020,17 @@ public static partial class HelpContent
                 "Unter **Vorlagen** stehen **Dateivorlagen** (Word, Excel und andere Formate), **Kapitelvorlagen** (Gerüst für Kapiteldokumente als .md) und **Layoutvorlagen** (Design des PDF).",
                 [
                     "**Vorlagen** öffnen und den Reiter wählen.",
-                    "**Vorlage hochladen**, Datei wählen, **Name** und **Beschreibung** eingeben.",
-                    "Bei Dateivorlagen die **Dokumentart beim Anlegen** wählen, etwa „Kündigung“, bei Kapitelvorlagen die **Layoutvorlage**.",
-                    "**Für den ganzen Haushalt** oder **Privat** wählen und speichern.",
+                    "Soll die Vorlage nur für dich sein, oben **Privat** einschalten. Dann **Vorlage hochladen** und die Datei wählen; sie steht sofort in der Liste.",
+                    "In der Zeile **Name und Angaben bearbeiten** (Stift) wählen: **Name**, **Beschreibung**, bei Dateivorlagen die **Dokumentart beim Anlegen**, etwa „Kündigung“, bei Kapitelvorlagen die **Layoutvorlage**.",
+                    "Dort auch **Für den ganzen Haushalt** festlegen und **Speichern**.",
                 ],
                 [
                     "Platzhalter in Dateivorlagen schreibst du in doppelten geschweiften Klammern, etwa `{{Empfänger.Adresse}}` oder `{{Eintrag.policyNumber}}`. Unbekannte Platzhalter nennt myDocs beim Hochladen.",
                     "Vorlagen mit Makros sind nicht erlaubt.",
                     "Name, Beschreibung und Dokumentart änderst du mit **Name und Angaben bearbeiten** (Stift) in der Zeile der Vorlage.",
                     "Den Inhalt änderst du mit **Inhalt bearbeiten** (Kapitel- und Textvorlagen) oder **In Word bearbeiten** im Browser. Oder du lädst eine überarbeitete Datei hoch. Jede Speicherung ist eine neue Version; unter **Versionen** holst du eine frühere zurück.",
-                    "Mitgelieferte Vorlagen wie „Dokumentation“, „Protokoll“, „Kündigung (Brief)“ und „Vollmacht“ änderst du genauso. Löschen lassen sie sich nicht, aber **Ausblenden** und **Auf mitgelieferten Stand zurücksetzen**.",
-                    "Löschen ändert vorhandene Dokumente nicht.",
+                    "Mitgelieferte Vorlagen wie „Dokumentation“, „Protokoll“, „Kündigung (Brief)“ und „Vollmacht“ änderst du genauso. Löschen lassen sie sich nicht, aber **Ausblenden**. Zeigt die Liste „angepasst“ oder „neuer Stand verfügbar“, steht im Menü **Auf mitgelieferten Stand zurücksetzen**.",
+                    "Löschen ändert vorhandene Dokumente nicht. Ausgeblendete Vorlagen holt **Einblenden** im **Archiv** zurück, gelöschte **Wiederherstellen** im **Papierkorb**.",
                 ],
                 "templates", "Vorlagen"),
 
@@ -996,7 +1071,7 @@ public static partial class HelpContent
                 "Alle",
                 "Der Desktop-Client läuft unter Windows, macOS und Linux. Er meldet sich über den Browser an und merkt sich die Anmeldung im Schlüsselspeicher des Systems.",
                 [
-                    "Den Installer für dein System aus dem Release laden und starten: Windows `myDocs-win-x64-Setup.exe` (bei SmartScreen **Weitere Informationen → Trotzdem ausführen**), macOS `myDocs-osx-arm64-Setup.pkg` bzw. `-osx-x64-` (bei der Warnung **Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen**), Linux die `.AppImage` ausführbar machen und starten.",
+                    "Unter **Konto → Geräte → Desktop-Client herunterladen** den Installer für dein System laden; er passt zur Version eures Servers. Dann starten: Windows `myDocs-win-x64-Setup.exe` (bei SmartScreen **Weitere Informationen → Trotzdem ausführen**), macOS `myDocs-osx-arm64-Setup.pkg` bzw. `-osx-x64-` (bei der Warnung **Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen**), Linux die `.AppImage` ausführbar machen und starten.",
                     "Den Client starten, die **Adresse** eurer Instanz eingeben, etwa `https://mydocs.example.org`, und **Im Browser anmelden**.",
                     "Im Browser anmelden und bei **Gerät anmelden** **Erlauben**, aber nur, wenn du den Client gerade selbst gestartet hast.",
                     "Zurück im Client erscheint die Übersicht.",
@@ -1021,6 +1096,7 @@ public static partial class HelpContent
                     "Hat jemand das Dokument inzwischen geändert, wird nichts überschrieben: Deine Fassung liegt als „… (Konflikt …)“ daneben.",
                     "Die Sperre läuft nach 24 Stunden ohne Lebenszeichen ab. Wer sie hält, und jeder Administrator, kann sie mit **Sperre aufheben** auch im Browser lösen.",
                     "**Herunterladen** öffnet eine Datei nur schreibgeschützt.",
+                    "Unter **In Bearbeitung** zeigt „Wartet auf Upload“, was noch hochgehen muss, und „Konfliktdokument“, wo eine zweite Fassung entstand. **Änderungen verwerfen** gibt den Check-out ohne neue Version auf.",
                 ]),
 
             new("eingangsordner", "Einen Eingangsordner beobachten", Icons.Material.Outlined.FolderSpecial,
@@ -1052,6 +1128,7 @@ public static partial class HelpContent
                     "Offline lässt sich nichts ändern. Ausgecheckte Dateien kannst du aber weiter bearbeiten; sie gehen hoch, sobald die Verbindung wieder steht.",
                     "**Abmelden** oder der Widerruf des Geräts löscht alle Offline-Kopien.",
                     "Im Protokoll steht das Laden einer Kopie als Öffnen mit dem Zusatz „(offline)“.",
+                    "**Nicht mehr offline** (dasselbe Symbol) entfernt die Kopie wieder von diesem Rechner.",
                 ],
                 "desktop/offline", "Offline verfügbar"),
 
@@ -1152,6 +1229,8 @@ public static partial class HelpContent
                     "**Zugang zurücksetzen** löscht Passwort, zweiten Faktor und Passkeys und beendet alle Sitzungen; danach gibt es einen neuen Aktivierungslink. Nur tun, wenn du sicher weißt, dass die Person es selbst ist.",
                     "Das eigene Konto lässt sich weder sperren noch herabstufen. Es muss immer einen aktiven Administrator geben.",
                     "Gesperrte Konten werden innerhalb einer Minute abgemeldet.",
+                    "Ein Aktivierungslink gilt 7 Tage; die Liste zeigt bei offenen Konten „bis …“. **Administrator** gibt es nur für Mitglieder.",
+                    "Ist der einzige Administrator ausgesperrt, setzt der Betreiber das Konto per SSH im Projektordner auf der Synology mit `sudo sh reset-user.sh <E-Mail>` zurück, wie bei `update.sh`; der neue Aktivierungslink steht dann in der Ausgabe.",
                 ],
                 "admin?tab=users", "Benutzer"),
 
@@ -1162,7 +1241,7 @@ public static partial class HelpContent
                     "**Einstellungen** öffnen.",
                     "Im Reiter **Allgemein** die **Adresse von myDocs** eintragen, etwa `https://mydocs.example.org`.",
                     "Im Reiter **E-Mail** SMTP-Server, Port, Verschlüsselung, Benutzername, Passwort, Absenderadresse und Absendername eintragen, dann **Speichern und Testmail an mich**.",
-                    "Optional im Reiter **ntfy** Server und Zugangstoken, dann **Speichern und testen**.",
+                    "Optional im Reiter **ntfy** Server und Zugangstoken, dazu ein **Thema für den Test**, dann **Speichern und testen**.",
                     "Optional im Reiter **Mail-Eingang** Server, Benutzername, Passwort, Ordner und den **Prüfenden Mailserver (authserv-id)**, dann **Speichern und Postfach testen**.",
                 ],
                 [
@@ -1224,6 +1303,7 @@ public static partial class HelpContent
                 [
                     "Ohne Worker speichert myDocs Dokumente, verarbeitet sie aber nicht; sie bleiben auf „Wird verarbeitet …“ und holen es nach, sobald er läuft.",
                     "Der Worker hat keinen Zugang zum Internet und keine Schlüssel.",
+                    "Eigene Formate lassen sich wieder löschen. Bearbeiten geht für sie nur per Check-out im Desktop-Client, eine Vorschau nur, wenn der Worker das Format kennt.",
                 ],
                 "admin?tab=processing", "Verarbeitung"),
 
@@ -1290,6 +1370,7 @@ public static partial class HelpContent
                     "Den ganzen Projektordner zusätzlich mit Hyper Backup an einen zweiten Ort sichern.",
                     "Die Rücksicherung ersetzt Datenbank, Dokumente und Schlüssel vollständig.",
                     "Per SSH sichert `docker compose exec app dotnet MyDocs.Server.dll backup` sofort, wie **Jetzt sichern**.",
+                    "Fehlt `MYDOCS_BACKUP_KEY`, warnt der Reiter, und es entsteht keine Sicherung. Die Liste darunter zeigt jede Sicherungsdatei mit Datum und Größe.",
                 ],
                 "admin?tab=backup", "Sicherung"),
 
@@ -1314,7 +1395,7 @@ public static partial class HelpContent
                 "Updates kommen als neue Images für App und Worker. Datenbank-Migrationen laufen beim Start automatisch. Am einfachsten geht es mit dem Skript `tools/update.sh` aus dem Repository.",
                 [
                     "Das Skript `tools/update.sh` einmal in den Projektordner kopieren.",
-                    "Per SSH im Projektordner `sudo sh update.sh` ausführen und mit `ja` bestätigen. Es sichert zuerst wie **Jetzt sichern**, zeigt Änderungen an der `docker-compose.yml` und übernimmt sie nur auf Nachfrage, holt die neuen Images und wartet, bis myDocs wieder bereit ist.",
+                    "Per SSH im Projektordner `sudo sh update.sh` ausführen und mit `ja` bestätigen. Es sichert zuerst wie **Jetzt sichern**, zeigt Änderungen an der `docker-compose.yml` und übernimmt sie nur auf Nachfrage, holt die neuen Images, wartet, bis myDocs wieder bereit ist, und legt die Installer des Desktop-Clients für **Konto → Geräte** bereit.",
                     "Kurz anmelden und unter **Einstellungen** prüfen, dass Worker, Mailversand und Sicherung keinen Fehler zeigen.",
                 ],
                 [

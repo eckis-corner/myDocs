@@ -667,6 +667,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | ---: | --- | --- |
 | 279 | Menü | Ändert 225: Der Menüpunkt **Verwaltung** heißt **Einstellungen** (englisch **Settings**), ebenso Seitentitel, Teil der Anleitung und alle Verweise in Tutorial, Anleitung, Einrichtung und Mails an Administratoren. Adresse (`/admin`), Reiter und Rechte bleiben gleich; das Kapitel **Für Administratoren** behält seinen Namen. |
 
+## Runde 68 (18.12.2026, Anleitung mit dem Code abgeglichen)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 280 | Anleitung | Ändert 224: Alle Themen von Tutorial und Anleitung sind mit Oberfläche und Server abgeglichen; Falsches ist berichtigt (etwa Knöpfe beim Einrichten, „Neue Version hochladen“, „Änderungen“ statt „Verlauf“, Prüfregeln nur für einige Arten, Installer unter **Konto → Geräte**). Neu ist der Teil **Grundlagen** mit **Menü und Kopfleiste** (Sprache, Hell/Dunkel, Version), **Tutorial und Anleitung** und **Bereiche und Arten** mit allen Bereichen; ergänzt sind unter anderem Kommentare, Preise und Termine von Verträgen, Folgevorgänge bei „läuft ab“ und „abgelaufen“, PDF-Einstellungen, Vorlagen hochladen, Zurücksetzen per `reset-user.sh` und die Liste der Sicherungen. Neue Funktionen bekommen ihre Hilfe im selben Schritt. |
+
 ## Offen
 
 | Thema | Was fehlt |

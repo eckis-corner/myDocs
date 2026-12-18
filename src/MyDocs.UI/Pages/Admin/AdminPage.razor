@@ -22,7 +22,7 @@
             @if (_isAdmin)
             {
                 <MudTabPanel Text="@L["SettingsTabGeneral"]" Icon="@Icons.Material.Outlined.Tune" ID="@TabGeneral">
-                    <WindowHelp Tab Topics="einstellungen" />
+                    <WindowHelp Tab Topics="einstellungen, versionen-ausduennen" />
                     @if (_loaded is { } loaded)
                     {
                         <MudGrid Spacing="3">
@@ -215,12 +215,12 @@
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["PdfDefaultsTitle"]" Icon="@Icons.Material.Outlined.PictureAsPdf" ID="@TabPdf">
-                    <WindowHelp Tab Topics="verarbeitung, layoutvorlage" />
+                    <WindowHelp Tab Topics="verarbeitung, pdf, layoutvorlage" />
                     <PdfDefaultsPanel />
                 </MudTabPanel>
 
                 <MudTabPanel Text="@L["BackupTitle"]" Icon="@Icons.Material.Outlined.Backup" ID="@TabBackup">
-                    <WindowHelp Tab Topics="sicherung, hauptschluessel, versionen-ausduennen" />
+                    <WindowHelp Tab Topics="sicherung, hauptschluessel" />
                     @if (_loaded is { } loaded)
                     {
                         <MudStack Spacing="3">

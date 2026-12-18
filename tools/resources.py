@@ -235,8 +235,8 @@ TEXTS: dict[str, tuple[str, str]] = {
     ),
     "PersonDeleteConfirm": ("{0} entfernen?", "Remove {0}?"),
     "PersonDeleteAccountConfirm": (
-        "{0} aus dem Haushalt entfernen? Das Konto wird gesperrt; private Einträge und Dokumente bleiben erhalten. Entsperren unter Administration → Benutzer holt die Person zurück.",
-        "Remove {0} from the household? The account will be locked; private entries and documents are kept. Unlocking it under Administration → Users brings the person back.",
+        "{0} aus dem Haushalt entfernen? Das Konto wird gesperrt; private Einträge und Dokumente bleiben erhalten. Entsperren unter Einstellungen → Benutzer holt die Person zurück.",
+        "Remove {0} from the household? The account will be locked; private entries and documents are kept. Unlocking it under Settings → Users brings the person back.",
     ),
     "BirthDate": ("Geburtsdatum", "Date of birth"),
     "HouseholdError_name-required": ("Bitte einen Namen eingeben.", "Please enter a name."),

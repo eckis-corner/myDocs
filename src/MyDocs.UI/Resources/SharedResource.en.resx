@@ -1128,7 +1128,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PersonAddress" xml:space="preserve"><value>Address</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Several lines; sender in letters.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Add person</value></data>
-  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>Remove {0} from the household? The account will be locked; private entries and documents are kept. Unlocking it under Administration → Users brings the person back.</value></data>
+  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>Remove {0} from the household? The account will be locked; private entries and documents are kept. Unlocking it under Settings → Users brings the person back.</value></data>
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>Remove {0}?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Account</value></data>
   <data name="PersonNameFromAccount" xml:space="preserve"><value>The name belongs to the account and is changed there as well.</value></data>

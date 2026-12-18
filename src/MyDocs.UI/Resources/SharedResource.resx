@@ -1128,7 +1128,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PersonAddress" xml:space="preserve"><value>Anschrift</value></data>
   <data name="PersonAddressHelp" xml:space="preserve"><value>Mehrzeilig; Absender in Briefen.</value></data>
   <data name="PersonCreate" xml:space="preserve"><value>Person hinzufügen</value></data>
-  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>{0} aus dem Haushalt entfernen? Das Konto wird gesperrt; private Einträge und Dokumente bleiben erhalten. Entsperren unter Administration → Benutzer holt die Person zurück.</value></data>
+  <data name="PersonDeleteAccountConfirm" xml:space="preserve"><value>{0} aus dem Haushalt entfernen? Das Konto wird gesperrt; private Einträge und Dokumente bleiben erhalten. Entsperren unter Einstellungen → Benutzer holt die Person zurück.</value></data>
   <data name="PersonDeleteConfirm" xml:space="preserve"><value>{0} entfernen?</value></data>
   <data name="PersonLogin" xml:space="preserve"><value>Konto</value></data>
   <data name="PersonNameFromAccount" xml:space="preserve"><value>Der Name gehört zum Konto und wird dort mit geändert.</value></data>

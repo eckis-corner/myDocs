@@ -735,6 +735,25 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | --- | --- | --- |
 | 302 | Bereiche im Menü | Die Gruppe **Bereiche** in der Seitenleiste ist **alphabetisch** sortiert, nach dem Namen in der Sprache der Oberfläche (Umlaute wie im Wörterbuch). Kacheln der Übersicht und Auswahllisten behalten die Reihenfolge des Katalogs. Ebenso in myLife (dort 155). |
 
+## Runde 77 (19.12.2026, Domain: Registrar als Firma)
+
+| Nr. | Thema | Entscheidung |
+| --- | --- | --- |
+| 303 | Domain | Ergänzt 285 und 287: Der **Registrar** einer Domain ist ein Firmenfeld (Auswahl aus **Kontakte & Firmen**, „‚…‘ als Firma anlegen“, Freitext bleibt möglich), ohne eigene Branche. Neben der Kundennummer gibt es die **Auftrags-/Vertragsnummer** (`contractNumber`). Beim ersten Start damit legt myDocs aus vorhandenen Registrar-Namen **einmal** Firmen an und verknüpft sie (eigener Merker, siehe 306); übriger freier Text bleibt frei. Im gemeinsamen Katalog (MyCommon 0.9.2), also auch in myLife (dort 156). |
+
+## Runde 78 (19.12.2026, Einträge duplizieren)
+
+| Nr. | Thema | Entscheidung |
+| --- | --- | --- |
+| 304 | Duplizieren | Am geöffneten Eintrag steht zwischen **Bearbeiten** und **Löschen** der Knopf **Duplizieren** (für Mitglieder, nicht im Papierkorb). Er öffnet **Neu** (`/object/new/{Art}?copy={ID}`) mit allen Angaben des Formulars, auch Titel, Notizen, Ablaufdatum, Eigentum und Zuständigkeit; gespeichert wird erst mit **Speichern**, **Abbrechen** führt zum Original zurück. Nicht kopiert werden Dokumente, Vorgänge, Kommentare, Freigaben, Zustand, Prüfung und die Preisliste eines Vertrags. Wer einen mit ihm geteilten privaten Eintrag dupliziert, bekommt ihn als eigenen privaten. Ist das Original von myLife ausgenommen (57), ist es die Kopie auch. Ebenso in myLife (dort 157). |
+
+## Runde 79 (19.12.2026, Service und Auswahl aus Einträgen)
+
+| Nr. | Thema | Entscheidung |
+| --- | --- | --- |
+| 305 | Service | Ergänzt 249: Neue Art **Service** (`service`) in **Technik & Netzwerk** für Dienste, die man selbst betreibt, etwa Plex; nur in myDocs. Felder: Zweck, **Server** (Technikgerät), **Port** (Text, auch mehrere), **Installiert mit**, **Erreichbar über**, bei Reverse Proxy der weiterleitende Service (NGINX Proxy Manager ist selbst ein Service), Adresse, **Domain**, **Initialer Login** (nur der Zugang nach der Installation, nie ein geltendes Passwort), **Administrator-Login** als Verweis auf den Passwortmanager und Name des Eintrags darin (3). Lebenszyklus aktiv → beendet → archiviert, Prüfung alle 12 Monate. Neue Dokumentarten **Installation**, **Konfiguration / Docker Compose**, **Update**, **White Paper** (bis zum Ende des Eintrags). Compose-Dateien (`.yml`, `.yaml`) und andere Konfigurationen gelten als Text: mit Vorschau und in der Suche. |
+| 306 | Auswahl aus Einträgen | Was es als Eintrag gibt, wird gewählt statt getippt. Neuer Feldtyp **Entry** (MyCommon): Name im Feld, Verknüpfung getrennt wie beim Firmenfeld (285), für beliebige Arten. **Firmen:** Händler, Aussteller, Träger der Altersvorsorge, Finanzamt, ausstellende Behörde, Dienst (Online-Konto), Anbieter (Krypto-Wallet). **Personen** (Inhaber, Vollmacht, Versicherungsnehmer, Halter, Patient …) aus den Kontakten, dazu die Personen des Haushalts als Namen. **Ausstellende Stelle** und **Mieter**: Firma oder Kontakt; **Ersatzschlüssel**: Ablageort oder Kontakt; **Zwei-Faktor-Gerät**: Gerät. Verweise auf Kontakte (Arbeitgeber, Werkstatt, Praxis, Vermieter, Steuerberater …) nehmen auch Firmen. Freier Text bleibt möglich, Vorhandenes bleibt stehen. Der Server verknüpft gleiche Namen nur mit Einträgen des Haushalts und neu nie mit privaten Einträgen anderer; Umbenennungen ziehen überall mit. Beim ersten Start werden vorhandene Namen einmal zu Firmen (Merker `upgrade.companies.later`, ersetzt den aus 303), bei Dienst und Krypto-Anbieter nur verknüpft. **Text bleiben** Felder für mehrere Personen (Bezugsberechtigte, Zugangsberechtigte, Eigentümer und Anteile, Kopien bei, Zusatzkarten), der Standort eines Technikgeräts (249) und der Name des Eintrags im Passwortmanager. |
+
 ## Offen
 
 | Thema | Was fehlt |

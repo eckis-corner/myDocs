@@ -171,7 +171,7 @@ public static partial class HelpContent
                     "**About me**: Personal details, Identity document, School / education. **Bank accounts & securities**: Bank account, Securities account, Safe deposit box. **Payment cards**: Card. **Loans**: Loan.",
                     "**Insurance**: Insurance policy. **Contracts & subscriptions**: Contract / subscription. **Certificates & legal documents**: Certificate / document, Correspondence. **Property, vehicles & assets**: Property, Vehicle, Valuable / asset.",
                     "**Digital legacy**: Online account, Domain, Crypto wallet, Device. **Password manager**. **Contacts & companies**: Contact, Company. **Income, pension & taxes**: Employer / income, Retirement provision, Taxes, Tax year.",
-                    "**Purchases & invoices**: Purchase, Invoice / receipt. **Health**: Doctor / treatment, Medical bill. **Tech & network**: Tech device, Network. **Storage places**: where the papers are kept.",
+                    "**Purchases & invoices**: Purchase, Invoice / receipt. **Health**: Doctor / treatment, Medical bill. **Tech & network**: Tech device, Network, Service. **Storage places**: where the papers are kept.",
                     "Purchases, health and tech stay in myDocs; the other areas exist in myLife in the same way.",
                 ],
                 "area/0", "About me"),
@@ -303,16 +303,18 @@ public static partial class HelpContent
                 ],
                 "account/calendar", "Calendar subscription"),
 
-            new("bearbeiten", "Changing and deleting an entry", Icons.Material.Outlined.Edit,
+            new("bearbeiten", "Changing, duplicating and deleting an entry", Icons.Material.Outlined.Edit,
                 "Members",
                 "Every change is recorded with name, time and old and new value.",
                 [
                     "Open the entry and choose **Edit**.",
                     "Change the fields and **Save**.",
                     "**Changes** shows who changed what and when.",
+                    "For a similar entry choose **Duplicate**: **New** opens with all details filled in. Adjust them and **Save**.",
                     "To delete, choose **Delete** and confirm. The entry goes to the trash.",
                 ],
                 [
+                    "When duplicating, documents, tasks, comments, shares and the price list of a contract stay with the original.",
                     "If two people changed the same entry at the same time, the second gets a notice on saving. Then reload and make the change again.",
                     "You bring deleted entries back under **Settings → Trash** with **Restore**.",
                     "Under **Comments**, anyone who may edit the entry leaves a note for the others and sends it with **Send**; you can delete your own comments again.",
@@ -381,10 +383,10 @@ public static partial class HelpContent
 
             new("firmen", "Companies: insurers, banks, providers", Icons.Material.Outlined.Business,
                 "Members",
-                "Companies are kept under **Contacts & companies** and chosen in fields such as **Insurer**, **Bank**, **Provider**, **Issuing bank** for cards, **Lender or borrower** for loans and, for contacts, **Company**. Phone, claims hotline and customer portal are then stored once at the company, not in every entry.",
+                "Companies are kept under **Contacts & companies** and chosen in fields such as **Insurer**, **Bank**, **Provider**, **Issuing bank** for cards, **Lender or borrower** for loans, **Registrar** for domains, **Retailer**, **Issued by** on invoices, **Tax office** and, for contacts, **Company**. Phone, claims hotline and customer portal are then stored once at the company, not in every entry.",
                 [
                     "Start typing in the field, such as **Insurer**. The list shows companies of the matching industry first, for the insurer the insurance companies.",
-                    "Choose a company. If it does not exist yet, choose **Create company \"...\"**: it is created with this name and the matching industry.",
+                    "Choose a company. If it does not exist yet, choose **Create \"...\" as Company**: it is created with this name and the matching industry.",
                     "Add more details such as phone, **Claims / emergency phone**, website and **Customer portal** at the company under **Contacts & companies**.",
                     "For an insurance policy, choose a contact (contact person) or a company under **Insurance broker**; link the contact to the broker's office with its **Company** field.",
                 ],
@@ -392,7 +394,9 @@ public static partial class HelpContent
                     "Free text without a company is still possible; the field then says \"Not linked to a company\". If a company has the same name, myDocs links it when saving.",
                     "If you rename a company, the name changes in all entries. The data sheet of the company shows where it is used under **Used in**.",
                     "Companies always belong to the household. If one is deleted, the entries keep its name as text.",
-                    "With the update to this version, myDocs created and linked companies once from the existing names; for loans only if you owe them.",
+                    "With the update, myDocs created and linked companies once from the existing names; for loans only if you owe them. For **Service** (online account) and **Provider** (crypto wallet) it only links existing companies.",
+                    "You choose **people** the same way, such as account holder, policyholder or keeper: the list shows the household and your contacts, and a new name can be created **as Contact**. A name without a contact is fine too.",
+                    "Fields for several people, such as **Beneficiaries** or **Owners and shares**, remain free text.",
                     "Companies go to myLife too; there they can be chosen and created the same way.",
                 ],
                 "area/10", "Contacts & companies"),
@@ -480,16 +484,20 @@ public static partial class HelpContent
 
             new("technik-netzwerk", "Tech and network", Icons.Material.Outlined.DevicesOther,
                 "Members",
-                "**Tech & network** holds everything with a plug or a network: TVs, hi-fi, smart speakers, computers, routers and servers. A **Tech device** is one entry per device with its location, network addresses, installed software and the purchase details including the warranty. A **Network** describes one network such as the home or guest network. Both exist only in myDocs.",
+                "**Tech & network** holds everything with a plug or a network: TVs, hi-fi, smart speakers, computers, routers and servers. A **Tech device** is one entry per device with its location, network addresses, installed software and the purchase details including the warranty. A **Network** describes one network such as the home or guest network, a **Service** something you run yourself, such as Plex. All three exist only in myDocs.",
                 [
                     "Create the network first: **Tech & network**, **New**, **Network**. Fill in the type, internet contract, Wi-Fi name, IP range, DHCP and DNS, remote access and port forwarding. Attach the network diagram as a document.",
                     "Then, for each device, **New** and **Tech device**: type, make / model, serial number and **Location**, such as \"Living room, TV stand\".",
                     "Under **Network connection**, choose LAN or Wi-Fi; network, host name, IP and MAC address then appear.",
                     "For computers and servers, list what runs on them under **Installed software & services**. Attach configurations and manuals as documents.",
+                    "For each service you provide, **New** and **Service**: purpose, **Server** and **Port**, **Installed with**, **Reachable via**, address (such as plex.example.com) and **Domain**. If it runs behind NGINX Proxy Manager, create that as a service first and choose it under **Reverse proxy**.",
+                    "Upload the documents to the service and choose the document type: **Configuration / Docker Compose** for the Compose file (.yml), **Installation**, **Update** and **White paper**.",
                     "Enter retailer, purchase date, price and **Warranty until** as for a purchase, and attach the receipt.",
                 ],
                 [
                     "Passwords don't belong in myDocs. **Entry in password manager** only says where the password is kept.",
+                    "For a service, **Initial login** is the access right after installation. For the administrator, choose the **password manager** and name the entry in it. Remove passwords from the Compose file before uploading, for example into a `.env`.",
+                    "The data sheet of the server and of the domain shows the services that belong to it under **Referenced by**.",
                     "Once a year the check comes up: is the device still in use, is the firmware up to date, are the notes still right? Four weeks before the warranty ends there is a separate deadline.",
                     "myDocs keeps the receipt as long as you have the device. Once it is sold or thrown away, set the state to **disposed of**; the receipt's retention period starts then.",
                     "For devices that matter in an emergency, such as the NAS, also create a **Device** under **Digital legacy** and link it under **Device for emergencies (myLife)**. Only that entry goes to myLife.",
@@ -633,7 +641,7 @@ public static partial class HelpContent
 
             new("pruefung", "The regular review", Icons.Material.Outlined.FactCheck,
                 "Members",
-                "myDocs reviews insurance policies, loans, bank accounts, securities accounts, tech devices and networks every 12 months, contracts every 6 and certificates every 24 months. When a review is due, the task **Check whether everything is still correct** appears for the person in charge.",
+                "myDocs reviews insurance policies, loans, bank accounts, securities accounts, tech devices, networks and services every 12 months, contracts every 6 and certificates every 24 months. When a review is due, the task **Check whether everything is still correct** appears for the person in charge.",
                 [
                     "On the entry, **Review** shows **Last reviewed** and **Next review**.",
                     "**Review now** creates the review straight away.",

@@ -87,6 +87,22 @@ public sealed class CompanyPageTests : BunitContext
         Assert.True(_saved[1].Data.Locations.ContainsKey("insurer"));
     }
 
+    /// <summary>Personenfelder (306) bieten Haushalt und Kontakte an; ein neuer Name lässt sich als Kontakt anlegen.</summary>
+    [Fact]
+    public void APersonIsChosenFromTheHouseholdAndTheContacts()
+    {
+        var popover = Render<MudPopoverProvider>();
+        var page = Render<ObjectPage>(p => p.Add(o => o.TypeKey, "insurance"));
+        page.WaitForElement("input[data-testid=field-policyholder]").Input("Ann");
+        popover.WaitForAssertion(() => Assert.Equal(2, popover.FindAll(".mud-list-item").Count));
+        Assert.StartsWith("Anna", popover.FindAll(".mud-list-item")[0].TextContent.Trim(), StringComparison.Ordinal);
+        Assert.Equal("„Ann“ als Kontakt anlegen", popover.FindAll(".mud-list-item")[1].TextContent.Trim());
+
+        popover.Find("[data-testid=contact-create]").Click();
+        page.WaitForAssertion(() => Assert.Single(_saved));
+        Assert.Equal(("contact", "Ann", "Ann", (Guid?)null), (_saved[0].TypeKey, _saved[0].Data.Title, _saved[0].Data.Get("name"), _saved[0].OwnerPersonId));
+    }
+
     [Fact]
     public void TheCompanyShowsWhereItIsUsed()
     {

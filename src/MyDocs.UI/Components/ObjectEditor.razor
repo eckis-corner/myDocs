@@ -10,9 +10,9 @@
 
     <CatalogFields Type="Type" Values="Data" Errors="Errors" Choices="Choices">
         <LocationField Context="place">
-            @if (place.Field.Type == MyCommon.Catalog.FieldType.Company)
+            @if (place.Field.Type is MyCommon.Catalog.FieldType.Company or MyCommon.Catalog.FieldType.Entry)
             {
-                <CompanySelect Data="Data" Field="@place.Field" Label="@place.Label" Required="place.Required" Error="@place.Error"
+                <EntrySelect Data="Data" Field="@place.Field" Label="@place.Label" Required="place.Required" Error="@place.Error"
                                ErrorText="@place.ErrorText" HelperText="@place.HelperText" />
             }
             else

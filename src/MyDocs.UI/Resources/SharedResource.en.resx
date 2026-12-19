@@ -275,10 +275,8 @@
   <data name="CommentSend" xml:space="preserve"><value>Send</value></data>
   <data name="CommentsNone" xml:space="preserve"><value>No comments yet.</value></data>
   <data name="CommentsTitle" xml:space="preserve"><value>Comments</value></data>
-  <data name="CompanyCreate" xml:space="preserve"><value>Create company “{0}”</value></data>
-  <data name="CompanyCreated" xml:space="preserve"><value>Company “{0}” created.</value></data>
   <data name="CompanyHousehold" xml:space="preserve"><value>Companies always belong to the household so that their name is visible in every entry.</value></data>
-  <data name="CompanyNotLinked" xml:space="preserve"><value>Not linked to a company. Choose “Create company” in the list to keep it in “Contacts &amp; companies”.</value></data>
+  <data name="CompanyNotLinked" xml:space="preserve"><value>Not linked to a company. Choose “Create … as Company” in the list to keep it in “Contacts &amp; companies”.</value></data>
   <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="ContractAnytime" xml:space="preserve"><value>any time</value></data>
   <data name="ContractAssumed" xml:space="preserve"><value>assumed</value></data>
@@ -502,7 +500,9 @@
   <data name="DocumentKindYearsObjectEndHelp" xml:space="preserve"><value>0 means: until the entry ends.</value></data>
   <data name="DocumentKind_cancellation" xml:space="preserve"><value>Cancellation / confirmation</value></data>
   <data name="DocumentKind_certificate" xml:space="preserve"><value>Certificate</value></data>
+  <data name="DocumentKind_configuration" xml:space="preserve"><value>Configuration / Docker Compose</value></data>
   <data name="DocumentKind_contract" xml:space="preserve"><value>Contract</value></data>
+  <data name="DocumentKind_installation" xml:space="preserve"><value>Installation</value></data>
   <data name="DocumentKind_invoice" xml:space="preserve"><value>Invoice</value></data>
   <data name="DocumentKind_letter" xml:space="preserve"><value>Letter</value></data>
   <data name="DocumentKind_manual" xml:space="preserve"><value>Manual</value></data>
@@ -513,7 +513,9 @@
   <data name="DocumentKind_policy" xml:space="preserve"><value>Policy</value></data>
   <data name="DocumentKind_receipt" xml:space="preserve"><value>Receipt</value></data>
   <data name="DocumentKind_statement" xml:space="preserve"><value>Statement</value></data>
+  <data name="DocumentKind_update" xml:space="preserve"><value>Update</value></data>
   <data name="DocumentKind_warranty" xml:space="preserve"><value>Warranty certificate</value></data>
+  <data name="DocumentKind_whitePaper" xml:space="preserve"><value>White paper</value></data>
   <data name="DocumentKindsEmpty" xml:space="preserve"><value>No document types.</value></data>
   <data name="DocumentKindsIntro" xml:space="preserve"><value>Name, retention period and availability of document types for everyone in the household. Built-in types can be deactivated and reset; your own can be added, and deleted while nothing uses them. Periods are suggestions, not legal advice; nothing is ever deleted automatically.</value></data>
   <data name="DocumentKindsTitle" xml:space="preserve"><value>Document types</value></data>
@@ -568,7 +570,9 @@
   <data name="DownloadSaved" xml:space="preserve"><value>“{0}” is in your Downloads folder.</value></data>
   <data name="DownloadShow" xml:space="preserve"><value>Show in folder</value></data>
   <data name="DropZone" xml:space="preserve"><value>Drag files here or click</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="DuplicateAsVersion" xml:space="preserve"><value>Store as new version</value></data>
+  <data name="DuplicateHint" xml:space="preserve"><value>Copy of “{0}”. It is only stored once you choose “Save”; documents are not copied.</value></data>
   <data name="DuplicateInbox" xml:space="preserve"><value>This document is already there:</value></data>
   <data name="DuplicateInboxName" xml:space="preserve"><value>A document with the same file name is already there:</value></data>
   <data name="DuplicateNameIntro" xml:space="preserve"><value>A file named “{0}” has been uploaded before, but with different content.</value></data>
@@ -639,6 +643,8 @@
   <data name="EditorUndo" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
   <data name="Email" xml:space="preserve"><value>Email address</value></data>
   <data name="EntryArchiveEmpty" xml:space="preserve"><value>No entries in the archive.</value></data>
+  <data name="EntryCreate" xml:space="preserve"><value>Create “{0}” as {1}</value></data>
+  <data name="EntryCreated" xml:space="preserve"><value>{1} “{0}” created.</value></data>
   <data name="EntryTrashEmpty" xml:space="preserve"><value>No entries in the trash.</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>An unexpected error has occurred.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Expiry date</value></data>

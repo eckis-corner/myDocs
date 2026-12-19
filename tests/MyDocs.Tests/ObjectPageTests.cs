@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Json;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using MyDocs.ApiClient;
 using MyDocs.Shared.Auth;
@@ -103,6 +105,56 @@ public sealed class ObjectPageTests : BunitContext
         Assert.Contains("aktiv", page.Find("[data-testid=lifecycle-chip]").TextContent, StringComparison.Ordinal);
         Assert.NotEmpty(page.FindAll("[data-testid=lifecycle-change]"));
         Assert.NotEmpty(page.FindAll("[data-testid=object-task-new]"));
+    }
+
+    /// <summary>Duplizieren (304): „Neu“ mit allen Angaben; die Preisliste bleibt beim Original, der Ausschluss aus myLife gilt weiter.</summary>
+    [Fact]
+    public void DuplicatingOpensNewWithAllDetails()
+    {
+        var sourceId = Guid.NewGuid();
+        var createdId = Guid.NewGuid();
+        var company = Guid.NewGuid();
+        var otherPerson = Guid.NewGuid();
+        var data = new ObjectData
+        {
+            Title = "Strom", Notes = "Notiz", ExpiresOn = new DateOnly(2027, 3, 31), ReminderWeeks = 4, Locations = new() { ["provider"] = company },
+            Fields = new() { ["contractKind"] = "electricity", ["provider"] = "Stadtwerke", ["customerNumber"] = "K-1", ["cost"] = "80" },
+            Prices = [new PriceEntry(new DateOnly(2024, 1, 1), 70), new PriceEntry(new DateOnly(2025, 1, 1), 80)],
+        };
+        // Ein privater Eintrag von jemand anderem, mit Anna geteilt: nur lesen, aber duplizieren geht.
+        ObjectDto Dto(Guid id, ObjectData content, Guid? owner, Guid? responsible) => new(id, "contract", content, owner, responsible, [], CanEdit: false, CanManage: false, Version: 1,
+            DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, null, LifecycleState: "ended");
+        ObjectSaveRequest? sent = null;
+        _api.OnJson($"GET /api/objects/{sourceId}", Dto(sourceId, data, otherPerson, otherPerson) with { MyLife = false })
+            .OnJson($"GET /api/objects/{sourceId}/documents", new List<MyDocs.Shared.Documents.DocumentDto>())
+            .OnJson($"GET /api/objects/{sourceId}/tasks", new List<MyDocs.Shared.Tasks.TaskDto>())
+            .OnJson($"GET /api/objects/{sourceId}/comments", new List<MyDocs.Shared.Tasks.CommentDto>())
+            .OnJson($"PUT /api/objects/{createdId}/mylife", new { })
+            .On("POST /api/objects", request =>
+            {
+                sent = (ObjectSaveRequest)((JsonContent)request.Content!).Value!;
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(Dto(createdId, sent.Data, sent.OwnerPersonId, sent.ResponsiblePersonId)) };
+            });
+        var navigation = Services.GetRequiredService<NavigationManager>();
+
+        var original = Render<ObjectPage>(p => p.Add(o => o.Id, sourceId));
+        var target = original.WaitForElement("[data-testid=object-duplicate]").GetAttribute("href")!;
+        Assert.Equal($"object/new/contract?copy={sourceId}", target);
+
+        navigation.NavigateTo(target);
+        var page = Render<ObjectPage>(p => p.Add(o => o.TypeKey, "contract"));
+        Assert.Equal("Strom", page.WaitForElement("input[data-testid=object-title]").GetAttribute("value"));
+        Assert.Contains("Strom", page.Find("[data-testid=object-copy-of]").TextContent, StringComparison.Ordinal);
+        page.Find("input[data-testid=object-title]").Change("Strom Garage");
+        page.Find("form").Submit();
+
+        page.WaitForAssertion(() => Assert.EndsWith($"/object/{createdId}", navigation.Uri, StringComparison.Ordinal));
+        Assert.NotNull(sent);
+        Assert.Equal(("Strom Garage", "Notiz", new DateOnly(2027, 3, 31), 4), (sent.Data.Title, sent.Data.Notes, sent.Data.ExpiresOn, sent.Data.ReminderWeeks));
+        Assert.Equal(("K-1", "Stadtwerke", company), (sent.Data.Get("customerNumber"), sent.Data.Get("provider"), sent.Data.Locations["provider"]));
+        Assert.Empty(sent.Data.Prices);
+        Assert.Equal(((Guid?)Anna, (Guid?)Anna, 0u), (sent.OwnerPersonId, sent.ResponsiblePersonId, sent.Version));
+        Assert.Contains($"PUT /api/objects/{createdId}/mylife", _api.Calls);
     }
 
     [Fact]

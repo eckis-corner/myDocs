@@ -26,7 +26,7 @@ else
 {
     <MudStack Spacing="3">
         <MudBreadcrumbs Items="_breadcrumbs" Class="px-0 py-0" />
-        <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+        <MudStack Row Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="2">
             <MudIcon Icon="@AreaIcons.For(_type.Area)" Color="Color.Primary" />
             <MudText Typo="Typo.h4" HtmlTag="h1">@(_editing ? (_item is null ? L["NewObject", Catalog.Type(_type)] : _draft!.Title) : _item!.Data.Title)</MudText>
             <MudSpacer />
@@ -54,6 +54,10 @@ else
                     @if (_item.CanEdit)
                     {
                         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Edit" OnClick="StartEdit" data-testid="object-edit">@L["Edit"]</MudButton>
+                    }
+                    @if (Session.Me?.Role == HouseholdRoles.Member)
+                    {
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.ContentCopy" Href="@($"object/new/{_item.TypeKey}?copy={_item.Id}")" data-testid="object-duplicate">@L["Duplicate"]</MudButton>
                     }
                     @if (_item.CanManage)
                     {
@@ -91,6 +95,10 @@ else
 
         @if (_editing)
         {
+            @if (_source is not null)
+            {
+                <MudAlert Severity="Severity.Info" Dense data-testid="object-copy-of">@L["DuplicateHint", _source.Data.Title]</MudAlert>
+            }
             <MudPaper Class="pa-4" Elevation="1">
                 <EditForm Model="_draft" OnSubmit="SaveAsync">
                     <ObjectEditor Type="_type" Data="_draft!" ObjectId="_item?.Id" @bind-Owner="_owner" @bind-Responsible="_responsible"
@@ -196,6 +204,9 @@ else
     private ObjectTypeDefinition? _type;
     private ObjectDto? _item;
     private ObjectData? _draft;
+
+    /// <summary>Beim Duplizieren (304) der Eintrag, aus dem das Formular vorbelegt ist.</summary>
+    private ObjectDto? _source;
     private Guid? _owner;
     private Guid? _responsible;
     private bool _editing;
@@ -247,6 +258,9 @@ else
 
     [Parameter] public Guid? Id { get; set; }
 
+    /// <summary>Duplizieren (304): „Neu“ mit den Angaben dieses Eintrags.</summary>
+    [SupplyParameterFromQuery(Name = "copy")] public Guid? Copy { get; set; }
+
     /// <summary>Eigentum ändern: beim Anlegen frei; danach privat → Haushalt durch den Eigentümer, Haushalt → privat nur durch die zuständige Person (34).</summary>
     private bool CanChangeOwner => _item is null
         || (_item.OwnerPersonId is null ? _item.ResponsiblePersonId == Session.Me?.PersonId : _item.OwnerPersonId == Session.Me?.PersonId);
@@ -255,6 +269,8 @@ else
     {
         _error = null;
         _history = null;
+        _source = null;
+        _errors = new Dictionary<string, string>();
         try
         {
             await Session.GetAuthenticationStateAsync();
@@ -269,11 +285,17 @@ else
             }
             else
             {
-                _type = MyDocsCatalog.Find(TypeKey);
+                var source = Copy is { } copy ? await Objects.GetAsync(copy) : null;
+                _type = MyDocsCatalog.Find(source?.TypeKey ?? TypeKey);
                 _item = null;
                 _draft = new ObjectData();
                 _owner = null;
                 _responsible = Session.Me?.PersonId;
+                if (source is not null)
+                {
+                    Duplicate(source);
+                }
+
                 _editing = true;
             }
 
@@ -381,6 +403,19 @@ else
         _comments = await Tasks.ObjectCommentsAsync(_item!.Id);
     }
 
+    /// <summary>
+    /// Alle Angaben des Formulars übernehmen (304). Die Preisliste gehört zum alten Vertrag; Zustand, Prüfung, Dokumente,
+    /// Vorgänge, Kommentare und Freigaben beginnen neu. Privat geht nur für sich selbst, auch bei geteilten Einträgen.
+    /// </summary>
+    private void Duplicate(ObjectDto source)
+    {
+        _source = source;
+        _draft = source.Data.Clone();
+        _draft.Prices = [];
+        _owner = source.OwnerPersonId is null ? null : Session.Me?.PersonId;
+        _responsible = source.OwnerPersonId == _owner ? source.ResponsiblePersonId : Session.Me?.PersonId;
+    }
+
     private void StartEdit()
     {
         _draft = _item!.Data.Clone();
@@ -394,7 +429,7 @@ else
     {
         if (_item is null)
         {
-            Navigation.NavigateTo($"area/{_type!.Area}");
+            Navigation.NavigateTo(_source is null ? $"area/{_type!.Area}" : $"object/{_source.Id}");
             return;
         }
 
@@ -445,6 +480,11 @@ else
             if (_item is null)
             {
                 var created = await Objects.CreateAsync(request);
+                if (_source is { MyLife: false } && created.MyLife)
+                {
+                    await KeepOutOfMyLifeAsync(created.Id);
+                }
+
                 Snackbar.Add(L["ObjectSaved"], Severity.Success);
                 Navigation.NavigateTo($"object/{created.Id}");
                 return;
@@ -468,6 +508,19 @@ else
         finally
         {
             _busy = false;
+        }
+    }
+
+    /// <summary>War das Original von myLife ausgenommen (57), ist es die Kopie auch. Der Eintrag ist da schon gespeichert.</summary>
+    private async Task KeepOutOfMyLifeAsync(Guid id)
+    {
+        try
+        {
+            await MyLife.SetObjectAsync(id, false);
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"ObjectError_{exception.Code}"], Severity.Error);
         }
     }
 

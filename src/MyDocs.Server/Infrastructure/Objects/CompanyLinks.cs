@@ -6,36 +6,34 @@ using MyDocs.Shared.Objects;
 namespace MyDocs.Server.Infrastructure.Objects;
 
 /// <summary>
-/// Verknüpfte Felder (284): Ablageorte (143) und Firmen tragen den Namen als Text und die ID unter <c>Locations</c>.
-/// Hier werden Verknüpfungen beim Speichern geprüft, Freitext mit einer gleichnamigen Firma verknüpft und eine
-/// Umbenennung in die Felder der verknüpften Einträge getragen.
+/// Verknüpfte Felder (284, 306): Ablageorte (143), Firmen und andere Einträge tragen den Namen als Text und die ID unter
+/// <c>Locations</c>. Hier werden Verknüpfungen beim Speichern geprüft, Freitext mit einem gleichnamigen Eintrag verknüpft
+/// und eine Umbenennung in die Felder der verknüpften Einträge getragen.
 /// </summary>
 internal static class CompanyLinks
 {
-    /// <summary>Art der Einträge, auf die ein Feld verknüpft; null bei Feldern ohne Verknüpfung.</summary>
-    public static string? TargetType(FieldDefinition field) => field.Type switch
-    {
-        FieldType.Location => ObjectCatalog.LocationType,
-        FieldType.Company => ObjectCatalog.CompanyType,
-        _ => null,
-    };
-
     /// <summary>
     /// Verknüpfungen bereinigen: nur auf Felder der Art, nur auf vorhandene Einträge der passenden Art; der Text folgt dem
     /// Namen. Eine Verknüpfung auf einen Eintrag im Papierkorb bleibt, damit sie nach dem Wiederherstellen wieder gilt.
-    /// Firmenfelder mit Freitext werden mit einer Firma gleichen Namens verknüpft (Groß-/Kleinschreibung egal).
+    /// Private Einträge anderer lassen sich nicht neu verknüpfen, sonst stünde ihr Name hier; <paramref name="existing"/> bleibt.
+    /// Freitext wird mit einem Eintrag des Haushalts gleichen Namens verknüpft (Groß-/Kleinschreibung egal), außer beim Ablageort.
     /// </summary>
-    public static async Task NormalizeAsync(MyDocsDbContext db, ObjectTypeDefinition type, ObjectData data, CancellationToken ct)
+    public static async Task NormalizeAsync(MyDocsDbContext db, ObjectTypeDefinition type, ObjectData data, Guid? person,
+        IReadOnlyDictionary<string, Guid>? existing, CancellationToken ct)
     {
-        var fields = type.Fields.Where(f => TargetType(f) is not null).ToDictionary(f => f.Key, StringComparer.Ordinal);
+        var fields = type.Fields.Where(f => f.LinkTypes.Count > 0).ToDictionary(f => f.Key, StringComparer.Ordinal);
         var ids = data.Locations.Values.ToList();
+        var types = fields.Values.SelectMany(f => f.LinkTypes).Distinct().ToList();
         var targets = fields.Count == 0
             ? []
-            : await db.Objects.Where(o => ids.Contains(o.Id) || (!o.IsDeleted && o.TypeKey == ObjectCatalog.CompanyType))
-                .Select(o => new { o.Id, o.TypeKey, o.Title, o.IsDeleted }).ToListAsync(ct);
+            : await db.Objects.Where(o => ids.Contains(o.Id) || (!o.IsDeleted && o.OwnerPersonId == null && types.Contains(o.TypeKey)))
+                .OrderBy(o => o.CreatedAt).Select(o => new { o.Id, o.TypeKey, o.Title, o.IsDeleted, o.OwnerPersonId }).ToListAsync(ct);
         foreach (var (key, id) in data.Locations.ToList())
         {
-            var target = fields.TryGetValue(key, out var field) ? targets.FirstOrDefault(t => t.Id == id && t.TypeKey == TargetType(field)) : null;
+            var target = fields.TryGetValue(key, out var field)
+                ? targets.FirstOrDefault(t => t.Id == id && field.LinkTypes.Contains(t.TypeKey)
+                    && (t.OwnerPersonId is null || t.OwnerPersonId == person || existing?.GetValueOrDefault(key) == id))
+                : null;
             if (target is null)
             {
                 data.Locations.Remove(key);
@@ -46,20 +44,21 @@ internal static class CompanyLinks
             }
         }
 
-        foreach (var field in fields.Values.Where(f => f.Type == FieldType.Company && !data.Locations.ContainsKey(f.Key)))
+        foreach (var field in fields.Values.Where(f => f.Type != FieldType.Location && !data.Locations.ContainsKey(f.Key)))
         {
             var text = data.Get(field.Key);
-            if (text.Length > 0 && targets.FirstOrDefault(t => !t.IsDeleted && t.TypeKey == ObjectCatalog.CompanyType && Same(t.Title, text)) is { } company)
+            if (text.Length > 0
+                && targets.FirstOrDefault(t => !t.IsDeleted && t.OwnerPersonId is null && field.LinkTypes.Contains(t.TypeKey) && Same(t.Title, text)) is { } match)
             {
-                data.SetLocation(field.Key, company.Id, company.Title);
+                data.SetLocation(field.Key, match.Id, match.Title);
             }
         }
     }
 
-    /// <summary>Neuer Name eines Ablageorts oder einer Firma: in die Felder aller verknüpften Einträge übernehmen, mit Historie.</summary>
+    /// <summary>Neuer Name eines Eintrags: in die Felder aller verknüpften Einträge übernehmen, mit Historie.</summary>
     public static async Task PropagateRenameAsync(MyDocsDbContext db, DocObject renamed, string oldTitle, Guid actor, DateTimeOffset at, CancellationToken ct)
     {
-        if (renamed.TypeKey is not (ObjectCatalog.LocationType or ObjectCatalog.CompanyType) || renamed.Title == oldTitle)
+        if (renamed.Title == oldTitle)
         {
             return;
         }

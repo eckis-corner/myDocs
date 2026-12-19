@@ -30,6 +30,12 @@ public static class FileKinds
 
     private static readonly HashSet<string> PlainText = new(StringComparer.OrdinalIgnoreCase) { ".txt", ".csv", ".md" };
 
+    /// <summary>Konfigurationen wie eine Docker-Compose-Datei (305): Text, den LibreOffice nur unter <c>.txt</c> öffnet.</summary>
+    private static readonly HashSet<string> Configuration = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".yml", ".yaml", ".json", ".conf", ".cfg", ".ini", ".toml", ".sh", ".log",
+    };
+
     public static string Detect(ReadOnlySpan<byte> header, string fileName)
     {
         var extension = Path.GetExtension(fileName);
@@ -57,7 +63,7 @@ public static class FileKinds
             return FileKind.Chapters;
         }
 
-        if (PlainText.Contains(extension) && header.IndexOf((byte)0) < 0)
+        if ((PlainText.Contains(extension) || Configuration.Contains(extension)) && header.IndexOf((byte)0) < 0)
         {
             return FileKind.Text;
         }
@@ -69,6 +75,7 @@ public static class FileKinds
     public static string ExtensionFor(string kind, string fileName, ReadOnlySpan<byte> header) => kind switch
     {
         FileKind.Office when header.StartsWith("{\\rtf"u8) => ".rtf",
+        FileKind.Text when Configuration.Contains(Path.GetExtension(fileName)) => ".txt",
         FileKind.Office or FileKind.Text => Path.GetExtension(fileName).ToLowerInvariant(),
         FileKind.Pdf => ".pdf",
         _ => ".bin",

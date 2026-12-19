@@ -275,8 +275,6 @@
   <data name="CommentSend" xml:space="preserve"><value>Senden</value></data>
   <data name="CommentsNone" xml:space="preserve"><value>Noch keine Kommentare.</value></data>
   <data name="CommentsTitle" xml:space="preserve"><value>Kommentare</value></data>
-  <data name="CompanyCreate" xml:space="preserve"><value>„{0}“ als Firma anlegen</value></data>
-  <data name="CompanyCreated" xml:space="preserve"><value>Firma „{0}“ angelegt.</value></data>
   <data name="CompanyHousehold" xml:space="preserve"><value>Firmen gehören immer dem Haushalt, damit ihr Name in allen Einträgen sichtbar ist.</value></data>
   <data name="CompanyNotLinked" xml:space="preserve"><value>Nicht mit einer Firma verknüpft. In der Liste „als Firma anlegen“ wählen, um sie in „Kontakte &amp; Firmen“ zu führen.</value></data>
   <data name="Confirm" xml:space="preserve"><value>Bestätigen</value></data>
@@ -502,7 +500,9 @@
   <data name="DocumentKindYearsObjectEndHelp" xml:space="preserve"><value>0 heißt: bis zum Ende des Eintrags.</value></data>
   <data name="DocumentKind_cancellation" xml:space="preserve"><value>Kündigung / Bestätigung</value></data>
   <data name="DocumentKind_certificate" xml:space="preserve"><value>Urkunde / Nachweis</value></data>
+  <data name="DocumentKind_configuration" xml:space="preserve"><value>Konfiguration / Docker Compose</value></data>
   <data name="DocumentKind_contract" xml:space="preserve"><value>Vertrag</value></data>
+  <data name="DocumentKind_installation" xml:space="preserve"><value>Installation</value></data>
   <data name="DocumentKind_invoice" xml:space="preserve"><value>Rechnung</value></data>
   <data name="DocumentKind_letter" xml:space="preserve"><value>Schreiben</value></data>
   <data name="DocumentKind_manual" xml:space="preserve"><value>Bedienungsanleitung</value></data>
@@ -513,7 +513,9 @@
   <data name="DocumentKind_policy" xml:space="preserve"><value>Police / Versicherungsschein</value></data>
   <data name="DocumentKind_receipt" xml:space="preserve"><value>Beleg / Quittung</value></data>
   <data name="DocumentKind_statement" xml:space="preserve"><value>Abrechnung / Kontoauszug</value></data>
+  <data name="DocumentKind_update" xml:space="preserve"><value>Update</value></data>
   <data name="DocumentKind_warranty" xml:space="preserve"><value>Garantieschein</value></data>
+  <data name="DocumentKind_whitePaper" xml:space="preserve"><value>White Paper</value></data>
   <data name="DocumentKindsEmpty" xml:space="preserve"><value>Keine Dokumentarten.</value></data>
   <data name="DocumentKindsIntro" xml:space="preserve"><value>Name, Aufbewahrungsfrist und Auswahl der Dokumentarten für alle im Haushalt. Eingebaute Arten lassen sich deaktivieren und zurücksetzen, eigene anlegen und löschen, solange sie niemand verwendet. Fristen sind Vorschläge, keine Rechtsberatung; gelöscht wird nie automatisch.</value></data>
   <data name="DocumentKindsTitle" xml:space="preserve"><value>Dokumentarten</value></data>
@@ -568,7 +570,9 @@
   <data name="DownloadSaved" xml:space="preserve"><value>„{0}“ liegt im Ordner „Downloads“.</value></data>
   <data name="DownloadShow" xml:space="preserve"><value>Im Ordner zeigen</value></data>
   <data name="DropZone" xml:space="preserve"><value>Dateien hierher ziehen oder klicken</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplizieren</value></data>
   <data name="DuplicateAsVersion" xml:space="preserve"><value>Als neue Version ablegen</value></data>
+  <data name="DuplicateHint" xml:space="preserve"><value>Kopie von „{0}“. Gespeichert wird sie erst mit „Speichern“; Dokumente werden nicht mitkopiert.</value></data>
   <data name="DuplicateInbox" xml:space="preserve"><value>Dieses Dokument ist schon vorhanden:</value></data>
   <data name="DuplicateInboxName" xml:space="preserve"><value>Ein Dokument mit gleichem Dateinamen ist schon vorhanden:</value></data>
   <data name="DuplicateNameIntro" xml:space="preserve"><value>Eine Datei mit dem Namen „{0}“ wurde schon einmal hochgeladen, aber mit anderem Inhalt.</value></data>
@@ -639,6 +643,8 @@
   <data name="EditorUndo" xml:space="preserve"><value>Rückgängig (Strg+Z)</value></data>
   <data name="Email" xml:space="preserve"><value>E-Mail-Adresse</value></data>
   <data name="EntryArchiveEmpty" xml:space="preserve"><value>Keine Einträge im Archiv.</value></data>
+  <data name="EntryCreate" xml:space="preserve"><value>„{0}“ als {1} anlegen</value></data>
+  <data name="EntryCreated" xml:space="preserve"><value>{1} „{0}“ angelegt.</value></data>
   <data name="EntryTrashEmpty" xml:space="preserve"><value>Keine Einträge im Papierkorb.</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Ablaufdatum</value></data>

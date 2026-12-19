@@ -112,6 +112,14 @@ in Arbeit → abgegeben → beschieden → bestandskräftig → archiviert. Nach
 | 17 Technik & Netzwerk | Technikgerät (`techDevice`, 249) | Bestand | *Art* (Fernseher / Beamer, HiFi / Audio, Smart Speaker, Streaming / Receiver, Spielkonsole, Router / Modem, Switch / Access Point / Repeater, Server / NAS, PC / Mac, Laptop, Tablet, Smartphone, Drucker / Scanner, Smart Home, Kamera, Sonstiges), Marke / Modell, Seriennummer, Standort, Netzwerkanschluss (LAN, WLAN, ohne), bei LAN/WLAN Netzwerk (Verweis), Gerätename, IP- und MAC-Adresse; Betriebssystem / Firmware, Installationen & Dienste, Eintrag im Passwortmanager, Herstellerkonto, Gerät für den Notfall (myLife); Händler, Kaufdatum, Kaufpreis, Gewährleistung bis, Zahlungskonto; Ablaufdatum = **Garantie bis** |
 | 17 Technik & Netzwerk | Netzwerk (`network`, 249) | – | *Art* (Heimnetz, Gastnetz, IoT / Smart Home, VPN, Sonstiges), Internetanschluss (Vertrag), Router (Technikgerät), WLAN-Name, Eintrag im Passwortmanager, IP-Bereich, Gateway, DHCP-Bereich, DNS-Server, VLAN-ID, Fernzugriff & Portfreigaben; Diagramm als Dokument |
 
+**Umgesetzt (19.12.2026):**
+
+| Bereich | Typ | Muster | Felder |
+| --- | --- | --- | --- |
+| 17 Technik & Netzwerk | Service (`service`, 305) | Service: aktiv → beendet → archiviert | Zweck, Server (Technikgerät), Port, *Installiert mit* (Docker Compose, Docker-Container ohne Compose, Paket, virtuelle Maschine, direkt installiert, Sonstiges), *Erreichbar über* (Reverse Proxy, Portfreigabe, nur VPN, nur Heimnetz, Sonstiges), Reverse Proxy (Service), Adresse, Domain (Verweis), initialer Login, Administrator-Login: Passwortmanager (Verweis) und Eintrag darin; Docker-Compose-Datei, Installation, Updates und White Paper als Dokumente |
+
+Namen von Firmen, Personen, Ablageorten und Geräten wählen alle Typen aus den vorhandenen Einträgen (306).
+
 ## 5. Prüfregeln (13) – offen
 
 Arbeitsstand für die Standardwerte. Jedes Objekt kann sie überschreiben.
@@ -126,12 +134,12 @@ Arbeitsstand für die Standardwerte. Jedes Objekt kann sie überschreiben.
 | Urkunde (Vollmachten, Verfügungen) | 24 Monate | – |
 | Anschaffung | – | 4 Wochen vor dem nächsten Ende von Garantie oder Gewährleistung (177) |
 | Technikgerät | 12 Monate | wie die Anschaffung (249) |
-| Netzwerk | 12 Monate | – |
+| Netzwerk, Service | 12 Monate | – |
 | Steuerjahr | – | 6 Wochen vor der Abgabefrist (solange nicht abgegeben), dann 2 Wochen vor dem Ende der Einspruchsfrist (182) |
 
 ## 6. Dokumentarten und Aufbewahrung (28)
 
-Umgesetzt mit Entscheidung 174 (`RetentionRules` in `MyDocs.Shared`): Rechnung 2 Jahre ab Jahresende, Beleg 2 Jahre ab Dokumentdatum, Brief 3 Jahre, Vertrag/Police/Kündigung 3 Jahre nach dem Ende der Einträge, Bescheid und Kontoauszug 10 Jahre ab Jahresende, Urkunde und Gehaltsabrechnung dauerhaft. Mit Entscheidung 179 dazu: Garantieschein und Bedienungsanleitung bis zum Ende des Eintrags, Befund / Arztbrief dauerhaft; Rechnung und Beleg an einer Anschaffung zählen ab deren Ende. Die Tabelle unten war der Vorschlag dazu. Seit Entscheidung 253 sind das die Grundwerte: Unter **Verwaltung → Dokumentarten** lassen sich Name und Frist jeder Art ändern, Arten deaktivieren und eigene anlegen.
+Umgesetzt mit Entscheidung 174 (`RetentionRules` in `MyDocs.Shared`): Rechnung 2 Jahre ab Jahresende, Beleg 2 Jahre ab Dokumentdatum, Brief 3 Jahre, Vertrag/Police/Kündigung 3 Jahre nach dem Ende der Einträge, Bescheid und Kontoauszug 10 Jahre ab Jahresende, Urkunde und Gehaltsabrechnung dauerhaft. Mit Entscheidung 179 dazu: Garantieschein und Bedienungsanleitung bis zum Ende des Eintrags, Befund / Arztbrief dauerhaft, mit 305 Installation, Konfiguration / Docker Compose, Update und White Paper bis zum Ende des Eintrags; Rechnung und Beleg an einer Anschaffung zählen ab deren Ende. Die Tabelle unten war der Vorschlag dazu. Seit Entscheidung 253 sind das die Grundwerte: Unter **Verwaltung → Dokumentarten** lassen sich Name und Frist jeder Art ändern, Arten deaktivieren und eigene anlegen.
 
 | Dokumentart | Aufbewahrung (Vorschlag) | Bezugspunkt |
 | --- | --- | --- |

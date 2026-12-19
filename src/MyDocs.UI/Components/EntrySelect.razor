@@ -1,0 +1,155 @@
+@* Feld mit einem Namen aus den Einträgen (284, 306): Firmen, die der passenden Branche zuerst, oder die Arten aus dem Katalog,
+   bei Personen dazu die des Haushalts. Ein neuer Name lässt sich gleich anlegen, freier Text bleibt möglich.
+   Speichert Verweis und Namen wie ein Ablageort. *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject ObjectDirectory Directory
+@inject ObjectClient Objects
+@inject SessionService Session
+@inject ISnackbar Snackbar
+
+<MudAutocomplete T="string" Value="@Data.Get(Field.Key)" ValueChanged="SelectAsync" SearchFunc="SearchAsync" ToStringFunc="Show"
+                 Label="@Label" Variant="Variant.Outlined" Clearable Required="Required" Error="@Error" ErrorText="@ErrorText" HelperText="@Helper"
+                 CoerceText="false" CoerceValue MaxItems="null" ResetValueOnEmptyText
+                 Adornment="@(Linked ? Adornment.Start : Adornment.None)" AdornmentIcon="@LinkIcon"
+                 UserAttributes="@(new() { ["data-testid"] = $"field-{Field.Key}" })">
+    <ItemTemplate>
+        @if (NewEntry(context) is { } entry)
+        {
+            <span data-testid="@($"{entry.Type}-create")"><MudIcon Icon="@Icons.Material.Filled.Add" Size="Size.Small" Class="mr-1" Style="vertical-align: middle" />@L["EntryCreate", entry.Name, Catalog.Type(entry.Type)]</span>
+        }
+        else
+        {
+            <span>@context</span>
+            @if (DetailOf(context) is { Length: > 0 } detail)
+            {
+                <span class="mydocs-muted ml-2">@detail</span>
+            }
+        }
+    </ItemTemplate>
+</MudAutocomplete>
+
+@code {
+    /// <summary>Kennzeichnet in der Liste „als Firma anlegen“, gefolgt von Art und Name; kommt in keinem Namen vor.</summary>
+    private const char CreateMarker = '\u0001';
+
+    /// <summary>Arten, die sich nur mit einem Namen anlegen lassen.</summary>
+    private static readonly string[] Creatable = [ObjectCatalog.CompanyType, ObjectCatalog.ContactType, ObjectCatalog.LocationType];
+
+    [Parameter, EditorRequired] public ObjectData Data { get; set; } = default!;
+
+    [Parameter, EditorRequired] public FieldDefinition Field { get; set; } = default!;
+
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public bool Required { get; set; }
+
+    [Parameter] public bool Error { get; set; }
+
+    [Parameter] public string? ErrorText { get; set; }
+
+    [Parameter] public string? HelperText { get; set; }
+
+    private bool Linked => Data.Locations.ContainsKey(Field.Key);
+
+    /// <summary>Nur wo Firmen geführt werden, fehlt ohne Verknüpfung etwas (Telefon, Kundenportal); eine Person darf einfach ein Name sein.</summary>
+    private string? Helper => Data.Get(Field.Key).Length > 0 && !Linked && Field.LinkTypes.Contains(ObjectCatalog.CompanyType) ? L["CompanyNotLinked"].Value : HelperText;
+
+    private string LinkIcon => Field.LinkTypes[0] switch
+    {
+        ObjectCatalog.CompanyType => Icons.Material.Outlined.Business,
+        ObjectCatalog.ContactType => Icons.Material.Outlined.Person,
+        ObjectCatalog.LocationType => Icons.Material.Outlined.Place,
+        _ => Icons.Material.Outlined.Link,
+    };
+
+    private IEnumerable<ObjectSummaryDto> Entries => Directory.OfTypes(Field.LinkTypes);
+
+    /// <summary>Namen ohne eigenen Eintrag: bei Personen die des Haushalts.</summary>
+    private IEnumerable<string> People => Field.LinkTypes.Contains(ObjectCatalog.ContactType) ? Directory.Persons.Select(p => p.DisplayName) : [];
+
+    private static (string Type, string Name)? NewEntry(string? value) =>
+        value?.Split(CreateMarker) is [_, var type, var name] ? (type, name) : null;
+
+    private static string Show(string? value) => NewEntry(value)?.Name ?? value ?? string.Empty;
+
+    private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private ObjectSummaryDto? Find(string name) => Entries.FirstOrDefault(e => Same(e.Title, name));
+
+    /// <summary>Was neben dem Namen steht: die Branche einer Firma, sonst die Art des Eintrags.</summary>
+    private string? DetailOf(string name) => Find(name) switch
+    {
+        null => L["OwnerHousehold"].Value,
+        { } entry when Field.Type == MyCommon.Catalog.FieldType.Company => entry.Fields.GetValueOrDefault("industry") is { Length: > 0 } industry ? Catalog.Option("industry", industry) : null,
+        { } entry => Catalog.Type(entry.TypeKey),
+    };
+
+    /// <summary>Die Einträge zum Text, Firmen der passenden Branche zuerst; dazu „als … anlegen“, wenn es den Namen noch nicht gibt.</summary>
+    private Task<IEnumerable<string>> SearchAsync(string? text, CancellationToken ct)
+    {
+        var typed = text?.Trim() ?? string.Empty;
+        var names = Entries
+            .OrderBy(e => Field.Industry is not null && e.Fields.GetValueOrDefault("industry") == Field.Industry ? 0 : 1)
+            .ThenBy(e => e.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Select(e => e.Title)
+            .Concat(People.Order(StringComparer.CurrentCultureIgnoreCase))
+            .Where(n => typed.Length == 0 || n.Contains(typed, StringComparison.CurrentCultureIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (typed.Length > 0 && Find(typed) is null && !People.Any(p => Same(p, typed)))
+        {
+            names.AddRange(Field.LinkTypes.Where(Creatable.Contains).Select(type => $"{CreateMarker}{type}{CreateMarker}{typed}"));
+        }
+
+        return Task.FromResult<IEnumerable<string>>(names);
+    }
+
+    private async Task SelectAsync(string? value)
+    {
+        if (NewEntry(value) is { } entry)
+        {
+            await CreateAsync(entry.Type, entry.Name);
+        }
+        else if (string.IsNullOrWhiteSpace(value))
+        {
+            Data.SetLocation(Field.Key, null, null);
+        }
+        else if (Find(value) is { } found)
+        {
+            Data.SetLocation(Field.Key, found.Id, found.Title);
+        }
+        else
+        {
+            Data.Locations.Remove(Field.Key);
+            Data.Set(Field.Key, value);
+        }
+    }
+
+    private async Task CreateAsync(string type, string name)
+    {
+        var data = new ObjectData { Title = name.Trim() };
+        if (type == ObjectCatalog.CompanyType && Field.Industry is { } industry)
+        {
+            data.Set("industry", industry);
+        }
+        else if (type == ObjectCatalog.ContactType)
+        {
+            data.Set("name", name);
+        }
+
+        try
+        {
+            var created = await Objects.CreateAsync(new ObjectSaveRequest(type, data, null, Session.Me?.PersonId));
+            Directory.Add(new ObjectSummaryDto(created.Id, created.TypeKey, created.Data.Title, null, created.ResponsiblePersonId, null, created.UpdatedAt,
+                new Dictionary<string, string>(created.Data.Fields)));
+            Data.SetLocation(Field.Key, created.Id, created.Data.Title);
+            Snackbar.Add(L["EntryCreated", created.Data.Title, Catalog.Type(type)], Severity.Success);
+        }
+        catch (ApiException exception)
+        {
+            Data.Locations.Remove(Field.Key);
+            Data.Set(Field.Key, name);
+            Snackbar.Add(L[$"ObjectError_{exception.Code}"], Severity.Error);
+        }
+    }
+}

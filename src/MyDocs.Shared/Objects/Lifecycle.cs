@@ -19,6 +19,9 @@ public enum LifecyclePattern
 
     /// <summary>Angelegenheit, etwa Korrespondenz (236): offen → erledigt → archiviert.</summary>
     Matter,
+
+    /// <summary>Selbst betriebener Service (305): aktiv → beendet → archiviert.</summary>
+    Service,
 }
 
 /// <summary>Zustände aller Muster. Texte unter <c>Lifecycle_{Zustand}</c>. Werte landen in der Datenbank: nur ergänzen.</summary>
@@ -98,6 +101,12 @@ public static class Lifecycle
             [LifecycleStates.Done] = [LifecycleStates.Archived, LifecycleStates.Open],
             [LifecycleStates.Archived] = [LifecycleStates.Done],
         }),
+        [LifecyclePattern.Service] = (LifecycleStates.Active, new()
+        {
+            [LifecycleStates.Active] = [LifecycleStates.Ended],
+            [LifecycleStates.Ended] = [LifecycleStates.Archived, LifecycleStates.Active],
+            [LifecycleStates.Archived] = [LifecycleStates.Ended],
+        }),
     };
 
     /// <summary>Muster je Typ (objekttypen.md, Abschnitt 3); Typen ohne Eintrag haben keinen Lebenszyklus.</summary>
@@ -125,6 +134,7 @@ public static class Lifecycle
         ["techDevice"] = LifecyclePattern.Asset,
         ["taxYear"] = LifecyclePattern.TaxReturn,
         ["correspondence"] = LifecyclePattern.Matter,
+        ["service"] = LifecyclePattern.Service,
     };
 
     public static LifecyclePattern PatternOf(string typeKey) => ByType.GetValueOrDefault(typeKey, LifecyclePattern.None);

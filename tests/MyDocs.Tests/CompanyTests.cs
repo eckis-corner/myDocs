@@ -135,4 +135,103 @@ public sealed class CompanyTests(ServerFixture server) : IClassFixture<ServerFix
         Assert.Equal(companies.Single(c => c.Title == "Upgrade Bausparkasse").Id, (await LinksAsync(owed.Id))["counterparty"]);
         Assert.Empty(await LinksAsync(lent.Id));
     }
+
+    /// <summary>Wo die Firmen schon angelegt sind, folgt nur der Registrar (303); übriger freier Text bleibt frei.</summary>
+    [Fact]
+    public async Task TheRegistrarIsLinkedOnceAfterwards()
+    {
+        var known = await CreateAsync(ObjectCatalog.CompanyType, new ObjectData { Title = "Registrar Bekannt" });
+        ObjectData Domain(string registrar) => new() { Title = registrar + ".de", Fields = new() { ["domainName"] = registrar + ".de", ["registrar"] = registrar, ["contractNumber"] = "A-1" } };
+        var fresh = await CreateAsync("domain", Domain("Registrar Neu"));
+        var existing = await CreateAsync("domain", Domain("Registrar Alt"));
+        var free = await CreateAsync("insurance", Insurance("Registrar Freitext"));
+        await InDbAsync(async db =>
+        {
+            // Stand vor dem Update: Firmen sind angelegt, der Registrar ist Text und heißt wie eine Firma.
+            await db.SystemSettings.Where(s => s.Key == CompanyUpgrade.LaterDoneKey).ExecuteDeleteAsync(Ct);
+            var domain = await db.Objects.SingleAsync(o => o.Id == existing.Id, Ct);
+            domain.Fields = new(domain.Fields) { ["registrar"] = "registrar bekannt" };
+            await db.SaveChangesAsync(Ct);
+            return 0;
+        });
+        Assert.True(await InDbAsync(db => db.SystemSettings.AnyAsync(s => s.Key == CompanyUpgrade.DoneKey, Ct)));
+
+        await CompanyUpgrade.RunAsync(server.Services, Ct);
+        await CompanyUpgrade.RunAsync(server.Services, Ct);
+
+        var companies = await InDbAsync(db => db.Objects.Where(o => o.TypeKey == ObjectCatalog.CompanyType && o.Title.StartsWith("Registrar")).ToListAsync(Ct));
+        Assert.Equal(["Registrar Bekannt", "Registrar Neu"], companies.Select(c => c.Title).Order(StringComparer.Ordinal));
+        async Task<ObjectData> DataAsync(Guid id) => (await _admin.GetFromJsonAsync<ObjectDto>($"/api/objects/{id}", Ct))!.Data;
+        Assert.Equal(companies.Single(c => c.Title == "Registrar Neu").Id, (await DataAsync(fresh.Id)).Locations["registrar"]);
+        Assert.Equal(known.Id, (await DataAsync(existing.Id)).Locations["registrar"]);
+        Assert.Equal("A-1", (await DataAsync(fresh.Id)).Get("contractNumber"));
+        Assert.Empty((await DataAsync(free.Id)).Locations);
+    }
+
+    /// <summary>Händler, Aussteller, Finanzamt … werden Firmen; Dienste und Wallets werden nur mit vorhandenen verknüpft (306).</summary>
+    [Fact]
+    public async Task LaterCompanyFieldsFollowOnceAndProductNamesCreateNothing()
+    {
+        var known = await CreateAsync(ObjectCatalog.CompanyType, new ObjectData { Title = "Später Bekannt" });
+        var purchase = await CreateAsync("purchase", new ObjectData { Title = "Bohrer", Fields = new() { ["purchaseKind"] = "tools", ["retailer"] = "Später Markt" } });
+        var taxes = await CreateAsync("taxes", new ObjectData { Title = "Steuern", Fields = new() { ["taxOffice"] = "Später Finanzamt" } });
+        var mail = await CreateAsync("onlineAccount", new ObjectData { Title = "Mail", Fields = new() { ["onlineAccountKind"] = "email", ["service"] = "Später Mail" } });
+        var shop = await CreateAsync("onlineAccount", new ObjectData { Title = "Shop", Fields = new() { ["onlineAccountKind"] = "shop", ["service"] = "anders" } });
+        await InDbAsync(async db =>
+        {
+            await db.SystemSettings.Where(s => s.Key == CompanyUpgrade.LaterDoneKey).ExecuteDeleteAsync(Ct);
+            var item = await db.Objects.SingleAsync(o => o.Id == shop.Id, Ct);
+            item.Fields = new(item.Fields) { ["service"] = "später bekannt" };
+            await db.SaveChangesAsync(Ct);
+            return 0;
+        });
+
+        await CompanyUpgrade.RunAsync(server.Services, Ct);
+
+        var companies = await InDbAsync(db => db.Objects.Where(o => o.TypeKey == ObjectCatalog.CompanyType && o.Title.StartsWith("Später")).ToListAsync(Ct));
+        Assert.Equal(["Später Bekannt", "Später Finanzamt", "Später Markt"], companies.Select(c => c.Title).Order(StringComparer.Ordinal));
+        Assert.Equal("retail", companies.Single(c => c.Title == "Später Markt").Fields["industry"]);
+        Assert.Equal("authority", companies.Single(c => c.Title == "Später Finanzamt").Fields["industry"]);
+        async Task<ObjectData> DataAsync(Guid id) => (await _admin.GetFromJsonAsync<ObjectDto>($"/api/objects/{id}", Ct))!.Data;
+        Assert.True((await DataAsync(purchase.Id)).Locations.ContainsKey("retailer"));
+        Assert.True((await DataAsync(taxes.Id)).Locations.ContainsKey("taxOffice"));
+        Assert.Empty((await DataAsync(mail.Id)).Locations);
+        Assert.Equal(known.Id, (await DataAsync(shop.Id)).Locations["service"]);
+    }
+
+    /// <summary>Personenfelder (306): gleicher Name wird verknüpft, eine Umbenennung zieht mit, fremde private Kontakte bleiben verborgen.</summary>
+    [Fact]
+    public async Task PeopleAreLinkedToContactsButNeverToSomeoneElsesPrivateOnes()
+    {
+        ObjectData Contact(string name) => new() { Title = name, Fields = new() { ["name"] = name } };
+        ObjectData Policy(string holder) => new() { Title = "Police " + holder, Fields = new() { ["insuranceKind"] = "liability", ["insurer"] = "x", ["policyholder"] = holder } };
+        var shared = await CreateAsync(ObjectCatalog.ContactType, Contact("Oma Verknüpft"));
+        var secret = await CreateAsync(ObjectCatalog.ContactType, Contact("Geheimer Kontakt"), _person);
+
+        var linked = await CreateAsync("insurance", Policy("oma verknüpft"));
+        Assert.Equal(("Oma Verknüpft", shared.Id), (linked.Data.Get("policyholder"), linked.Data.Locations["policyholder"]));
+        Assert.Empty((await CreateAsync("insurance", Policy("Geheimer Kontakt"))).Data.Locations);
+
+        var renamed = shared.Data.Clone();
+        renamed.Title = "Oma Neu";
+        Assert.Equal(HttpStatusCode.OK, (await _admin.PutAsJsonAsync($"/api/objects/{shared.Id}", new ObjectSaveRequest(ObjectCatalog.ContactType, renamed, null, _person, shared.Version), Ct)).StatusCode);
+        Assert.Equal("Oma Neu", (await _admin.GetFromJsonAsync<ObjectDto>($"/api/objects/{linked.Id}", Ct))!.Data.Get("policyholder"));
+
+        using var other = await TestAccounts.CreateAsync(server, _admin, "links-bea@example.test", "Bea", MyDocs.Shared.Household.HouseholdRoles.Member);
+        var bea = (await TestAccounts.MeAsync(other)).PersonId!.Value;
+        var foreign = Policy("Unbekannt");
+        foreign.Locations["policyholder"] = secret.Id;
+        var response = await other.PostAsJsonAsync("/api/objects", new ObjectSaveRequest("insurance", foreign, null, bea), Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var saved = (await response.Content.ReadFromJsonAsync<ObjectDto>(Ct))!;
+        Assert.Equal(("Unbekannt", 0), (saved.Data.Get("policyholder"), saved.Data.Locations.Count));
+
+        // Die eigene private Person darf man wählen; speichert danach jemand anderes, bleibt die Verknüpfung.
+        var own = Policy("y");
+        own.SetLocation("policyholder", secret.Id, "Geheimer Kontakt");
+        var mine = await CreateAsync("insurance", own);
+        var update = await other.PutAsJsonAsync($"/api/objects/{mine.Id}", new ObjectSaveRequest("insurance", mine.Data, null, _person, mine.Version), Ct);
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+        Assert.Equal(secret.Id, (await update.Content.ReadFromJsonAsync<ObjectDto>(Ct))!.Data.Locations["policyholder"]);
+    }
 }

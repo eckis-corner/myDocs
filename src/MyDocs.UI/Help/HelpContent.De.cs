@@ -171,7 +171,7 @@ public static partial class HelpContent
                     "**Über mich**: Persönliche Daten, Ausweisdokument, Schule / Ausbildung. **Bankkonten & Depots**: Bankkonto, Depot, Schließfach. **Kreditkarten**: Karte. **Kredite & Darlehen**: Kredit / Darlehen.",
                     "**Versicherungen**: Versicherung. **Verträge & Abos**: Vertrag / Abo. **Urkunden & Dokumente**: Urkunde / Dokument, Korrespondenz. **Immobilien, Fahrzeuge & Vermögen**: Immobilie, Fahrzeug, Wertgegenstand / Vermögen.",
                     "**Digitaler Nachlass**: Online-Konto, Domain, Krypto-Wallet, Gerät. **Passwortmanager**. **Kontakte & Firmen**: Kontakt, Firma. **Einkommen, Rente & Steuern**: Arbeitgeber / Einkommen, Altersvorsorge, Steuern, Steuerjahr.",
-                    "**Anschaffungen & Rechnungen**: Anschaffung, Rechnung / Beleg. **Gesundheit**: Arzt / Behandlung, Arztrechnung. **Technik & Netzwerk**: Technikgerät, Netzwerk. **Ablageorte**: wo die Papiere liegen.",
+                    "**Anschaffungen & Rechnungen**: Anschaffung, Rechnung / Beleg. **Gesundheit**: Arzt / Behandlung, Arztrechnung. **Technik & Netzwerk**: Technikgerät, Netzwerk, Service. **Ablageorte**: wo die Papiere liegen.",
                     "Anschaffungen, Gesundheit und Technik bleiben in myDocs; die übrigen Bereiche gibt es genauso in myLife.",
                 ],
                 "area/0", "Über mich"),
@@ -303,16 +303,18 @@ public static partial class HelpContent
                 ],
                 "account/calendar", "Kalender-Abo"),
 
-            new("bearbeiten", "Einen Eintrag ändern und löschen", Icons.Material.Outlined.Edit,
+            new("bearbeiten", "Einen Eintrag ändern, duplizieren und löschen", Icons.Material.Outlined.Edit,
                 "Mitglieder",
                 "Jede Änderung wird mit Name, Zeit und altem und neuem Wert festgehalten.",
                 [
                     "Den Eintrag öffnen und **Bearbeiten**.",
                     "Die Felder ändern und **Speichern**.",
                     "Unter **Änderungen** steht, wer wann was geändert hat.",
+                    "Für einen ähnlichen Eintrag **Duplizieren** wählen: **Neu** öffnet sich mit allen Angaben. Anpassen und **Speichern**.",
                     "Zum Löschen **Löschen** wählen und bestätigen. Der Eintrag kommt in den Papierkorb.",
                 ],
                 [
+                    "Beim Duplizieren bleiben Dokumente, Vorgänge, Kommentare, Freigaben und die Preisliste eines Vertrags beim Original.",
                     "Haben zwei Personen denselben Eintrag gleichzeitig geändert, bekommt die zweite beim Speichern einen Hinweis. Dann neu laden und die Änderung noch einmal machen.",
                     "Gelöschte Einträge holst du unter **Einstellungen → Papierkorb** mit **Wiederherstellen** zurück.",
                     "Unter **Kommentare** hinterlässt, wer den Eintrag bearbeiten darf, eine Notiz für die anderen und schickt sie mit **Senden**; eigene Kommentare lassen sich wieder löschen.",
@@ -381,7 +383,7 @@ public static partial class HelpContent
 
             new("firmen", "Firmen: Versicherer, Banken, Anbieter", Icons.Material.Outlined.Business,
                 "Mitglieder",
-                "Firmen stehen unter **Kontakte & Firmen** und werden in Feldern wie **Versicherer**, **Bank**, **Anbieter**, **Herausgeber (Bank)** bei Karten, **Gläubiger bzw. Schuldner** bei Krediten und bei Kontakten unter **Firma** gewählt. So stehen Telefon, Schadenhotline und Kundenportal einmal an der Firma, nicht in jedem Eintrag.",
+                "Firmen stehen unter **Kontakte & Firmen** und werden in Feldern wie **Versicherer**, **Bank**, **Anbieter**, **Herausgeber (Bank)** bei Karten, **Gläubiger bzw. Schuldner** bei Krediten, **Registrar** bei Domains, **Händler**, **Aussteller**, **Finanzamt** und bei Kontakten unter **Firma** gewählt. So stehen Telefon, Schadenhotline und Kundenportal einmal an der Firma, nicht in jedem Eintrag.",
                 [
                     "Im Feld, etwa **Versicherer**, zu tippen beginnen. Die Liste zeigt die Firmen der passenden Branche zuerst, beim Versicherer also Versicherungen.",
                     "Eine Firma wählen. Gibt es sie noch nicht, **„…“ als Firma anlegen** wählen: Sie entsteht mit diesem Namen und der passenden Branche.",
@@ -392,7 +394,9 @@ public static partial class HelpContent
                     "Freier Text ohne Firma bleibt möglich; das Feld sagt dann „Nicht mit einer Firma verknüpft“. Heißt eine Firma genauso, verknüpft myDocs beim Speichern von selbst.",
                     "Benennst du eine Firma um, ändert sich der Name in allen Einträgen. Das Datenblatt der Firma zeigt unter **Verwendet in**, wo sie vorkommt.",
                     "Firmen gehören immer dem Haushalt. Wird eine gelöscht, behalten die Einträge ihren Namen als Text.",
-                    "Beim Update auf diese Version hat myDocs aus den bisherigen Namen einmalig Firmen angelegt und verknüpft; beim Kredit nur, wenn du ihn schuldest.",
+                    "Beim Update hat myDocs aus den bisherigen Namen einmalig Firmen angelegt und verknüpft; beim Kredit nur, wenn du ihn schuldest. Bei **Dienst** (Online-Konto) und **Anbieter** (Krypto-Wallet) verknüpft es nur vorhandene Firmen.",
+                    "Genauso wählst du **Personen**, etwa Kontoinhaber, Versicherungsnehmer oder Halter: Die Liste zeigt den Haushalt und deine Kontakte, ein neuer Name lässt sich **als Kontakt anlegen**. Nur ein Name ohne Kontakt ist auch in Ordnung.",
+                    "Felder für mehrere Personen, etwa **Bezugsberechtigte** oder **Eigentümer und Anteile**, bleiben freier Text.",
                     "Firmen gehen mit nach myLife; dort lassen sie sich genauso wählen und anlegen.",
                 ],
                 "area/10", "Kontakte & Firmen"),
@@ -480,16 +484,20 @@ public static partial class HelpContent
 
             new("technik-netzwerk", "Technik und Netzwerk", Icons.Material.Outlined.DevicesOther,
                 "Mitglieder",
-                "Unter **Technik & Netzwerk** steht alles mit Strom und Netz: Fernseher, HiFi, Smart Speaker, Rechner, Router und Server. Ein **Technikgerät** ist ein Eintrag je Gerät mit Standort, Adressen im Netz, Installationen und den Kaufdaten samt Garantie. Ein **Netzwerk** beschreibt ein Netz wie das Heimnetz oder das Gastnetz. Beides gibt es nur in myDocs.",
+                "Unter **Technik & Netzwerk** steht alles mit Strom und Netz: Fernseher, HiFi, Smart Speaker, Rechner, Router und Server. Ein **Technikgerät** ist ein Eintrag je Gerät mit Standort, Adressen im Netz, Installationen und den Kaufdaten samt Garantie. Ein **Netzwerk** beschreibt ein Netz wie das Heimnetz oder das Gastnetz, ein **Service** einen Dienst, den du selbst betreibst, etwa Plex. Alles drei gibt es nur in myDocs.",
                 [
                     "Zuerst das Netz anlegen: **Technik & Netzwerk**, **Neu**, **Netzwerk**. Eintragen: Art, Internetanschluss (Vertrag), WLAN-Name, IP-Bereich, DHCP und DNS, Fernzugriff und Portfreigaben. Das Netzwerkdiagramm als Dokument anhängen.",
                     "Dann je Gerät **Neu** und **Technikgerät**: Art, Marke / Modell, Seriennummer und **Standort**, etwa „Wohnzimmer, TV-Board“.",
                     "Unter **Netzwerkanschluss** LAN oder WLAN wählen, dann erscheinen Netzwerk, Gerätename, IP- und MAC-Adresse.",
                     "Bei Rechnern und Servern unter **Installationen & Dienste** eintragen, was darauf läuft. Konfigurationen und Anleitungen als Dokumente anhängen.",
+                    "Für jeden Dienst, den du bereitstellst, **Neu** und **Service**: Zweck, **Server** und **Port**, **Installiert mit**, **Erreichbar über**, Adresse (etwa plex.example.de) und **Domain**. Läuft er hinter dem NGINX Proxy Manager, diesen zuerst als eigenen Service anlegen und unter **Reverse Proxy** wählen.",
+                    "Am Service die Dokumente hochladen und die Dokumentart wählen: **Konfiguration / Docker Compose** für die Compose-Datei (.yml), **Installation**, **Update** und **White Paper**.",
                     "Händler, Kaufdatum, Preis und **Garantie bis** wie bei einer Anschaffung eintragen, den Kaufbeleg anhängen.",
                 ],
                 [
                     "Passwörter gehören nicht in myDocs. Unter **Eintrag im Passwortmanager** steht nur, wo das Passwort liegt.",
+                    "Beim Service ist **Initialer Login** der Zugang direkt nach der Installation. Für den Administrator wählst du den **Passwortmanager** und nennst den Eintrag darin. Passwörter vor dem Hochladen auch aus der Compose-Datei nehmen, etwa in eine `.env`.",
+                    "Das Datenblatt des Servers und der Domain zeigt unter **Verweise von**, welche Services dazugehören.",
                     "Einmal im Jahr kommt die Prüfung: Läuft das Gerät noch, ist die Firmware aktuell, stimmt die Doku? Vier Wochen vor dem Ende der Garantie kommt eine eigene Frist.",
                     "Den Kaufbeleg hebt myDocs auf, solange das Gerät da ist. Ist es verkauft oder entsorgt, den Zustand auf **abgegeben** setzen; danach läuft die Frist für den Beleg.",
                     "Geräte, die im Notfall wichtig sind, etwa das NAS, zusätzlich unter **Digitaler Nachlass** als **Gerät** anlegen und unter **Gerät für den Notfall (myLife)** verknüpfen. Nur dieser Eintrag geht nach myLife.",
@@ -633,7 +641,7 @@ public static partial class HelpContent
 
             new("pruefung", "Die regelmäßige Prüfung", Icons.Material.Outlined.FactCheck,
                 "Mitglieder",
-                "Versicherungen, Kredite, Bankkonten, Depots, Technikgeräte und Netzwerke prüft myDocs alle 12 Monate, Verträge alle 6 und Urkunden alle 24 Monate. Ist eine Prüfung fällig, entsteht der Vorgang **Prüfen, ob alles noch stimmt** bei der zuständigen Person.",
+                "Versicherungen, Kredite, Bankkonten, Depots, Technikgeräte, Netzwerke und Services prüft myDocs alle 12 Monate, Verträge alle 6 und Urkunden alle 24 Monate. Ist eine Prüfung fällig, entsteht der Vorgang **Prüfen, ob alles noch stimmt** bei der zuständigen Person.",
                 [
                     "Am Eintrag unter **Prüfung** stehen **Zuletzt geprüft** und **Nächste Prüfung**.",
                     "**Jetzt prüfen** legt die Prüfung sofort an.",

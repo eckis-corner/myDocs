@@ -24,7 +24,8 @@ public static class FileTypeIcons
         [".ppt"] = PowerPoint, [".pptx"] = PowerPoint, [".pptm"] = PowerPoint, [".odp"] = PowerPoint,
         [".jpg"] = Image, [".jpeg"] = Image, [".png"] = Image, [".tif"] = Image, [".tiff"] = Image, [".gif"] = Image,
         [".webp"] = Image, [".heic"] = Image,
-        [".txt"] = Text, [".md"] = Text,
+        [".txt"] = Text, [".md"] = Text, [".yml"] = Text, [".yaml"] = Text, [".json"] = Text, [".conf"] = Text, [".cfg"] = Text,
+        [".ini"] = Text, [".toml"] = Text, [".sh"] = Text, [".log"] = Text,
     };
 
     public static string KindOf(string fileName, string? contentType)

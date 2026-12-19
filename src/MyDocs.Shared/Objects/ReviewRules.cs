@@ -26,6 +26,7 @@ public static partial class ReviewRules
         ["legalDocument"] = 24,
         ["techDevice"] = 12,
         ["network"] = 12,
+        ["service"] = 12,
     };
 
     /// <summary>Vorlauf vor dem Ablaufdatum, ab dem ein gültiger Eintrag „läuft ab“ (3 Monate).</summary>

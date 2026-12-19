@@ -106,7 +106,7 @@ internal static class ObjectEndpoints
             return problem;
         }
 
-        await CompanyLinks.NormalizeAsync(db, type, request.Data, ct);
+        await CompanyLinks.NormalizeAsync(db, type, request.Data, caller.PersonId, null, ct);
         var now = time.GetUtcNow();
         var item = new DocObject
         {
@@ -166,7 +166,7 @@ internal static class ObjectEndpoints
             return problem;
         }
 
-        await CompanyLinks.NormalizeAsync(db, type, request.Data, ct);
+        await CompanyLinks.NormalizeAsync(db, type, request.Data, caller.PersonId, item.Locations, ct);
         var oldTitle = item.Title;
 
         db.Entry(item).Property(o => o.Version).OriginalValue = request.Version;

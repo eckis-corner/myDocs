@@ -79,7 +79,7 @@ public sealed class ExtraTypesTests(ServerFixture server) : IClassFixture<Server
         Assert.Equal([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 15, 16, 17, 14], numbers);
         Assert.Equal(["purchase", "invoice"], MyDocsCatalog.TypesIn(15).Select(t => t.Key));
         Assert.Equal(["healthProvider", "medicalBill"], MyDocsCatalog.TypesIn(16).Select(t => t.Key));
-        Assert.Equal(["techDevice", "network"], MyDocsCatalog.TypesIn(17).Select(t => t.Key));
+        Assert.Equal(["techDevice", "network", "service"], MyDocsCatalog.TypesIn(17).Select(t => t.Key));
     }
 
     [Fact]
@@ -97,6 +97,27 @@ public sealed class ExtraTypesTests(ServerFixture server) : IClassFixture<Server
         Assert.Equal(new ReviewRules.Deadline("warranty-end", new DateOnly(2027, 3, 1), ReviewRules.WarrantyLeadDays), ReviewRules.DeadlineFor("techDevice", tv, today));
         Assert.Null(ReviewRules.DeadlineFor("network", tv, today));
         Assert.Equal(new RetentionRule("invoice", 2, RetentionBasis.ObjectEnd), RetentionRules.For("invoice", ["techDevice"]));
+    }
+
+    [Fact]
+    public async Task AServiceKnowsItsServerAndKeepsItsDocumentsWhileItRuns()
+    {
+        // 305: selbst betriebener Service, aktiv → beendet → archiviert, jährliche Prüfung, nie nach myLife.
+        Assert.False(MyDocsCatalog.GoesToMyLife("service"));
+        Assert.Equal(12, ReviewRules.DefaultIntervalMonths("service"));
+        Assert.Equal([LifecycleStates.Ended], Lifecycle.NextStates("service", LifecycleStates.Active));
+        Assert.Contains(LifecycleStates.Active, Lifecycle.NextStates("service", LifecycleStates.Ended));
+        Assert.All("installation configuration update whitePaper".Split(' '), k => Assert.Equal(new RetentionRule(k, 0, RetentionBasis.ObjectEnd), RetentionRules.For(k)));
+
+        var nas = await CreateAsync("techDevice", "Server Plex", new() { ["techDeviceKind"] = "server" });
+        var plex = await CreateAsync("service", "Plex", new()
+        {
+            ["server"] = nas.Id.ToString(), ["ports"] = "32400", ["installKind"] = "dockerCompose", ["accessKind"] = "reverseProxy",
+            ["serviceAddress"] = "plex.zebra.example", ["initialLogin"] = "Claim-Token",
+        });
+        Assert.Equal(LifecycleStates.Active, plex.LifecycleState);
+        var hits = (await _bea.GetFromJsonAsync<List<SearchHitDto>>("/api/search?q=plex.zebra.example", Ct))!;
+        Assert.Contains(hits, h => h.Id == plex.Id);
     }
 
     [Fact]

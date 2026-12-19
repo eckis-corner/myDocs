@@ -42,6 +42,10 @@ public static class RetentionRules
         ["warranty"] = new("warranty", 0, RetentionBasis.ObjectEnd),
         ["manual"] = new("manual", 0, RetentionBasis.ObjectEnd),
         ["medicalReport"] = new("medicalReport", 0, RetentionBasis.Forever),
+        ["installation"] = new("installation", 0, RetentionBasis.ObjectEnd),
+        ["configuration"] = new("configuration", 0, RetentionBasis.ObjectEnd),
+        ["update"] = new("update", 0, RetentionBasis.ObjectEnd),
+        ["whitePaper"] = new("whitePaper", 0, RetentionBasis.ObjectEnd),
     };
 
     /// <summary>

@@ -178,7 +178,7 @@ public static class DocumentKinds
     public static IReadOnlyList<string> BuiltIn { get; } =
     [
         "invoice", "letter", "contract", "policy", "notice", "statement", "cancellation", "certificate", "receipt", "payslip",
-        "warranty", "manual", "medicalReport", Other,
+        "warranty", "manual", "medicalReport", "installation", "configuration", "update", "whitePaper", Other,
     ];
 
     public static bool IsBuiltIn(string? kind) => kind is not null && BuiltIn.Contains(kind);

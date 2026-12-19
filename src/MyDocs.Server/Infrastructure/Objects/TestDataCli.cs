@@ -415,7 +415,7 @@ internal static class TestDataCli
             }, privately: true);
             Add("domain", "Familien-Domain", new()
             {
-                ["domainName"] = "familie-muster.de", ["registrar"] = "INWX", ["customerNumber"] = "INWX-334455",
+                ["domainName"] = "familie-muster.de", ["registrar"] = "INWX", ["customerNumber"] = "INWX-334455", ["contractNumber"] = "A-2021-0815",
             }, expires: _today.AddMonths(5));
             Add("cryptoWallet", "Hardware-Wallet", new()
             {
@@ -532,15 +532,26 @@ internal static class TestDataCli
             }, expires: _today.AddDays(330));
             homeNetwork.Fields["router"] = Ref(router);
             iotNetwork.Fields["router"] = Ref(router);
-            Add("techDevice", "NAS", new()
+            var nas = Add("techDevice", "NAS", new()
             {
                 ["techDeviceKind"] = "server", ["makeModel"] = "Synology DS920+", ["serialNumber"] = "2080ABC123456", ["installedAt"] = "Arbeitszimmer, Regal",
                 ["connectionKind"] = "lan", ["network"] = Ref(homeNetwork), ["hostname"] = "nas", ["ipAddress"] = "192.168.178.10",
                 ["macAddress"] = "00:11:32:AB:CD:EF", ["operatingSystem"] = "DSM 7.2",
-                ["installedSoftware"] = "myDocs (Docker Compose, Port 8443)\nSynology Photos\nHyper Backup → externe Platte, täglich 2 Uhr",
+                ["installedSoftware"] = "Synology Photos\nHyper Backup → externe Platte, täglich 2 Uhr",
                 ["passwordManagerEntry"] = "NAS Admin", ["emergencyDevice"] = Ref(nasDevice), ["retailer"] = "Alternate",
                 ["purchaseDate"] = Date(-900), ["purchasePrice"] = "549.00",
             }, expires: _today.AddDays(195));
+            var proxy = Add("service", "NGINX Proxy Manager", new()
+            {
+                ["purpose"] = "Leitet Adressen von außen an die Services weiter", ["server"] = Ref(nas), ["ports"] = "80, 443, 81 (Verwaltung)",
+                ["installKind"] = "dockerCompose", ["accessKind"] = "portForwarding", ["passwordManagerEntry"] = "NGINX Proxy Manager Admin",
+            });
+            Add("service", "Plex", new()
+            {
+                ["purpose"] = "Filme und Musik streamen", ["server"] = Ref(nas), ["ports"] = "32400", ["installKind"] = "dockerCompose",
+                ["accessKind"] = "reverseProxy", ["reverseProxy"] = Ref(proxy), ["serviceAddress"] = "plex.muster.example",
+                ["initialLogin"] = "Mit dem Plex-Konto anmelden, Claim-Token von plex.tv/claim", ["passwordManagerEntry"] = "Plex Admin",
+            });
             Add("techDevice", "Fernseher Wohnzimmer", new()
             {
                 ["techDeviceKind"] = "tv", ["makeModel"] = "LG OLED55C3", ["serialNumber"] = "308KRAB12345", ["installedAt"] = "Wohnzimmer, TV-Board",

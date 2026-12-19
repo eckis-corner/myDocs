@@ -306,12 +306,22 @@ public sealed class ProcessingTests(ServerFixture server) : IClassFixture<Server
     [InlineData("PK\u0003\u0004", "archiv.zip", FileKind.Other)]
     [InlineData("{\\rtf1", "brief.dat", FileKind.Office)]
     [InlineData("Name;Betrag", "konten.csv", FileKind.Text)]
+    [InlineData("services:", "docker-compose.yml", FileKind.Text)]
+    [InlineData("a\0b", "kaputt.yaml", FileKind.Other)]
     [InlineData("<svg/>", "bild.svg", FileKind.Other)]
     [InlineData("<html>", "seite.html", FileKind.Other)]
     public void FileKindsAreDetectedFromTheContent(string header, string fileName, string kind)
     {
         var bytes = header.Select(c => (byte)c).ToArray();
         Assert.Equal(kind, FileKinds.Detect(bytes, fileName));
+    }
+
+    [Fact]
+    public void ConfigurationsReachTheWorkerAsPlainText()
+    {
+        // LibreOffice kennt keinen Filter für .yml (305).
+        Assert.Equal(".txt", FileKinds.ExtensionFor(FileKind.Text, "docker-compose.yml", "services:"u8));
+        Assert.Equal(".csv", FileKinds.ExtensionFor(FileKind.Text, "konten.csv", "a;b"u8));
     }
 
     [Fact]

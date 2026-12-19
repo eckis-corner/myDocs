@@ -3,7 +3,7 @@ namespace MyDocs.UI.Help;
 /// <summary>Eine Aufgabe im Tutorial (275, 276), zum Abhaken.</summary>
 /// <param name="Id">Kurzname, unter dem der Fortschritt gespeichert wird (<c>kapitel:schritt</c>); in allen Sprachen gleich, nie umbenennen.</param>
 /// <param name="Text">Was zu tun ist, in eingeschränktem Markdown (<see cref="HelpMarkdown"/>).</param>
-/// <param name="Page">Wohin „Hier hin“ führt, relativ zur Basisadresse; leer für die Übersicht, null ohne Knopf.</param>
+/// <param name="Page">Wohin „Hier hin“ führt, relativ zur Basisadresse; <c>./</c> für die Übersicht (aus einer leeren Adresse macht MudBlazor keinen Link), null ohne Knopf.</param>
 /// <param name="Check">
 /// Woran sich die Aufgabe von selbst abhakt: eine Aktion des Protokolls wie <c>task-closed</c>, für neue Einträge mit Art
 /// wie <c>object-created:insurance</c>, mehrere durch <c>|</c> getrennt. <see cref="TutorialStep.HelpOpened"/> hakt beim Öffnen

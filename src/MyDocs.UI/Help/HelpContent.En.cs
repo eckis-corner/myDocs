@@ -14,11 +14,11 @@ public static partial class HelpContent
             "myDocs keeps your household paperwork on **entries** with their documents; deadlines and review rules create **tasks** so that nothing gets forgotten. This tutorial takes you through everything important in small exercises. Tick off what you have done; myDocs recognises much of it by itself.",
             [
                 new("seitenleiste", "Get to know the sidebar",
-                    "On the left are **Overview**, **Search**, **Tasks**, **Payments**, **Taxes**, **Inbox**, your **areas** with their entries, **Templates**, **Household** and **Clean up**. At the bottom you find **Settings**, **Help** and **Account**. Click through them once.", Page: ""),
+                    "On the left are **Overview**, **Search**, **Tasks**, **Payments**, **Taxes**, **Inbox**, your **areas** with their entries, **Templates**, **Household** and **Clean up**. At the bottom you find **Settings**, **Help** and **Account**. Click through them once.", Page: "./"),
                 new("anleitung", "Open the guide",
                     "Click the **question mark** at the top. On the right you see the procedures for the page you are on. An open topic stays put while you keep working next to it.", Check: "help"),
                 new("uebersicht", "Look at the overview",
-                    "The **Overview** shows what is due, deadlines in the next 90 days, regular payments and the inbox. At the top you switch between **Mine** and **Household**.", Page: ""),
+                    "The **Overview** shows what is due, deadlines in the next 90 days, regular payments and the inbox. At the top you switch between **Mine** and **Household**.", Page: "./"),
                 new("suche", "Search for something",
                     "Type a word into the search box at the top. Search finds titles, fields, notes and the recognised text of scans, even with typos and parts of numbers.", Page: "search"),
             ],
@@ -124,7 +124,7 @@ public static partial class HelpContent
                 new("aufraeumen", "Clean up",
                     "**Clean-up** lists documents whose retention period has ended. myDocs never deletes anything by itself; you decide.", Page: "cleanup"),
                 new("zustand", "Fill in missing details",
-                    "On the **Overview**, **State of the collection** shows entries with missing details or not reviewed for a long time. Complete one of them.", Page: ""),
+                    "On the **Overview**, **State of the collection** shows entries with missing details or not reviewed for a long time. Complete one of them.", Page: "./"),
             ],
             ["uebersicht", "zahlungen", "steuern", "steuerjahr", "aufraeumen"]),
 

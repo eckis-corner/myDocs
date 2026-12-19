@@ -18,12 +18,15 @@ public sealed class SessionService(AuthClient auth) : AuthenticationStateProvide
 
     public override Task<AuthenticationState> GetAuthenticationStateAsync() => _state ??= LoadAsync();
 
-    /// <summary>Nach Anmeldung oder Abmeldung: Status neu vom Server holen.</summary>
+    /// <summary>Nach Anmeldung oder geänderten Kontodaten: Status neu vom Server holen.</summary>
+    /// <remarks>
+    /// Gemeldet wird erst das fertige Ergebnis. Auf eine laufende Anfrage hin baut <c>AuthorizeRouteView</c> die ganze Seite ab
+    /// und danach neu auf; eine Seite, die beim Öffnen hier neu lädt (Sicherheit), käme so nie zur Ruhe.
+    /// </remarks>
     public async Task RefreshAsync()
     {
-        _state = LoadAsync();
+        _state = Task.FromResult(await LoadAsync());
         NotifyAuthenticationStateChanged(_state);
-        await _state;
     }
 
     public async Task LogoutAsync()

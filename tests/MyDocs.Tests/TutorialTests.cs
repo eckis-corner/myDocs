@@ -64,7 +64,7 @@ public sealed partial class TutorialContentTests
             .ToList();
         var pages = HelpContent.All["de"].Tutorial.SelectMany(c => c.Steps).Where(s => s.Page is not null).Select(s => s.Page!).Distinct().ToList();
 
-        Assert.All(pages, page => Assert.Contains(routes, route => Matches(route, page.Split('?')[0].Split('/'))));
+        Assert.All(pages, page => Assert.Contains(routes, route => Matches(route, page == "./" ? [string.Empty] : page.Split('?')[0].Split('/'))));
     }
 
     private static bool Matches(string[] route, string[] path) =>
@@ -189,6 +189,23 @@ public sealed class TutorialPanelTests : BunitContext
         panel.WaitForAssertion(() => Assert.Equal("done", panel.Find("[data-testid=step-zustaendig]").GetAttribute("data-state")));
         Assert.Equal(TutorialMarks.Done, _marks["eintraege:zustaendig"].State);
         Assert.Equal("object/new/insurance", panel.Find("[data-testid=step-go-versicherung]").GetAttribute("href"));
+    }
+
+    /// <summary>Jedes „Hier hin“ ist ein Link. Aus einer leeren Adresse macht MudBlazor einen Knopf, der nichts tut.</summary>
+    [Fact]
+    public async Task EveryGoThereIsALink()
+    {
+        var (help, panel) = await OpenAsync(HouseholdRoles.Member);
+        foreach (var chapter in panel.Services.GetRequiredService<TutorialProgress>().Chapters)
+        {
+            await panel.InvokeAsync(() => help.ShowTutorialAsync(chapter.Id));
+
+            Assert.Equal(chapter.Steps.Where(s => s.Page is not null).Select(s => $"step-go-{s.Id} {s.Page}"),
+                panel.FindAll("a[data-testid^=step-go-]").Select(a => $"{a.GetAttribute("data-testid")} {a.GetAttribute("href")}"));
+        }
+
+        await panel.InvokeAsync(() => help.ShowTutorialAsync("willkommen"));
+        Assert.Equal("./", panel.Find("[data-testid=step-go-uebersicht]").GetAttribute("href"));
     }
 
     [Fact]

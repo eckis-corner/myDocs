@@ -14,11 +14,11 @@ public static partial class HelpContent
             "myDocs verwaltet die Unterlagen eures Haushalts an **Einträgen** mit ihren Dokumenten; aus Fristen und Prüfregeln entstehen **Vorgänge**, damit nichts liegen bleibt. Dieses Tutorial führt dich in kleinen Aufgaben durch alles Wichtige. Hake ab, was du erledigt hast; vieles erkennt myDocs von selbst.",
             [
                 new("seitenleiste", "Die Seitenleiste kennenlernen",
-                    "Links stehen **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern**, **Posteingang**, eure **Bereiche** mit den Einträgen, **Vorlagen**, **Haushalt** und **Aufräumen**. Unten findest du **Einstellungen**, **Hilfe** und **Konto**. Klicke einmal hindurch.", Page: ""),
+                    "Links stehen **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern**, **Posteingang**, eure **Bereiche** mit den Einträgen, **Vorlagen**, **Haushalt** und **Aufräumen**. Unten findest du **Einstellungen**, **Hilfe** und **Konto**. Klicke einmal hindurch.", Page: "./"),
                 new("anleitung", "Die Anleitung öffnen",
                     "Klicke oben auf das **Fragezeichen**. Rechts erscheinen die Abläufe zur Seite, auf der du stehst. Ein geöffnetes Thema bleibt stehen, während du daneben weiterarbeitest.", Check: "help"),
                 new("uebersicht", "Die Übersicht ansehen",
-                    "Die **Übersicht** zeigt, was fällig ist, die Fristen der nächsten 90 Tage, regelmäßige Zahlungen und den Posteingang. Oben schaltest du zwischen **Meine** und **Haushalt** um.", Page: ""),
+                    "Die **Übersicht** zeigt, was fällig ist, die Fristen der nächsten 90 Tage, regelmäßige Zahlungen und den Posteingang. Oben schaltest du zwischen **Meine** und **Haushalt** um.", Page: "./"),
                 new("suche", "Etwas suchen",
                     "Gib oben ins Suchfeld ein Wort ein. Die Suche findet Titel, Felder, Notizen und den erkannten Text von Scans, auch mit Tippfehlern und nach Teilen von Nummern.", Page: "search"),
             ],
@@ -124,7 +124,7 @@ public static partial class HelpContent
                 new("aufraeumen", "Aufräumen",
                     "**Aufräumen** listet Dokumente, deren Aufbewahrungsfrist abgelaufen ist. myDocs löscht nie von selbst; du entscheidest.", Page: "cleanup"),
                 new("zustand", "Fehlende Angaben ergänzen",
-                    "Auf der **Übersicht** zeigt **Zustand des Bestands** Einträge mit fehlenden Angaben oder lange nicht geprüfte. Ergänze einen davon.", Page: ""),
+                    "Auf der **Übersicht** zeigt **Zustand des Bestands** Einträge mit fehlenden Angaben oder lange nicht geprüfte. Ergänze einen davon.", Page: "./"),
             ],
             ["uebersicht", "zahlungen", "steuern", "steuerjahr", "aufraeumen"]),
 

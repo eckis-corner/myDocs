@@ -140,6 +140,42 @@ public sealed class MyLifeBridgeTests(ServerFixture server) : IClassFixture<Serv
         Assert.Equal("https://mylife.example.test/", status.MyLifeUrl);
     }
 
+    /// <summary>
+    /// Ablageorte, Firmen und Kontakte kommen mit, auch wenn jemand anderes zuständig ist, und das über mehrere Stufen; ihre
+    /// markierten Dokumente lassen sich auch abholen. Andere Einträge und Privates von anderen bleiben draußen.
+    /// </summary>
+    [Fact]
+    public async Task ReferencedContactsCompaniesAndLocationsComeWithTheirDocuments()
+    {
+        var company = await CreateAsync(_carl, "company", "Makler GmbH", new() { ["industry"] = "insuranceBroker" }, null, _carlPerson);
+        var contact = await CreateAsync(_carl, "contact", "Frau Muster", new() { ["name"] = "Frau Muster", ["company"] = "Makler GmbH" }, null, _carlPerson, new() { ["company"] = company });
+        var shelf = await CreateAsync(_carl, "location", "Büro", new() { ["locationContact"] = contact.ToString() }, null, _carlPerson);
+        var secret = await CreateAsync(_carl, "contact", "Privat von Carl", new() { ["name"] = "Privat" }, _carlPerson, _carlPerson);
+        var insurance = await CreateAsync(_bea, "insurance", "Unfall", new() { ["insuranceKind"] = "liability", ["insurer"] = "HUK", ["broker"] = contact.ToString() }, _beaPerson, _beaPerson);
+        var taxes = await CreateAsync(_bea, "taxes", "Steuern", new() { ["taxOffice"] = "FA Mitte", ["recordsLocation"] = "Büro" }, null, _beaPerson, new() { ["recordsLocation"] = shelf });
+        var document = await UploadAsync(_carl, shelf, Encoding.UTF8.GetBytes("%PDF Lageplan"), "Lageplan.pdf");
+        Assert.Equal(HttpStatusCode.NoContent, (await _carl.PutAsJsonAsync($"/api/documents/{document}/mylife", new MyLifeFlagRequest(true), Ct)).StatusCode);
+
+        var token = await ConnectAsync(_bea);
+        var export = await ExportAsync(token);
+
+        // „HUK“ ist nur Text: Ohne gleichnamige Firma entsteht keine Verknüpfung.
+        Assert.Empty(new[] { insurance, taxes, shelf, contact, company }.Except(export.Objects.Select(o => o.Id)));
+        Assert.DoesNotContain(export.Objects, o => o.Id == secret);
+        Assert.Equal(contact.ToString(), export.Objects.Single(o => o.Id == insurance).Fields["broker"]);
+        Assert.Equal(contact.ToString(), export.Objects.Single(o => o.Id == shelf).Fields["locationContact"]);
+        Assert.Equal(company, export.Objects.Single(o => o.Id == contact).Locations["company"]);
+        Assert.Equal(document, Assert.Single(export.Objects.Single(o => o.Id == shelf).Documents).Id);
+
+        using var bridge = Bridge(token);
+        foreach (var listed in export.Objects.SelectMany(o => o.Documents))
+        {
+            Assert.Equal(HttpStatusCode.OK, (await bridge.GetAsync(new Uri($"/api/mylife/documents/{listed.Id}/content", UriKind.Relative), Ct)).StatusCode);
+        }
+
+        Assert.Equal("%PDF Lageplan", await bridge.GetStringAsync($"/api/mylife/documents/{document}/content", Ct));
+    }
+
     [Fact]
     public async Task TheTokenOpensOnlyTheBridge()
     {

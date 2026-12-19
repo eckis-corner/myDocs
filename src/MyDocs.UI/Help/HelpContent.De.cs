@@ -48,7 +48,7 @@ public static partial class HelpContent
                 new("ablageort", "Einen Ablageort anlegen",
                     "In der Seitenleiste **Ablageorte** öffnen, **Neu: Ablageort** wählen und etwa „Ordner Versicherungen im Arbeitszimmer“ eintragen. Einträge wählen ihren Ort aus dieser Liste.", Page: "area/14", Check: "object-created:location", Role: HouseholdRoles.Member),
                 new("kontakt", "Einen wichtigen Kontakt anlegen",
-                    "Unter **Wichtige Kontakte** zum Beispiel deinen Versicherer oder deine Bank anlegen. Kontakte sind die Empfänger in Briefen.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
+                    "Unter **Kontakte & Firmen** zum Beispiel deinen Versicherer oder deine Bank anlegen. Kontakte sind die Empfänger in Briefen.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
                 new("protokoll", "Das Protokoll ansehen",
                     "Unter **Einstellungen → Protokoll** siehst du, was du getan hast und was andere mit deinen privaten Einträgen getan haben, auch jede Einsicht durch den Administrator.", Page: "admin?tab=audit"),
             ],
@@ -178,7 +178,7 @@ public static partial class HelpContent
                 new("umfang", "Festlegen, was übertragen wird",
                     "Am Eintrag **In myLife führen** ein- oder ausschalten. Dokumente gehen nur mit, wenn du sie im Menü mit **Nach myLife übernehmen** markierst."),
                 new("uebernehmen", "In myLife übernehmen",
-                    "In myLife unter **Abgleich mit myDocs** **Verschlüsselt übernehmen** wählen. Liegen Änderungen 30 Tage, erinnert dich ein Vorgang.", Check: "mylife-synced"),
+                    "In myLife unter **Konto → myDocs** **Verschlüsselt übernehmen** wählen. Liegen Änderungen 30 Tage, erinnert dich ein Vorgang.", Check: "mylife-synced"),
             ],
             ["mylife-verbinden", "mylife-umfang", "mylife-trennen"]),
 
@@ -361,7 +361,7 @@ public static partial class HelpContent
                 [
                     "**Über mich**: Persönliche Daten, Ausweisdokument, Schule / Ausbildung. **Bankkonten & Depots**: Bankkonto, Depot, Schließfach. **Kreditkarten**: Karte. **Kredite & Darlehen**: Kredit / Darlehen.",
                     "**Versicherungen**: Versicherung. **Verträge & Abos**: Vertrag / Abo. **Urkunden & Dokumente**: Urkunde / Dokument, Korrespondenz. **Immobilien, Fahrzeuge & Vermögen**: Immobilie, Fahrzeug, Wertgegenstand / Vermögen.",
-                    "**Digitaler Nachlass**: Online-Konto, Domain, Krypto-Wallet, Gerät. **Passwortmanager**. **Wichtige Kontakte**: Kontakt. **Einkommen, Rente & Steuern**: Arbeitgeber / Einkommen, Altersvorsorge, Steuern, Steuerjahr.",
+                    "**Digitaler Nachlass**: Online-Konto, Domain, Krypto-Wallet, Gerät. **Passwortmanager**. **Kontakte & Firmen**: Kontakt, Firma. **Einkommen, Rente & Steuern**: Arbeitgeber / Einkommen, Altersvorsorge, Steuern, Steuerjahr.",
                     "**Anschaffungen & Rechnungen**: Anschaffung, Rechnung / Beleg. **Gesundheit**: Arzt / Behandlung, Arztrechnung. **Technik & Netzwerk**: Technikgerät, Netzwerk. **Ablageorte**: wo die Papiere liegen.",
                     "Anschaffungen, Gesundheit und Technik bleiben in myDocs; die übrigen Bereiche gibt es genauso in myLife.",
                 ],
@@ -572,11 +572,11 @@ public static partial class HelpContent
 
             new("firmen", "Firmen: Versicherer, Banken, Anbieter", Icons.Material.Outlined.Business,
                 "Mitglieder",
-                "Firmen stehen unter **Wichtige Kontakte** und werden in Feldern wie **Versicherer**, **Bank**, **Anbieter**, **Herausgeber (Bank)** bei Karten, **Gläubiger bzw. Schuldner** bei Krediten und bei Kontakten unter **Firma** gewählt. So stehen Telefon, Schadenhotline und Kundenportal einmal an der Firma, nicht in jedem Eintrag.",
+                "Firmen stehen unter **Kontakte & Firmen** und werden in Feldern wie **Versicherer**, **Bank**, **Anbieter**, **Herausgeber (Bank)** bei Karten, **Gläubiger bzw. Schuldner** bei Krediten und bei Kontakten unter **Firma** gewählt. So stehen Telefon, Schadenhotline und Kundenportal einmal an der Firma, nicht in jedem Eintrag.",
                 [
                     "Im Feld, etwa **Versicherer**, zu tippen beginnen. Die Liste zeigt die Firmen der passenden Branche zuerst, beim Versicherer also Versicherungen.",
                     "Eine Firma wählen. Gibt es sie noch nicht, **„…“ als Firma anlegen** wählen: Sie entsteht mit diesem Namen und der passenden Branche.",
-                    "Weitere Angaben wie Telefon, **Telefon Schaden / Notfall**, Website und **Kundenportal** unter **Wichtige Kontakte** an der Firma ergänzen.",
+                    "Weitere Angaben wie Telefon, **Telefon Schaden / Notfall**, Website und **Kundenportal** unter **Kontakte & Firmen** an der Firma ergänzen.",
                     "Bei einer Versicherung unter **Versicherungsmakler** einen Kontakt (Ansprechpartner) oder eine Firma wählen; den Kontakt verbindest du über sein Feld **Firma** mit dem Maklerbüro.",
                 ],
                 [
@@ -586,7 +586,7 @@ public static partial class HelpContent
                     "Beim Update auf diese Version hat myDocs aus den bisherigen Namen einmalig Firmen angelegt und verknüpft; beim Kredit nur, wenn du ihn schuldest.",
                     "Firmen gehen mit nach myLife; dort lassen sie sich genauso wählen und anlegen.",
                 ],
-                "area/10", "Wichtige Kontakte"),
+                "area/10", "Kontakte & Firmen"),
 
             new("dokumente", "Dokumente hochladen und Versionen", Icons.Material.Outlined.AttachFile,
                 "Mitglieder",
@@ -1175,10 +1175,10 @@ public static partial class HelpContent
                     "**Konto → myLife** öffnen.",
                     "**Mit myLife verbinden**. Das Token erscheint nur jetzt.",
                     "**In myLife öffnen**. myLife fragt nach dem Entsperren, ob es sich mit myDocs verbinden soll.",
-                    "In myLife unter **Abgleich mit myDocs** die Änderungen ansehen und **Verschlüsselt übernehmen**.",
+                    "In myLife unter **Konto → myDocs** die Änderungen ansehen und **Verschlüsselt übernehmen**.",
                 ],
                 [
-                    "Ist die Adresse von myLife nicht eingestellt, Adresse und Token in myLife unter „Abgleich mit myDocs“ von Hand einfügen.",
+                    "Ist die Adresse von myLife nicht eingestellt, Adresse und Token in myLife unter „Konto → myDocs“ von Hand einfügen.",
                     "In myLife sind übernommene Einträge als „gepflegt in myDocs“ gekennzeichnet; Wunsch und Notiz lassen sich dort ergänzen.",
                     "Danach zeigt die Seite **myLife** in myDocs, ob myLife auf dem aktuellen Stand ist.",
                 ],
@@ -1195,7 +1195,7 @@ public static partial class HelpContent
                 [
                     "Anschaffungen, Rechnungen, Gesundheit, Steuern sowie Technik und Netzwerk bleiben immer in myDocs.",
                     "Dokumente gehen höchstens bis 25 MB.",
-                    "Verweise auf Einträge, die nicht mitgehen, entfallen in myLife; Ablageorte kommen mit.",
+                    "Verweise auf Einträge, die nicht mitgehen, entfallen in myLife; Ablageorte, Firmen und Kontakte kommen mit, auch wenn jemand anderes für sie zuständig ist.",
                     "Liegen Änderungen 30 Tage, entsteht der Vorgang **myLife abgleichen**.",
                 ],
                 "account/mylife", "myLife"),
@@ -1206,7 +1206,7 @@ public static partial class HelpContent
                 [
                     "**Konto → myLife** öffnen.",
                     "**Verbindung trennen** und bestätigen, oder **Neues Token**, wenn das alte nicht mehr gelten soll.",
-                    "Ein neues Token in myLife unter **Abgleich mit myDocs** eintragen.",
+                    "Ein neues Token in myLife unter **Konto → myDocs** eintragen.",
                 ],
                 [
                     "Nach dem Trennen meldet myLife „Das Token gilt nicht mehr“.",

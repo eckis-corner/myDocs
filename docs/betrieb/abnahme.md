@@ -184,7 +184,7 @@ Anleitung: [desktop.md](desktop.md). Je System:
 
 **Abnahme M4:** Eine Excel-Liste lässt sich auf allen drei Systemen öffnen, ändern und speichern, und jede Speicherung ist eine Version.
 
-## 19. Abgleich mit myLife (M5, als B, myLife auf dem Stand mit „Abgleich mit myDocs“)
+## 19. Abgleich mit myLife (M5, als B, myLife ab 1.2)
 
 Vorher: `MYDOCS_MYLIFE_URL` und `MYLIFE_MYDOCS_URL` gesetzt (installation.md, Abschnitt 6d).
 
@@ -477,7 +477,8 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 
 - [ ] Dokument an einem Eintrag **Ins Archiv**: verschwindet unter **Aktuell**, steht unter **Archiv**; **Aus dem Archiv holen** bringt es zurück
 - [ ] Vertrag auf **beendet** setzen: seine Dokumente liegen im Archiv; zurück auf **aktiv**: wieder aktuell
-- [ ] Nach dem Update stehen unter **Wichtige Kontakte** Firmen für die bisherigen Versicherer, Banken und Anbieter; die Einträge sind mit ihnen verknüpft (Symbol im Feld), ein privat verliehener Kredit nicht
+- [ ] Nach dem Update stehen unter **Kontakte & Firmen** Firmen für die bisherigen Versicherer, Banken und Anbieter; die Einträge sind mit ihnen verknüpft (Symbol im Feld), ein privat verliehener Kredit nicht
+- [ ] Ein Kontakt des Haushalts, für den jemand anderes zuständig ist, als **Versicherungsmakler** gewählt: Nach dem Abgleich steht er auch in myLife, der Verweis führt dorthin
 - [ ] Beim Anlegen einer Versicherung im Feld **Versicherer** tippen: Versicherungen stehen oben; „‚…‘ als Firma anlegen“ legt die Firma an und verknüpft sie
 - [ ] Unter **Versicherungsmakler** einen Kontakt oder eine Firma wählen; das Datenblatt der Firma zeigt **Verwendet in**
 - [ ] Eine Firma umbenennen: Der neue Name steht in den Einträgen, die Änderungen zeigen ihn; eine Firma lässt sich nicht privat stellen

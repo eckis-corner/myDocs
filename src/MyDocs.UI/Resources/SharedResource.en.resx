@@ -278,7 +278,7 @@
   <data name="CompanyCreate" xml:space="preserve"><value>Create company “{0}”</value></data>
   <data name="CompanyCreated" xml:space="preserve"><value>Company “{0}” created.</value></data>
   <data name="CompanyHousehold" xml:space="preserve"><value>Companies always belong to the household so that their name is visible in every entry.</value></data>
-  <data name="CompanyNotLinked" xml:space="preserve"><value>Not linked to a company. Choose “Create company” in the list to keep it in “Important contacts”.</value></data>
+  <data name="CompanyNotLinked" xml:space="preserve"><value>Not linked to a company. Choose “Create company” in the list to keep it in “Contacts &amp; companies”.</value></data>
   <data name="Confirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="ContractAnytime" xml:space="preserve"><value>any time</value></data>
   <data name="ContractAssumed" xml:space="preserve"><value>assumed</value></data>
@@ -940,12 +940,12 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="MyLifeNeverSynced" xml:space="preserve"><value>Never synced.</value></data>
   <data name="MyLifeNewToken" xml:space="preserve"><value>New token</value></data>
   <data name="MyLifeNewTokenConfirm" xml:space="preserve"><value>The previous token stops working; myLife needs the new one.</value></data>
-  <data name="MyLifeNoUrl" xml:space="preserve"><value>The myLife address is not configured (MYDOCS_MYLIFE_URL). Paste address and token in myLife under “Sync with myDocs”.</value></data>
+  <data name="MyLifeNoUrl" xml:space="preserve"><value>The myLife address is not configured (MYDOCS_MYLIFE_URL). Paste address and token in myLife under “Account → myDocs”.</value></data>
   <data name="MyLifeNotConnected" xml:space="preserve"><value>Not connected to myLife yet.</value></data>
   <data name="MyLifeObjectHelp" xml:space="preserve"><value>Goes to the owner's vault, for household entries to the person in charge.</value></data>
   <data name="MyLifeObjectSwitch" xml:space="preserve"><value>Keep in myLife</value></data>
   <data name="MyLifeObjectsEmpty" xml:space="preserve"><value>Nothing goes to myLife.</value></data>
-  <data name="MyLifeObjectsIntro" xml:space="preserve"><value>References to entries that do not go along are dropped in myLife; storage locations come along.</value></data>
+  <data name="MyLifeObjectsIntro" xml:space="preserve"><value>References to entries that do not go along are dropped in myLife; storage locations, companies and contacts come along.</value></data>
   <data name="MyLifeObjectsTitle" xml:space="preserve"><value>What goes to myLife ({0})</value></data>
   <data name="MyLifeOpen" xml:space="preserve"><value>Open in myLife</value></data>
   <data name="MyLifePending" xml:space="preserve"><value>Something has changed since the last sync. Open myLife to apply it.</value></data>

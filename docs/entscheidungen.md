@@ -696,6 +696,13 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 287 | Bestand | Beim ersten Start mit Firmen legt myDocs aus den Namen in allen Firmenfeldern **einmal** Firmen an und verknüpft sie (Merker `upgrade.companies` in den Systemeinstellungen, damit später bewusst freier Text frei bleibt); gleiche Namen ohne Rücksicht auf Groß-/Kleinschreibung werden eine Firma, die Branche kommt aus dem Feld. Beim Kredit nur, wenn ich ihn schulde; verliehenes Geld hat meist eine Person als Gegenüber. Zuständig für die neue Firma ist, wer für den ersten Eintrag zuständig ist. Die Testdaten bekommen ihre Firmen ebenso. |
 | 288 | Verwendet in | Listen tragen die Verknüpfungen mit (`ObjectSummaryDto.Locations`); das Datenblatt einer Firma oder eines Ablageorts zeigt **Verwendet in** mit allen verknüpften Einträgen (vorher fehlten Ablageorte dort, obwohl die Anleitung es versprach), ebenso der Offline-Stand. Nach myLife gehen Firmen wie Ablageorte mit, auch wenn jemand anderes für sie zuständig ist, ebenso eine Firma, auf die der Makler verweist. myLife wählt und legt Firmen genauso an und trägt Umbenennungen nach. |
 
+## Runde 72 (19.12.2026, „Kontakte & Firmen“, Umfang für myLife)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 289 | Bereichsname | Der Bereich 10 heißt **Kontakte & Firmen** statt „Wichtige Kontakte“ (englisch „Contacts & companies“), seit er auch die Firmen (284) enthält. Umbenannt im gemeinsamen Katalog (MyCommon 0.9.1), also in myDocs und myLife; Nummer und Schlüssel bleiben, es gibt nichts zu migrieren. |
+| 290 | Umfang für myLife | Ändert 163: Neben Ablageorten und Firmen kommen auch **Kontakte** mit, auf die Einträge verweisen (Versicherungsmakler, Vermieter, Steuerberatung, Arbeitgeber, Ansprechpartner vor Ort …), auch wenn jemand anderes für sie zuständig ist; vorher entfiel der Verweis in myLife ohne Hinweis. Mitgenommene Einträge ziehen ihre eigenen Ablageorte, Firmen und Kontakte nach. Private Einträge anderer bleiben draußen. **Berichtigt:** Ein Dokument an einem mitgenommenen Eintrag stand im Export, ließ sich aber nicht abholen (404), und myLife brach den Abgleich ab; Export und Abruf verwenden jetzt denselben Umfang. |
+
 ## Offen
 
 | Thema | Was fehlt |

@@ -47,7 +47,7 @@ Falsches, widerrufenes oder gesperrtes Token: 401 mit `{ "title": "invalid-token
 }
 ```
 
-- **Umfang (163):** eigene private Einträge der Person und Haushaltseinträge, für die sie zuständig ist, jeweils mit „In myLife führen“; dazu die Ablageorte (Typ `location`) und Firmen (Typ `company`, 284), auf die sie verweisen.
+- **Umfang (163):** eigene private Einträge der Person und Haushaltseinträge, für die sie zuständig ist, jeweils mit „In myLife führen“; dazu die Ablageorte (Typ `location`), Firmen (Typ `company`, 284) und Kontakte (Typ `contact`, 290), auf die sie verweisen, auch über mehrere Stufen (Ablageort → Ansprechpartner → Firma) und auch, wenn jemand anderes für sie zuständig ist. Private Einträge anderer Personen gehen nie mit. Derselbe Umfang gilt für den Abruf der Dokumente: Jedes Dokument, das der Export nennt, lässt sich abholen.
 - **Felder** wie im Katalog von [my-common](https://github.com/eckis-corner/my-common) in kanonischer Form (wie in [format.md von myLife](https://github.com/eckis-corner/myLife/blob/main/docs/format.md)). Verweisfelder zeigen nur auf Einträge in `objects`; andere sind entfernt. Ablageort- und Firmenfelder enthalten den Namen, `locations` die ID (Schlüssel ist das Feld).
 - **Lebenszyklus:** `lifecycleState` ist einer der Zustände von myDocs (`draft`, `active`, `cancelled`, `ended`, `valid`, `expiring`, `expired`, `replaced`, `present`, `disposed`, `archived`) oder fehlt. `ended` ist `true` bei `ended`, `archived`, `expired`, `replaced`, `disposed`; myLife setzt dann den Status *beendet* (29).
 - **`overdueSince`:** Die Prüfung in myDocs ist seit diesem Tag überfällig (14); myLife zeigt „Stand ungeprüft seit …“.

@@ -48,7 +48,7 @@ public static partial class HelpContent
                 new("ablageort", "Create a storage place",
                     "Open **Storage places** in the sidebar, choose **New: storage place** and enter something like \"Insurance folder in the study\". Entries pick their place from this list.", Page: "area/14", Check: "object-created:location", Role: HouseholdRoles.Member),
                 new("kontakt", "Create an important contact",
-                    "Under **Important contacts** create, for example, your insurer or your bank. Contacts are the recipients of letters.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
+                    "Under **Contacts & companies** create, for example, your insurer or your bank. Contacts are the recipients of letters.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
                 new("protokoll", "Look at the log",
                     "Under **Settings → Log** you see what you have done and what others have done with your private entries, including every look by the administrator.", Page: "admin?tab=audit"),
             ],
@@ -178,7 +178,7 @@ public static partial class HelpContent
                 new("umfang", "Decide what is transferred",
                     "Switch **Keep in myLife** on or off on the entry. Documents only go along if you mark them with **Transfer to myLife** in their menu."),
                 new("uebernehmen", "Take it over in myLife",
-                    "In myLife choose **Take over encrypted** under **Sync with myDocs**. If changes wait for 30 days, a task reminds you.", Check: "mylife-synced"),
+                    "In myLife choose **Encrypt and apply** under **Account → myDocs**. If changes wait for 30 days, a task reminds you.", Check: "mylife-synced"),
             ],
             ["mylife-verbinden", "mylife-umfang", "mylife-trennen"]),
 
@@ -361,7 +361,7 @@ public static partial class HelpContent
                 [
                     "**About me**: Personal details, Identity document, School / education. **Bank accounts & securities**: Bank account, Securities account, Safe deposit box. **Payment cards**: Card. **Loans**: Loan.",
                     "**Insurance**: Insurance policy. **Contracts & subscriptions**: Contract / subscription. **Certificates & legal documents**: Certificate / document, Correspondence. **Property, vehicles & assets**: Property, Vehicle, Valuable / asset.",
-                    "**Digital legacy**: Online account, Domain, Crypto wallet, Device. **Password manager**. **Important contacts**: Contact. **Income, pension & taxes**: Employer / income, Retirement provision, Taxes, Tax year.",
+                    "**Digital legacy**: Online account, Domain, Crypto wallet, Device. **Password manager**. **Contacts & companies**: Contact, Company. **Income, pension & taxes**: Employer / income, Retirement provision, Taxes, Tax year.",
                     "**Purchases & invoices**: Purchase, Invoice / receipt. **Health**: Doctor / treatment, Medical bill. **Tech & network**: Tech device, Network. **Storage places**: where the papers are kept.",
                     "Purchases, health and tech stay in myDocs; the other areas exist in myLife in the same way.",
                 ],
@@ -572,11 +572,11 @@ public static partial class HelpContent
 
             new("firmen", "Companies: insurers, banks, providers", Icons.Material.Outlined.Business,
                 "Members",
-                "Companies are kept under **Important contacts** and chosen in fields such as **Insurer**, **Bank**, **Provider**, **Issuing bank** for cards, **Lender or borrower** for loans and, for contacts, **Company**. Phone, claims hotline and customer portal are then stored once at the company, not in every entry.",
+                "Companies are kept under **Contacts & companies** and chosen in fields such as **Insurer**, **Bank**, **Provider**, **Issuing bank** for cards, **Lender or borrower** for loans and, for contacts, **Company**. Phone, claims hotline and customer portal are then stored once at the company, not in every entry.",
                 [
                     "Start typing in the field, such as **Insurer**. The list shows companies of the matching industry first, for the insurer the insurance companies.",
                     "Choose a company. If it does not exist yet, choose **Create company \"...\"**: it is created with this name and the matching industry.",
-                    "Add more details such as phone, **Claims / emergency phone**, website and **Customer portal** at the company under **Important contacts**.",
+                    "Add more details such as phone, **Claims / emergency phone**, website and **Customer portal** at the company under **Contacts & companies**.",
                     "For an insurance policy, choose a contact (contact person) or a company under **Insurance broker**; link the contact to the broker's office with its **Company** field.",
                 ],
                 [
@@ -586,7 +586,7 @@ public static partial class HelpContent
                     "With the update to this version, myDocs created and linked companies once from the existing names; for loans only if you owe them.",
                     "Companies go to myLife too; there they can be chosen and created the same way.",
                 ],
-                "area/10", "Important contacts"),
+                "area/10", "Contacts & companies"),
 
             new("dokumente", "Uploading documents and versions", Icons.Material.Outlined.AttachFile,
                 "Members",
@@ -1175,10 +1175,10 @@ public static partial class HelpContent
                     "Open **Account → myLife**.",
                     "**Connect to myLife**. The token is shown only now.",
                     "**Open in myLife**. After unlocking, myLife asks whether it should connect to myDocs.",
-                    "In myLife, under **Sync with myDocs**, review the changes and choose **Take over encrypted**.",
+                    "In myLife, under **Account → myDocs**, review the changes and choose **Encrypt and apply**.",
                 ],
                 [
-                    "If the address of myLife is not configured, paste the address and token into myLife under \"Sync with myDocs\" by hand.",
+                    "If the address of myLife is not configured, paste the address and token into myLife under \"Account → myDocs\" by hand.",
                     "In myLife, entries taken over are marked as maintained in myDocs; you can add wishes and notes there.",
                     "Afterwards the **myLife** page in myDocs shows whether myLife is up to date.",
                 ],
@@ -1195,7 +1195,7 @@ public static partial class HelpContent
                 [
                     "Purchases, invoices, health, taxes, and tech and network always stay in myDocs.",
                     "Documents go only up to 25 MB.",
-                    "References to entries that do not go along are dropped in myLife; storage places come along.",
+                    "References to entries that do not go along are dropped in myLife; storage places, companies and contacts come along, even if someone else is responsible for them.",
                     "If changes wait 30 days, the task **Sync myLife** appears.",
                 ],
                 "account/mylife", "myLife"),
@@ -1206,7 +1206,7 @@ public static partial class HelpContent
                 [
                     "Open **Account → myLife**.",
                     "Choose **Disconnect** and confirm, or **New token** if the old one should stop working.",
-                    "Enter a new token in myLife under **Sync with myDocs**.",
+                    "Enter a new token in myLife under **Account → myDocs**.",
                 ],
                 [
                     "After disconnecting, myLife reports that the token is no longer valid.",

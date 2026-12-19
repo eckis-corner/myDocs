@@ -22,6 +22,8 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
         LifecycleStates.Ended, LifecycleStates.Archived, LifecycleStates.Expired, LifecycleStates.Replaced, LifecycleStates.Disposed,
     };
 
+    private const string ContactType = "contact";
+
     private static readonly JsonSerializerOptions FingerprintJson = new(JsonSerializerDefaults.Web);
 
     /// <summary>Neues lesendes Token: Präfix und 256 Bit Zufall, base64url.</summary>
@@ -69,25 +71,48 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
         db.Objects.Where(o => !o.IsDeleted && o.MyLifeSync
             && (o.OwnerPersonId == personId || (o.OwnerPersonId == null && o.ResponsiblePersonId == personId)));
 
+    /// <summary>
+    /// Alles, was an diese Person geht: <see cref="Scope"/> ohne die Zusatztypen (7), dazu Ablageorte, Firmen und Kontakte,
+    /// auf die diese Einträge verweisen, auch wenn jemand anderes für sie zuständig ist (63, 284, 289). Die mitgenommenen
+    /// verweisen selbst weiter (Ablageort → Ansprechpartner → Firma); deshalb so lange, bis nichts mehr dazukommt.
+    /// </summary>
+    private async Task<List<DocObject>> ExportedAsync(Person person, CancellationToken ct)
+    {
+        // Zusatztypen gehen nie nach myLife, auch wenn ihr Schalter in alten Daten noch an ist.
+        var items = (await Scope(person.Id).ToListAsync(ct)).Where(o => MyDocsCatalog.GoesToMyLife(o.TypeKey)).ToList();
+        var asked = items.Select(i => i.Id).ToHashSet();
+        var added = items;
+        while (added.Count > 0)
+        {
+            var wanted = added.SelectMany(References).Where(asked.Add).ToList();
+            if (wanted.Count == 0)
+            {
+                break;
+            }
+
+            added = await db.Objects.Where(o => wanted.Contains(o.Id) && !o.IsDeleted && o.MyLifeSync
+                && (o.TypeKey == ObjectCatalog.LocationType || o.TypeKey == ObjectCatalog.CompanyType || o.TypeKey == ContactType)
+                && (o.OwnerPersonId == null || o.OwnerPersonId == person.Id)).ToListAsync(ct);
+            items.AddRange(added);
+        }
+
+        return items;
+    }
+
+    /// <summary>Worauf ein Eintrag zeigt: Ablageorte und Firmen im Feld, dazu Verweisfelder wie der Versicherungsmakler.</summary>
+    private static IEnumerable<Guid> References(DocObject item)
+    {
+        var type = MyDocsCatalog.Lookup(item.TypeKey);
+        return item.Locations.Values.Concat(item.Fields
+            .Where(f => type?.Field(f.Key) is { Type: FieldType.Reference })
+            .Select(f => Guid.TryParse(f.Value, out var id) ? id : Guid.Empty)).Where(id => id != Guid.Empty);
+    }
+
     /// <summary>Der aktuelle Stand für myLife, mit Fingerabdruck über den Inhalt.</summary>
     public async Task<BridgeExport> BuildAsync(Person person, string instanceUrl, CancellationToken ct)
     {
-        // Zusatztypen (7) gehen nie nach myLife, auch wenn ihr Schalter in alten Daten noch an ist.
-        var items = (await Scope(person.Id).ToListAsync(ct)).Where(o => MyDocsCatalog.GoesToMyLife(o.TypeKey)).ToList();
-
-        // Ablageorte und Firmen, auf die diese Einträge verweisen, kommen mit, auch wenn jemand anderes für sie zuständig
-        // ist (63, 284): verknüpft im Feld oder, wie der Versicherungsmakler, als Verweis.
+        var items = await ExportedAsync(person, ct);
         var ids = items.Select(i => i.Id).ToHashSet();
-        var wanted = items.SelectMany(i => i.Locations.Values.Concat(i.Fields.Values.Select(v => Guid.TryParse(v, out var g) ? g : Guid.Empty)))
-            .Where(id => id != Guid.Empty && !ids.Contains(id)).Distinct().ToList();
-        if (wanted.Count > 0)
-        {
-            items.AddRange(await db.Objects.Where(o => wanted.Contains(o.Id) && !o.IsDeleted && o.MyLifeSync
-                && (o.TypeKey == ObjectCatalog.LocationType || o.TypeKey == ObjectCatalog.CompanyType)
-                && (o.OwnerPersonId == null || o.OwnerPersonId == person.Id)).ToListAsync(ct));
-            ids = items.Select(i => i.Id).ToHashSet();
-        }
-
         var documents = await DocumentsAsync(ids, ct);
         var objects = items.OrderBy(i => i.Id).Select(item => ToBridge(item, ids, documents.GetValueOrDefault(item.Id) ?? [])).ToList();
         return new BridgeExport(BridgeExport.FormatName, BridgeExport.CurrentVersion, time.GetUtcNow(), Fingerprint(objects),
@@ -97,9 +122,10 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
     /// <summary>Ist das Dokument für diese Person mit einem übertragenen Eintrag markiert? Dann die aktuelle Version.</summary>
     public async Task<DocumentVersion?> DocumentAsync(Person person, Guid documentId, CancellationToken ct)
     {
-        var scope = Scope(person.Id).Select(o => o.Id);
+        // Derselbe Umfang wie im Export: Sonst bekäme myLife ein gelistetes Dokument nicht und bräche den Abgleich ab.
+        var exported = (await ExportedAsync(person, ct)).Select(o => o.Id).ToList();
         var marked = await db.Documents.AnyAsync(d => d.Id == documentId && d.ToMyLife && !d.IsDeleted && !d.InInbox
-            && db.DocumentObjects.Any(l => l.DocumentId == d.Id && scope.Contains(l.ObjectId)), ct);
+            && db.DocumentObjects.Any(l => l.DocumentId == d.Id && exported.Contains(l.ObjectId)), ct);
         return marked && await db.DocumentVersions.AsNoTracking().Where(v => v.DocumentId == documentId).OrderByDescending(v => v.Number).FirstOrDefaultAsync(ct) is { } version
             ? (await AsPdfAsync([version], ct))[0]
             : null;

@@ -138,13 +138,13 @@ Angenommen werden nur Mails von Mitgliedern: von ihrer Anmeldeadresse oder einer
 
 myLife holt sich im Browser, was im Ernstfall gebraucht wird, und verschlüsselt es dort; myDocs liefert nur. Dafür müssen beide Apps einander kennen:
 
-1. In der `.env` von myDocs `MYDOCS_MYLIFE_URL=https://mylife.eckis-corner.de` eintragen, in der `.env` von myLife `MYLIFE_MYDOCS_URL=https://mydocs.eckis-corner.de`. Beide Projekte im Container Manager neu erstellen (myLife ab dem Stand mit „Abgleich mit myDocs“).
-2. Jede Person in myDocs: **Konto → myLife → Mit myLife verbinden** und dann **In myLife öffnen**. myLife fragt nach dem Entsperren, ob es sich mit myDocs verbinden soll; danach zeigt **Abgleich mit myDocs** die Änderungen, **Verschlüsselt übernehmen** speichert sie.
+1. In der `.env` von myDocs `MYDOCS_MYLIFE_URL=https://mylife.eckis-corner.de` eintragen, in der `.env` von myLife `MYLIFE_MYDOCS_URL=https://mydocs.eckis-corner.de`. Beide Projekte im Container Manager neu erstellen (myLife ab dem Stand mit „Konto → myDocs“).
+2. Jede Person in myDocs: **Konto → myLife → Mit myLife verbinden** und dann **In myLife öffnen**. myLife fragt nach dem Entsperren, ob es sich mit myDocs verbinden soll; danach zeigt **Konto → myDocs** die Änderungen, **Verschlüsselt übernehmen** speichert sie.
 3. Was übertragen wird, steht auf der Seite **myLife** in myDocs: die eigenen Einträge und die Haushaltseinträge, für die die Person zuständig ist, solange am Eintrag **In myLife führen** an ist. Dokumente gehen nur mit, wenn sie über das Menü am Dokument **Nach myLife übernehmen** markiert sind (höchstens 25 MB).
 
 Nach 30 Tagen mit offenen Änderungen bekommt die Person den Vorgang „myLife abgleichen“; das Öffnen von myLife und Übernehmen schließt ihn. Das Token gilt nur für den Abgleich und ist auf der Seite **myLife** jederzeit zu trennen; ein neues Token ersetzt das alte. Das Format beschreibt [brueckenformat.md](../brueckenformat.md).
 
-In myLife gehört auch ein Eintrag **myDocs-Wiederherstellung** (auf der Seite „Abgleich mit myDocs“ anlegen): wo die 24 Wörter des Hauptschlüssels und der Sicherungsschlüssel liegen, damit die Familie myDocs im Ernstfall zurückspielen kann (Abschnitt 7).
+In myLife gehört auch ein Eintrag **myDocs-Wiederherstellung** (auf der Seite „Konto → myDocs“ anlegen): wo die 24 Wörter des Hauptschlüssels und der Sicherungsschlüssel liegen, damit die Familie myDocs im Ernstfall zurückspielen kann (Abschnitt 7).
 
 ## 7. Hauptschlüssel und Sicherung
 

@@ -403,7 +403,7 @@ public static partial class HelpContent
                 [
                     "Open the entry and choose **Upload** under **Documents**, or drag files onto the drop zone.",
                     "\"Processing …\" shows briefly. Afterwards, hovering over the icon before the name shows a thumbnail.",
-                    "Clicking the document opens the **Preview**; **Download** always gives you the original file.",
+                    "Clicking the document opens the **Preview**; **Download** (down arrow) always gives you the original file. The button is there wherever documents are listed, including search, taxes, archive and trash.",
                     "For a revised copy, choose **Upload new version** (up arrow) in the document's row. The **Versions** column counts along; you download older versions from the menu (⋮).",
                 ],
                 [
@@ -922,7 +922,7 @@ public static partial class HelpContent
                     "You can keep working without a connection; the change is uploaded as soon as myDocs can be reached, even after a restart.",
                     "If someone has changed the document in the meantime, nothing is overwritten: your version sits next to it as a conflict document.",
                     "The lock expires after 24 hours without a sign of life. Whoever holds it, and every administrator, can also release it in the browser with **Release lock**.",
-                    "**Download** opens a file read-only.",
+                    "**Open** shows a file read-only. **Download** puts a copy in your Downloads folder; changes to it do not reach myDocs.",
                     "Under **Being edited**, \"Waiting for upload\" shows what still has to be uploaded and \"Conflict document\" where a second version was created. **Discard changes** gives up the check-out without a new version.",
                 ]),
 

@@ -48,6 +48,7 @@
             <MudTd DataLabel="@L["AutoAssignedRule"]">@context.Rule</MudTd>
             <MudTd DataLabel="@L["AutoAssignedAt"]">@context.AssignedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</MudTd>
             <MudTd Style="text-align: right">
+                <DownloadButton Path="@DocumentClient.ContentUrl(context.Id, download: true)" />
                 <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.MoveToInbox" Disabled="_busy"
                            OnClick="() => ReturnAsync([context.Id])" data-testid="auto-return">@L["AutoAssignedReturn"]</MudButton>
             </MudTd>

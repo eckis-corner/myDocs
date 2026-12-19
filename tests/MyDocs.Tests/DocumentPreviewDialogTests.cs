@@ -5,12 +5,15 @@ using MudBlazor;
 using MyDocs.ApiClient;
 using MyDocs.UI;
 using MyDocs.UI.Components;
+using MyDocs.UI.Services;
 
 namespace MyDocs.Tests;
 
-/// <summary>Download im Vorschaudialog: über den Link der API oder, im Desktop, über die Aktion des Aufrufers.</summary>
+/// <summary>Download im Vorschaudialog (298): im Browser über den Link der API, im Desktop-Client in den Downloads-Ordner.</summary>
 public sealed class DocumentPreviewDialogTests : BunitContext
 {
+    private const string Path = "api/documents/1/chapters/preview/2?download=true";
+
     public DocumentPreviewDialogTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
@@ -31,32 +34,27 @@ public sealed class DocumentPreviewDialogTests : BunitContext
     }
 
     [Fact]
-    public async Task WithALinkTheDownloadFollowsIt()
+    public async Task InTheBrowserTheDownloadIsALink()
     {
-        var opened = false;
-        var provider = await ShowAsync(new DialogParameters<DocumentPreviewDialog>
-        {
-            { d => d.DownloadUrl, "api/documents/1/chapters/preview/2?download=true" },
-            { d => d.Open, () => { opened = true; return Task.CompletedTask; } },
-        });
+        var provider = await ShowAsync(new DialogParameters<DocumentPreviewDialog> { { d => d.DownloadPath, Path } });
 
-        var download = provider.WaitForElement("[data-testid=preview-download]");
-        Assert.Equal("api/documents/1/chapters/preview/2?download=true", download.GetAttribute("href"));
-        download.Click();
-        Assert.False(opened);
+        Assert.Equal(Path, provider.WaitForElement("[data-testid=preview-download]").GetAttribute("href"));
+        Assert.Empty(provider.FindAll("[data-testid=preview-open]"));
     }
 
     [Fact]
-    public async Task WithoutALinkTheDownloadOpensWhatTheCallerGives()
+    public async Task TheDesktopClientOffersOpeningAndDownloading()
     {
-        var opened = false;
-        var provider = await ShowAsync(new DialogParameters<DocumentPreviewDialog>
-        {
-            { d => d.Open, () => { opened = true; return Task.CompletedTask; } },
-        });
+        var desktop = new FakeOfflineDesktop();
+        Services.AddSingleton<IDesktopPlatform>(desktop);
+        var provider = await ShowAsync(new DialogParameters<DocumentPreviewDialog> { { d => d.DownloadPath, Path }, { d => d.FileName, "Entwurf.pdf" } });
 
-        provider.WaitForElement("[data-testid=preview-download]").Click();
+        var download = provider.WaitForElement("[data-testid=preview-download]");
+        Assert.Null(download.GetAttribute("href"));
+        download.Click();
+        provider.Find("[data-testid=preview-open]").Click();
 
-        Assert.True(opened);
+        Assert.Equal([Path], desktop.Downloads);
+        Assert.Equal([(Path, "Entwurf.pdf")], desktop.Opened);
     }
 }

@@ -714,6 +714,7 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 295 | Knöpfe zum Anlegen | Heißen überall **Neu**; was angelegt wird, sagt die Seite und für Vorlesehilfen das `aria-label`. Hinzufügen und Hochladen (Passkey, Format, Datei) behalten ihren Namen. |
 | 296 | Zeilen je Seite | Jede Liste merkt sich ihre Zahl, auch **Alle**; die Vorgabe steht unter **Konto → Details**. Eine neue Vorgabe gilt für alle Listen und hebt einzeln gewählte Werte auf. Beides liegt am **Konto** (`users.rows_per_page`, `users.list_rows`) und gilt auf jedem Gerät. |
 | 297 | Update ohne Rückfragen | Ändert 228: `tools/update.sh` fragt nichts mehr. Es übernimmt eine neue `docker-compose.yml` immer (Kopie der alten als `.bak`), macht ohne oder nach fehlgeschlagener Sicherung mit einer Warnung weiter und löscht am Ende immer alte Images (`docker image prune -f`). |
+| 298 | Herunterladen | Ergänzt 155: **Herunterladen** steht an jedem Dokument, in allen Listen (Eintrag, Posteingang, automatisch Zugeordnetes, Suche, Steuern, Aufräumen, Archiv, Papierkorb), in der Vorschau und an Vorlagen. Im Desktop-Client speichert es jetzt wirklich: in den Downloads-Ordner des Systems, ohne etwas zu überschreiben („Name (2).pdf“), mit **Im Ordner zeigen**; auch PDF, Word, ältere Versionen, das Steuer-ZIP und der Offline-Stand. Die schreibgeschützte Kopie heißt dort **Öffnen** und hat einen eigenen Knopf. |
 
 ## Offen
 

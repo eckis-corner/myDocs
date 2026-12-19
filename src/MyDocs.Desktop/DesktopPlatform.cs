@@ -229,6 +229,26 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
         SystemShell.Open(path);
     }
 
+    public async Task<string> DownloadAsync(string apiPath)
+    {
+        using var api = session.CreateApiClient();
+        using var response = await api.GetAsync(new Uri(apiPath, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead);
+        response.EnsureSuccessStatusCode();
+        // Den Namen gibt der Server vor, wie im Browser.
+        var disposition = response.Content.Headers.ContentDisposition;
+        var name = disposition?.FileNameStar ?? disposition?.FileName?.Trim('"') ?? string.Empty;
+        return await DownloadFolder.SaveAsync(DownloadFolder.Locate(), name, stream => response.Content.CopyToAsync(stream));
+    }
+
+    public void ShowInFolder(string path) => SystemShell.Reveal(path);
+
+    /// <summary>Offline-Kopie entschlüsselt in den Downloads-Ordner legen.</summary>
+    public async Task<string> DownloadOfflineAsync(Core.Offline.OfflineDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return await DownloadFolder.SaveAsync(DownloadFolder.Locate(), document.FileName, stream => OfflineStore.ExtractAsync(document, stream, CancellationToken.None));
+    }
+
     public Task DisconnectAsync() => session.DisconnectAsync(CancellationToken.None);
 
     public void ShowConnect()

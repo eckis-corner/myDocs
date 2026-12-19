@@ -188,12 +188,7 @@
                                         <MudIconButton HtmlTag="label" for="@($"tpl-version-{template.Id}")" Icon="@Icons.Material.Outlined.Upload" Size="Size.Small" aria-label="@L["DocumentNewVersion"]" />
                                     </MudTooltip>
                                 }
-                                @if (Links.Template(template.Id) is { } download)
-                                {
-                                    <MudTooltip Text="@L["Download"]">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Download" Href="@download" Size="Size.Small" aria-label="@L["Download"]" />
-                                    </MudTooltip>
-                                }
+                                <DownloadButton Path="@TemplateClient.ContentUrl(template.Id)" TestId="template-download" />
                                 <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense Size="Size.Small" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
                                     @if (template.CanEdit)
                                     {

@@ -1,7 +1,6 @@
 @* Versionen einer Vorlage (264): herunterladen und wiederherstellen. Ergebnis ist die Nummer der gewählten Version. *@
 @inject IStringLocalizer<SharedResource> L
 @inject TemplateClient Templates
-@inject DocumentLinks Links
 
 <MudDialog>
     <TitleContent>
@@ -25,10 +24,7 @@
                                 <MudText Typo="Typo.caption" Class="mydocs-muted">@version.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) · @(version.Person ?? L["TemplateBuiltIn"])</MudText>
                             </td>
                             <td style="text-align: right; white-space: nowrap">
-                                @if (Links.Template(Template.Id, version.Number) is { } download)
-                                {
-                                    <MudIconButton Icon="@Icons.Material.Filled.Download" Size="Size.Small" Href="@download" aria-label="@L["Download"]" />
-                                }
+                                <DownloadButton Path="@TemplateClient.ContentUrl(Template.Id, version.Number)" TestId="template-version-download" />
                                 @if (version.Number == Template.Version)
                                 {
                                     <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">@L["TemplateVersionCurrent"]</MudChip>

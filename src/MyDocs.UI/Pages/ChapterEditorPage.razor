@@ -306,9 +306,7 @@ else
         var parameters = new DialogParameters<DocumentPreviewDialog>
         {
             { d => d.Url, Links.DraftPreview(Id, token) },
-            { d => d.DownloadUrl, Links.DraftDownload(Id, token) },
-            { d => d.Open, () => Links.OpenDraftPreviewAsync(Id, token, draftName) },
-            { d => d.DocumentId, Id },
+            { d => d.DownloadPath, ChapterClient.DraftPreviewUrl(Id, token, download: true) },
             { d => d.FileName, draftName },
             { d => d.Title, _title ?? string.Empty },
             { d => d.ContentType, "application/pdf" },

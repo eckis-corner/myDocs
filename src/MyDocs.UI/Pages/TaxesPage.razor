@@ -5,7 +5,7 @@
 @inject CatalogText Catalog
 @inject TaxClient Taxes
 @inject DocumentClient Documents
-@inject DocumentLinks Links
+@inject Downloader Downloads
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 
@@ -41,9 +41,10 @@
                 <MudSpacer />
                 <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="tax-document-count">@L["TaxDocumentCount", _overview.Documents.Count]</MudText>
                 @* ZIP für die Steuerberatung (208); im Desktop-Client öffnen sich Dokumente einzeln mit ihrer App. *@
-                @if (!Links.IsDesktop && _overview.Documents.Count > 0)
+                @if (_overview.Documents.Count > 0)
                 {
-                    <MudButton Href="@TaxClient.ExportUrl(_overview.Year, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)" Variant="Variant.Outlined" Size="Size.Small"
+                    var export = TaxClient.ExportUrl(_overview.Year, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+                    <MudButton Href="@Downloads.Href(export)" download="" OnClick="() => Downloads.SaveAsync(export)" Variant="Variant.Outlined" Size="Size.Small"
                                StartIcon="@Icons.Material.Outlined.FolderZip" data-testid="tax-export">@L["TaxExport"]</MudButton>
                 }
             </MudStack>

@@ -15,6 +15,12 @@ public interface IDesktopPlatform
     /// <summary>Lädt eine Datei der API (etwa das Entwurfs-PDF) und öffnet sie schreibgeschützt mit der Standard-App.</summary>
     Task OpenResourceAsync(string apiPath, string fileName);
 
+    /// <summary>Lädt eine Datei der API in den Downloads-Ordner (298) und gibt ihren Pfad zurück; überschreibt nie.</summary>
+    Task<string> DownloadAsync(string apiPath);
+
+    /// <summary>Zeigt eine heruntergeladene Datei im Dateimanager.</summary>
+    void ShowInFolder(string path);
+
     /// <summary>Widerruft das Gerät und zeigt wieder „Verbinden“.</summary>
     Task DisconnectAsync();
 

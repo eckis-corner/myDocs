@@ -54,7 +54,27 @@ internal sealed class FakeOfflineDesktop : IDesktopPlatform
 
     public Task OpenAsync(Guid documentId, int? version, string fileName) => Task.CompletedTask;
 
-    public Task OpenResourceAsync(string apiPath, string fileName) => Task.CompletedTask;
+    public List<(string Path, string FileName)> Opened { get; } = [];
+
+    public Task OpenResourceAsync(string apiPath, string fileName)
+    {
+        Opened.Add((apiPath, fileName));
+        return Task.CompletedTask;
+    }
+
+    public List<string> Downloads { get; } = [];
+
+    public Exception? DownloadError { get; set; }
+
+    public string? Shown { get; private set; }
+
+    public Task<string> DownloadAsync(string apiPath)
+    {
+        Downloads.Add(apiPath);
+        return DownloadError is { } error ? Task.FromException<string>(error) : Task.FromResult(Path.Combine("Downloads", "Police (2).pdf"));
+    }
+
+    public void ShowInFolder(string path) => Shown = path;
 
     public Task DisconnectAsync() => Task.CompletedTask;
 

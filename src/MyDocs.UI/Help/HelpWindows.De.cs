@@ -21,6 +21,7 @@ public static partial class HelpContent
             [
                 ("Suchfeld", "Findet auch Teile von Nummern und Wörter mit Tippfehlern. Dasselbe Feld steht oben in der Kopfleiste."),
                 ("Bereich, Dokumentart, Steuerjahr, Steuerkategorie", "Grenzen die Treffer ein und lassen sich kombinieren."),
+                ("Herunterladen", "Holt das gefundene Dokument als Originaldatei."),
                 ("Auswählen", "Blendet Kästchen ein, um mehrere Treffer gemeinsam zu bearbeiten."),
             ]),
 
@@ -47,6 +48,7 @@ public static partial class HelpContent
             "Sammelt je Jahr alle Dokumente, die steuerlich relevant sind.",
             [
                 ("Steuerjahr", "Wechselt das Jahr."),
+                ("Herunterladen", "Holt ein einzelnes Dokument als Originaldatei."),
                 ("Als ZIP herunterladen", "Alle Dokumente des Jahres in einer Datei, etwa für die Steuerberatung."),
                 ("Vorschläge", "Dokumente, die nach Art und Text steuerlich aussehen. **Übernehmen** markiert sie, **Nicht steuerlich** blendet den Vorschlag aus."),
                 ("Einträge des Jahres", "Einträge, die zu diesem Steuerjahr gehören."),
@@ -74,6 +76,7 @@ public static partial class HelpContent
                 ("Neu", "Legt ein Dokument aus einer Vorlage an; zuordnen kannst du es später."),
                 ("Kamera", "Fotografiert Seiten und macht daraus ein PDF."),
                 ("Hochladen", "Lädt eine oder mehrere Dateien hoch. Mit **In den Posteingang des Haushalts** sehen sie alle Mitglieder, sonst nur du."),
+                ("Herunterladen", "Holt die Originaldatei, auch wenn es keine Vorschau gibt."),
                 ("Bezeichnung, Dokumentart, Datum", "Was beim Dokument stehen soll. Erkannte Daten aus dem Text übernimmst du mit einem Klick."),
                 ("Einträge", "Wozu das Dokument gehört, einer oder mehrere. Passende Vorschläge stehen darunter."),
                 ("Vorgang dazu anlegen", "Legt beim Zuordnen gleich eine Aufgabe an, etwa Rechnung bezahlen."),
@@ -150,6 +153,7 @@ public static partial class HelpContent
                 ("Prüfung", "Wann der Eintrag zuletzt geprüft wurde und wann wieder. **Jetzt prüfen** legt den Vorgang sofort an."),
                 ("Dokumente: Neu / Hochladen", "Legt ein Dokument aus einer Vorlage an oder lädt Dateien hoch."),
                 ("Dokumente: Neue Version hochladen", "Ersetzt die aktuelle Fassung; die alten Versionen bleiben erhalten."),
+                ("Dokumente: Herunterladen", "Holt die Originaldatei. Im Desktop-Client landet sie im Ordner „Downloads“."),
                 ("Dokumente: Menü an der Zeile", "Wiedervorlage setzen, Einträge zuordnen, verschieben, archivieren, nach myLife übernehmen und frühere Versionen."),
                 ("Vorgänge: Neu", "Legt einen Vorgang an, der zu diesem Eintrag gehört."),
                 ("Freigaben", "Nur bei privaten Einträgen: wer ihn lesen oder bearbeiten darf."),
@@ -201,6 +205,7 @@ public static partial class HelpContent
         new("texteditor", "Textdatei",
             "Bearbeitet eine Textdatei direkt im Browser.",
             [
+                ("Herunterladen", "Holt die zuletzt gespeicherte Fassung der Datei."),
                 ("Speichern", "Legt eine neue Version des Dokuments an; die alten bleiben erhalten."),
             ]),
 
@@ -215,6 +220,7 @@ public static partial class HelpContent
         new("aufraeumen", "Aufräumen",
             "Dokumente, deren Aufbewahrungsfrist abgelaufen ist. myDocs löscht nie von selbst.",
             [
+                ("Herunterladen", "Holt das Dokument, bevor du entscheidest."),
                 ("1 Jahr länger", "Verschiebt die Entscheidung um ein Jahr."),
                 ("Dauerhaft behalten", "Das Dokument erscheint hier nicht mehr."),
                 ("In den Papierkorb", "Legt das Dokument mit allen Versionen 30 Tage in den Papierkorb, auch bei anderen Einträgen."),

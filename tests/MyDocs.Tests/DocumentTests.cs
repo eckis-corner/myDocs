@@ -265,6 +265,8 @@ public sealed class DocumentTests(ServerFixture server) : IClassFixture<ServerFi
 
         Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync(new Uri($"/api/documents/{document.Id}", UriKind.Relative), Ct)).StatusCode);
         Assert.DoesNotContain(await _admin.GetFromJsonAsync<List<DocumentDto>>($"/api/objects/{item}/documents", Ct) ?? [], d => d.Id == document.Id);
+        // Auch im Papierkorb lässt sich die Datei herunterladen (298).
+        Assert.Equal("weg", await _admin.GetStringAsync(new Uri($"/api/documents/{document.Id}/content?download=true", UriKind.Relative), Ct));
 
         Assert.Equal(HttpStatusCode.OK, (await _admin.PostAsync(new Uri($"/api/documents/{document.Id}/restore", UriKind.Relative), null, Ct)).StatusCode);
         Assert.Contains(await _admin.GetFromJsonAsync<List<DocumentDto>>($"/api/objects/{item}/documents", Ct) ?? [], d => d.Id == document.Id);

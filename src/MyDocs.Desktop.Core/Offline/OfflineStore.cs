@@ -191,12 +191,18 @@ public sealed class OfflineStore(DesktopPaths paths, ISecretStore secrets, Func<
     public async Task<string> ExtractAsync(OfflineDocument document, string folder, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var key = await KeyAsync(create: false, ct) ?? throw new InvalidOperationException("Kein Offline-Schlüssel.");
         var path = Path.Combine(folder, Path.GetFileName(document.FileName));
-        await using var input = File.OpenRead(Path.Combine(Files, document.File));
         await using var output = File.Create(path);
-        await OfflineCrypto.DecryptAsync(key, input, output, ct);
+        await ExtractAsync(document, output, ct);
         return path;
+    }
+
+    public async Task ExtractAsync(OfflineDocument document, Stream output, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var key = await KeyAsync(create: false, ct) ?? throw new InvalidOperationException("Kein Offline-Schlüssel.");
+        await using var input = File.OpenRead(Path.Combine(Files, document.File));
+        await OfflineCrypto.DecryptAsync(key, input, output, ct);
     }
 
     /// <summary>Beim Trennen oder Widerruf: Kopien, Stand und Schlüssel löschen.</summary>

@@ -403,7 +403,7 @@ public static partial class HelpContent
                 [
                     "Den Eintrag öffnen und unter **Dokumente** **Hochladen** wählen oder Dateien in die Ablagefläche ziehen.",
                     "Kurz steht „Wird verarbeitet …“. Danach zeigt das Symbol vor dem Namen beim Darüberfahren ein Vorschaubild.",
-                    "Mit einem Klick auf das Dokument öffnet sich die **Vorschau**; **Herunterladen** liefert immer die Originaldatei.",
+                    "Mit einem Klick auf das Dokument öffnet sich die **Vorschau**; **Herunterladen** (Pfeil nach unten) liefert immer die Originaldatei. Den Knopf gibt es überall, wo Dokumente stehen, auch in Suche, Steuern, Archiv und Papierkorb.",
                     "Für eine überarbeitete Fassung in der Zeile des Dokuments **Neue Version hochladen** (Pfeil nach oben). Die Spalte **Versionen** zählt mit; ältere Versionen lädst du im Menü (⋮) herunter.",
                 ],
                 [
@@ -922,7 +922,7 @@ public static partial class HelpContent
                     "Ohne Netz kannst du weiterarbeiten; die Änderung geht hoch, sobald myDocs erreichbar ist, auch nach einem Neustart.",
                     "Hat jemand das Dokument inzwischen geändert, wird nichts überschrieben: Deine Fassung liegt als „… (Konflikt …)“ daneben.",
                     "Die Sperre läuft nach 24 Stunden ohne Lebenszeichen ab. Wer sie hält, und jeder Administrator, kann sie mit **Sperre aufheben** auch im Browser lösen.",
-                    "**Herunterladen** öffnet eine Datei nur schreibgeschützt.",
+                    "**Öffnen** zeigt eine Datei nur schreibgeschützt. **Herunterladen** legt eine Kopie in den Ordner „Downloads“; Änderungen daran kommen nicht nach myDocs.",
                     "Unter **In Bearbeitung** zeigt „Wartet auf Upload“, was noch hochgehen muss, und „Konfliktdokument“, wo eine zweite Fassung entstand. **Änderungen verwerfen** gibt den Check-out ohne neue Version auf.",
                 ]),
 

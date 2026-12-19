@@ -65,6 +65,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] Suche nach einem Teil der IBAN findet das Girokonto
 - [ ] Suche nach „Privathaftpflicht“ findet die Haftpflicht, ein Tippfehler im Namen des Versicherers ebenfalls
 - [ ] Suche nach einem Dateinamen findet das Dokument und führt zum Eintrag
+- [ ] **Herunterladen** (298) am Eintrag, in Suche, Posteingang, Steuern, Archiv und Papierkorb liefert die Originaldatei; im Desktop-Client liegt sie danach im Ordner „Downloads“, beim zweiten Mal als „… (2)“, und **Im Ordner zeigen** markiert sie
 
 ## 7. Protokoll und Admin-Einsicht
 

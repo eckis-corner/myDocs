@@ -1,0 +1,27 @@
+@* „Herunterladen“ an jedem Dokument (298): als Symbol in Listen, mit Text in Dialogen und Kopfzeilen. *@
+@* Das Attribut download hält Blazor davon ab, den Klick als Seitenwechsel zu behandeln: Adresse und Filter der Seite bleiben. *@
+@inject IStringLocalizer<SharedResource> L
+@inject Downloader Downloads
+
+@if (Text)
+{
+    <MudButton Href="@Downloads.Href(Path)" download="" OnClick="() => Downloads.SaveAsync(Path)" StartIcon="@Icons.Material.Filled.Download" Size="Size" data-testid="@TestId">@L["Download"]</MudButton>
+}
+else
+{
+    <MudTooltip Text="@L["Download"]">
+        <MudIconButton Icon="@Icons.Material.Filled.Download" Href="@Downloads.Href(Path)" download="" OnClick="() => Downloads.SaveAsync(Path)" Size="Size.Small" aria-label="@L["Download"]" data-testid="@TestId" />
+    </MudTooltip>
+}
+
+@code {
+    /// <summary>Pfad der API, etwa aus <see cref="DocumentClient.ContentUrl"/>.</summary>
+    [Parameter, EditorRequired] public string Path { get; set; } = string.Empty;
+
+    /// <summary>Mit Beschriftung statt nur als Symbol.</summary>
+    [Parameter] public bool Text { get; set; }
+
+    [Parameter] public Size Size { get; set; } = Size.Medium;
+
+    [Parameter] public string TestId { get; set; } = "document-download";
+}

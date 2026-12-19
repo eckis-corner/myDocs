@@ -51,7 +51,7 @@
                 }
                 else
                 {
-                    <MudLink Href="@Links.Download(context.Id)" OnClick="() => Links.IsDesktop ? Links.OpenAsync(context.Id, null, context.FileName) : Task.CompletedTask">@context.Title</MudLink>
+                    <MudLink Href="@Links.Download(context.Id)" download="" OnClick="() => Links.IsDesktop ? Links.OpenAsync(context.Id, null, context.FileName) : Task.CompletedTask">@context.Title</MudLink>
                 }
                 <MudText Typo="Typo.caption" HtmlTag="div" Class="mydocs-muted">@context.Number</MudText>
             </MudTd>
@@ -70,6 +70,7 @@
                 <MudTd DataLabel="@L["ShelfDeletedAt"]">@(context.DeletedAt?.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
             }
             <MudTd Style="text-align: right">
+                <DownloadButton Path="@DocumentClient.ContentUrl(context.Id, download: true)" />
                 @if (CanTakeBack(context))
                 {
                     <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" StartIcon="@ActionIcon" Disabled="_busy" OnClick="() => BackAsync([context.Id])"
@@ -162,8 +163,7 @@
         var parameters = new DialogParameters<DocumentPreviewDialog>
         {
             { d => d.Url, Links.Preview(document.Id) },
-            { d => d.DownloadUrl, Links.Download(document.Id) },
-            { d => d.DocumentId, document.Id },
+            { d => d.DownloadPath, DocumentClient.ContentUrl(document.Id, download: true) },
             { d => d.FileName, document.FileName },
             { d => d.Title, document.Title },
             { d => d.ContentType, document.PreviewType ?? document.ContentType },

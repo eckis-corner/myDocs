@@ -562,6 +562,9 @@
   <data name="DocumentsEmpty" xml:space="preserve"><value>Noch keine Dokumente. Lade Policen, Verträge, Schreiben oder Fotos hoch, je bis {0} MB.</value></data>
   <data name="DocumentsTitle" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Download" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="DownloadFailed" xml:space="preserve"><value>Das Herunterladen hat nicht geklappt. Bitte noch einmal versuchen.</value></data>
+  <data name="DownloadSaved" xml:space="preserve"><value>„{0}“ liegt im Ordner „Downloads“.</value></data>
+  <data name="DownloadShow" xml:space="preserve"><value>Im Ordner zeigen</value></data>
   <data name="DropZone" xml:space="preserve"><value>Dateien hierher ziehen oder klicken</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="EditorAlignCenter" xml:space="preserve"><value>Spalte zentriert</value></data>

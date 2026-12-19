@@ -11,6 +11,7 @@
 @inject DesktopPlatform Platform
 @inject CatalogText Catalog
 @inject ObjectDirectory Directory
+@inject ISnackbar Snackbar
 
 <MudThemeProvider Theme="_theme" IsDarkMode="false" />
 <MudPopoverProvider />
@@ -93,6 +94,7 @@
                                                     </td>
                                                     <td style="text-align: right; white-space: nowrap">
                                                         <MudButton Size="Size.Small" StartIcon="@Icons.Material.Outlined.OpenInNew" OnClick="() => OpenAsync(document)">@L["CheckoutOpen"]</MudButton>
+                                                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Download" OnClick="() => DownloadAsync(document)">@L["Download"]</MudButton>
                                                     </td>
                                                 </tr>
                                             }
@@ -186,6 +188,27 @@
         catch (Exception exception) when (exception is IOException or System.Security.Cryptography.CryptographicException or InvalidOperationException)
         {
             Platform.Notify?.Invoke(document.Title, L["OfflineOpenFailed"]);
+        }
+    }
+
+    private async Task DownloadAsync(OfflineDocument document)
+    {
+        try
+        {
+            var path = await Platform.DownloadOfflineAsync(document);
+            Snackbar.Add(L["DownloadSaved", Path.GetFileName(path)], Severity.Success, options =>
+            {
+                options.Action = L["DownloadShow"];
+                options.OnClick = _ =>
+                {
+                    Platform.ShowInFolder(path);
+                    return Task.CompletedTask;
+                };
+            });
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException or InvalidOperationException)
+        {
+            Snackbar.Add(L["DownloadFailed"], Severity.Error);
         }
     }
 

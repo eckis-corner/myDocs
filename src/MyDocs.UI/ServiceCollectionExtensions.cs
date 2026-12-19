@@ -27,6 +27,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<Help.FirstStepsProgress>();
         services.AddScoped<WebAuthnService>();
         services.AddScoped<DocumentLinks>();
+        services.AddScoped<Downloader>();
         services.AddScoped<WebDavOpener>();
         services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<SessionService>());
         services.AddAuthorizationCore();

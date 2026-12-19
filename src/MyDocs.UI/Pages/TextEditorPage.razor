@@ -26,6 +26,7 @@ else
             <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" aria-label="@L["Back"]" OnClick="BackAsync" />
             <MudText Typo="Typo.h5" HtmlTag="h1">@_document.Title</MudText>
             <MudSpacer />
+            <DownloadButton Path="@DocumentClient.ContentUrl(Id, download: true)" />
             @if (_document.Editing)
             {
                 <MudText Typo="Typo.caption" Class="mydocs-muted">@(_text == _document.Text ? L["ChapterUpToDate"] : L["TextUnsaved"])</MudText>

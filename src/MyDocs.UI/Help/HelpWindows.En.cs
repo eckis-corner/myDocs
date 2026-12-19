@@ -21,6 +21,7 @@ public static partial class HelpContent
             [
                 ("Search field", "Also finds parts of numbers and words with typos. The same field is in the top bar."),
                 ("Area, document type, tax year, tax category", "Narrow down the results and can be combined."),
+                ("Download", "Fetches the document found as the original file."),
                 ("Select", "Shows checkboxes so that you can edit several results together."),
             ]),
 
@@ -47,6 +48,7 @@ public static partial class HelpContent
             "Collects all documents relevant for taxes, year by year.",
             [
                 ("Tax year", "Switches the year."),
+                ("Download", "Fetches a single document as the original file."),
                 ("Download as ZIP", "All documents of the year in one file, for example for your tax advisor."),
                 ("Suggestions", "Documents that look relevant by type and text. **Accept** marks them, **Not for taxes** removes the suggestion."),
                 ("Entries of the year", "Entries that belong to this tax year."),
@@ -74,6 +76,7 @@ public static partial class HelpContent
                 ("New", "Creates a document from a template; you can assign it later."),
                 ("Camera", "Takes photos of pages and turns them into one PDF."),
                 ("Upload", "Uploads one or more files. With **Into the household inbox** all members see them, otherwise only you."),
+                ("Download", "Fetches the original file, even if there is no preview."),
                 ("Title, document type, date", "What is recorded for the document. Take over dates found in the text with one click."),
                 ("Entries", "What the document belongs to, one entry or several. Matching suggestions appear below."),
                 ("Create a task for it", "Creates a task while assigning, such as paying the bill."),
@@ -150,6 +153,7 @@ public static partial class HelpContent
                 ("Review", "When the entry was last reviewed and when it is due again. **Review now** creates the task right away."),
                 ("Documents: New / Upload", "Creates a document from a template or uploads files."),
                 ("Documents: Upload new version", "Replaces the current copy; the old versions are kept."),
+                ("Documents: Download", "Fetches the original file. In the desktop client it goes to your Downloads folder."),
                 ("Documents: menu on the row", "Set a follow-up, assign to entries, move, archive, copy to myLife and earlier versions."),
                 ("Tasks: New", "Creates a task that belongs to this entry."),
                 ("Sharing", "Private entries only: who may read or edit the entry."),
@@ -201,6 +205,7 @@ public static partial class HelpContent
         new("texteditor", "Text file",
             "Edits a text file directly in the browser.",
             [
+                ("Download", "Fetches the last saved version of the file."),
                 ("Save", "Creates a new version of the document; the old ones are kept."),
             ]),
 
@@ -215,6 +220,7 @@ public static partial class HelpContent
         new("aufraeumen", "Clean up",
             "Documents whose retention period has ended. myDocs never deletes by itself.",
             [
+                ("Download", "Fetches the document before you decide."),
                 ("1 more year", "Postpones the decision by a year."),
                 ("Keep permanently", "The document no longer appears here."),
                 ("Move to trash", "Puts the document with all versions in the trash for 30 days, for its other entries too."),

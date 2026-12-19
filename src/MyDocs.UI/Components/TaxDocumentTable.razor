@@ -50,7 +50,7 @@ else
                                 }
                                 else
                                 {
-                                    <MudLink Href="@Links.Download(document.Id)" OnClick="() => Links.IsDesktop ? Links.OpenAsync(document.Id, null, document.FileName) : Task.CompletedTask">@document.Title</MudLink>
+                                    <MudLink Href="@Links.Download(document.Id)" download="" OnClick="() => Links.IsDesktop ? Links.OpenAsync(document.Id, null, document.FileName) : Task.CompletedTask">@document.Title</MudLink>
                                 }
                                 <MudText Typo="Typo.caption" Class="mydocs-muted">
                                     @document.Number@(document.Kind is not null || document.DocumentDate is not null ? " · " : string.Empty)@(Kinds.Name(document.Kind))@(document.Kind is not null && document.DocumentDate is not null ? " · " : string.Empty)@(document.DocumentDate?.ToString("d", CultureInfo.CurrentCulture))
@@ -77,6 +77,7 @@ else
                                 <MudLink Href="@($"inbox?document={document.Id}")" Typo="Typo.body2">@L["InboxTitle"]</MudLink>
                             }
                         </td>
+                        <td style="width: 1%; text-align: right"><DownloadButton Path="@DocumentClient.ContentUrl(document.Id, download: true)" /></td>
                     </tr>
                 }
             </tbody>
@@ -116,8 +117,7 @@ else
         var parameters = new DialogParameters<DocumentPreviewDialog>
         {
             { d => d.Url, Links.Preview(document.Id) },
-            { d => d.DownloadUrl, Links.Download(document.Id) },
-            { d => d.DocumentId, document.Id },
+            { d => d.DownloadPath, DocumentClient.ContentUrl(document.Id, download: true) },
             { d => d.FileName, document.FileName },
             { d => d.Title, document.Title },
             { d => d.ContentType, document.PreviewType ?? document.ContentType },

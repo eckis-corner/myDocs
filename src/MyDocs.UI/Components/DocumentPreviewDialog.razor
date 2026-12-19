@@ -18,7 +18,11 @@
         {
             <MudButton OnClick="() => Remind()" StartIcon="@Icons.Material.Outlined.NotificationAdd" data-testid="preview-reminder">@L["FileReminder"]</MudButton>
         }
-        <MudButton Href="@DownloadUrl" OnClick="OpenAsync" StartIcon="@Icons.Material.Filled.Download" data-testid="preview-download">@L["Download"]</MudButton>
+        @if (Links.IsDesktop)
+        {
+            <MudButton OnClick="() => Links.OpenAsync(DownloadPath, FileName)" StartIcon="@Icons.Material.Outlined.OpenInNew" data-testid="preview-open">@L["CheckoutOpen"]</MudButton>
+        }
+        <DownloadButton Path="@DownloadPath" Text TestId="preview-download" />
         <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => Dialog.Close()">@L["Close"]</MudButton>
     </DialogActions>
 </MudDialog>
@@ -28,20 +32,13 @@
 
     [Parameter] public string Url { get; set; } = string.Empty;
 
-    /// <summary>Link zum Herunterladen; null im Desktop-Client, der die Datei selbst öffnet.</summary>
-    [Parameter] public string? DownloadUrl { get; set; }
-
-    [Parameter] public Guid DocumentId { get; set; }
+    /// <summary>Pfad der API zum Herunterladen und, im Desktop-Client, zum Öffnen.</summary>
+    [Parameter, EditorRequired] public string DownloadPath { get; set; } = string.Empty;
 
     /// <summary>Wiedervorlage setzen (266); null blendet die Schaltfläche aus.</summary>
     [Parameter] public Func<Task>? Remind { get; set; }
 
     [Parameter] public string FileName { get; set; } = string.Empty;
-
-    /// <summary>Statt der Version des Dokuments etwas anderes öffnen (Desktop), etwa das Entwurfs-PDF.</summary>
-    [Parameter] public Func<Task>? Open { get; set; }
-
-    private Task OpenAsync() => DownloadUrl is not null ? Task.CompletedTask : Open?.Invoke() ?? Links.OpenAsync(DocumentId, null, FileName);
 
     [Parameter] public string Title { get; set; } = string.Empty;
 

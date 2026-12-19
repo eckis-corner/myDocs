@@ -34,7 +34,7 @@
         {
             <tr><th scope="row">@L["Notes"]</th><td class="mydocs-multiline">@Item.Data.Notes</td></tr>
         }
-        @if (_incoming.Count > 0)
+        @if (ShowIncoming && _incoming.Count > 0)
         {
             <tr>
                 <th scope="row">@(Type.Key is ObjectCatalog.CompanyType or ObjectCatalog.LocationType ? L["ObjectUsedIn"] : L["ObjectLinkedFrom"])</th>
@@ -65,6 +65,9 @@
     [Parameter, EditorRequired] public ObjectTypeDefinition Type { get; set; } = default!;
 
     [Parameter, EditorRequired] public ObjectDto Item { get; set; } = default!;
+
+    /// <summary>Verweisende Einträge als Zeile; aus, wo der Abschnitt „Verknüpfungen“ sie zeigt (308). Offline gibt es nur Titel und Art.</summary>
+    [Parameter] public bool ShowIncoming { get; set; } = true;
 
     /// <summary>Statt der Adresse <c>object/{id}</c> aufrufen, etwa auf der Offline-Seite des Desktop-Clients ohne Router.</summary>
     [Parameter] public EventCallback<Guid> OnOpen { get; set; }

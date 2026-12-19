@@ -127,7 +127,7 @@ public static partial class HelpContent
             [
                 ("Contact", "A person, such as your tax advisor or broker. In the **Company** field you choose where they work."),
                 ("Company", "Always belongs to the household. If you rename it, its name changes in all linked entries."),
-                ("Used in", "Shown on the open entry; lists where the contact or company is used."),
+                ("Linked entries", "Shown on the open entry; lists where the contact or company is used."),
                 ("New", "Creates an entry. If there are several types, you choose one first."),
                 ("Current, Archive, Trash", "Switches between current, finished and deleted entries."),
                 ("Filter", "Shows only rows containing the text."),
@@ -151,6 +151,7 @@ public static partial class HelpContent
                 ("Edit", "Opens the form with all fields."),
                 ("Change state", "Such as cancelled, expired or replaced. myDocs creates matching follow-up tasks."),
                 ("Review", "When the entry was last reviewed and when it is due again. **Review now** creates the task right away."),
+                ("Linked entries", "All entries that refer to this one, grouped by type. **New** creates another one with this entry already filled in."),
                 ("Documents: New / Upload", "Creates a document from a template or uploads files."),
                 ("Documents: Upload new version", "Replaces the current copy; the old versions are kept."),
                 ("Documents: Download", "Fetches the original file. In the desktop client it goes to your Downloads folder."),

@@ -252,7 +252,8 @@ public static partial class HelpContent
                 ],
                 [
                     "The area lists all entries with type, details, **Belongs to**, **Responsible** and expiry date, for contracts **Next payment** and **Cancel by** instead of the type, for insurance the **Type** of insurance and the **Insurer** instead of type and details; **Filter** searches the list.",
-                    "Fields for contacts, accounts, insurance policies, contracts, devices or storage places refer to other entries. The target then shows **Referenced by**, for storage places and companies **Used in**.",
+                    "Fields for contacts, accounts, insurance policies, contracts, devices or storage places refer to other entries. The target lists them under **Linked entries**, grouped by type and with the field that links them. Ended ones can be shown there.",
+                    "**New** under **Linked entries** creates another entry with this one already filled in, such as a service on the server.",
                     "Guests do not see a **New** button.",
                 ]),
 
@@ -376,7 +377,7 @@ public static partial class HelpContent
                     "On the entry, choose the place in the matching field, such as **Storage location** for a valuable or the place of the registration certificate for a vehicle.",
                 ],
                 [
-                    "The data sheet of a storage place lists everything kept there under **Used in**.",
+                    "A storage place lists everything kept there under **Linked entries**.",
                     "Storage places go to myLife too, so the family can find the originals.",
                 ],
                 "area/14", "Storage places"),
@@ -392,7 +393,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Free text without a company is still possible; the field then says \"Not linked to a company\". If a company has the same name, myDocs links it when saving.",
-                    "If you rename a company, the name changes in all entries. The data sheet of the company shows where it is used under **Used in**.",
+                    "If you rename a company, the name changes in all entries. The company shows where it is used under **Linked entries**.",
                     "Companies always belong to the household. If one is deleted, the entries keep its name as text.",
                     "With the update, myDocs created and linked companies once from the existing names; for loans only if you owe them. For **Service** (online account) and **Provider** (crypto wallet) it only links existing companies.",
                     "You choose **people** the same way, such as account holder, policyholder or keeper: the list shows the household and your contacts, and a new name can be created **as Contact**. A name without a contact is fine too.",
@@ -497,7 +498,7 @@ public static partial class HelpContent
                 [
                     "Passwords don't belong in myDocs. **Entry in password manager** only says where the password is kept.",
                     "For a service, **Initial login** is the access right after installation. For the administrator, choose the **password manager** and name the entry in it. Remove passwords from the Compose file before uploading, for example into a `.env`.",
-                    "The data sheet of the server and of the domain shows the services that belong to it under **Referenced by**.",
+                    "The server and the domain show the services that belong to them under **Linked entries**.",
                     "Once a year the check comes up: is the device still in use, is the firmware up to date, are the notes still right? Four weeks before the warranty ends there is a separate deadline.",
                     "myDocs keeps the receipt as long as you have the device. Once it is sold or thrown away, set the state to **disposed of**; the receipt's retention period starts then.",
                     "For devices that matter in an emergency, such as the NAS, also create a **Device** under **Digital legacy** and link it under **Device for emergencies (myLife)**. Only that entry goes to myLife.",

@@ -113,8 +113,13 @@ else
         else if (_item is not null)
         {
             <MudPaper Class="pa-4" Elevation="1">
-                <ObjectDatasheet Type="_type" Item="_item" />
+                <ObjectDatasheet Type="_type" Item="_item" ShowIncoming="_item.DeletedAt is not null" />
             </MudPaper>
+
+            @if (_item.DeletedAt is null)
+            {
+                <LinkedEntries Item="_item" CanCreate="Session.Me?.Role == HouseholdRoles.Member" />
+            }
 
             @if (_item.TypeKey == ContractTerms.TypeKey)
             {
@@ -207,6 +212,9 @@ else
 
     /// <summary>Beim Duplizieren (304) der Eintrag, aus dem das Formular vorbelegt ist.</summary>
     private ObjectDto? _source;
+
+    /// <summary>Beim Anlegen aus „Verknüpfungen“ (308) der Eintrag, auf den der neue verweist.</summary>
+    private ObjectSummaryDto? _linkedTo;
     private Guid? _owner;
     private Guid? _responsible;
     private bool _editing;
@@ -261,6 +269,11 @@ else
     /// <summary>Duplizieren (304): „Neu“ mit den Angaben dieses Eintrags.</summary>
     [SupplyParameterFromQuery(Name = "copy")] public Guid? Copy { get; set; }
 
+    /// <summary>Anlegen aus „Verknüpfungen“ (308): Feld, in dem der Eintrag <see cref="To"/> schon steht.</summary>
+    [SupplyParameterFromQuery(Name = "link")] public string? Link { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")] public Guid? To { get; set; }
+
     /// <summary>Eigentum ändern: beim Anlegen frei; danach privat → Haushalt durch den Eigentümer, Haushalt → privat nur durch die zuständige Person (34).</summary>
     private bool CanChangeOwner => _item is null
         || (_item.OwnerPersonId is null ? _item.ResponsiblePersonId == Session.Me?.PersonId : _item.OwnerPersonId == Session.Me?.PersonId);
@@ -270,6 +283,7 @@ else
         _error = null;
         _history = null;
         _source = null;
+        _linkedTo = null;
         _errors = new Dictionary<string, string>();
         try
         {
@@ -294,6 +308,10 @@ else
                 if (source is not null)
                 {
                     Duplicate(source);
+                }
+                else
+                {
+                    LinkTo();
                 }
 
                 _editing = true;
@@ -416,6 +434,17 @@ else
         _responsible = source.OwnerPersonId == _owner ? source.ResponsiblePersonId : Session.Me?.PersonId;
     }
 
+    /// <summary>Den Eintrag, aus dem „Neu“ kam, ins Feld setzen; bei einem privaten bleibt auch der neue privat.</summary>
+    private void LinkTo()
+    {
+        if (To is { } to && Directory.Find(to) is { } target && _type?.Field(Link ?? string.Empty) is { } field && EntryLinks.Accepts(field, target.TypeKey))
+        {
+            _linkedTo = target;
+            EntryLinks.Set(_draft!, field, target);
+            _owner = target.OwnerPersonId is null || _type.Key == ObjectCatalog.CompanyType ? null : Session.Me?.PersonId;
+        }
+    }
+
     private void StartEdit()
     {
         _draft = _item!.Data.Clone();
@@ -429,7 +458,7 @@ else
     {
         if (_item is null)
         {
-            Navigation.NavigateTo(_source is null ? $"area/{_type!.Area}" : $"object/{_source.Id}");
+            Navigation.NavigateTo((_source?.Id ?? _linkedTo?.Id) is { } origin ? $"object/{origin}" : $"area/{_type!.Area}");
             return;
         }
 

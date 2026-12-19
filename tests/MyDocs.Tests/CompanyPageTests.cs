@@ -13,7 +13,7 @@ using MyDocs.UI.Pages;
 
 namespace MyDocs.Tests;
 
-/// <summary>Firmen in der Oberfläche (284): Auswahl im Firmenfeld, Anlegen aus der Auswahl, „Verwendet in“.</summary>
+/// <summary>Firmen in der Oberfläche (284): Auswahl im Firmenfeld, Anlegen aus der Auswahl, „Verknüpfungen“.</summary>
 public sealed class CompanyPageTests : BunitContext
 {
     private static readonly Guid Anna = Guid.NewGuid();
@@ -108,7 +108,87 @@ public sealed class CompanyPageTests : BunitContext
     {
         var page = Render<ObjectPage>(p => p.Add(o => o.Id, InsurerId));
 
-        page.WaitForAssertion(() => Assert.Contains("Verwendet in", page.Find("[data-testid=datasheet]").TextContent, StringComparison.Ordinal));
-        Assert.Contains("Haftpflicht", page.Find("[data-testid=datasheet]").TextContent, StringComparison.Ordinal);
+        page.WaitForAssertion(() => Assert.Equal("Versicherung (1)", page.Find("[data-testid=linked-group]").TextContent.Trim()));
+        var row = page.Find("[data-testid=linked-row]");
+        Assert.Equal($"object/{PolicyId}", row.QuerySelector("a")!.GetAttribute("href"));
+        Assert.Contains("Versicherer", row.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Privathaftpflicht", row.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("Versicherung AG", row.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("Verwendet in", page.Markup, StringComparison.Ordinal);
+    }
+
+    /// <summary>Verweise auf Domains (307) nennen den Domainnamen, auch wenn alle Einträge denselben Titel haben.</summary>
+    [Fact]
+    public void DomainsAreChosenByTheirNameNotByTheirTitle()
+    {
+        ObjectSummaryDto Domain(Dictionary<string, string> fields) => new(Guid.NewGuid(), "domain", "Domäne", null, Anna, null, DateTimeOffset.UtcNow, fields);
+        _api.OnJson("GET /api/objects", new List<ObjectSummaryDto>
+        {
+            Domain(new() { ["domainName"] = "zebra.example" }), Domain(new() { ["domainName"] = "apfel.example" }), Domain([]),
+        });
+        var popover = Render<MudPopoverProvider>();
+        var page = Render<ObjectPage>(p => p.Add(o => o.TypeKey, "service"));
+        page.WaitForElement("input[data-testid=object-title]");
+
+        var select = page.FindComponents<MudSelect<Guid?>>().Single(s => s.Instance.Label == "Domain");
+        select.Find(".mud-input-control").MouseDown();
+        popover.WaitForAssertion(() => Assert.Equal(["apfel.example", "Domäne", "zebra.example"], popover.FindAll(".mud-list-item").Select(i => i.TextContent.Trim())));
+    }
+
+    /// <summary>„Verknüpfungen“ am Server (308): Services mit Port und Adresse, beendete auf Wunsch, „Neu“ mit eingetragenem Server.</summary>
+    [Fact]
+    public void AServerShowsItsServicesAndCreatesNewOnesWithItselfFilledIn()
+    {
+        var server = Guid.NewGuid();
+        ObjectSummaryDto Service(string title, string state, Dictionary<string, string> fields) => new(Guid.NewGuid(), "service", title, null, Anna, null, DateTimeOffset.UtcNow, fields, state);
+        _api.OnJson("GET /api/objects", new List<ObjectSummaryDto>
+            {
+                new(server, "techDevice", "NAS", null, Anna, null, DateTimeOffset.UtcNow, new() { ["techDeviceKind"] = "server" }, "present"),
+                Service("Plex", "active", new() { ["server"] = server.ToString(), ["installKind"] = "dockerCompose", ["ports"] = "32400", ["serviceAddress"] = "plex.example" }),
+                Service("Altes Wiki", "ended", new() { ["server"] = server.ToString() }),
+                Service("Woanders", "active", []),
+            })
+            .OnJson($"GET /api/objects/{server}", new ObjectDto(server, "techDevice", new ObjectData { Title = "NAS", Fields = new() { ["techDeviceKind"] = "server" } },
+                null, Anna, [], true, true, 1, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, null, "present"))
+            .OnJson($"GET /api/objects/{server}/documents", new List<MyDocs.Shared.Documents.DocumentDto>())
+            .OnJson($"GET /api/objects/{server}/tasks", new List<MyDocs.Shared.Tasks.TaskDto>())
+            .OnJson($"GET /api/objects/{server}/comments", new List<MyDocs.Shared.Tasks.CommentDto>());
+        var popover = Render<MudPopoverProvider>();
+        var page = Render<ObjectPage>(p => p.Add(o => o.Id, server));
+
+        page.WaitForAssertion(() => Assert.Equal("Service (1)", page.Find("[data-testid=linked-group]").TextContent.Trim()));
+        Assert.Contains("32400 · plex.example", Assert.Single(page.FindAll("[data-testid=linked-row]")).TextContent, StringComparison.Ordinal);
+        page.Find("[data-testid=linked-toggle-ended]").Click();
+        Assert.Equal("Service (2)", page.Find("[data-testid=linked-group]").TextContent.Trim());
+        Assert.Contains("beendet", page.FindAll("[data-testid=linked-row]")[0].TextContent, StringComparison.Ordinal);
+
+        page.Find("[data-testid=linked-new] button").Click();
+        popover.WaitForAssertion(() => Assert.Equal(["Netzwerk", "Service"], popover.FindAll(".mud-menu-item").Select(i => i.TextContent.Trim())));
+        var target = popover.FindAll(".mud-menu-item")[^1];
+        var href = (target.GetAttribute("href") ?? target.QuerySelector("a")?.GetAttribute("href"))!;
+        Assert.Equal($"object/new/service?link=server&to={server}", href);
+
+        var navigation = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+        navigation.NavigateTo(href);
+        var form = Render<ObjectPage>(p => p.Add(o => o.TypeKey, "service"));
+        form.WaitForElement("input[data-testid=object-title]").Change("Wiki");
+        form.Find("form").Submit();
+        form.WaitForAssertion(() => Assert.Equal(server.ToString(), Assert.Single(_saved).Data.Get("server")));
+    }
+
+    [Fact]
+    public void ALinkAlsoSetsTheChoiceItsFieldDependsOnAndIgnoresHiddenFields()
+    {
+        var car = new ObjectSummaryDto(Guid.NewGuid(), "vehicle", "Auto", null, null, null, default, []);
+        var insurance = MyDocsCatalog.Find("insurance")!;
+        var data = new ObjectData();
+        EntryLinks.Set(data, insurance.Field("vehicle")!, car);
+        Assert.Equal(("car", car.Id.ToString()), (data.Get("insuranceKind"), data.Get("vehicle")));
+
+        var policy = new ObjectSummaryDto(Guid.NewGuid(), "insurance", "KFZ", null, null, null, default, new(data.Fields));
+        Assert.Equal("vehicle", Assert.Single(EntryLinks.Between(policy, car.Id)).Key);
+        policy.Fields["insuranceKind"] = "liability";
+        Assert.Empty(EntryLinks.Between(policy, car.Id));
+        Assert.Empty(EntryLinks.To("taxYear"));
     }
 }

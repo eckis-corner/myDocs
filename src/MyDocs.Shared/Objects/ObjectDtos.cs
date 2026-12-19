@@ -74,6 +74,13 @@ public sealed record ObjectSummaryDto(Guid Id, string TypeKey, string Title, Gui
     DateOnly? ExpiresOn, DateTimeOffset UpdatedAt, Dictionary<string, string> Fields, string? LifecycleState = null, DateOnly? LifecycleDate = null,
     DateOnly? LastReviewedOn = null, DateOnly? OverdueSince = null)
 {
+    /// <summary>
+    /// Name, unter dem andere Einträge auf diesen verweisen (307): bei einer Domain der Domainname, denn ihr Titel ist frei
+    /// und heißt bei mehreren oft gleich; sonst der Titel.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string ReferenceName => TypeKey == "domain" && Fields.GetValueOrDefault("domainName") is { Length: > 0 } name ? name : Title;
+
     /// <summary>Preisliste eines Vertrags (262).</summary>
     public List<PriceEntry> Prices { get; init; } = [];
 

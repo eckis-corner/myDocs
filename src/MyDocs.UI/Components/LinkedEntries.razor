@@ -1,0 +1,102 @@
+@* Abschnitt „Verknüpfungen“ am geöffneten Eintrag (308): alle Einträge, die hierher verweisen, nach Art gruppiert; „Neu“ legt einen
+   weiteren an, in dem dieser Eintrag schon eingetragen ist. Ohne Verknüpfung nur die Zeile mit „Neu“, sofern eine Art passt. *@
+@inject IStringLocalizer<SharedResource> L
+@inject CatalogText Catalog
+@inject ObjectDirectory Directory
+
+@if (_rows.Count > 0 || (CanCreate && _targets.Count > 0))
+{
+    <MudPaper Class="pa-4" Elevation="1" data-testid="linked-entries">
+        <MudStack Row Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="2">
+            <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["LinkedTitle"]</b></MudText>
+            <MudSpacer />
+            @if (InactiveCount > 0)
+            {
+                <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" StartIcon="@(_showInactive ? Icons.Material.Outlined.VisibilityOff : Icons.Material.Outlined.Visibility)"
+                           aria-pressed="@(_showInactive ? "true" : "false")" OnClick="() => _showInactive = !_showInactive" data-testid="linked-toggle-ended">
+                    @(_showInactive ? L["LinkedHideEnded"] : L["LinkedShowEnded", InactiveCount])
+                </MudButton>
+            }
+            @if (CanCreate && _targets.Count > 0)
+            {
+                <MudMenu Label="@L["New"]" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" MaxHeight="400"
+                         AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" data-testid="linked-new">
+                    @foreach (var target in _targets)
+                    {
+                        <MudMenuItem Href="@target.Href">@target.Label</MudMenuItem>
+                    }
+                </MudMenu>
+            }
+        </MudStack>
+        @foreach (var group in _rows.Where(r => _showInactive || !r.Inactive).GroupBy(r => r.Type).OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase))
+        {
+            <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="mt-3" data-testid="linked-group">@group.Key (@group.Count())</MudText>
+            <MudSimpleTable Dense Elevation="0" Class="mydocs-list">
+                <tbody>
+                    @foreach (var row in group)
+                    {
+                        <tr @key="row.Entry.Id" data-testid="linked-row">
+                            <td>
+                                <MudStack Row Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="2">
+                                    <MudLink Href="@($"object/{row.Entry.Id}")">@row.Entry.ReferenceName</MudLink>
+                                    <span class="mydocs-muted">@row.Via</span>
+                                    @if (row.Inactive && row.Entry.LifecycleState is { } state)
+                                        {
+                                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="my-0">@L[$"Lifecycle_{state}"]</MudChip>
+                                        }
+                                    @if (row.Details.Length > 0)
+                                    {
+                                        <MudSpacer />
+                                        <span>@row.Details</span>
+                                    }
+                                </MudStack>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </MudPaper>
+}
+
+@code {
+    private sealed record Row(ObjectSummaryDto Entry, string Type, string Via, string Details, bool Inactive);
+
+    private sealed record Target(string Label, string Href);
+
+    private List<Row> _rows = [];
+    private List<Target> _targets = [];
+    private bool _showInactive;
+    private Guid _shown;
+
+    private int InactiveCount => _rows.Count(r => r.Inactive);
+
+    [Parameter, EditorRequired] public ObjectDto Item { get; set; } = default!;
+
+    [Parameter] public bool CanCreate { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_shown != Item.Id)
+        {
+            _shown = Item.Id;
+            _showInactive = false;
+        }
+
+        _rows = [.. Directory.ReferencesTo(Item.Id)
+            .Select(o => (Entry: o, Fields: EntryLinks.Between(o, Item.Id)))
+            .Where(x => x.Fields.Count > 0)
+            .Select(x => new Row(x.Entry, Catalog.Type(x.Entry.TypeKey),
+                string.Join(", ", x.Fields.Select(f => Catalog.Field(MyDocsCatalog.Lookup(x.Entry.TypeKey)!, f))),
+                EntrySummary.Of(x.Entry, Catalog, Directory, x.Fields),
+                x.Entry.LifecycleState is { } state && LifecycleStates.Inactive.Contains(state)))
+            .OrderBy(r => r.Entry.ReferenceName, StringComparer.CurrentCultureIgnoreCase)];
+
+        // Passen bei einer Art mehrere Felder, sagt der Name des Felds, welches gemeint ist.
+        _targets = [.. EntryLinks.To(Item.TypeKey).GroupBy(t => t.Type.Key)
+            .SelectMany(g => g.Select(t => new Target(
+                g.Count() > 1 ? $"{Catalog.Type(t.Type)} ({Catalog.Field(t.Type, t.Field)})" : Catalog.Type(t.Type),
+                $"object/new/{t.Type.Key}?link={t.Field.Key}&to={Item.Id}")))
+            .OrderBy(t => t.Label, StringComparer.CurrentCultureIgnoreCase)];
+    }
+}

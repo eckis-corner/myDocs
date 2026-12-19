@@ -252,7 +252,8 @@ public static partial class HelpContent
                 ],
                 [
                     "Der Bereich zeigt alle Einträge mit Art, Angaben, **Gehört**, **Zuständig** und Ablaufdatum, bei Verträgen statt der Art **Nächste Abbuchung** und **Kündbar bis**, bei Versicherungen statt Art und Angaben die **Art** der Versicherung und den **Versicherer**; **Filtern** sucht in der Liste.",
-                    "Felder für Kontakte, Konten, Versicherungen, Verträge, Geräte oder Ablageorte verweisen auf andere Einträge. Am Ziel steht dann **Verweise von**, bei Ablageorten und Firmen **Verwendet in**.",
+                    "Felder für Kontakte, Konten, Versicherungen, Verträge, Geräte oder Ablageorte verweisen auf andere Einträge. Am Ziel stehen sie im Abschnitt **Verknüpfungen**, nach Art geordnet und mit dem Feld, über das sie verknüpft sind. Beendete blendest du dort ein.",
+                    "**Neu** im Abschnitt **Verknüpfungen** legt einen weiteren Eintrag an, in dem dieser schon eingetragen ist, etwa am Server einen Service.",
                     "Gäste sehen keinen Knopf **Neu**.",
                 ]),
 
@@ -376,7 +377,7 @@ public static partial class HelpContent
                     "Am Eintrag im passenden Feld den Ort wählen, etwa **Aufbewahrungsort** beim Wertgegenstand oder **Ablageort Zulassungsbescheinigung Teil II** beim Fahrzeug.",
                 ],
                 [
-                    "Das Datenblatt eines Ablageorts zeigt unter **Verwendet in** alles, was dort liegt.",
+                    "Am Ablageort zeigt der Abschnitt **Verknüpfungen** alles, was dort liegt.",
                     "Ablageorte gehen mit nach myLife, damit die Familie die Originale findet.",
                 ],
                 "area/14", "Ablageorte"),
@@ -392,7 +393,7 @@ public static partial class HelpContent
                 ],
                 [
                     "Freier Text ohne Firma bleibt möglich; das Feld sagt dann „Nicht mit einer Firma verknüpft“. Heißt eine Firma genauso, verknüpft myDocs beim Speichern von selbst.",
-                    "Benennst du eine Firma um, ändert sich der Name in allen Einträgen. Das Datenblatt der Firma zeigt unter **Verwendet in**, wo sie vorkommt.",
+                    "Benennst du eine Firma um, ändert sich der Name in allen Einträgen. An der Firma zeigt der Abschnitt **Verknüpfungen**, wo sie vorkommt.",
                     "Firmen gehören immer dem Haushalt. Wird eine gelöscht, behalten die Einträge ihren Namen als Text.",
                     "Beim Update hat myDocs aus den bisherigen Namen einmalig Firmen angelegt und verknüpft; beim Kredit nur, wenn du ihn schuldest. Bei **Dienst** (Online-Konto) und **Anbieter** (Krypto-Wallet) verknüpft es nur vorhandene Firmen.",
                     "Genauso wählst du **Personen**, etwa Kontoinhaber, Versicherungsnehmer oder Halter: Die Liste zeigt den Haushalt und deine Kontakte, ein neuer Name lässt sich **als Kontakt anlegen**. Nur ein Name ohne Kontakt ist auch in Ordnung.",
@@ -497,7 +498,7 @@ public static partial class HelpContent
                 [
                     "Passwörter gehören nicht in myDocs. Unter **Eintrag im Passwortmanager** steht nur, wo das Passwort liegt.",
                     "Beim Service ist **Initialer Login** der Zugang direkt nach der Installation. Für den Administrator wählst du den **Passwortmanager** und nennst den Eintrag darin. Passwörter vor dem Hochladen auch aus der Compose-Datei nehmen, etwa in eine `.env`.",
-                    "Das Datenblatt des Servers und der Domain zeigt unter **Verweise von**, welche Services dazugehören.",
+                    "Am Server und an der Domain zeigt der Abschnitt **Verknüpfungen**, welche Services dazugehören.",
                     "Einmal im Jahr kommt die Prüfung: Läuft das Gerät noch, ist die Firmware aktuell, stimmt die Doku? Vier Wochen vor dem Ende der Garantie kommt eine eigene Frist.",
                     "Den Kaufbeleg hebt myDocs auf, solange das Gerät da ist. Ist es verkauft oder entsorgt, den Zustand auf **abgegeben** setzen; danach läuft die Frist für den Beleg.",
                     "Geräte, die im Notfall wichtig sind, etwa das NAS, zusätzlich unter **Digitaler Nachlass** als **Gerät** anlegen und unter **Gerät für den Notfall (myLife)** verknüpfen. Nur dieser Eintrag geht nach myLife.",

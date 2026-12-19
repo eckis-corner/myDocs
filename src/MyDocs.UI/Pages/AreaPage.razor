@@ -264,20 +264,7 @@ else
         _items = items;
     }
 
-    private string Summary(ObjectSummaryDto item)
-    {
-        if (MyDocsCatalog.Find(item.TypeKey) is not { } type)
-        {
-            return string.Empty;
-        }
-
-        var values = new ObjectData { Fields = item.Fields };
-        return string.Join(" · ", type.Fields
-            .Where(f => f.Type is not (FieldType.LongText or FieldType.Reference) && values.Get(f.Key).Length > 0)
-            .OrderByDescending(f => f.Required || f.Type == FieldType.Choice)
-            .Take(2)
-            .Select(f => Catalog.Display(f, values.Get(f.Key), Directory.TitleOf)));
-    }
+    private string Summary(ObjectSummaryDto item) => EntrySummary.Of(item, Catalog, Directory);
 
     private string Column(ObjectSummaryDto item, FieldDefinition field) =>
         new ObjectData { Fields = item.Fields }.Get(field.Key) is { Length: > 0 } value ? Catalog.Display(field, value, Directory.TitleOf) : string.Empty;

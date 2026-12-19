@@ -35,7 +35,8 @@ public sealed class ObjectDirectory(ObjectClient objects, PersonClient persons)
         _persons = people.DistinctBy(p => p.Id).ToDictionary(p => p.Id);
     }
 
-    public string? TitleOf(Guid id) => _objects.TryGetValue(id, out var item) ? item.Title : null;
+    /// <summary>Anzeigename eines Eintrags, auf den etwas verweist (<see cref="ObjectSummaryDto.ReferenceName"/>).</summary>
+    public string? TitleOf(Guid id) => _objects.TryGetValue(id, out var item) ? item.ReferenceName : null;
 
     public ObjectSummaryDto? Find(Guid id) => _objects.GetValueOrDefault(id);
 
@@ -43,7 +44,7 @@ public sealed class ObjectDirectory(ObjectClient objects, PersonClient persons)
 
     public IEnumerable<ObjectSummaryDto> OfTypes(IReadOnlyList<string> types, Guid? except = null) =>
         _objects.Values.Where(o => o.Id != except && (types.Count == 0 || types.Contains(o.TypeKey)))
-            .OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase);
+            .OrderBy(o => o.ReferenceName, StringComparer.CurrentCultureIgnoreCase);
 
     public IEnumerable<ObjectSummaryDto> Locations => OfTypes([MyCommon.Catalog.ObjectCatalog.LocationType]);
 

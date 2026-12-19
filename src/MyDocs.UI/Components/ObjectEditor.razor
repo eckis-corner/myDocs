@@ -94,5 +94,5 @@
     private string? ErrorOf(string key) => Errors.TryGetValue(key, out var code) ? Catalog.Error(code) : null;
 
     private IEnumerable<ObjectChoice> Choices(IReadOnlyList<string> types) =>
-        Directory.OfTypes(types, ObjectId).Select(o => new ObjectChoice(o.Id, o.Title, o.TypeKey));
+        Directory.OfTypes(types, ObjectId).Select(o => new ObjectChoice(o.Id, o.ReferenceName, o.TypeKey));
 }

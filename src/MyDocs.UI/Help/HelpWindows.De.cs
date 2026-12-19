@@ -127,7 +127,7 @@ public static partial class HelpContent
             [
                 ("Kontakt", "Eine Person, etwa aus der Steuerberatung oder vom Maklerbüro. Im Feld **Firma** wählst du, wo sie arbeitet."),
                 ("Firma", "Gehört immer dem Haushalt. Benennst du sie um, ändert sich ihr Name in allen verknüpften Einträgen."),
-                ("Verwendet in", "Steht am geöffneten Eintrag und zeigt, wo Kontakt oder Firma vorkommt."),
+                ("Verknüpfungen", "Steht am geöffneten Eintrag und zeigt, wo Kontakt oder Firma vorkommt."),
                 ("Neu", "Legt einen Eintrag an. Gibt es mehrere Arten, wählst du sie zuerst."),
                 ("Aktuell, Archiv, Papierkorb", "Wechselt zwischen laufenden, abgeschlossenen und gelöschten Einträgen."),
                 ("Filtern", "Zeigt nur Zeilen, in denen der Text vorkommt."),
@@ -151,6 +151,7 @@ public static partial class HelpContent
                 ("Bearbeiten", "Öffnet das Formular mit allen Feldern."),
                 ("Zustand ändern", "Etwa gekündigt, abgelaufen oder ersetzt. myDocs legt passende Folgevorgänge an."),
                 ("Prüfung", "Wann der Eintrag zuletzt geprüft wurde und wann wieder. **Jetzt prüfen** legt den Vorgang sofort an."),
+                ("Verknüpfungen", "Alle Einträge, die auf diesen verweisen, nach Art geordnet. **Neu** legt einen weiteren an, in dem dieser schon eingetragen ist."),
                 ("Dokumente: Neu / Hochladen", "Legt ein Dokument aus einer Vorlage an oder lädt Dateien hoch."),
                 ("Dokumente: Neue Version hochladen", "Ersetzt die aktuelle Fassung; die alten Versionen bleiben erhalten."),
                 ("Dokumente: Herunterladen", "Holt die Originaldatei. Im Desktop-Client landet sie im Ordner „Downloads“."),

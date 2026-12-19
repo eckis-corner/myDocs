@@ -899,6 +899,9 @@
   <data name="Lifecycle_present" xml:space="preserve"><value>present</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>replaced</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>valid</value></data>
+  <data name="LinkedHideEnded" xml:space="preserve"><value>Hide ended</value></data>
+  <data name="LinkedShowEnded" xml:space="preserve"><value>Show ended ({0})</value></data>
+  <data name="LinkedTitle" xml:space="preserve"><value>Linked entries</value></data>
   <data name="ListDefaultHelp" xml:space="preserve"><value>Default for all lists. If you choose something else in a list, it remembers that until you change the default here again.</value></data>
   <data name="ListDefaultRows" xml:space="preserve"><value>Rows per page</value></data>
   <data name="ListDefaultTitle" xml:space="preserve"><value>Lists</value></data>

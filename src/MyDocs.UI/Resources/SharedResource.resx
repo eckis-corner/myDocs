@@ -899,6 +899,9 @@
   <data name="Lifecycle_present" xml:space="preserve"><value>vorhanden</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>ersetzt</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>gültig</value></data>
+  <data name="LinkedHideEnded" xml:space="preserve"><value>Beendete ausblenden</value></data>
+  <data name="LinkedShowEnded" xml:space="preserve"><value>Beendete anzeigen ({0})</value></data>
+  <data name="LinkedTitle" xml:space="preserve"><value>Verknüpfungen</value></data>
   <data name="ListDefaultHelp" xml:space="preserve"><value>Vorgabe für alle Listen. Stellst du in einer Liste etwas anderes ein, merkt sie sich das, bis du hier wieder etwas änderst.</value></data>
   <data name="ListDefaultRows" xml:space="preserve"><value>Zeilen je Seite</value></data>
   <data name="ListDefaultTitle" xml:space="preserve"><value>Listen</value></data>

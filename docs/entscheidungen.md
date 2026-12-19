@@ -713,6 +713,7 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 294 | Listen | Alle Listen haben den Kopf aus „Über mich“, 60 Pixel hohe Zeilen wie „Haushalt“ und gebänderte Zeilen; einfache Tabellen über die Klasse `mydocs-list`. Datenblätter sind keine Listen und bleiben, wie sie sind. |
 | 295 | Knöpfe zum Anlegen | Heißen überall **Neu**; was angelegt wird, sagt die Seite und für Vorlesehilfen das `aria-label`. Hinzufügen und Hochladen (Passkey, Format, Datei) behalten ihren Namen. |
 | 296 | Zeilen je Seite | Jede Liste merkt sich ihre Zahl, auch **Alle**; die Vorgabe steht unter **Konto → Details**. Eine neue Vorgabe gilt für alle Listen und hebt einzeln gewählte Werte auf. Beides liegt am **Konto** (`users.rows_per_page`, `users.list_rows`) und gilt auf jedem Gerät. |
+| 297 | Update ohne Rückfragen | Ändert 228: `tools/update.sh` fragt nichts mehr. Es übernimmt eine neue `docker-compose.yml` immer (Kopie der alten als `.bak`), macht ohne oder nach fehlgeschlagener Sicherung mit einer Warnung weiter und löscht am Ende immer alte Images (`docker image prune -f`). |
 
 ## Offen
 

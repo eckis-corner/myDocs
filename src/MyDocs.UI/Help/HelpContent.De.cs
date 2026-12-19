@@ -1222,7 +1222,7 @@ public static partial class HelpContent
                 "Updates kommen als neue Images für App und Worker. Datenbank-Migrationen laufen beim Start automatisch. Am einfachsten geht es mit dem Skript `tools/update.sh` aus dem Repository.",
                 [
                     "Das Skript `tools/update.sh` einmal in den Projektordner kopieren.",
-                    "Per SSH im Projektordner `sudo sh update.sh` ausführen und mit `ja` bestätigen. Es sichert zuerst wie **Jetzt sichern**, zeigt Änderungen an der `docker-compose.yml` und übernimmt sie nur auf Nachfrage, holt die neuen Images, wartet, bis myDocs wieder bereit ist, und legt die Installer des Desktop-Clients für **Konto → Geräte** bereit.",
+                    "Per SSH im Projektordner `sudo sh update.sh` ausführen. Es läuft ohne Rückfragen durch: Es sichert zuerst wie **Jetzt sichern**, zeigt Änderungen an der `docker-compose.yml` und übernimmt sie, holt die neuen Images, wartet, bis myDocs wieder bereit ist, legt die Installer des Desktop-Clients für **Konto → Geräte** bereit und löscht alte Images. Klappt die Sicherung nicht, warnt es und macht trotzdem weiter.",
                     "Kurz anmelden und unter **Einstellungen** prüfen, dass Worker, Mailversand und Sicherung keinen Fehler zeigen.",
                 ],
                 [

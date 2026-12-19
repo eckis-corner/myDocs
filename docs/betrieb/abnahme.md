@@ -342,9 +342,9 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 
 ## 25. Update per Skript (als A, per SSH)
 
-- [ ] `tools/update.sh` in den Projektordner kopieren; `sudo sh update.sh` zeigt laufende und eingestellte Version, Rückfrage mit `ja`
-- [ ] Mit Sicherungsschlüssel: neue Datei unter `data/app/backup`, im Protokoll „Sicherung erstellt“; ohne Schlüssel kommt die Rückfrage
-- [ ] Eine Zeile in der `docker-compose.yml` ändern → das Skript zeigt den Unterschied; mit `nein` bleibt sie, mit `ja` liegt die alte als `.bak` daneben
+- [ ] `tools/update.sh` in den Projektordner kopieren; `sudo sh update.sh` zeigt laufende und eingestellte Version und läuft ohne Rückfragen durch
+- [ ] Mit Sicherungsschlüssel: neue Datei unter `data/app/backup`, im Protokoll „Sicherung erstellt“; ohne Schlüssel kommt eine Warnung und das Update läuft weiter
+- [ ] Eine Zeile in der `docker-compose.yml` ändern → das Skript zeigt den Unterschied und übernimmt die neue; die alte liegt als `.bak` daneben
 - [ ] Nach dem Update „Fertig: alt → neu“; Anmeldung, Dokument öffnen und Vorschau (Worker) gehen
 
 ## 26. Dokumentnummer (234, 235, als B)

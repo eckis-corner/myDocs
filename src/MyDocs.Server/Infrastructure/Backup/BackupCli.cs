@@ -15,7 +15,7 @@ internal static class BackupCli
 {
     public static bool Handles(string[] args) => args is ["restore", ..] or ["master-key", ..];
 
-    /// <summary>Kein Sicherungsschlüssel eingerichtet: Rückgabe von <see cref="BackupNowAsync"/>, damit update.sh nachfragen kann.</summary>
+    /// <summary>Kein Sicherungsschlüssel eingerichtet: Rückgabe von <see cref="BackupNowAsync"/>, damit update.sh gezielt warnen kann.</summary>
     public const int NotConfigured = 3;
 
     public static bool HandlesBackup(string[] args) => args is ["backup"];

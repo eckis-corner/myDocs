@@ -1222,7 +1222,7 @@ public static partial class HelpContent
                 "Updates come as new images for app and worker. Database migrations run automatically on start. The easiest way is the script `tools/update.sh` from the repository.",
                 [
                     "Copy the script `tools/update.sh` into the project folder once.",
-                    "Over SSH in the project folder, run `sudo sh update.sh` and confirm with `ja`. It first backs up like **Back up now**, shows changes to `docker-compose.yml` and only takes them over when you agree, pulls the new images, waits until myDocs is ready again and puts the desktop client installers in place for **Account → Devices**.",
+                    "Over SSH in the project folder, run `sudo sh update.sh`. It runs through without asking: it first backs up like **Back up now**, shows changes to `docker-compose.yml` and takes them over, pulls the new images, waits until myDocs is ready again, puts the desktop client installers in place for **Account → Devices** and deletes old images. If the backup fails, it warns and continues anyway.",
                     "Log in briefly and check under **Settings** that worker, email and backup show no errors.",
                 ],
                 [

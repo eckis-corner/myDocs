@@ -1,10 +1,12 @@
 #!/bin/sh
-# Aktualisiert myDocs auf der Synology (Entscheidung 228):
+# Aktualisiert myDocs auf der Synology (Entscheidung 228), ohne Rückfragen:
 #   1. sichert vorher (wie „Jetzt sichern“ in den Einstellungen),
-#   2. vergleicht docker-compose.yml und .env mit dem Stand im Repository und bietet die neue docker-compose.yml an,
+#   2. vergleicht docker-compose.yml und .env mit dem Stand im Repository und übernimmt die neue docker-compose.yml
+#      (die alte bleibt als .bak liegen),
 #   3. holt die neuen Images (App und Worker) und startet das Projekt neu; Migrationen laufen beim Start,
 #   4. wartet, bis myDocs wieder bereit ist, und zeigt die neue Version,
-#   5. holt die Installationspakete des Desktop-Clients passend zur neuen Version (Konto → Geräte).
+#   5. holt die Installationspakete des Desktop-Clients passend zur neuen Version (Konto → Geräte),
+#   6. löscht alte, nicht mehr benutzte Images.
 #
 # Aufruf per SSH im Projektordner (dort, wo docker-compose.yml und .env liegen):
 #   cd /volume1/docker/mydocs
@@ -24,12 +26,6 @@ fi
 # Wert aus der .env (letzte Zeile gewinnt), ohne Anführungszeichen.
 env_value() {
     sed -n "s/^$1=//p" .env | tail -n 1 | tr -d '"\r' | sed "s/'//g"
-}
-
-ask() {
-    printf '%s [ja/nein] ' "$1"
-    read -r answer
-    [ "$answer" = "ja" ]
 }
 
 version="$(env_value MYDOCS_VERSION)"
@@ -52,7 +48,6 @@ app_running() {
 }
 
 # Befehl im App-Container: im laufenden, sonst in einem Einmal-Container mit denselben Volumes.
-# Ohne Eingabe, sonst liest docker compose die Antworten auf die folgenden Rückfragen mit.
 in_app() {
     if app_running; then
         docker compose exec -T app "$@" </dev/null
@@ -66,12 +61,10 @@ in_app() {
 before="$(current_version || true)"
 echo "myDocs in $(pwd)"
 echo "Läuft jetzt: ${before:-unbekannt (App nicht erreichbar)}, eingestellte Version: $version"
-if ! ask "Jetzt aktualisieren? myDocs ist dabei etwa eine Minute nicht erreichbar."; then
-    echo "Abgebrochen, nichts geändert."
-    exit 1
-fi
+echo "myDocs ist beim Update etwa eine Minute nicht erreichbar."
 
-# 1. Sicherung. Ältere Versionen kennen den Befehl „backup“ noch nicht; dann von Hand in den Einstellungen.
+# 1. Sicherung. Klappt sie nicht, geht das Update mit einer Warnung weiter. Ältere Versionen kennen den Befehl „backup“
+#    noch nicht.
 echo
 echo "== Sicherung"
 if in_app env LC_ALL=C grep -a -q BackupNowAsync MyDocs.Server.dll 2>/dev/null; then
@@ -80,15 +73,13 @@ if in_app env LC_ALL=C grep -a -q BackupNowAsync MyDocs.Server.dll 2>/dev/null; 
     else
         code=$?
         if [ "$code" -eq 3 ]; then
-            ask "Ohne Sicherung weitermachen? (Empfohlen: MYDOCS_BACKUP_KEY einrichten, siehe installation.md)" || { echo "Abgebrochen, nichts geändert."; exit 1; }
+            echo "WARNUNG: Update läuft ohne Sicherung weiter. Empfohlen: MYDOCS_BACKUP_KEY einrichten, siehe installation.md." >&2
         else
-            ask "Die Sicherung ist fehlgeschlagen. Trotzdem weitermachen?" || { echo "Abgebrochen, nichts geändert."; exit 1; }
+            echo "WARNUNG: Die Sicherung ist fehlgeschlagen, das Update läuft trotzdem weiter." >&2
         fi
     fi
 else
-    echo "Diese Version kann noch nicht von der Kommandozeile sichern."
-    echo "Bitte jetzt in myDocs unter Einstellungen → Sicherung auf „Jetzt sichern“ klicken und warten, bis die Sicherung in der Liste steht."
-    ask "Gesichert, weitermachen?" || { echo "Abgebrochen, nichts geändert."; exit 1; }
+    echo "WARNUNG: Sichern von der Kommandozeile ist mit der laufenden Version nicht möglich, das Update läuft ohne Sicherung weiter." >&2
 fi
 
 # 2. docker-compose.yml und .env mit dem Stand im Repository vergleichen (latest: main, sonst das Tag der Version).
@@ -106,14 +97,10 @@ if $has_curl; then
             if command -v diff >/dev/null 2>&1; then
                 diff -u docker-compose.yml "$tmp/docker-compose.yml" || true
             fi
-            if ask "Neue docker-compose.yml übernehmen? Deine bleibt als Kopie mit Datum liegen."; then
-                backup_name="docker-compose.yml.$(date +%Y%m%d-%H%M%S).bak"
-                cp docker-compose.yml "$backup_name"
-                cp "$tmp/docker-compose.yml" docker-compose.yml
-                echo "Übernommen, die alte liegt unter $backup_name."
-            else
-                echo "Behalten."
-            fi
+            backup_name="docker-compose.yml.$(date +%Y%m%d-%H%M%S).bak"
+            cp docker-compose.yml "$backup_name"
+            cp "$tmp/docker-compose.yml" docker-compose.yml
+            echo "Neue übernommen, die alte liegt unter $backup_name."
         fi
     else
         echo "docker-compose.yml für $ref nicht abrufbar, Vergleich übersprungen."
@@ -201,7 +188,7 @@ else
     fi
 fi
 
+# 6. Alte, nicht mehr benutzte Images löschen.
 echo
-if ask "Alte, nicht mehr benutzte Images löschen (docker image prune)?"; then
-    docker image prune -f </dev/null
-fi
+echo "== Alte Images"
+docker image prune -f </dev/null

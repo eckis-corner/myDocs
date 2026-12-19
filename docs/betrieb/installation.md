@@ -214,15 +214,14 @@ cd /volume1/docker/mydocs
 sudo sh update.sh
 ```
 
-Nach der Rückfrage (`ja`):
+Es läuft ohne Rückfragen durch:
 
-1. **Sicherung** wie „Jetzt sichern“. Ohne `MYDOCS_BACKUP_KEY` oder wenn sie fehlschlägt, fragt das Skript, ob es trotzdem weitergehen soll. Versionen vor dem Befehl `backup` können das noch nicht; dann bittet es, in den Einstellungen auf **Jetzt sichern** zu klicken.
-2. **Projektdateien:** Es vergleicht die `docker-compose.yml` mit dem Stand im Repository (bei `MYDOCS_VERSION=latest` mit `main`, sonst mit dem Tag der Version), zeigt die Unterschiede und übernimmt die neue nur auf Nachfrage; die alte bleibt als `docker-compose.yml.<Datum>.bak` liegen. Neue Einstellungen aus `.env.example`, die in der `.env` fehlen, zählt es auf.
+1. **Sicherung** wie „Jetzt sichern“. Ohne `MYDOCS_BACKUP_KEY` oder wenn sie fehlschlägt, zeigt das Skript eine Warnung und **macht ohne Sicherung weiter**. Das gilt auch für Versionen vor dem Befehl `backup`; dort vorher in den Einstellungen auf **Jetzt sichern** klicken.
+2. **Projektdateien:** Es vergleicht die `docker-compose.yml` mit dem Stand im Repository (bei `MYDOCS_VERSION=latest` mit `main`, sonst mit dem Tag der Version), zeigt die Unterschiede und übernimmt die neue; die alte bleibt als `docker-compose.yml.<Datum>.bak` liegen. Eigene Änderungen an der `docker-compose.yml` danach wieder eintragen. Neue Einstellungen aus `.env.example`, die in der `.env` fehlen, zählt es auf.
 3. **Update:** `docker compose pull` und `up -d` für App und Worker.
 4. Es wartet, bis `/health/ready` antwortet, und zeigt alte und neue Version.
 5. **Desktop-Clients:** Es lädt die Installer (Windows, macOS Apple Silicon und Intel, Linux) aus dem GitHub-Release der laufenden Version nach `MYDOCS_DESKTOP_DIR` (Standard `./desktop` im Projektordner, legt den Ordner selbst an). Unter **Konto → Geräte** kommen sie dann direkt vom Server; ohne Pakete verweist die Seite auf GitHub. Bei gleicher Version lädt es nichts neu.
-
-Zum Schluss bietet es an, alte Images zu löschen.
+6. **Alte Images:** Es löscht nicht mehr benutzte Images ohne Tag (`docker image prune -f`, gilt für alle Projekte auf der Synology).
 
 Von Hand geht es so: Vor jedem Update unter **Einstellungen → Sicherung** auf **Jetzt sichern** klicken. Dann:
 

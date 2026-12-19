@@ -242,6 +242,17 @@ public static partial class HelpContent
                 ("Preview", "Shows beforehand how many versions would be removed."),
             ]),
 
+        new("einstellungen-dateinamen", "File names",
+            "Defines how myDocs names files.",
+            [
+                ("Name when downloading", "Also applies when opening and editing, in the tax ZIP and in myLife. Default: entry, title, date."),
+                ("Internal name", "Shown in the lists. Entry, entry type and area do not work here."),
+                ("Example", "Shows right away what a name looks like with this format."),
+                ("Placeholders, formatting", "Everything the format may contain, each with an example."),
+                ("Restore default", "Resets both formats; takes effect once you save."),
+                ("Save", "If the internal name has changed, renames all existing documents."),
+            ]),
+
         new("einstellungen-mail", "Email",
             "The mailbox myDocs uses to send emails.",
             [
@@ -555,6 +566,16 @@ public static partial class HelpContent
                 ("Template", "Determines format and content."),
                 ("Letter: sender and recipient", "Senders are people in the household, recipients are chosen from the contacts."),
                 ("Create", "Creates the document with its placeholders filled in."),
+            ]),
+
+        new("dialog-schon-vorhanden", "Already there",
+            "The file you are uploading is probably already there.",
+            [
+                ("Same content", "It is certainly the same file."),
+                ("Same file name", "Only the name matches, the content is different."),
+                ("Store as new version", "Stores the file as a new version of the document found."),
+                ("Upload anyway", "Creates a separate document."),
+                ("Do not upload", "Leaves this file out; other selected files follow."),
             ]),
 
         new("dialog-vorlagenversionen", "Template versions",

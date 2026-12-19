@@ -1,0 +1,123 @@
+@* Einstellungen → Dateinamen (299): Format des internen Namens und des Namens beim Herunterladen, mit Vorschau. Gespeichert wird mit der gemeinsamen Einstellung. *@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+
+<MudStack Spacing="3" data-testid="file-names-panel">
+    <MudText Typo="Typo.body2" Class="mydocs-muted">@L["FileNamesIntro"]</MudText>
+    <div>
+        <MudTextField T="string" Value="Download" ValueChanged="DownloadChanged" Label="@L["FileNamesDownload"]" HelperText="@L["FileNamesDownloadHelp"]" Variant="Variant.Outlined" Immediate
+                      MaxLength="FileNameFormat.MaxFormatLength" Error="@(DownloadError is not null)" ErrorText="@ErrorText(DownloadError)" UserAttributes="@TestId("file-name-download")" />
+        @Preview(Download, DownloadError, "file-name-download-preview")
+    </div>
+    <div>
+        <MudTextField T="string" Value="Stored" ValueChanged="StoredChanged" Label="@L["FileNamesStored"]" HelperText="@L["FileNamesStoredHelp"]" Variant="Variant.Outlined" Immediate
+                      MaxLength="FileNameFormat.MaxFormatLength" Error="@(StoredError is not null)" ErrorText="@ErrorText(StoredError)" UserAttributes="@TestId("file-name-stored")" />
+        @Preview(Stored, StoredError, "file-name-stored-preview")
+    </div>
+    <div>
+        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.RestartAlt" OnClick="ResetAsync" data-testid="file-names-reset">@L["FileNamesReset"]</MudButton>
+    </div>
+    <MudAlert Severity="Severity.Info" Dense>@L["FileNamesRenameHint"]</MudAlert>
+
+    <MudText Typo="Typo.h6" HtmlTag="h2">@L["FileNamesPlaceholders"]</MudText>
+    <MudSimpleTable Dense Class="mydocs-list" Style="overflow-x: auto" data-testid="file-name-placeholders">
+        <thead><tr><th>@L["FileNamesPlaceholder"]</th><th>@L["FileNamesExample"]</th></tr></thead>
+        <tbody>
+            @foreach (var (name, note) in Placeholders)
+            {
+                <tr>
+                    <td><code>@($"{{{name}}}")</code>@(note is null ? string.Empty : $" – {L[note]}")</td>
+                    <td style="overflow-wrap: anywhere">@Example($"{{{name}}}")</td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+
+    <MudText Typo="Typo.h6" HtmlTag="h2">@L["FileNamesOptions"]</MudText>
+    <MudText Typo="Typo.body2" Class="mydocs-muted">@L["FileNamesOptionsIntro"]</MudText>
+    <MudSimpleTable Dense Class="mydocs-list" Style="overflow-x: auto" data-testid="file-name-options">
+        <thead><tr><th>@L["FileNamesOption"]</th><th>@L["FileNamesExample"]</th></tr></thead>
+        <tbody>
+            @foreach (var option in Options)
+            {
+                <tr><td><code>@option</code></td><td style="overflow-wrap: anywhere">@Example(option)</td></tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+</MudStack>
+
+@code {
+    /// <summary>Die englischen Namen gelten in jeder Sprache; gezeigt werden die der Oberfläche.</summary>
+    private static bool English => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    private static (string Name, string? Note)[] Placeholders => English
+        ?
+        [
+            ("Entry", "FileNamesOnlyDownload"), ("EntryType", "FileNamesOnlyDownload"), ("Area", "FileNamesOnlyDownload"), ("Title", null), ("Date", "FileNamesDateNote"),
+            ("DocumentType", null), ("Number", null), ("OriginalName", "FileNamesOriginalNote"),
+        ]
+        :
+        [
+            ("Objekt", "FileNamesOnlyDownload"), ("Objektart", "FileNamesOnlyDownload"), ("Bereich", "FileNamesOnlyDownload"), ("Titel", null), ("Datum", "FileNamesDateNote"),
+            ("Dokumentart", null), ("Nummer", null), ("Originalname", "FileNamesOriginalNote"),
+        ];
+
+    private static string[] Options => English
+        ?
+        [
+            "{Date:DD.MM.YYYY}", "{Date:DD.MM.YY}", "{Date:YYYY-MM-DD HH.MM.SS}", "{Date:D. MMMM YYYY}", "{Date:YYYY}",
+            "{Title:UPPER}", "{Title:lower}", "{Title:words}", "{Title:first 8}", "{Title:last 11}", "{Title:max 15}", "{Title:no umlauts}", "{Title:underscore}", "{Title:no spaces}",
+            "{Title:max 15,UPPER}",
+        ]
+        :
+        [
+            "{Datum:TT.MM.JJJJ}", "{Datum:TT.MM.JJ}", "{Datum:JJJJ-MM-TT HH.MM.SS}", "{Datum:T. MMMM JJJJ}", "{Datum:JJJJ}",
+            "{Titel:GROSS}", "{Titel:klein}", "{Titel:Wortanfang}", "{Titel:erste 8}", "{Titel:letzte 11}", "{Titel:max 15}", "{Titel:ohne Umlaute}", "{Titel:Unterstrich}", "{Titel:ohne Leerzeichen}",
+            "{Titel:max 15,GROSS}",
+        ];
+
+    private static readonly FileNameValues Sample = new()
+    {
+        Entry = "Hausrat Gartenstraße",
+        EntryType = "Versicherung",
+        Area = "Versicherungen",
+        Title = "Prämie für das neue Versicherungsjahr",
+        DocumentDate = new DateOnly(2026, 3, 9),
+        UploadedAt = new DateTime(2026, 3, 11, 14, 5, 30, DateTimeKind.Unspecified),
+        Kind = "Rechnung",
+        Number = "D-000123",
+        OriginalName = "RE-2026-4711",
+    };
+
+    [Parameter] public string? Download { get; set; }
+
+    [Parameter] public EventCallback<string?> DownloadChanged { get; set; }
+
+    [Parameter] public string? Stored { get; set; }
+
+    [Parameter] public EventCallback<string?> StoredChanged { get; set; }
+
+    private string? DownloadError => FileNameFormat.Validate(Download, allowEntry: true);
+
+    private string? StoredError => FileNameFormat.Validate(Stored, allowEntry: false);
+
+    private string? ErrorText(string? code) => code is null ? null : L[$"SettingsError_{code}"].Value;
+
+    private static string Example(string format) => FileNameFormat.Parse(format, allowEntry: true).Format?.Build(Sample) ?? string.Empty;
+
+    private RenderFragment Preview(string? format, string? error, string testId) => __builder =>
+    {
+        @if (error is null)
+        {
+            <MudText Typo="Typo.body2" Class="mt-1" Style="overflow-wrap: anywhere" data-testid="@testId">@L["FileNamesPreview"]: <b>@(Example(format!) + ".pdf")</b></MudText>
+        }
+    };
+
+    private async Task ResetAsync()
+    {
+        await DownloadChanged.InvokeAsync(FileNameSettingsDto.DefaultDownload);
+        await StoredChanged.InvokeAsync(FileNameSettingsDto.DefaultStored);
+    }
+
+    private static Dictionary<string, object> TestId(string id) => new() { ["data-testid"] = id };
+}

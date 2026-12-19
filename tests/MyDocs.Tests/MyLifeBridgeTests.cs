@@ -126,7 +126,7 @@ public sealed class MyLifeBridgeTests(ServerFixture server) : IClassFixture<Serv
         Assert.False(policy.Ended);
         var document = Assert.Single(policy.Documents);
         Assert.Equal(marked, document.Id);
-        Assert.Equal("Police.pdf", document.FileName);
+        Assert.Matches("^Haftpflicht - Police - \\d{4}-\\d{2}-\\d{2}\\.pdf$", document.FileName);
         Assert.Equal(64, document.Hash.Length);
         Assert.Equal(shelf, export.Objects.Single(o => o.Id == taxes).Locations["recordsLocation"]);
 

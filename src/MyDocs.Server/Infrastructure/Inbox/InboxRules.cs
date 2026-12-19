@@ -359,8 +359,8 @@ public static class InboxRules
 
     private static async Task<List<string>> FileNamesAsync(MyDocsDbContext db, Guid documentId, CancellationToken ct)
     {
-        var names = await db.DocumentVersions.Where(v => v.DocumentId == documentId).Select(v => v.FileName).ToListAsync(ct);
-        names.AddRange(db.ChangeTracker.Entries<DocumentVersion>().Where(e => e.State == EntityState.Added && e.Entity.DocumentId == documentId).Select(e => e.Entity.FileName));
+        var names = await db.DocumentVersions.Where(v => v.DocumentId == documentId && v.OriginalName != null).Select(v => v.OriginalName!).ToListAsync(ct);
+        names.AddRange(db.ChangeTracker.Entries<DocumentVersion>().Where(e => e.State == EntityState.Added && e.Entity.DocumentId == documentId).Select(e => e.Entity.OriginalName).OfType<string>());
         return names;
     }
 }

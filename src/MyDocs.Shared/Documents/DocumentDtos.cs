@@ -5,6 +5,12 @@ public sealed record DocumentVersionDto(int Number, string FileName, string Cont
     /// <summary>Änderungsnotiz der Fassung (200).</summary>
     public string? Note { get; init; }
 
+    /// <summary>Name beim Hochladen (299); null, wenn die Version in myDocs entstanden ist.</summary>
+    public string? OriginalName { get; init; }
+
+    /// <summary>Name beim Herunterladen und Öffnen (299); <see cref="FileName"/> ist der interne.</summary>
+    public string? DownloadName { get; init; }
+
     /// <summary>Stand der Verarbeitung im Worker (<see cref="ProcessingStates"/>).</summary>
     public string Processing { get; init; } = ProcessingStates.Pending;
 
@@ -201,6 +207,13 @@ public static class DocumentSources
     public const string Template = "template";
 }
 
+/// <summary>
+/// Ein Dokument, das die hochgeladene Datei vermutlich schon enthält (300). <see cref="SameContent"/>: sicher dieselbe
+/// Datei, sonst nur der gleiche Name beim Hochladen.
+/// </summary>
+public sealed record DuplicateDto(Guid Id, string Number, string Title, string? OriginalName, DateTimeOffset UploadedAt, bool SameContent,
+    DocumentObjectRefDto? Entry, bool CanAddVersion);
+
 /// <summary>Ein Dokument im Posteingang (20).</summary>
 public sealed record InboxItemDto(Guid Id, string Title, string? Kind, DateOnly? DocumentDate, string Source, string? SourceDetail,
     bool Household, DateTimeOffset CreatedAt, DocumentVersionDto Current, DateTimeOffset? DeletedAt)
@@ -218,6 +231,9 @@ public sealed record InboxItemDto(Guid Id, string Title, string? Kind, DateOnly?
 
     /// <summary>Datumsangaben aus dem erkannten Text (256) zur Auswahl als Dokumentdatum; nur in der Liste des Posteingangs.</summary>
     public IReadOnlyList<DateOnly> DateSuggestions { get; init; } = [];
+
+    /// <summary>Vermutlich schon vorhanden (300); nur in der Liste des Posteingangs.</summary>
+    public IReadOnlyList<DuplicateDto> Duplicates { get; init; } = [];
 
     /// <summary>Wiedervorlage (266); bleibt beim Zuordnen erhalten.</summary>
     public DocumentReminderDto? Reminder { get; init; }
@@ -276,6 +292,9 @@ public static class DocumentErrors
 {
     public const string TooLarge = "too-large";
     public const string NoFile = "no-file";
+
+    /// <summary>Vermutlich schon vorhanden (300); nur auf Verlangen geprüft.</summary>
+    public const string Duplicate = "duplicate";
     public const string NotFound = "not-found";
     public const string Forbidden = "forbidden";
     public const string NeedsObject = "needs-object";

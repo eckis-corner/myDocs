@@ -50,7 +50,7 @@ internal static class InboxEndpoints
         // Dazu die Einträge aus den Regeln (254), vor den übrigen; auch sie nur, wenn die Person sie sieht.
         var rules = deleted ? [] : (await InboxRules.LoadAsync(db, ct)).Rules.Where(r => r is { Enabled: true, ObjectIds.Count: > 0 }).ToList();
         var ids = documents.Select(d => d.Id).ToList();
-        var versions = rules.Count == 0 ? [] : await db.DocumentVersions.Where(v => ids.Contains(v.DocumentId)).Select(v => new { v.DocumentId, v.FileName }).ToListAsync(ct);
+        var versions = rules.Count == 0 ? [] : await db.DocumentVersions.Where(v => ids.Contains(v.DocumentId)).Where(v => v.OriginalName != null).Select(v => new { v.DocumentId, FileName = v.OriginalName! }).ToListAsync(ct);
         var fileNames = versions.ToLookup(v => v.DocumentId, v => v.FileName);
         foreach (var document in documents)
         {
@@ -60,10 +60,18 @@ internal static class InboxEndpoints
             {
                 Suggestions = suggestions,
                 DateSuggestions = deleted ? [] : DateSuggestions.For(document.ContentText, access.Today),
+                Duplicates = deleted ? [] : await DuplicatesAsync(document, caller, access, db, ct),
             });
         }
 
         return TypedResults.Ok(result);
+    }
+
+    /// <summary>„Schon vorhanden“ (300): auch was über Scanner, Mail oder Eingangsordner kam, wo niemand gefragt werden kann.</summary>
+    private static async Task<IReadOnlyList<DuplicateDto>> DuplicatesAsync(Document document, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
+    {
+        var versions = await db.DocumentVersions.Where(v => v.DocumentId == document.Id).OrderByDescending(v => v.Number).Select(v => new { v.BlobHash, v.OriginalName }).ToListAsync(ct);
+        return await Infrastructure.Documents.Duplicates.FindAsync(db, access, caller, [.. versions.Select(v => v.BlobHash).Distinct()], versions.FirstOrDefault()?.OriginalName, document.Id, ct);
     }
 
     private static List<InboxSuggestionDto> RuleSuggestions(List<MyDocs.Shared.Admin.InboxRuleDto> rules, Document document, IEnumerable<string> fileNames, List<DocObject> candidates)
@@ -80,7 +88,7 @@ internal static class InboxEndpoints
     }
 
     /// <summary>Hochladen ohne Eintrag: in den eigenen Posteingang oder in den des Haushalts.</summary>
-    private static async Task<IResult> UploadAsync(bool? household, string? source, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access,
+    private static async Task<IResult> UploadAsync(bool? household, string? source, bool? check, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access,
         MyDocsDbContext db, BlobStore blobs, ProcessingScheduler processing, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
@@ -93,6 +101,11 @@ internal static class InboxEndpoints
         if (upload.Problem is { } problem)
         {
             return problem;
+        }
+
+        if (check == true && await Infrastructure.Documents.Duplicates.ProblemAsync(db, access, caller, blobs, upload, ct) is { } duplicate)
+        {
+            return duplicate;
         }
 
         // Der Eingangsordner des Desktop-Clients meldet sich als eigener Kanal (19).

@@ -435,8 +435,9 @@ public sealed class TaxTests(ServerFixture server) : IClassFixture<ServerFixture
         Assert.Contains("Steuern 2019.zip", response.Content.Headers.ContentDisposition!.FileNameStar, StringComparison.Ordinal);
         await using var zip = new ZipArchive(new MemoryStream(await response.Content.ReadAsByteArrayAsync(Ct)));
         var names = zip.Entries.Select(e => e.FullName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["02 Arbeit & Beruf/2019-12-31 lohn.pdf", "05 Krankheitskosten/zahn.pdf", "Übersicht.csv"], names);
-        using (var reader = new StreamReader(zip.GetEntry("02 Arbeit & Beruf/2019-12-31 lohn.pdf")!.Open()))
+        Assert.Equal(["02 Arbeit & Beruf/Arbeitgeber Export - lohn - 2019-12-31.pdf", $"05 Krankheitskosten/{dentist.Current.DownloadName}", "Übersicht.csv"], names);
+        Assert.StartsWith("Zahnarzt Export - zahn - ", dentist.Current.DownloadName, StringComparison.Ordinal);
+        using (var reader = new StreamReader(zip.GetEntry("02 Arbeit & Beruf/Arbeitgeber Export - lohn - 2019-12-31.pdf")!.Open()))
         {
             Assert.StartsWith("%PDF LOHN", await reader.ReadToEndAsync(Ct), StringComparison.Ordinal);
         }

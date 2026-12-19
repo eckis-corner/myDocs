@@ -293,6 +293,8 @@ app.Services.GetRequiredService<MyDocs.Server.Infrastructure.Files.MasterKey>();
 // Mitgelieferte Vorlagen anlegen bzw. auf den Stand des Codes bringen (190).
 await MyDocs.Server.Infrastructure.Templates.TemplateSeeder.EnsureAsync(app.Services);
 await MyDocs.Server.Infrastructure.Search.SearchIndex.BackfillAsync(app.Services);
+// Dateinamen im Format des Administrators (299); beim ersten Start nach dem Update für den ganzen Bestand.
+await MyDocs.Server.Infrastructure.Documents.FileNaming.RenameAllAsync(app.Services);
 await MyDocs.Server.Infrastructure.Objects.NoticeUpgrade.RunAsync(app.Services);
 await MyDocs.Server.Infrastructure.Objects.CompanyUpgrade.RunAsync(app.Services);
 

@@ -412,8 +412,24 @@ public static partial class HelpContent
                     "A document can sit on several entries, such as an invoice on both a purchase and an insurance policy; see \"One document on several entries, and moving it\".",
                     "Click a column heading to sort the list; click it again to reverse the order. The filter icon on the right shows filters for type, title, document type and date below the headings, and from–to ranges for size (in MB) and versions.",
                     "Deleted documents go to the trash with all their versions.",
-                    "**Upload** always creates a new document, even for the same file. At most 20 files go at once.",
+                    "If a file is already there, myDocs asks on **Upload**; see \"Recognising documents that are already there\". At most 20 files go at once.",
+                    "The administrator decides what the files are called, at first for example \"Home contents - Policy - 2026-03-09.pdf\".",
                     "If text recognition fails, the row says so. If a file is checked out in the desktop client, the row shows who is editing it.",
+                ]),
+
+            new("doppelte-dokumente", "Recognising documents that are already there", Icons.Material.Outlined.FileCopy,
+                "Members",
+                "myDocs notices when a file has been uploaded before. It compares the **content** and the **name at upload**. The same content is certainly the same file, the same name is only a hint: scanners often reuse names.",
+                [
+                    "On **Upload**, myDocs asks and shows the existing document with a link.",
+                    "**Do not upload** leaves the file out, **Upload anyway** creates a separate document.",
+                    "If only the name matches, **Store as new version** adds the file to the existing document as a new version.",
+                    "Whatever arrives by scanner, email or intake folder always lands in the **Inbox**, marked **Already there** or **same file name**. **Discard** duplicates there.",
+                ],
+                [
+                    "**Edit** on the document shows its name at upload.",
+                    "Only documents that you are allowed to see are reported, and none from the trash.",
+                    "If a document should sit on several entries, do not upload it twice but assign it; see \"One document on several entries, and moving it\".",
                 ]),
 
             new("dokument-eintraege", "One document on several entries, and moving it", Icons.Material.Outlined.Link,
@@ -1078,6 +1094,27 @@ public static partial class HelpContent
                 ],
                 "admin?tab=mail", "Email"),
 
+            new("dateinamen", "Defining file names", Icons.Material.Outlined.DriveFileRenameOutline,
+                "Administrators",
+                "You decide what files are called: once **when downloading** and once **internally** in the lists. At first these are `{Objekt} - {Titel} - {Datum}` and `{Titel} - {Datum}`, for example \"Home contents - Policy - 2026-03-09.pdf\". Placeholders go in curly braces; myDocs keeps everything else as it is. The extension is added by itself.",
+                [
+                    "Open the **File names** tab in the **Settings**.",
+                    "Enter placeholders and text. There are `{Entry}` (title of the entry), `{EntryType}` and `{Area}`, plus `{Title}`, `{Date}`, `{DocumentType}`, `{Number}` (D-000123) and `{OriginalName}` (name at upload without extension). The first three only work when downloading. The German names such as `{Objekt}` work as well.",
+                    "Format the **date** after a colon: `YYYY` or `YY` year, `MM` month, `M` without leading zero, `MMM` and `MMMM` as a German word, `DD` day, `D` without zero, `DDDD` weekday, `HH` hour, `MM` right after the hour minute, `SS` second. Examples: `{Date:DD.MM.YYYY}`, `{Date:DD.MM.YY}`, `{Date:YYYY-MM-DD HH.MM.SS}`.",
+                    "Format **text** the same way: `UPPER`, `lower`, `words` (capitalises each word), `first 10` (exactly the first 10 characters), `last 4`, `max 30` (at most 30 characters, cut at the end of a word), `no umlauts`, `underscore` (instead of spaces) and `no spaces`. Example: `{Title:max 30}`.",
+                    "Separate several formats with commas; they apply from left to right: `{Title:first 3,UPPER}`.",
+                    "Check the **example** below the field and **Save**.",
+                ],
+                [
+                    "If a detail is missing, such as the entry in the inbox, it is left out together with its separator. If the document has no date, the day of the upload is used. The time is always that of the upload.",
+                    "If document and entry have the same title, it appears only once.",
+                    "If a document belongs to several entries, myDocs uses the one you download it from, otherwise the first in alphabetical order that you can see.",
+                    "Older versions get \"(Version 2)\" added when downloaded.",
+                    "The internal name follows changes to title, date or document type. A new format for it renames all existing documents on saving; the name from the upload stays visible under **Edit** and can still be searched for.",
+                    "`\\ / : * ? < > |` and quotation marks are not allowed; in titles, myDocs turns slashes into hyphens and drops the others. It shortens names of more than 150 characters without touching date and number.",
+                ],
+                "admin?tab=file-names", "File names"),
+
             new("posteingangsregeln", "Rules for the inbox", Icons.Material.Outlined.Rule,
                 "Administrators",
                 "Inbox rules take recurring work off your hands. If the payslip arrives every month, a rule sets its title, document type and tax category and suggests the matching entries. If you like, it also assigns the document right away.",
@@ -1090,7 +1127,7 @@ public static partial class HelpContent
                     "**Save**. If you like, **Apply to the inbox now**. Use the arrows under **Order** to arrange the rules; the **Active** switch turns a rule off for a while.",
                 ],
                 [
-                    "Rules apply on arrival and once more when the text has been recognised. They search the title, email subject, file names and recognised text, ignoring case.",
+                    "Rules apply on arrival and once more when the text has been recognised. They search the title, email subject, the file name from the upload and recognised text, ignoring case.",
                     "Title, document type and inbox are set by the first matching rule from the top that specifies them. Entries are suggested by every matching rule, the tax category by the first; the tax year comes from the text or the document date.",
                     "Placeholders in the title stand for the date of arrival: {YYYY} year, {YY} two-digit year, {MM} month, {DD} day, {LASTYEAR} previous year. In 2027, \"Payroll tax certificate {LASTYEAR}\" becomes \"Payroll tax certificate 2026\".",
                     "**Move to the inbox of** only affects documents in the household inbox; private inboxes stay private. Suggested entries are only ticked if the person can see them.",

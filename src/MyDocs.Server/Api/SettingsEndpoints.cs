@@ -34,7 +34,7 @@ internal static partial class SettingsEndpoints
         return app;
     }
 
-    private static async Task<IResult> SaveAsync(AdminSettingsDto request, SettingsStore settings, MyDocsDbContext db, AuditLog audit, CancellationToken ct)
+    private static async Task<IResult> SaveAsync(AdminSettingsDto request, SettingsStore settings, MyDocsDbContext db, AuditLog audit, TimeProvider time, CancellationToken ct)
     {
         var errors = AdminSettingsValidation.Validate(request, settings.FileSizeCeiling);
         if (errors.Count > 0)
@@ -45,6 +45,8 @@ internal static partial class SettingsEndpoints
 
         audit.Add(AuditActions.SettingsChanged);
         await settings.SaveAsync(db, request, ct);
+        // Neues Format der Dateinamen (299): der Bestand zieht gleich nach.
+        await Infrastructure.Documents.FileNaming.RenameAllAsync(db, time.GetUtcNow(), ct);
         return TypedResults.Ok(await settings.GetForAdminAsync(ct));
     }
 

@@ -431,6 +431,7 @@
   <data name="DocumentEditInLibreOffice" xml:space="preserve"><value>In LibreOffice bearbeiten</value></data>
   <data name="DocumentEditInOffice" xml:space="preserve"><value>In {0} bearbeiten</value></data>
   <data name="DocumentError_archived-by-entry" xml:space="preserve"><value>Bleibt im Archiv, weil kein Eintrag des Dokuments mehr läuft. Ändere dafür den Zustand eines Eintrags.</value></data>
+  <data name="DocumentError_duplicate" xml:space="preserve"><value>Dieses Dokument ist schon vorhanden.</value></data>
   <data name="DocumentError_forbidden" xml:space="preserve"><value>Dafür fehlt die Berechtigung.</value></data>
   <data name="DocumentError_http-413" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
   <data name="DocumentError_invalid-image" xml:space="preserve"><value>Eine Seite ist kein lesbares Bild.</value></data>
@@ -526,6 +527,7 @@
   <data name="DocumentMoved" xml:space="preserve"><value>„{0}“ liegt jetzt bei {1}.</value></data>
   <data name="DocumentNewVersion" xml:space="preserve"><value>Neue Version hochladen</value></data>
   <data name="DocumentNumber" xml:space="preserve"><value>Dokumentnummer</value></data>
+  <data name="DocumentOriginalName" xml:space="preserve"><value>Name beim Hochladen</value></data>
   <data name="DocumentPdfDownload" xml:space="preserve"><value>Als PDF herunterladen</value></data>
   <data name="DocumentPdfFreeze" xml:space="preserve"><value>PDF als eigenes Dokument ablegen</value></data>
   <data name="DocumentPdfFrozen" xml:space="preserve"><value>„{0}“ abgelegt.</value></data>
@@ -566,6 +568,18 @@
   <data name="DownloadSaved" xml:space="preserve"><value>„{0}“ liegt im Ordner „Downloads“.</value></data>
   <data name="DownloadShow" xml:space="preserve"><value>Im Ordner zeigen</value></data>
   <data name="DropZone" xml:space="preserve"><value>Dateien hierher ziehen oder klicken</value></data>
+  <data name="DuplicateAsVersion" xml:space="preserve"><value>Als neue Version ablegen</value></data>
+  <data name="DuplicateInbox" xml:space="preserve"><value>Dieses Dokument ist schon vorhanden:</value></data>
+  <data name="DuplicateInboxName" xml:space="preserve"><value>Ein Dokument mit gleichem Dateinamen ist schon vorhanden:</value></data>
+  <data name="DuplicateNameIntro" xml:space="preserve"><value>Eine Datei mit dem Namen „{0}“ wurde schon einmal hochgeladen, aber mit anderem Inhalt.</value></data>
+  <data name="DuplicateSameContent" xml:space="preserve"><value>gleicher Inhalt</value></data>
+  <data name="DuplicateSameIntro" xml:space="preserve"><value>Die Datei „{0}“ liegt mit genau diesem Inhalt schon in myDocs.</value></data>
+  <data name="DuplicateSameName" xml:space="preserve"><value>gleicher Dateiname</value></data>
+  <data name="DuplicateSkip" xml:space="preserve"><value>Nicht hochladen</value></data>
+  <data name="DuplicateTitle" xml:space="preserve"><value>Schon vorhanden</value></data>
+  <data name="DuplicateUpload" xml:space="preserve"><value>Trotzdem hochladen</value></data>
+  <data name="DuplicateUploaded" xml:space="preserve"><value>hochgeladen am {0}</value></data>
+  <data name="DuplicateVersionAdded" xml:space="preserve"><value>Neue Version von „{0}“ abgelegt.</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="EditorAlignCenter" xml:space="preserve"><value>Spalte zentriert</value></data>
   <data name="EditorAlignLeft" xml:space="preserve"><value>Spalte linksbündig</value></data>
@@ -628,6 +642,23 @@
   <data name="EntryTrashEmpty" xml:space="preserve"><value>Keine Einträge im Papierkorb.</value></data>
   <data name="ErrorUnhandled" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
   <data name="Expiry_default" xml:space="preserve"><value>Ablaufdatum</value></data>
+  <data name="FileNamesDateNote" xml:space="preserve"><value>Datum des Dokuments, sonst der Tag des Hochladens</value></data>
+  <data name="FileNamesDownload" xml:space="preserve"><value>Name beim Herunterladen</value></data>
+  <data name="FileNamesDownloadHelp" xml:space="preserve"><value>Gilt auch beim Öffnen und Bearbeiten, im Steuer-ZIP und für Kopien in myLife.</value></data>
+  <data name="FileNamesExample" xml:space="preserve"><value>Beispiel</value></data>
+  <data name="FileNamesIntro" xml:space="preserve"><value>Legt fest, wie Dateien heißen. Platzhalter in geschweiften Klammern füllt myDocs aus, alles andere übernimmt es wörtlich. Die Endung kommt immer von selbst dazu.</value></data>
+  <data name="FileNamesOnlyDownload" xml:space="preserve"><value>nur beim Herunterladen</value></data>
+  <data name="FileNamesOption" xml:space="preserve"><value>Schreibweise</value></data>
+  <data name="FileNamesOptions" xml:space="preserve"><value>Formatierungen</value></data>
+  <data name="FileNamesOptionsIntro" xml:space="preserve"><value>Stehen nach einem Doppelpunkt, mehrere durch Komma getrennt. Die für Text gehen bei jedem Platzhalter außer dem Datum.</value></data>
+  <data name="FileNamesOriginalNote" xml:space="preserve"><value>Name beim Hochladen</value></data>
+  <data name="FileNamesPlaceholder" xml:space="preserve"><value>Platzhalter</value></data>
+  <data name="FileNamesPlaceholders" xml:space="preserve"><value>Platzhalter</value></data>
+  <data name="FileNamesPreview" xml:space="preserve"><value>Beispiel</value></data>
+  <data name="FileNamesRenameHint" xml:space="preserve"><value>Ändert sich der interne Name, benennt myDocs beim Speichern alle vorhandenen Dokumente um. Der Name vom Hochladen bleibt dabei erhalten.</value></data>
+  <data name="FileNamesReset" xml:space="preserve"><value>Vorgabe wiederherstellen</value></data>
+  <data name="FileNamesStored" xml:space="preserve"><value>Interner Name</value></data>
+  <data name="FileNamesStoredHelp" xml:space="preserve"><value>Steht in den Listen von myDocs. Ohne Angaben zum Eintrag, weil ein Dokument an mehreren hängen kann.</value></data>
   <data name="FileReminder" xml:space="preserve"><value>Wiedervorlage</value></data>
   <data name="FileReminderDue" xml:space="preserve"><value>Wiedervorlage fällig {0}</value></data>
   <data name="FileReminderMonthly" xml:space="preserve"><value>jeden Monat</value></data>
@@ -1259,6 +1290,12 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="SecurityPasswordTitle" xml:space="preserve"><value>Passwort ändern</value></data>
   <data name="SecurityTitle" xml:space="preserve"><value>Sicherheit</value></data>
   <data name="SettingsBackupHour" xml:space="preserve"><value>Uhrzeit (Stunde)</value></data>
+  <data name="SettingsError_filename-entry-not-allowed" xml:space="preserve"><value>Objekt, Objektart und Bereich gehen nur beim Herunterladen, weil ein Dokument an mehreren Einträgen hängen kann.</value></data>
+  <data name="SettingsError_filename-invalid-character" xml:space="preserve"><value>Diese Zeichen sind in Dateinamen nicht erlaubt: \ / : * ? " &lt; &gt; |</value></data>
+  <data name="SettingsError_filename-no-placeholder" xml:space="preserve"><value>Mindestens ein Platzhalter muss vorkommen, sonst heißen alle Dateien gleich.</value></data>
+  <data name="SettingsError_filename-syntax" xml:space="preserve"><value>Eine geschweifte Klammer fehlt oder ist zu viel.</value></data>
+  <data name="SettingsError_filename-unknown-option" xml:space="preserve"><value>Diese Formatierung gibt es nicht. Alle stehen unten in der Liste.</value></data>
+  <data name="SettingsError_filename-unknown-placeholder" xml:space="preserve"><value>Diesen Platzhalter gibt es nicht. Alle stehen unten in der Liste.</value></data>
   <data name="SettingsError_imap-not-configured" xml:space="preserve"><value>Der Mail-Eingang ist nicht eingerichtet.</value></data>
   <data name="SettingsError_mail-not-configured" xml:space="preserve"><value>Der Mailversand ist nicht eingerichtet.</value></data>
   <data name="SettingsError_notifications-invalid" xml:space="preserve"><value>Die Angaben sind ungültig.</value></data>
@@ -1306,6 +1343,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="SettingsSmtpPort" xml:space="preserve"><value>Port</value></data>
   <data name="SettingsSmtpSecurity" xml:space="preserve"><value>Verschlüsselung</value></data>
   <data name="SettingsSmtpUser" xml:space="preserve"><value>Benutzername</value></data>
+  <data name="SettingsTabFileNames" xml:space="preserve"><value>Dateinamen</value></data>
   <data name="SettingsTabGeneral" xml:space="preserve"><value>Allgemein</value></data>
   <data name="SettingsTabInbox" xml:space="preserve"><value>Mail-Eingang</value></data>
   <data name="SettingsTabMail" xml:space="preserve"><value>E-Mail</value></data>

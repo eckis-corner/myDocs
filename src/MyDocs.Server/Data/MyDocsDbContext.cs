@@ -212,6 +212,7 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
         {
             entity.ToTable("document_versions");
             entity.Property(x => x.FileName).HasMaxLength(255);
+            entity.Property(x => x.OriginalName).HasMaxLength(255);
             entity.Property(x => x.ContentType).HasMaxLength(200);
             entity.Property(x => x.Note).HasMaxLength(500);
             entity.HasIndex(x => new { x.DocumentId, x.Number }).IsUnique();
@@ -368,6 +369,7 @@ public sealed class MyDocsDbContext(DbContextOptions<MyDocsDbContext> options)
         {
             entity.ToTable("webdav_sessions");
             entity.Property(x => x.TokenHash).HasMaxLength(64);
+            entity.Property(x => x.FileName).HasMaxLength(255);
             entity.HasIndex(x => x.TokenHash).IsUnique();
             entity.HasIndex(x => x.DocumentId);
             entity.HasOne<Document>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);

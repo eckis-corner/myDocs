@@ -77,9 +77,9 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
 
     public event Action? CheckoutsChanged;
 
-    public async Task EditAsync(Guid documentId)
+    public async Task EditAsync(Guid documentId, Guid? entryId = null)
     {
-        var entry = await checkouts.CheckOutAsync(documentId, CancellationToken.None);
+        var entry = await checkouts.CheckOutAsync(documentId, entryId, CancellationToken.None);
         SystemShell.Open(entry.Path);
     }
 
@@ -218,7 +218,7 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
         DesktopPaths.EnsurePrivateDirectory(paths.Open);
         var folder = Path.Combine(paths.Open, Guid.NewGuid().ToString("N"));
         DesktopPaths.EnsurePrivateDirectory(folder);
-        var path = Path.Combine(folder, Path.GetFileName(fileName));
+        var path = Path.Combine(folder, Path.GetFileName(ServerName(response) is { Length: > 0 } name ? name : fileName));
         await using (var file = File.Create(path))
         {
             await response.Content.CopyToAsync(file);
@@ -235,9 +235,13 @@ public sealed partial class DesktopPlatform : IDesktopPlatform
         using var response = await api.GetAsync(new Uri(apiPath, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
         // Den Namen gibt der Server vor, wie im Browser.
+        return await DownloadFolder.SaveAsync(DownloadFolder.Locate(), ServerName(response), stream => response.Content.CopyToAsync(stream));
+    }
+
+    private static string ServerName(HttpResponseMessage response)
+    {
         var disposition = response.Content.Headers.ContentDisposition;
-        var name = disposition?.FileNameStar ?? disposition?.FileName?.Trim('"') ?? string.Empty;
-        return await DownloadFolder.SaveAsync(DownloadFolder.Locate(), name, stream => response.Content.CopyToAsync(stream));
+        return disposition?.FileNameStar ?? disposition?.FileName?.Trim('"') ?? string.Empty;
     }
 
     public void ShowInFolder(string path) => SystemShell.Reveal(path);

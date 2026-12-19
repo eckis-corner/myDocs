@@ -12,6 +12,10 @@
             {
                 <MudText Typo="Typo.body2" Class="mydocs-muted" data-testid="document-dialog-number">@L["DocumentNumber"]: @number</MudText>
             }
+            @if (Document.Current.OriginalName is { } original)
+            {
+                <MudText Typo="Typo.body2" Class="mydocs-muted" Style="overflow-wrap: anywhere" data-testid="document-original-name">@L["DocumentOriginalName"]: @original</MudText>
+            }
             <MudTextField T="string" @bind-Value="_title" Label="@L["DocumentTitle"]" Variant="Variant.Outlined" Required MaxLength="200"
                           UserAttributes="@(new() { ["data-testid"] = "document-title" })" />
             <MudSelect T="string" @bind-Value="_kind" Label="@L["DocumentKind"]" Variant="Variant.Outlined" Clearable>

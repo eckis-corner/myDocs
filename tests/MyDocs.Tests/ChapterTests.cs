@@ -265,7 +265,7 @@ public sealed class ChapterTests(ServerFixture server) : IClassFixture<ServerFix
 
         var dto = (await _member.GetFromJsonAsync<DocumentDto>($"/api/documents/{document.Id}", Ct))!;
         Assert.Equal("Haus-Dokumentation Gartenstraße", dto.Title);
-        Assert.Equal("Haus-Dokumentation Gartenstraße.md", dto.Current.FileName);
+        Assert.Matches("^Haus-Dokumentation Gartenstraße - \\d{4}-\\d{2}-\\d{2}\\.md$", dto.Current.FileName);
         Assert.Equal("Heizung ergänzt", dto.Current.Note);
         Assert.Contains(await SearchAsync("Vitodens"), h => h.Id == document.Id);
 

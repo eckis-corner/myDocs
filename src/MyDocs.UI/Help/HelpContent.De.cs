@@ -412,8 +412,24 @@ public static partial class HelpContent
                     "Ein Dokument kann an mehreren Einträgen hängen, etwa eine Rechnung an Anschaffung und Versicherung; siehe „Ein Dokument an mehreren Einträgen und verschieben“.",
                     "Ein Klick auf eine Spaltenüberschrift sortiert die Liste, ein zweiter dreht die Reihenfolge um. Das Filtersymbol rechts blendet unter den Überschriften Filter für Typ, Titel, Dokumentart und Datum ein, für Größe (in MB) und Versionen jeweils von–bis.",
                     "Gelöschte Dokumente kommen mit allen Versionen in den Papierkorb.",
-                    "**Hochladen** legt immer ein neues Dokument an, auch bei derselben Datei. Höchstens 20 Dateien gehen auf einmal.",
+                    "Ist eine Datei schon vorhanden, fragt myDocs beim **Hochladen** nach; siehe „Schon vorhandene Dokumente erkennen“. Höchstens 20 Dateien gehen auf einmal.",
+                    "Wie die Dateien heißen, legt der Administrator fest, anfangs etwa „Hausrat - Police - 2026-03-09.pdf“.",
                     "Scheitert die Texterkennung, steht das an der Zeile. Ist eine Datei im Desktop-Client ausgecheckt, steht „In Bearbeitung von …“ dabei.",
+                ]),
+
+            new("doppelte-dokumente", "Schon vorhandene Dokumente erkennen", Icons.Material.Outlined.FileCopy,
+                "Mitglieder",
+                "myDocs merkt, wenn eine Datei schon einmal hochgeladen wurde. Es vergleicht den **Inhalt** und den **Namen beim Hochladen**. Gleicher Inhalt ist sicher dieselbe Datei, gleicher Name nur ein Hinweis: Scanner vergeben Namen oft mehrfach.",
+                [
+                    "Beim **Hochladen** fragt myDocs nach und zeigt das vorhandene Dokument mit Link.",
+                    "**Nicht hochladen** lässt die Datei weg, **Trotzdem hochladen** legt ein eigenes Dokument an.",
+                    "Ist nur der Name gleich, legt **Als neue Version ablegen** die Datei als neue Version zum vorhandenen Dokument.",
+                    "Was per Scanner, Mail oder Eingangsordner kommt, landet immer im **Posteingang** und trägt dort den Hinweis **Schon vorhanden** oder **gleicher Dateiname**. Doppeltes dort **Verwerfen**.",
+                ],
+                [
+                    "Den Namen beim Hochladen zeigt **Bearbeiten** am Dokument.",
+                    "Gemeldet werden nur Dokumente, die du selbst sehen darfst, und keine aus dem Papierkorb.",
+                    "Soll ein Dokument an mehreren Einträgen liegen, lade es nicht zweimal hoch, sondern ordne es zu; siehe „Ein Dokument an mehreren Einträgen und verschieben“.",
                 ]),
 
             new("dokument-eintraege", "Ein Dokument an mehreren Einträgen und verschieben", Icons.Material.Outlined.Link,
@@ -1078,6 +1094,27 @@ public static partial class HelpContent
                 ],
                 "admin?tab=mail", "E-Mail"),
 
+            new("dateinamen", "Dateinamen festlegen", Icons.Material.Outlined.DriveFileRenameOutline,
+                "Administratoren",
+                "Du bestimmst, wie Dateien heißen: einmal **beim Herunterladen**, einmal **intern** in den Listen. Anfangs sind das `{Objekt} - {Titel} - {Datum}` und `{Titel} - {Datum}`, also etwa „Hausrat - Police - 2026-03-09.pdf“. Platzhalter stehen in geschweiften Klammern, alles andere übernimmt myDocs wörtlich. Die Endung kommt von selbst dazu.",
+                [
+                    "In den **Einstellungen** den Reiter **Dateinamen** öffnen.",
+                    "Platzhalter und Text eintragen. Es gibt `{Objekt}` (Titel des Eintrags), `{Objektart}` und `{Bereich}`, dazu `{Titel}`, `{Datum}`, `{Dokumentart}`, `{Nummer}` (D-000123) und `{Originalname}` (Name beim Hochladen ohne Endung). Die ersten drei gehen nur beim Herunterladen.",
+                    "Das **Datum** nach einem Doppelpunkt formatieren: `JJJJ` oder `JJ` Jahr, `MM` Monat, `M` ohne führende Null, `MMM` und `MMMM` als Wort, `TT` Tag, `T` ohne Null, `TTTT` Wochentag, `HH` Stunde, `MM` direkt nach der Stunde Minute, `SS` Sekunde. Beispiele: `{Datum:TT.MM.JJJJ}`, `{Datum:TT.MM.JJ}`, `{Datum:JJJJ-MM-TT HH.MM.SS}`.",
+                    "**Text** ebenso: `GROSS`, `klein`, `Wortanfang` (jedes Wort groß), `erste 10` (genau die ersten 10 Zeichen), `letzte 4`, `max 30` (höchstens 30 Zeichen, gekürzt am Wortende), `ohne Umlaute`, `Unterstrich` (statt Leerzeichen) und `ohne Leerzeichen`. Beispiel: `{Titel:max 30}`.",
+                    "Mehrere Formatierungen mit Komma trennen; sie gelten von links nach rechts: `{Titel:erste 3,GROSS}`.",
+                    "Das **Beispiel** unter dem Feld prüfen und **Speichern**.",
+                ],
+                [
+                    "Fehlt eine Angabe, etwa der Eintrag im Posteingang, entfällt sie samt Trennzeichen. Fehlt das Datum des Dokuments, steht der Tag des Hochladens da. Die Uhrzeit ist immer die des Hochladens.",
+                    "Heißen Dokument und Eintrag gleich, steht der Name nur einmal da.",
+                    "Hängt ein Dokument an mehreren Einträgen, nimmt myDocs den, an dem du es herunterlädst, sonst den alphabetisch ersten, den du siehst.",
+                    "Ältere Versionen bekommen beim Herunterladen „(Version 2)“ angehängt.",
+                    "Der interne Name ändert sich mit, wenn sich Titel, Datum oder Dokumentart ändern. Ein neues Format für ihn benennt beim Speichern alle vorhandenen Dokumente um; der Name vom Hochladen bleibt unter **Bearbeiten** sichtbar und lässt sich weiter suchen.",
+                    "Nicht erlaubt sind `\\ / : * ? < > |` und Anführungszeichen; in Titeln macht myDocs aus Schrägstrichen Bindestriche und lässt die übrigen weg. Namen über 150 Zeichen kürzt es, ohne Datum und Nummer anzutasten.",
+                ],
+                "admin?tab=file-names", "Dateinamen"),
+
             new("posteingangsregeln", "Regeln für den Posteingang", Icons.Material.Outlined.Rule,
                 "Administratoren",
                 "Posteingangsregeln nehmen wiederkehrende Arbeit ab. Kommt etwa jeden Monat die Gehaltsabrechnung, setzt eine Regel Titel, Dokumentart und Steuerkategorie und schlägt die passenden Einträge vor. Auf Wunsch ordnet sie das Dokument auch gleich zu.",
@@ -1090,7 +1127,7 @@ public static partial class HelpContent
                     "**Speichern**. Auf Wunsch die Regeln **Jetzt auf den Posteingang anwenden**. Mit den Pfeilen unter **Reihenfolge** die Regeln ordnen; mit dem Schalter **Aktiv** eine Regel vorübergehend ausschalten.",
                 ],
                 [
-                    "Regeln greifen beim Eingang und noch einmal, wenn der Text erkannt ist. Gesucht wird in Titel, Mail-Betreff, Dateinamen und erkanntem Text, ohne Groß- und Kleinschreibung.",
+                    "Regeln greifen beim Eingang und noch einmal, wenn der Text erkannt ist. Gesucht wird in Titel, Mail-Betreff, dem Dateinamen vom Hochladen und erkanntem Text, ohne Groß- und Kleinschreibung.",
                     "Titel, Dokumentart und Posteingang setzt von oben nach unten die erste passende Regel, die dazu etwas vorgibt. Einträge schlagen alle passenden Regeln vor, die Steuerkategorie die erste; das Steuerjahr kommt aus dem Text oder dem Datum des Dokuments.",
                     "Platzhalter im Titel stehen für das Datum des Eingangs: {JJJJ} Jahr, {JJ} Jahr zweistellig, {MM} Monat, {TT} Tag, {VORJAHR} Vorjahr. Aus „Lohnsteuerbescheinigung {VORJAHR}“ wird im Jahr 2027 „Lohnsteuerbescheinigung 2026“.",
                     "**In den Posteingang von** wirkt nur auf Dokumente im Posteingang des Haushalts; private Posteingänge bleiben privat. Vorgeschlagene Einträge sind nur angekreuzt, wenn die Person sie sieht.",

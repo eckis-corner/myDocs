@@ -160,7 +160,11 @@ public sealed class DocumentVersion
 
     public string BlobHash { get; set; } = string.Empty;
 
+    /// <summary>Interner Name nach dem Format des Administrators (299), samt Endung.</summary>
     public string FileName { get; set; } = string.Empty;
+
+    /// <summary>Name beim Hochladen; null, wenn die Version in myDocs entstanden ist. Für Suche, Regeln und Duplikate (300).</summary>
+    public string? OriginalName { get; set; }
 
     public string ContentType { get; set; } = "application/octet-stream";
 
@@ -199,6 +203,9 @@ public sealed class WebDavSession
     public Guid? TemplateId { get; set; }
 
     public Guid UserId { get; set; }
+
+    /// <summary>Name in der Adresse; bleibt, auch wenn das Dokument inzwischen anders heißt. Null bei Vorlagen.</summary>
+    public string? FileName { get; set; }
 
     /// <summary>Version, auf der die Bearbeitung aufbaut; jede Speicherung hebt sie.</summary>
     public int Version { get; set; }

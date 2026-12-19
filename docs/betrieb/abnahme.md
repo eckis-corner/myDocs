@@ -490,6 +490,15 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 - [ ] Dokument löschen, über **Papierkorb** der Liste **Wiederherstellen**
 - [ ] **Steuern**: Ein archiviertes Dokument des Jahres steht weiter unter **Alle** und im ZIP
 
+## 38. Dateinamen und schon vorhandene Dokumente (299, 300, als A und B)
+
+- [ ] **Einstellungen → Dateinamen**: Das Beispiel ändert sich beim Tippen, ein falscher Platzhalter wird gemeldet
+- [ ] Ein Dokument an einem Eintrag herunterladen: Der Name lautet „Eintrag - Titel - Datum“
+- [ ] Titel ändern: Der Name in der Liste ändert sich mit; unter **Bearbeiten** steht der Name beim Hochladen
+- [ ] Im Desktop-Client auschecken und in Word bearbeiten: Das Fenster zeigt den neuen Namen, Speichern ergibt eine neue Version
+- [ ] Dieselbe Datei noch einmal hochladen: myDocs fragt nach; mit gleichem Namen und anderem Inhalt gibt es **Als neue Version ablegen**
+- [ ] Dieselbe Datei über den Scan-Ordner: Im Posteingang steht **Schon vorhanden** mit Link
+
 ## Ergebnis
 
 - [ ] Alle Punkte erledigt oder die Abweichungen notiert und an Claude weitergegeben

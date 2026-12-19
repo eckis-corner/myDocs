@@ -4,6 +4,7 @@
 @inject IStringLocalizer<SharedResource> L
 @inject DocumentKindDirectory Kinds
 @inject CatalogText Catalog
+@inject DuplicateGuard Duplicates
 @inject InboxClient Inbox
 @inject DocumentLinks Links
 @inject ObjectClient Objects
@@ -122,6 +123,10 @@
                                         @(reminder.TaskOpen ? L["FileReminderDue", ReminderView.When(reminder, L)] : L["FileReminderPlanned", ReminderView.When(reminder, L)])
                                     </MudText>
                                 }
+                                @if (item.Duplicates.Count > 0)
+                                {
+                                    <MudText Typo="Typo.caption" Color="Color.Warning" data-testid="inbox-item-duplicate">@(item.Duplicates[0].SameContent ? L["DuplicateTitle"] : L["DuplicateSameName"])</MudText>
+                                }
                                 @if (item.Current.Processing == ProcessingStates.Pending)
                                 {
                                     <MudText Typo="Typo.caption" Color="Color.Info">@L["DocumentProcessing"]</MudText>
@@ -165,6 +170,16 @@
                             else
                             {
                                 <MudAlert Severity="Severity.Info" Dense>@L["InboxNoPreview"]</MudAlert>
+                            }
+                            @if (selected.Duplicates.Count > 0)
+                            {
+                                <MudAlert Severity="Severity.Warning" Dense data-testid="inbox-duplicates">
+                                    <MudText Typo="Typo.body2">@(selected.Duplicates[0].SameContent ? L["DuplicateInbox"] : L["DuplicateInboxName"])</MudText>
+                                    @foreach (var match in selected.Duplicates)
+                                    {
+                                        <DuplicateInfo Match="match" />
+                                    }
+                                </MudAlert>
                             }
                             <MudStack Row Spacing="2" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
                                 <MudText Typo="Typo.body2" Style="overflow-wrap: anywhere">@selected.Current.FileName</MudText>
@@ -647,12 +662,18 @@
                     continue;
                 }
 
-                await using var stream = file.OpenReadStream(maxBytes);
-                last = (await Inbox.UploadAsync(stream, file.Name, file.ContentType, _household)).Id;
-                count++;
+                if (await Duplicates.UploadAsync(file, maxBytes, (stream, check) => Inbox.UploadAsync(stream, file.Name, file.ContentType, _household, check: check)) is { } item)
+                {
+                    last = item.Id;
+                    count++;
+                }
             }
 
-            Snackbar.Add(L["InboxUploaded", count], Severity.Success);
+            if (count > 0)
+            {
+                Snackbar.Add(L["InboxUploaded", count], Severity.Success);
+            }
+
             await LoadAsync(last);
         });
     }

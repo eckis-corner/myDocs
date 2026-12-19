@@ -50,7 +50,7 @@ public sealed class InboxFolderWatcher(Func<HttpClient> api)
                 using var http = api();
                 await using (var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
-                    await new InboxClient(http).UploadAsync(stream, name, "application/octet-stream", household: false, DocumentSources.Desktop, ct);
+                    await new InboxClient(http).UploadAsync(stream, name, "application/octet-stream", household: false, DocumentSources.Desktop, ct: ct);
                 }
 
                 Move(folder, file, UploadedFolder);

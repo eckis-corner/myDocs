@@ -242,6 +242,17 @@ public static partial class HelpContent
                 ("Vorschau", "Zeigt vorher, wie viele Versionen wegfielen."),
             ]),
 
+        new("einstellungen-dateinamen", "Dateinamen",
+            "Legt fest, wie myDocs Dateien benennt.",
+            [
+                ("Name beim Herunterladen", "Gilt auch beim Öffnen und Bearbeiten, im Steuer-ZIP und in myLife. Vorgabe: Objekt, Titel, Datum."),
+                ("Interner Name", "Steht in den Listen. Objekt, Objektart und Bereich gehen hier nicht."),
+                ("Beispiel", "Zeigt sofort, wie ein Name mit diesem Format aussieht."),
+                ("Platzhalter, Formatierungen", "Alles, was im Format stehen darf, jeweils mit Beispiel."),
+                ("Vorgabe wiederherstellen", "Setzt beide Formate zurück; gilt erst nach dem Speichern."),
+                ("Speichern", "Benennt bei geändertem internen Namen alle vorhandenen Dokumente um."),
+            ]),
+
         new("einstellungen-mail", "E-Mail",
             "Das Postfach, über das myDocs Mails verschickt.",
             [
@@ -555,6 +566,16 @@ public static partial class HelpContent
                 ("Vorlage", "Bestimmt Format und Inhalt."),
                 ("Brief: Absender und Empfänger", "Absender sind Personen im Haushalt, Empfänger wählst du aus den Kontakten."),
                 ("Anlegen", "Erstellt das Dokument mit ausgefüllten Platzhaltern."),
+            ]),
+
+        new("dialog-schon-vorhanden", "Schon vorhanden",
+            "Die Datei, die du hochlädst, gibt es vermutlich schon.",
+            [
+                ("Gleicher Inhalt", "Es ist sicher dieselbe Datei."),
+                ("Gleicher Dateiname", "Nur der Name stimmt überein, der Inhalt ist anders."),
+                ("Als neue Version ablegen", "Legt die Datei als neue Version des gefundenen Dokuments ab."),
+                ("Trotzdem hochladen", "Legt ein eigenes Dokument an."),
+                ("Nicht hochladen", "Lässt diese Datei weg; weitere gewählte Dateien folgen."),
             ]),
 
         new("dialog-vorlagenversionen", "Versionen der Vorlage",

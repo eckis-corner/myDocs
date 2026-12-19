@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
+using MudBlazor;
 using MyDocs.ApiClient;
 using MyDocs.Shared;
 using MyDocs.Shared.Documents;
@@ -212,6 +213,48 @@ public sealed class DocumentPageTests : BunitContext
         list.FindComponents<InputFile>()[0].UploadFiles(InputFileContent.CreateFromText("PDF", "neu.pdf", contentType: "application/pdf"));
 
         list.WaitForAssertion(() => Assert.Contains($"POST /api/objects/{ObjectId}/documents", _api.Calls));
+    }
+
+    /// <summary>Schon vorhanden (300): erst fragen, dann je nach Wahl lassen, trotzdem hochladen oder als neue Version ablegen.</summary>
+    [Theory]
+    [InlineData("duplicate-skip", false, false)]
+    [InlineData("duplicate-upload", true, false)]
+    [InlineData("duplicate-version", false, true)]
+    public async Task UploadingAKnownFileAsksFirst(string choice, bool again, bool version)
+    {
+        var known = Guid.NewGuid();
+        var created = new DocumentDto(known, "Police", null, null, [new(1, "neu.pdf", "application/pdf", 3, DateTimeOffset.UtcNow, "Anna")], [ObjectId], true, DateTimeOffset.UtcNow, null);
+        var queries = new List<string>();
+        _api.On($"POST /api/objects/{ObjectId}/documents", request =>
+            {
+                queries.Add(request.RequestUri!.Query);
+                return request.RequestUri.Query.Length == 0
+                    ? new HttpResponseMessage { Content = System.Net.Http.Json.JsonContent.Create(created) }
+                    : new HttpResponseMessage(System.Net.HttpStatusCode.Conflict)
+                    {
+                        Content = System.Net.Http.Json.JsonContent.Create(new
+                        {
+                            title = DocumentErrors.Duplicate,
+                            duplicates = new[] { new DuplicateDto(known, "D-000007", "Police", "neu.pdf", DateTimeOffset.UtcNow, false, new DocumentObjectRefDto(ObjectId, "Hausrat", "insurance"), true) },
+                        }),
+                    };
+            })
+            .OnJson($"POST /api/documents/{known}/versions", created);
+        var provider = Render<MudDialogProvider>();
+        var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
+        list.WaitForAssertion(() => Assert.NotEmpty(list.FindAll("tr.mydocs-document-row")));
+
+        // UploadFiles kehrt erst zurück, wenn der Dialog beantwortet ist.
+        var input = list.FindComponents<InputFile>()[0];
+        var upload = Task.Run(() => input.UploadFiles(InputFileContent.CreateFromText("PDF", "neu.pdf", contentType: "application/pdf")), Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Contains("D-000007", provider.WaitForElement("[data-testid=duplicate-match]").TextContent, StringComparison.Ordinal);
+        Assert.Equal($"object/{ObjectId}", provider.Find("[data-testid=duplicate-link]").GetAttribute("href"));
+        provider.Find($"[data-testid={choice}]").Click();
+        provider.WaitForAssertion(() => Assert.Empty(provider.FindAll("[data-testid=duplicate-match]")));
+        list.WaitForAssertion(() => Assert.Equal(version, _api.Calls.Contains($"POST /api/documents/{known}/versions")));
+        list.WaitForAssertion(() => Assert.Equal(again ? ["?check=true", ""] : ["?check=true"], queries));
+        await upload.WaitAsync(TimeSpan.FromSeconds(10), Xunit.TestContext.Current.CancellationToken);
     }
 
     [Fact]

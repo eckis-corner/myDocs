@@ -146,7 +146,7 @@ public sealed class CheckoutTests(ServerFixture server) : IClassFixture<ServerFi
         var document = await UploadAsync("Version 1");
         using var engine = Engine();
 
-        var entry = await engine.CheckOutAsync(document.Id, Ct);
+        var entry = await engine.CheckOutAsync(document.Id, null, Ct);
         Assert.Equal("Version 1", await File.ReadAllTextAsync(entry.Path, Ct));
         Assert.True((await GetAsync(_bea, document.Id)).LockedByMe);
 
@@ -170,7 +170,7 @@ public sealed class CheckoutTests(ServerFixture server) : IClassFixture<ServerFi
     {
         var document = await UploadAsync("Version 1");
         using var engine = Engine();
-        var entry = await engine.CheckOutAsync(document.Id, Ct);
+        var entry = await engine.CheckOutAsync(document.Id, null, Ct);
 
         _offline = true;
         await File.WriteAllTextAsync(entry.Path, "im Zug bearbeitet", Ct);
@@ -192,7 +192,7 @@ public sealed class CheckoutTests(ServerFixture server) : IClassFixture<ServerFi
     {
         var document = await UploadAsync("Version 1");
         using var engine = Engine();
-        var entry = await engine.CheckOutAsync(document.Id, Ct);
+        var entry = await engine.CheckOutAsync(document.Id, null, Ct);
         var notices = new List<CheckoutNotice>();
         engine.Notice += notices.Add;
 

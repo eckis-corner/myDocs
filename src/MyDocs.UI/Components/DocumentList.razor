@@ -13,6 +13,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 @inject WebDavOpener WebDav
+@inject DuplicateGuard Duplicates
 @inject ReminderEditor Reminders
 @implements IDisposable
 
@@ -197,7 +198,7 @@
                         }
                         else
                         {
-                            <MudLink Href="@Links.Download(document.Id)" download="" OnClick="() => OpenAsync(document)">@document.Title</MudLink>
+                            <MudLink Href="@Links.Download(document.Id, entry: ObjectId)" download="" OnClick="() => OpenAsync(document)">@document.Title</MudLink>
                         }
                         <MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere"><span data-testid="document-number">@document.Number</span> · @document.Current.FileName</MudText>
                         @if (OtherObjects(document) is { Count: > 0 } others)
@@ -302,7 +303,7 @@
                     else if (Desktop is not null && CanEdit && document.CanEdit && (document.LockedByName is null || document.LockedByMe))
                     {
                         <MudTooltip Text="@L["DocumentEdit"]">
-                            <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEdit"]" OnClick="() => RunAsync(() => Desktop.EditAsync(document.Id))"
+                            <MudIconButton Icon="@Icons.Material.Outlined.EditNote" Size="Size.Small" aria-label="@L["DocumentEdit"]" OnClick="() => RunAsync(() => Desktop.EditAsync(document.Id, ObjectId))"
                                            data-testid="document-edit" />
                         </MudTooltip>
                     }
@@ -320,7 +321,7 @@
                             <MudIconButton Icon="@Icons.Material.Outlined.OpenInNew" OnClick="() => OpenAsync(document)" aria-label="@L["CheckoutOpen"]" Size="Size.Small" data-testid="document-open" />
                         </MudTooltip>
                     }
-                    <DownloadButton Path="@DocumentClient.ContentUrl(document.Id, download: true)" />
+                    <DownloadButton Path="@DocumentClient.ContentUrl(document.Id, download: true, entry: ObjectId)" />
                     <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense Size="Size.Small" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
                         @if (CanEdit && document.CanEdit)
                         {
@@ -343,9 +344,9 @@
                         {
                             @if (document.Current.PreviewType is not null)
                             {
-                                <MudMenuItem Icon="@Icons.Custom.FileFormats.FilePdf" Href="@Downloads.Href(ChapterClient.PdfUrl(document.Id))" download="" OnClick="() => Downloads.SaveAsync(ChapterClient.PdfUrl(document.Id))" data-testid="document-pdf">@L["DocumentPdfDownload"]</MudMenuItem>
+                                <MudMenuItem Icon="@Icons.Custom.FileFormats.FilePdf" Href="@Downloads.Href(ChapterClient.PdfUrl(document.Id, ObjectId))" download="" OnClick="() => Downloads.SaveAsync(ChapterClient.PdfUrl(document.Id, ObjectId))" data-testid="document-pdf">@L["DocumentPdfDownload"]</MudMenuItem>
                             }
-                            <MudMenuItem Icon="@Icons.Custom.FileFormats.FileWord" Href="@Downloads.Href(ChapterClient.DocxUrl(document.Id))" download="" OnClick="() => Downloads.SaveAsync(ChapterClient.DocxUrl(document.Id))"
+                            <MudMenuItem Icon="@Icons.Custom.FileFormats.FileWord" Href="@Downloads.Href(ChapterClient.DocxUrl(document.Id, ObjectId))" download="" OnClick="() => Downloads.SaveAsync(ChapterClient.DocxUrl(document.Id, ObjectId))"
                                          data-testid="document-docx">@L["DocumentDocxDownload"]</MudMenuItem>
                             @if (CanEdit && document.CanEdit)
                             {
@@ -356,7 +357,7 @@
                         }
                         @foreach (var version in document.Versions.Skip(1))
                         {
-                            var versionPath = DocumentClient.ContentUrl(document.Id, version.Number, download: true);
+                            var versionPath = DocumentClient.ContentUrl(document.Id, version.Number, download: true, ObjectId);
                             <MudMenuItem Icon="@Icons.Material.Outlined.History" Href="@Downloads.Href(versionPath)" download="" OnClick="() => Downloads.SaveAsync(versionPath)" data-testid="document-version-download">
                                 @L["DocumentVersionDownload", version.Number, version.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), version.CreatedByName]
                             </MudMenuItem>
@@ -590,8 +591,7 @@
                     continue;
                 }
 
-                await using var stream = file.OpenReadStream(MaxBytes);
-                await Documents.UploadAsync(ObjectId, stream, file.Name, file.ContentType);
+                await Duplicates.UploadAsync(file, MaxBytes, (stream, check) => Documents.UploadAsync(ObjectId, stream, file.Name, file.ContentType, check: check));
             }
         });
     }
@@ -631,8 +631,8 @@
         var parameters = new DialogParameters<DocumentPreviewDialog>
         {
             { d => d.Url, Links.Preview(document.Id) },
-            { d => d.DownloadPath, DocumentClient.ContentUrl(document.Id, download: true) },
-            { d => d.FileName, document.Current.FileName },
+            { d => d.DownloadPath, DocumentClient.ContentUrl(document.Id, download: true, entry: ObjectId) },
+            { d => d.FileName, document.Current.DownloadName ?? document.Current.FileName },
             { d => d.Title, document.Title },
             { d => d.ContentType, document.Current.PreviewType ?? document.Current.ContentType },
             { d => d.Remind, CanEdit && document.CanEdit ? () => RemindAsync(document.Id) : null },
@@ -642,7 +642,7 @@
 
     /// <summary>Im Desktop-Client: mit der Standard-App öffnen; im Browser folgt der Link selbst.</summary>
     private Task OpenAsync(DocumentDto document) =>
-        Links.IsDesktop ? Links.OpenAsync(document.Id, null, document.Current.FileName) : Task.CompletedTask;
+        Links.IsDesktop ? Links.OpenAsync(DocumentClient.ContentUrl(document.Id, download: true, entry: ObjectId), document.Current.DownloadName ?? document.Current.FileName) : Task.CompletedTask;
 
     private async Task EditAsync(DocumentDto document)
     {
@@ -758,7 +758,7 @@
     /// oder LibreOffice öffnen sie über ihr Protokoll, jede Speicherung ist eine neue Version.
     /// </summary>
     private Task WebDavAsync(DocumentDto document, WebDavTarget target) =>
-        RunAsync(async () => await WebDav.OpenAsync(await Documents.StartWebDavAsync(document.Id), target));
+        RunAsync(async () => await WebDav.OpenAsync(await Documents.StartWebDavAsync(document.Id, entry: ObjectId), target));
 
     private async Task RunAsync(Func<Task> action)
     {

@@ -82,7 +82,7 @@ internal sealed class FakeOfflineDesktop : IDesktopPlatform
     {
     }
 
-    public Task EditAsync(Guid documentId) => Task.CompletedTask;
+    public Task EditAsync(Guid documentId, Guid? entryId = null) => Task.CompletedTask;
 
     public Task<bool> CheckInAsync(Guid documentId) => Task.FromResult(true);
 

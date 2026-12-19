@@ -29,7 +29,11 @@ public static class InboxIntake
             SourceDetail = sourceDetail is { Length: > 300 } ? sourceDetail[..300] : sourceDetail,
         };
         db.Documents.Add(document);
-        db.DocumentVersions.Add(DocumentEndpoints.Version(document.Id, 1, new DocumentEndpoints.Upload(fileName, contentType, hash, size, null), actor, now));
+        db.DocumentVersions.Add(DocumentEndpoints.Version(document.Id, 1, new DocumentEndpoints.Upload(fileName, contentType, hash, size, null)
+        {
+            // Den Namen einer Aufnahme vergibt myDocs; er sagt nichts darüber, ob sie schon da ist.
+            OriginalName = source == MyDocs.Shared.Documents.DocumentSources.Camera ? null : fileName,
+        }, actor, now));
         await processing.EnqueueAsync(hash, fileName, ct);
         document.ContentText = await processing.TextAsync(hash, ct);
         audit.Add(AuditActions.DocumentUploaded, actor, personId, documentId: document.Id, title: document.Title, details: $"{source}: {fileName}");

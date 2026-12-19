@@ -109,7 +109,7 @@ public sealed class MailIntakeTests(ServerFixture server) : IClassFixture<Server
         await RunAsync();
 
         var item = Assert.Single(await InboxAsync(_bea), i => i.Title == "Zählerstand 12345");
-        Assert.Equal(("Zählerstand 12345.txt", "text/plain"), (item.Current.FileName, item.Current.ContentType));
+        Assert.Equal(("Zählerstand 12345.txt", "text/plain"), (item.Current.OriginalName, item.Current.ContentType));
         var text = await _bea.GetStringAsync($"/api/documents/{item.Id}/content", Ct);
         Assert.Contains($"Von: {_beaEmail}", text, StringComparison.Ordinal);
         Assert.Contains("Zählerstand: 12345 kWh", text, StringComparison.Ordinal);

@@ -9,7 +9,7 @@ public sealed class InboxClient(HttpClient http)
     public Task<List<InboxItemDto>> ListAsync(bool discarded = false, CancellationToken ct = default) =>
         http.GetAsync<List<InboxItemDto>>($"api/inbox{(discarded ? "?discarded=true" : string.Empty)}", ct);
 
-    public async Task<InboxItemDto> UploadAsync(Stream content, string fileName, string contentType, bool household, string? source = null, CancellationToken ct = default)
+    public async Task<InboxItemDto> UploadAsync(Stream content, string fileName, string contentType, bool household, string? source = null, bool check = false, CancellationToken ct = default)
     {
         using var form = new MultipartFormDataContent();
         var file = new StreamContent(content);
@@ -24,6 +24,11 @@ public sealed class InboxClient(HttpClient http)
         if (source is not null)
         {
             query.Add($"source={Uri.EscapeDataString(source)}");
+        }
+
+        if (check)
+        {
+            query.Add("check=true");
         }
 
         using var message = new HttpRequestMessage(HttpMethod.Post, new Uri($"api/inbox{(query.Count > 0 ? "?" + string.Join('&', query) : string.Empty)}", UriKind.Relative)) { Content = form };

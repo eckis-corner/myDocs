@@ -58,9 +58,9 @@ public sealed class ChapterClient(HttpClient http)
     public static string DraftPreviewUrl(Guid id, Guid token, bool download = false) =>
         $"{DraftPreviewUrl(id)}/{token}{(download ? "?download=true" : string.Empty)}";
 
-    public static string PdfUrl(Guid id) => $"api/documents/{id}/pdf";
+    public static string PdfUrl(Guid id, Guid? entry = null) => DocumentClient.WithEntry($"api/documents/{id}/pdf", entry);
 
-    public static string DocxUrl(Guid id) => $"api/documents/{id}/docx";
+    public static string DocxUrl(Guid id, Guid? entry = null) => DocumentClient.WithEntry($"api/documents/{id}/docx", entry);
 
     /// <summary>PDF als eigenes, festes Dokument ablegen (198).</summary>
     public Task<DocumentDto> FreezePdfAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<DocumentDto>($"api/documents/{id}/pdf/freeze", ct);

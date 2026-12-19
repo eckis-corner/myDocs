@@ -257,7 +257,7 @@ internal static partial class ChapterEndpoints
 
         var (hash, size) = await blobs.StoreAsync(new MemoryStream(Encoding.UTF8.GetBytes(markdown)), long.MaxValue, ct);
         var fileName = $"{TemplateEndpoints.SafeFileName(draft.Title)}.md";
-        var version = DocumentEndpoints.Version(id, number, new DocumentEndpoints.Upload(fileName, "text/markdown", hash, size, null), caller.UserId, now);
+        var version = DocumentEndpoints.Version(id, number, new DocumentEndpoints.Upload(fileName, "text/markdown", hash, size, null) { OriginalName = null }, caller.UserId, now);
         version.Note = note;
         db.DocumentVersions.Add(version);
         await processing.EnqueueAsync(hash, fileName, ct);
@@ -425,7 +425,7 @@ internal static partial class ChapterEndpoints
         if (await ReadTextAsync(blobs, current, ct) != request.Text)
         {
             var (hash, size) = await blobs.StoreAsync(new MemoryStream(Encoding.UTF8.GetBytes(request.Text)), long.MaxValue, ct);
-            db.DocumentVersions.Add(DocumentEndpoints.Version(id, current.Number + 1, new DocumentEndpoints.Upload(current.FileName, "text/plain", hash, size, null), caller.UserId, now));
+            db.DocumentVersions.Add(DocumentEndpoints.Version(id, current.Number + 1, new DocumentEndpoints.Upload(current.FileName, "text/plain", hash, size, null) { OriginalName = current.OriginalName }, caller.UserId, now));
             await processing.EnqueueAsync(hash, current.FileName, ct);
             document.UpdatedAt = now;
             document.ContentText = Shorten(request.Text);

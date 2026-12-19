@@ -1,0 +1,20 @@
+@* Ein vermutlich schon vorhandenes Dokument (300): was gleich ist, wo es liegt, wann es kam. *@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+
+<MudText Typo="Typo.body2" Style="overflow-wrap: anywhere"><b>@Match.Title</b> · @Match.Number</MudText>
+<MudText Typo="Typo.caption" Class="mydocs-muted" Style="overflow-wrap: anywhere">
+    @(Match.SameContent ? L["DuplicateSameContent"] : L["DuplicateSameName"]) · @L["DuplicateUploaded", Match.UploadedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)] ·
+    @if (Match.Entry is { } entry)
+    {
+        <MudLink Href="@($"object/{entry.Id}")" Typo="Typo.caption" Target="_blank" data-testid="duplicate-link">@entry.Title</MudLink>
+    }
+    else
+    {
+        <MudLink Href="@($"inbox?document={Match.Id}")" Typo="Typo.caption" Target="_blank" data-testid="duplicate-link">@L["InboxTitle"]</MudLink>
+    }
+</MudText>
+
+@code {
+    [Parameter, EditorRequired] public DuplicateDto Match { get; set; } = default!;
+}

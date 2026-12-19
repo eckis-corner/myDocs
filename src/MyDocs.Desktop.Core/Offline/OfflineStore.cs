@@ -150,7 +150,7 @@ public sealed class OfflineStore(DesktopPaths paths, ISecretStore secrets, Func<
                     }
 
                     copies.Add(new OfflineDocument(document.Id, document.Number, document.Title, document.DocumentDate, document.Kind, current.Number,
-                        current.FileName, current.ContentType, current.Size, file));
+                        current.DownloadName ?? current.FileName, current.ContentType, current.Size, file));
                 }
 
                 var text = id.ToString();

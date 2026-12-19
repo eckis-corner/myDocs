@@ -459,7 +459,7 @@ internal static partial class TemplateEndpoints
             db.DocumentObjects.Add(new DocumentObject { DocumentId = document.Id, ObjectId = item.Id });
         }
 
-        db.DocumentVersions.Add(DocumentEndpoints.Version(document.Id, 1, new DocumentEndpoints.Upload(fileName, format.ContentType, hash, size, null), caller.UserId, now));
+        db.DocumentVersions.Add(DocumentEndpoints.Version(document.Id, 1, new DocumentEndpoints.Upload(fileName, format.ContentType, hash, size, null) { OriginalName = null }, caller.UserId, now));
         await processing.EnqueueAsync(hash, fileName, ct);
         document.ContentText = await processing.TextAsync(hash, ct);
         await SearchIndex.UpdateAsync(db, document, ct);

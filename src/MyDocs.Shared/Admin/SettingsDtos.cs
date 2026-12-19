@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using System.Text.RegularExpressions;
+using MyDocs.Shared.Documents;
 
 namespace MyDocs.Shared.Admin;
 
@@ -119,6 +120,9 @@ public sealed record AdminSettingsDto
 
     public VersionThinningDto Thinning { get; init; } = new();
 
+    /// <summary>Formate der Dateinamen (299).</summary>
+    public FileNameSettingsDto FileNames { get; init; } = new();
+
     /// <summary>Obergrenze aus der Umgebung (<c>MyDocs__MaxFileSizeMegabytes</c>); nur zur Anzeige, wird beim Speichern ignoriert.</summary>
     public int FileSizeCeilingMegabytes { get; init; } = 100;
 }
@@ -235,6 +239,17 @@ public static partial class AdminSettingsValidation
         if (!IsValid(thinning))
         {
             errors["thinning.days"] = SettingsErrors.Range;
+        }
+
+        var names = settings.FileNames ?? new FileNameSettingsDto();
+        if (FileNameFormat.Validate(names.Download, allowEntry: true) is { } download)
+        {
+            errors["fileNames.download"] = download;
+        }
+
+        if (FileNameFormat.Validate(names.Stored, allowEntry: false) is { } stored)
+        {
+            errors["fileNames.stored"] = stored;
         }
 
         return errors;

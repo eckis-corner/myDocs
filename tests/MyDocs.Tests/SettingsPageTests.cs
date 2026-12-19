@@ -173,9 +173,42 @@ public sealed class SettingsPageTests : BunitContext
         var page = Render<AdminPage>();
 
         page.WaitForElement("[data-testid=users-panel]");
-        Assert.Equal(["Allgemein", "E-Mail", "Mail-Eingang", "Posteingangsregeln", "ntfy", "Verarbeitung", "Formate", "Dokumentarten", "PDF", "Sicherung", "Benutzer", "Protokoll", "Papierkorb", "Gesamtes Protokoll"],
+        Assert.Equal(["Allgemein", "Dateinamen", "E-Mail", "Mail-Eingang", "Posteingangsregeln", "ntfy", "Verarbeitung", "Formate", "Dokumentarten", "PDF", "Sicherung", "Benutzer", "Protokoll", "Papierkorb", "Gesamtes Protokoll"],
             page.FindAll(".mud-tab").Select(t => t.TextContent.Trim()).ToList());
         Assert.Empty(page.FindAll("[data-testid=settings-save]"));
+    }
+
+    /// <summary>Dateinamen (299): Vorschau beim Tippen, Fehler vor dem Speichern, Zurück zur Vorgabe.</summary>
+    [Fact]
+    public void FileNamesShowAPreviewAndAreCheckedBeforeSaving()
+    {
+        AdminSettingsDto? sent = null;
+        _api.OnJson("GET /api/admin/settings", new AdminSettingsDto { FileSizeCeilingMegabytes = 100 })
+            .On("PUT /api/admin/settings", request =>
+            {
+                sent = request.Content!.ReadFromJsonAsync<AdminSettingsDto>().GetAwaiter().GetResult();
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = JsonContent.Create(sent!) };
+            });
+        var page = Render<AdminPage>();
+        OpenTab(page, "Dateinamen");
+        page.WaitForAssertion(() => Assert.Contains("Hausrat Gartenstraße - Prämie für das neue Versicherungsjahr - 2026-03-09.pdf",
+            page.Find("[data-testid=file-name-download-preview]").TextContent, StringComparison.Ordinal));
+        // Jedes Beispiel der Hilfe im Reiter ergibt etwas.
+        Assert.DoesNotContain(page.FindAll("[data-testid=file-name-options] tbody tr, [data-testid=file-name-placeholders] tbody tr"), r => r.Children[1].TextContent.Trim().Length == 0);
+
+        page.Find("input[data-testid=file-name-stored]").Input("{Objekt}");
+        Assert.Contains("gehen nur beim Herunterladen", page.Markup, StringComparison.Ordinal);
+        Assert.Empty(page.FindAll("[data-testid=file-name-stored-preview]"));
+        page.Find("[data-testid=settings-save]").Click();
+        page.WaitForElement("[data-testid=settings-errors]");
+        Assert.Null(sent);
+
+        page.Find("[data-testid=file-names-reset]").Click();
+        page.Find("input[data-testid=file-name-download]").Input("{Datum:TT.MM.JJ} {Titel:max 15,GROSS}");
+        Assert.Contains("09.03.26 PRÄMIE FÜR DAS.pdf", page.Find("[data-testid=file-name-download-preview]").TextContent, StringComparison.Ordinal);
+        page.Find("[data-testid=settings-save]").Click();
+        page.WaitForAssertion(() => Assert.NotNull(sent));
+        Assert.Equal(("{Titel} - {Datum}", "{Datum:TT.MM.JJ} {Titel:max 15,GROSS}"), (sent!.FileNames.Stored, sent.FileNames.Download));
     }
 
     /// <summary>Mitglieder sehen nur Protokoll und Papierkorb; die Einstellungen werden gar nicht erst geladen.</summary>

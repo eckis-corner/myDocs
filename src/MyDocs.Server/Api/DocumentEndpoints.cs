@@ -7,6 +7,7 @@ using Microsoft.Net.Http.Headers;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Server.Infrastructure.Inbox;
 using MyDocs.Server.Infrastructure.Objects;
@@ -60,9 +61,10 @@ internal static class DocumentEndpoints
         var ids = await db.DocumentObjects.Where(l => l.ObjectId == id).Select(l => l.DocumentId).ToListAsync(ct);
         var documents = await db.Documents.Where(d => ids.Contains(d.Id) && !d.IsDeleted).OrderByDescending(d => d.DocumentDate ?? DateOnly.MinValue).ThenBy(d => d.Title).ToListAsync(ct);
         var result = new List<DocumentDto>();
+        var naming = await FileNaming.LoadAsync(db, ct);
         foreach (var document in documents)
         {
-            result.Add(await ToDtoAsync(document, caller, access, db, ct));
+            result.Add(await ToDtoAsync(document, caller, access, db, ct, id, naming));
         }
 
         return TypedResults.Ok(result);
@@ -74,7 +76,7 @@ internal static class DocumentEndpoints
         return await FindVisibleAsync(id, caller, access, db, ct) is { } document ? TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct)) : NotFound();
     }
 
-    private static async Task<IResult> UploadAsync(Guid id, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
+    private static async Task<IResult> UploadAsync(Guid id, bool? check, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
         BlobStore blobs, ProcessingScheduler queue, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
@@ -94,6 +96,11 @@ internal static class DocumentEndpoints
             return problem;
         }
 
+        if (check == true && await Duplicates.ProblemAsync(db, access, caller, blobs, upload, ct) is { } duplicate)
+        {
+            return duplicate;
+        }
+
         var now = time.GetUtcNow();
         var document = new Document
         {
@@ -111,7 +118,7 @@ internal static class DocumentEndpoints
         await SearchIndex.UpdateAsync(db, document, ct);
         audit.Add(AuditActions.DocumentUploaded, caller.UserId, item.OwnerPersonId, item.Id, document.Id, document.Title, upload.FileName);
         await db.SaveChangesAsync(ct);
-        return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
+        return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct, id));
     }
 
     private static async Task<IResult> AddVersionAsync(Guid id, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
@@ -153,19 +160,19 @@ internal static class DocumentEndpoints
         return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
     }
 
-    private static async Task<IResult> ContentAsync(Guid id, int? version, bool? download, bool? offline, ClaimsPrincipal principal, ObjectAccess access,
+    private static async Task<IResult> ContentAsync(Guid id, int? version, bool? download, bool? offline, Guid? entry, ClaimsPrincipal principal, ObjectAccess access,
         MyDocsDbContext db, BlobStore blobs, AuditLog audit, HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         // Offline-Kopie im Desktop-Client (251): im Protokoll als solche erkennbar.
-        if (await OpenAsync(id, version, caller, access, db, audit, offline == true ? "offline" : "download", ct) is not { } file)
+        if (await OpenAsync(id, version, caller, access, db, audit, offline == true ? "offline" : "download", entry, ct) is not ({ } file, var name))
         {
             return NotFound();
         }
 
         // Nur ausgewählte Typen zeigt der Browser direkt; alles andere ist ein Download ohne Vorschau.
         var inline = download != true && Previews.InlineTypes.Contains(file.ContentType);
-        return Stream(response, blobs, file.BlobHash, file.Size, inline ? file.ContentType : "application/octet-stream", file.FileName, inline);
+        return Stream(response, blobs, file.BlobHash, file.Size, inline ? file.ContentType : "application/octet-stream", name, inline);
     }
 
     /// <summary>
@@ -176,7 +183,7 @@ internal static class DocumentEndpoints
         MyDocsDbContext db, BlobStore blobs, AuditLog audit, HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
-        if (await OpenAsync(id, version, caller, access, db, audit, "preview", ct) is not { } file)
+        if (await OpenAsync(id, version, caller, access, db, audit, "preview", null, ct) is not ({ } file, var name))
         {
             return NotFound();
         }
@@ -184,11 +191,11 @@ internal static class DocumentEndpoints
         var pdf = await db.BlobDerivatives.AsNoTracking().FirstOrDefaultAsync(d => d.SourceHash == file.BlobHash && d.Kind == DerivativeKinds.Pdf, ct);
         if (pdf is not null)
         {
-            return Stream(response, blobs, pdf.BlobHash, pdf.Size, "application/pdf", Path.ChangeExtension(file.FileName, ".pdf"), inline: true);
+            return Stream(response, blobs, pdf.BlobHash, pdf.Size, "application/pdf", Path.ChangeExtension(name, ".pdf"), inline: true);
         }
 
         return Previews.InlineTypes.Contains(file.ContentType)
-            ? Stream(response, blobs, file.BlobHash, file.Size, file.ContentType, file.FileName, inline: true)
+            ? Stream(response, blobs, file.BlobHash, file.Size, file.ContentType, name, inline: true)
             : NotFound();
     }
 
@@ -207,18 +214,28 @@ internal static class DocumentEndpoints
     }
 
     /// <summary>Öffnen einer Version (Download oder Vorschau): Rechte, Protokoll des Eigentümers und Admin-Einsicht (31, 106).</summary>
-    private static async Task<DocumentVersion?> OpenAsync(Guid id, int? version, Caller caller, ObjectAccess access, MyDocsDbContext db, AuditLog audit, string context, CancellationToken ct)
+    /// <param name="entry">Eintrag, an dem geöffnet wird; er steht im Dateinamen (299).</param>
+    private static async Task<(DocumentVersion? File, string Name)> OpenAsync(Guid id, int? version, Caller caller, ObjectAccess access, MyDocsDbContext db, AuditLog audit,
+        string context, Guid? entry, CancellationToken ct)
     {
         if (await FindVisibleAsync(id, caller, access, db, ct) is not { } document || await FindVersionAsync(db, id, version, ct) is not { } file)
         {
-            return null;
+            return (null, string.Empty);
         }
 
         var linked = VisibleObjects(access, caller).Where(o => db.DocumentObjects.Any(l => l.DocumentId == id && l.ObjectId == o.Id));
         await access.RecordForeignAccessAsync(caller, await linked.ToListAsync(ct), context, ct);
         await audit.WriteAsync(AuditActions.DocumentDownloaded, caller.UserId, await OwnerAsync(db, id, ct), documentId: id, title: document.Title,
             details: $"{file.Number}: {file.FileName}{context switch { "preview" => " (Vorschau)", "offline" => " (offline)", _ => string.Empty }}", ct: ct);
-        return file;
+        return (file, await DownloadNameAsync(document, file, caller, access, db, entry, null, ct));
+    }
+
+    /// <summary>Dateiname beim Herunterladen, Öffnen und Bearbeiten (299).</summary>
+    internal static async Task<string> DownloadNameAsync(Document document, DocumentVersion version, Caller caller, ObjectAccess access, MyDocsDbContext db,
+        Guid? entry, string? extension, CancellationToken ct)
+    {
+        var latest = await db.DocumentVersions.Where(v => v.DocumentId == document.Id).MaxAsync(v => v.Number, ct);
+        return (await FileNaming.LoadAsync(db, ct)).Download(document, version, latest, await FileNaming.EntryAsync(db, access, caller, document.Id, entry, ct), extension);
     }
 
     private static Task<DocumentVersion?> FindVersionAsync(MyDocsDbContext db, Guid id, int? version, CancellationToken ct)
@@ -517,7 +534,12 @@ internal static class DocumentEndpoints
         return TypedResults.Ok(await Infrastructure.Documents.DocumentArchive.ShelfAsync(db, access, caller, trash, filter, ct));
     }
 
-    internal sealed record Upload(string FileName, string ContentType, string Hash, long Size, IResult? Problem);
+    /// <param name="FileName">Name der Datei; er entscheidet über die Endung, den Rest bestimmt das Format (299).</param>
+    internal sealed record Upload(string FileName, string ContentType, string Hash, long Size, IResult? Problem)
+    {
+        /// <summary>Name vom Hochladen; bei Bearbeitetem der der bisherigen Version, null bei in myDocs Erzeugtem.</summary>
+        public string? OriginalName { get; init; } = FileName;
+    }
 
     /// <summary>Liest die erste Datei aus dem Multipart-Body und verschlüsselt sie beim Lesen (kein Klartext auf der Platte).</summary>
     internal static async Task<Upload> ReadFileAsync(HttpRequest request, BlobStore blobs, MyDocsOptions options, CancellationToken ct)
@@ -585,6 +607,7 @@ internal static class DocumentEndpoints
         Number = number,
         BlobHash = upload.Hash,
         FileName = upload.FileName,
+        OriginalName = upload.OriginalName,
         ContentType = upload.ContentType,
         Size = upload.Size,
         CreatedAt = at,
@@ -622,24 +645,29 @@ internal static class DocumentEndpoints
         return false;
     }
 
-    internal static async Task<DocumentDto> ToDtoAsync(Document document, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
+    internal static async Task<DocumentDto> ToDtoAsync(Document document, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct,
+        Guid? entryId = null, FileNaming? naming = null)
     {
         var rows = await (from v in db.DocumentVersions
                           join u in db.Users on v.CreatedBy equals u.Id into users
                           from user in users.DefaultIfEmpty()
                           where v.DocumentId == document.Id
                           orderby v.Number descending
-                          select new { v.Number, v.FileName, v.ContentType, v.Size, v.CreatedAt, v.BlobHash, v.Note, Name = user != null ? user.DisplayName : "?" }).ToListAsync(ct);
+                          select new { Version = v, v.Number, v.FileName, v.ContentType, v.Size, v.CreatedAt, v.BlobHash, v.Note, Name = user != null ? user.DisplayName : "?" }).ToListAsync(ct);
         var hashes = rows.Select(r => r.BlobHash).Distinct().ToList();
         var states = await db.ProcessingJobs.Where(j => hashes.Contains(j.SourceHash)).ToDictionaryAsync(j => j.SourceHash, j => j.State, ct);
         var derived = (await db.BlobDerivatives.Where(d => hashes.Contains(d.SourceHash)).Select(d => new { d.SourceHash, d.Kind }).ToListAsync(ct))
             .Select(d => (d.SourceHash, d.Kind)).ToHashSet();
+        naming ??= await FileNaming.LoadAsync(db, ct);
+        var entry = await FileNaming.EntryAsync(db, access, caller, document.Id, entryId, ct);
         var versions = rows.Select(r => new DocumentVersionDto(r.Number, r.FileName, r.ContentType, r.Size, r.CreatedAt, r.Name)
         {
             Processing = states.GetValueOrDefault(r.BlobHash, ProcessingStates.Done),
             PreviewType = derived.Contains((r.BlobHash, DerivativeKinds.Pdf)) ? "application/pdf" : Previews.InlineTypes.Contains(r.ContentType) ? r.ContentType : null,
             HasThumbnail = derived.Contains((r.BlobHash, DerivativeKinds.Thumbnail)),
             Note = r.Note,
+            OriginalName = r.Version.OriginalName,
+            DownloadName = naming.Download(document, r.Version, rows[0].Number, entry),
         }).ToList();
         var visible = VisibleObjects(access, caller).Select(o => o.Id);
         var objects = await db.DocumentObjects.Where(l => l.DocumentId == document.Id && visible.Contains(l.ObjectId)).Select(l => l.ObjectId).ToListAsync(ct);

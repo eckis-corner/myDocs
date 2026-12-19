@@ -146,7 +146,7 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
         return [.. versions.Select(v => pdfs.TryGetValue(v.BlobHash, out var pdf)
             ? new DocumentVersion
             {
-                Id = v.Id, DocumentId = v.DocumentId, Number = v.Number, BlobHash = pdf.BlobHash, FileName = Path.ChangeExtension(v.FileName, ".pdf"),
+                Id = v.Id, DocumentId = v.DocumentId, Number = v.Number, BlobHash = pdf.BlobHash, FileName = Path.ChangeExtension(v.FileName, ".pdf"), OriginalName = v.OriginalName,
                 ContentType = "application/pdf", Size = pdf.Size, CreatedAt = v.CreatedAt, CreatedBy = v.CreatedBy,
             }
             : v)];
@@ -200,7 +200,9 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
         var rows = await (from l in db.DocumentObjects
                           join d in db.Documents on l.DocumentId equals d.Id
                           where objectIds.Contains(l.ObjectId) && d.ToMyLife && !d.IsDeleted && !d.InInbox
-                          select new { l.ObjectId, d.Id, d.Title, d.DocumentDate }).ToListAsync(ct);
+                          join o in db.Objects on l.ObjectId equals o.Id
+                          select new { l.ObjectId, ObjectTitle = o.Title, o.TypeKey, d.Id, d.Title, d.DocumentDate, d.Number, d.Kind, d.CreatedAt }).ToListAsync(ct);
+        var naming = await Documents.FileNaming.LoadAsync(db, ct);
         var documentIds = rows.Select(r => r.Id).Distinct().ToList();
         var versions = (await AsPdfAsync((await db.DocumentVersions.AsNoTracking().Where(v => documentIds.Contains(v.DocumentId)).ToListAsync(ct))
             .GroupBy(v => v.DocumentId).Select(g => g.MaxBy(v => v.Number)!).ToList(), ct)).ToDictionary(v => v.DocumentId);
@@ -209,7 +211,10 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
             .ToDictionary(g => g.Key, g => g.OrderBy(r => r.Id).Select(r =>
             {
                 var v = versions[r.Id];
-                return new BridgeDocument(r.Id, v.BlobHash, r.Title, v.FileName, v.ContentType, v.Size, r.DocumentDate);
+                var document = new Document { Id = r.Id, Number = r.Number, Title = r.Title, DocumentDate = r.DocumentDate, Kind = r.Kind, CreatedAt = r.CreatedAt };
+                // Der Name wie beim Herunterladen an diesem Eintrag (299).
+                var name = naming.Download(document, v, v.Number, new Documents.FileNaming.Entry(r.ObjectId, r.ObjectTitle, r.TypeKey));
+                return new BridgeDocument(r.Id, v.BlobHash, r.Title, name, v.ContentType, v.Size, r.DocumentDate);
             }).ToList());
     }
 

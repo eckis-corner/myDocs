@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DocumentLinks>();
         services.AddScoped<Downloader>();
         services.AddScoped<WebDavOpener>();
+        services.AddScoped<DuplicateGuard>();
         services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<SessionService>());
         services.AddAuthorizationCore();
         services.AddCascadingAuthenticationState();

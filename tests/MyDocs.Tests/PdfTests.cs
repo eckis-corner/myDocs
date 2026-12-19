@@ -219,7 +219,7 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
 
         using var download = await _member.GetAsync(ChapterClient.DraftPreviewUrl(document, token, download: true), Ct);
         Assert.Equal("attachment", download.Content.Headers.ContentDisposition?.DispositionType);
-        Assert.Equal("Vorschau mit Adresse (Entwurf).pdf", download.Content.Headers.ContentDisposition?.FileNameStar);
+        Assert.Matches("^Vorschau mit Adresse - \\d{4}-\\d{2}-\\d{2} \\(Entwurf\\)\\.pdf$", download.Content.Headers.ContentDisposition?.FileNameStar);
         Assert.Equal("DENY", Assert.Single(download.Headers.GetValues("X-Frame-Options")));
 
         // Nur für die Person, die den Entwurf erzeugt hat; ein neuer Entwurf ersetzt den alten.

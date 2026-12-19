@@ -21,7 +21,7 @@ public sealed class DocumentLinks(IServiceProvider services)
     public string Image(Guid documentId, Guid attachmentId) => Wrap(MyDocs.ApiClient.ChapterClient.ImageUrl(documentId, attachmentId));
 
     /// <summary>Ziel für den Titel eines Dokuments ohne Vorschau; null im Desktop, dort öffnet <c>OpenAsync</c> die Datei.</summary>
-    public string? Download(Guid id, int? version = null) => Desktop is null ? DocumentClient.ContentUrl(id, version, download: true) : null;
+    public string? Download(Guid id, int? version = null, Guid? entry = null) => Desktop is null ? DocumentClient.ContentUrl(id, version, download: true, entry) : null;
 
     /// <summary>Vorschau des Arbeitsstands, im Rahmen anzeigbar.</summary>
     public string DraftPreview(Guid id, Guid token) => Wrap(MyDocs.ApiClient.ChapterClient.DraftPreviewUrl(id, token));

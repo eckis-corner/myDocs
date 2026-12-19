@@ -9,7 +9,7 @@ public interface IDesktopPlatform
     /// <summary>Adresse für <c>img</c> und <c>iframe</c> zu einem API-Pfad wie <c>api/documents/{id}/preview</c>.</summary>
     string ResourceUrl(string apiPath);
 
-    /// <summary>Lädt eine Version herunter und öffnet sie schreibgeschützt mit der Standard-App.</summary>
+    /// <summary>Lädt eine Version herunter und öffnet sie schreibgeschützt mit der Standard-App. Den Namen gibt der Server vor, <paramref name="fileName"/> ist der Ersatz.</summary>
     Task OpenAsync(Guid documentId, int? version, string fileName);
 
     /// <summary>Lädt eine Datei der API (etwa das Entwurfs-PDF) und öffnet sie schreibgeschützt mit der Standard-App.</summary>
@@ -33,7 +33,8 @@ public interface IDesktopPlatform
     event Action? CheckoutsChanged;
 
     /// <summary>Auschecken und mit der Standard-App öffnen; ist sie schon ausgecheckt, nur öffnen.</summary>
-    Task EditAsync(Guid documentId);
+    /// <param name="entryId">Eintrag, an dem geöffnet wird; er steht im Dateinamen (299).</param>
+    Task EditAsync(Guid documentId, Guid? entryId = null);
 
     /// <summary>Letzte Änderungen hochladen, Sperre aufheben, lokale Kopie entfernen; false, wenn noch nicht alles oben ist.</summary>
     Task<bool> CheckInAsync(Guid documentId);

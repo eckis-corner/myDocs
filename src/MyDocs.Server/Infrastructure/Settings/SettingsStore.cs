@@ -180,6 +180,11 @@ public sealed class SettingsStore : IDisposable
         },
         Backup = settings.Backup ?? new BackupSettingsDto(),
         Thinning = settings.Thinning ?? new VersionThinningDto(),
+        FileNames = new MyDocs.Shared.Documents.FileNameSettingsDto
+        {
+            Stored = settings.FileNames?.Stored?.Trim() ?? MyDocs.Shared.Documents.FileNameSettingsDto.DefaultStored,
+            Download = settings.FileNames?.Download?.Trim() ?? MyDocs.Shared.Documents.FileNameSettingsDto.DefaultDownload,
+        },
     };
 
     private string? Secret(string? incoming, string? currentProtected, string purpose) => incoming switch

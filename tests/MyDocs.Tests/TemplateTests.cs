@@ -141,7 +141,7 @@ public sealed class TemplateTests(ServerFixture server) : IClassFixture<ServerFi
         }, Ct);
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
         var document = (await created.Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
-        Assert.Equal("Kündigung Haftpflicht.docx", document.Current.FileName);
+        Assert.Equal("Kündigung Haftpflicht - 2026-11-29.docx", document.Current.FileName);
         Assert.Equal("cancellation", document.Kind);
         Assert.Equal([policy], document.ObjectIds);
 
@@ -168,7 +168,8 @@ public sealed class TemplateTests(ServerFixture server) : IClassFixture<ServerFi
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
         var document = (await created.Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
         Assert.Empty(document.ObjectIds);
-        Assert.Equal("Haushaltsbuch 2027.xlsx", document.Current.FileName);
+        Assert.Matches("^Haushaltsbuch 2027 - \\d{4}-\\d{2}-\\d{2}\\.xlsx$", document.Current.FileName);
+        Assert.Null(document.Current.OriginalName);
         Assert.StartsWith("application/vnd.openxmlformats-officedocument.spreadsheetml", document.Current.ContentType, StringComparison.Ordinal);
 
         var inbox = (await _member.GetFromJsonAsync<List<InboxItemDto>>("/api/inbox", Ct))!;
@@ -191,7 +192,7 @@ public sealed class TemplateTests(ServerFixture server) : IClassFixture<ServerFi
             RecipientAddress = "Weg 1\n12345 Ort",
         }, Ct);
         var document = (await created.Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
-        Assert.Equal("Mein Brief.odt", document.Current.FileName);
+        Assert.Matches("^Mein Brief - \\d{4}-\\d{2}-\\d{2}\\.odt$", document.Current.FileName);
         using var zip = new ZipArchive(new MemoryStream(await _member.GetByteArrayAsync($"/api/documents/{document.Id}/content?download=true", Ct)));
         Assert.Equal("application/vnd.oasis.opendocument.text", new StreamReader(zip.GetEntry("mimetype")!.Open()).ReadToEnd());
         var content = new StreamReader(zip.GetEntry("content.xml")!.Open()).ReadToEnd();

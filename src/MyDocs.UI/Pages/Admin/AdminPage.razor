@@ -72,6 +72,18 @@
                     }
                 </MudTabPanel>
 
+                <MudTabPanel Text="@L["SettingsTabFileNames"]" Icon="@Icons.Material.Outlined.DriveFileRenameOutline" ID="@TabFileNames">
+                    <WindowHelp Tab Window="einstellungen-dateinamen" Topics="dateinamen" />
+                    @if (_loaded is not null)
+                    {
+                        <FileNamesPanel @bind-Download="_downloadName" @bind-Stored="_storedName" />
+                    }
+                    else
+                    {
+                        @SettingsLoading
+                    }
+                </MudTabPanel>
+
                 <MudTabPanel Text="@L["SettingsTabMail"]" Icon="@Icons.Material.Outlined.Email" ID="@TabMail">
                     <WindowHelp Tab Window="einstellungen-mail" Topics="einstellungen" />
                     @if (_loaded is { } loaded)
@@ -294,17 +306,17 @@
 
 @code {
     // Schlüssel der Reiter; sie stehen auch in ?tab=, etwa für Links aus der Anleitung und aus Mails.
-    public const string TabAudit = "audit", TabTrash = "trash", TabGeneral = "general", TabMail = "mail", TabInbox = "inbox", TabInboxRules = "inbox-rules", TabNtfy = "ntfy",
+    public const string TabAudit = "audit", TabTrash = "trash", TabGeneral = "general", TabFileNames = "file-names", TabMail = "mail", TabInbox = "inbox", TabInboxRules = "inbox-rules", TabNtfy = "ntfy",
         TabProcessing = "processing", TabFormats = "formats", TabKinds = "kinds", TabPdf = "pdf", TabBackup = "backup", TabUsers = "users", TabAuditAll = "audit-all";
 
     /// <summary>Reiter für alle in der Reihenfolge der Seite.</summary>
     private static readonly string[] MemberTabs = [TabAudit, TabTrash];
 
     /// <summary>Reiter für Administratoren in der Reihenfolge der Seite: Allgemein zuerst, Protokoll und Papierkorb nach den Benutzern.</summary>
-    private static readonly string[] AdminTabs = [TabGeneral, TabMail, TabInbox, TabInboxRules, TabNtfy, TabProcessing, TabFormats, TabKinds, TabPdf, TabBackup, TabUsers, .. MemberTabs, TabAuditAll];
+    private static readonly string[] AdminTabs = [TabGeneral, TabFileNames, TabMail, TabInbox, TabInboxRules, TabNtfy, TabProcessing, TabFormats, TabKinds, TabPdf, TabBackup, TabUsers, .. MemberTabs, TabAuditAll];
 
     /// <summary>Reiter, die zur gemeinsamen Einstellung gehören und deshalb „Speichern“ unter den Reitern zeigen.</summary>
-    private static readonly HashSet<string> SharedTabs = [TabGeneral, TabMail, TabInbox, TabNtfy, TabBackup];
+    private static readonly HashSet<string> SharedTabs = [TabGeneral, TabFileNames, TabMail, TabInbox, TabNtfy, TabBackup];
 
     private static readonly Dictionary<string, object> NoAutofill = new() { ["autocomplete"] = "off" };
     private static readonly Dictionary<string, object> NewPassword = new() { ["autocomplete"] = "new-password" };
@@ -325,6 +337,7 @@
     private int _imapPort = 993;
     private SmtpSecurity _imapSecurity = SmtpSecurity.SslOnConnect;
     private bool _includeDocuments = true;
+    private string? _downloadName, _storedName;
 
     [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
 
@@ -405,6 +418,8 @@
         _keepAllDays = settings.Thinning.KeepAllDays;
         _dailyUntilDays = settings.Thinning.DailyUntilDays;
         _thinningPreview = null;
+        _downloadName = settings.FileNames.Download;
+        _storedName = settings.FileNames.Stored;
     }
 
     private VersionThinningDto CollectThinning() => new() { Enabled = _thinningEnabled, KeepAllDays = _keepAllDays, DailyUntilDays = _dailyUntilDays };
@@ -464,6 +479,7 @@
     {
         var tab = _errors.Keys.Select(field => field.Split('.')[0] switch
         {
+            "fileNames" => TabFileNames,
             "smtp" => TabMail,
             "imap" => TabInbox,
             "ntfy" => TabNtfy,
@@ -501,6 +517,7 @@
         MaxFileSizeMegabytes = _maxFileSize,
         Backup = new BackupSettingsDto { Hour = _backupHour, KeepDaily = _keepDaily, KeepWeekly = _keepWeekly, KeepMonthly = _keepMonthly, IncludeDocuments = _includeDocuments },
         Thinning = CollectThinning(),
+        FileNames = new FileNameSettingsDto { Download = _downloadName ?? string.Empty, Stored = _storedName ?? string.Empty },
     };
 
     private async Task<bool> SaveAsync()

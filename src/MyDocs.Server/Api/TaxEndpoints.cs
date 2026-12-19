@@ -8,6 +8,7 @@ using Microsoft.Net.Http.Headers;
 using MyCommon.Catalog;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Processing;
@@ -38,7 +39,7 @@ internal static class TaxEndpoints
     }
 
     /// <summary>Datei der aktuellen Version eines Dokuments auf der Seite.</summary>
-    private sealed record FileInfo(string BlobHash, long Size, int Number);
+    private sealed record FileInfo(string BlobHash, long Size, int Number, string DownloadName);
 
     private sealed record Collected(TaxOverviewDto Overview, Dictionary<Guid, FileInfo> Files);
 
@@ -55,7 +56,7 @@ internal static class TaxEndpoints
     }
 
     /// <summary>
-    /// ZIP mit allen Dokumenten des Jahres (208): je Kategorie ein Ordner, die Dateien mit Datum und Titel, dazu eine
+    /// ZIP mit allen Dokumenten des Jahres (208): je Kategorie ein Ordner, die Dateien mit dem Namen beim Herunterladen (299), dazu eine
     /// Übersicht als CSV mit den Einträgen und ihren Beträgen. Vorschläge gehören nicht dazu. Jedes Dokument steht wie ein
     /// Download im Protokoll. Die Dateien gehen entschlüsselt direkt in die Antwort, nie auf die Platte.
     /// </summary>
@@ -108,8 +109,7 @@ internal static class TaxEndpoints
         foreach (var document in overview.Documents)
         {
             var folder = Folder(document.Category, culture);
-            var date = document.DocumentDate is { } d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " " : string.Empty;
-            var path = Unique($"{folder}/{Clean(date + document.Title)}{Path.GetExtension(document.FileName).ToLowerInvariant()}", used);
+            var path = Unique($"{folder}/{files[document.Id].DownloadName}", used);
             var entry = zip.CreateEntry(path, CompressionLevel.Optimal);
             await using (var stream = await entry.OpenAsync(ct))
             {
@@ -209,11 +209,13 @@ internal static class TaxEndpoints
                              select new { l.DocumentId, o.Id, o.Title, o.TypeKey }).ToListAsync(ct))
             .GroupBy(x => x.DocumentId).ToDictionary(g => g.Key, g => g.OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase).First());
         var versions = (await db.DocumentVersions.Where(v => documentIds.Contains(v.DocumentId))
-                .Select(v => new { v.DocumentId, v.Number, v.FileName, v.ContentType, v.BlobHash, v.Size }).ToListAsync(ct))
+                .AsNoTracking().ToListAsync(ct))
             .GroupBy(v => v.DocumentId).ToDictionary(g => g.Key, g => g.MaxBy(v => v.Number)!);
         var hashes = versions.Values.Select(v => v.BlobHash).ToList();
         var pdfs = (await db.BlobDerivatives.Where(d => hashes.Contains(d.SourceHash) && d.Kind == DerivativeKinds.Pdf).Select(d => d.SourceHash).ToListAsync(ct)).ToHashSet();
 
+        var naming = await FileNaming.LoadAsync(db, ct);
+        var names = new Dictionary<Guid, string>();
         TaxDocumentDto Row(Document document, string category, bool viaEntry, Guid? entryId)
         {
             var version = versions[document.Id];
@@ -221,6 +223,7 @@ internal static class TaxEndpoints
                 ? new { DocumentId = document.Id, entry.Id, entry.Title, entry.TypeKey }
                 : linked.GetValueOrDefault(document.Id);
             var preview = pdfs.Contains(version.BlobHash) ? "application/pdf" : Previews.InlineTypes.Contains(version.ContentType) ? version.ContentType : null;
+            names[document.Id] = naming.Download(document, version, version.Number, link is null ? null : new FileNaming.Entry(link.Id, link.Title, link.TypeKey));
             return new TaxDocumentDto(document.Id, document.Title, document.Kind, document.DocumentDate, category, link?.Id, link?.Title, link?.TypeKey,
                 version.FileName, version.ContentType, preview, viaEntry)
             { Number = DocumentNumbers.Format(document.Number) };
@@ -249,7 +252,7 @@ internal static class TaxEndpoints
         var entryRows = yearEntries
             .Select(e => new TaxEntryDto(e.Id, e.Title, e.TypeKey, TaxCategories.ForEntry(e.TypeKey, e.Fields), Amount(e)))
             .OrderBy(e => order.IndexOf(e.Category)).ThenBy(e => e.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
-        var files = versions.ToDictionary(v => v.Key, v => new FileInfo(v.Value.BlobHash, v.Value.Size, v.Value.Number));
+        var files = versions.ToDictionary(v => v.Key, v => new FileInfo(v.Value.BlobHash, v.Value.Size, v.Value.Number, names.GetValueOrDefault(v.Key, v.Value.FileName)));
         var overview = new TaxOverviewDto(selected, years, rows, entryRows)
         {
             Suggestions = [.. suggestions.OrderBy(r => order.IndexOf(r.Category)).ThenBy(r => r.Title, StringComparer.CurrentCultureIgnoreCase)],

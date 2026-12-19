@@ -1,0 +1,36 @@
+@* „Schon vorhanden?“ (300): Treffer zu einer Datei, die gerade hochgeladen wird, mit der Wahl, was geschehen soll. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Window="dialog-schon-vorhanden" Topics="doppelte-dokumente" />
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudText Style="overflow-wrap: anywhere">@(Matches.Any(m => m.SameContent) ? L["DuplicateSameIntro", FileName] : L["DuplicateNameIntro", FileName])</MudText>
+            @foreach (var match in Matches)
+            {
+                <MudPaper Outlined Elevation="0" Class="pa-3" data-testid="duplicate-match">
+                    <DuplicateInfo Match="match" />
+                    @if (match is { SameContent: false, CanAddVersion: true })
+                    {
+                        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Outlined.UploadFile" Class="mt-2" OnClick="() => Dialog.Close(new DuplicateChoice(match.Id))"
+                                   data-testid="duplicate-version">@L["DuplicateAsVersion"]</MudButton>
+                    }
+                </MudPaper>
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Close(new DuplicateChoice(null))" data-testid="duplicate-upload">@L["DuplicateUpload"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => Dialog.Cancel()" data-testid="duplicate-skip">@L["DuplicateSkip"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter] public string FileName { get; set; } = string.Empty;
+
+    [Parameter] public IReadOnlyList<DuplicateDto> Matches { get; set; } = [];
+}

@@ -87,7 +87,9 @@ public sealed class WebDavTests(ServerFixture server) : IClassFixture<ServerFixt
     {
         var document = await UploadAsync("Fassung 1", "Brief.docx");
         var link = await StartAsync(_bea, document);
-        Assert.EndsWith("/Brief.docx", link.Url, StringComparison.Ordinal);
+        // Der Name wie beim Herunterladen: Eintrag, Titel, Datum.
+        Assert.Matches("^Mietvertrag .+ - Brief - \\d{4}-\\d{2}-\\d{2}\\.docx$", link.FileName);
+        Assert.EndsWith("/" + Uri.EscapeDataString(link.FileName), link.Url, StringComparison.Ordinal);
         Assert.StartsWith("ms-word:ofe|u|", WebDavApps.OfficeLink(link), StringComparison.Ordinal);
         Assert.StartsWith("vnd.libreoffice.command:ofe|u|", WebDavApps.LibreOfficeLink(link), StringComparison.Ordinal);
         var file = new Uri(link.Url).AbsolutePath;
@@ -103,7 +105,7 @@ public sealed class WebDavTests(ServerFixture server) : IClassFixture<ServerFixt
         Assert.Equal(HttpStatusCode.MultiStatus, listing.StatusCode);
         var xml = await listing.Content.ReadAsStringAsync(Ct);
         Assert.Contains("<D:collection", xml, StringComparison.Ordinal);
-        Assert.Contains("Brief.docx", xml, StringComparison.Ordinal);
+        Assert.Contains(link.FileName, xml, StringComparison.Ordinal);
         Assert.Contains("<D:getcontentlength>9</D:getcontentlength>", xml, StringComparison.Ordinal);
 
         Assert.Equal("Fassung 1", await (await SendAsync("GET", file)).Content.ReadAsStringAsync(Ct));
@@ -118,6 +120,8 @@ public sealed class WebDavTests(ServerFixture server) : IClassFixture<ServerFixt
         Assert.NotNull(dto!.LockedByName);
         Assert.Equal(HttpStatusCode.Conflict, (await _carl.PostAsync(new Uri($"/api/documents/{document}/webdav", UriKind.Relative), null, Ct)).StatusCode);
 
+        // Ein neuer Titel benennt das Dokument um, nicht die offene Adresse.
+        Assert.Equal(HttpStatusCode.OK, (await _bea.PutAsJsonAsync($"/api/documents/{document}", new DocumentUpdateRequest("Schreiben", null, null), Ct)).StatusCode);
         // Speichern: neue Version, unverändert nochmal: keine.
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync("PUT", file, body: "Fassung 2")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync("PUT", file, body: "Fassung 2")).StatusCode);
@@ -125,7 +129,8 @@ public sealed class WebDavTests(ServerFixture server) : IClassFixture<ServerFixt
         Assert.Equal("Fassung 3", await (await SendAsync("GET", file)).Content.ReadAsStringAsync(Ct));
         dto = await _bea.GetFromJsonAsync<DocumentDto>($"/api/documents/{document}", Ct);
         Assert.Equal([3, 2, 1], dto!.Versions.Select(v => v.Number));
-        Assert.Equal("Brief.docx", dto.Current.FileName);
+        Assert.StartsWith("Schreiben - ", dto.Current.FileName, StringComparison.Ordinal);
+        Assert.Equal("Brief.docx", dto.Current.OriginalName);
 
         // Nur das eine Dokument: Hilfsdateien, Löschen und Verschieben gibt es nicht.
         Assert.Equal(HttpStatusCode.NotFound, (await SendAsync("GET", folder + "desktop.ini")).StatusCode);

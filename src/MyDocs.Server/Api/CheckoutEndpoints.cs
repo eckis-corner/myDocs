@@ -34,7 +34,7 @@ internal static class CheckoutEndpoints
         return app;
     }
 
-    private static async Task<IResult> CheckOutAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit, CancellationToken ct)
+    private static async Task<IResult> CheckOutAsync(Guid id, Guid? entry, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await EditableAsync(id, caller, access, db, ct) is not { } document)
@@ -55,7 +55,7 @@ internal static class CheckoutEndpoints
         var number = await db.DocumentVersions.Where(v => v.DocumentId == id).MaxAsync(v => v.Number, ct);
         audit.Add(AuditActions.DocumentCheckedOut, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title);
         await db.SaveChangesAsync(ct);
-        return TypedResults.Ok(new CheckoutDto(await DocumentEndpoints.ToDtoAsync(document, caller, access, db, ct), number, document.LockExpiresAt.Value));
+        return TypedResults.Ok(new CheckoutDto(await DocumentEndpoints.ToDtoAsync(document, caller, access, db, ct, entry), number, document.LockExpiresAt.Value));
     }
 
     /// <summary>Lebenszeichen des Clients: Die Sperre hält wieder 24 Stunden.</summary>
@@ -124,7 +124,10 @@ internal static class CheckoutEndpoints
         }
 
         var now = access.Now;
-        var latest = await db.DocumentVersions.Where(v => v.DocumentId == id).MaxAsync(v => v.Number, ct);
+        var current = await db.DocumentVersions.Where(v => v.DocumentId == id).OrderByDescending(v => v.Number).FirstAsync(ct);
+        var latest = current.Number;
+        // Die lokale Datei heißt nach dem Format; gemerkt bleibt, wie sie einmal hochgeladen wurde.
+        upload = upload with { OriginalName = current.OriginalName };
         var holder = document.LockedBy == caller.UserId && DocumentEndpoints.IsLocked(document, now);
         var lockedByOther = DocumentEndpoints.IsLocked(document, now) && document.LockedBy != caller.UserId;
         if (holder && latest == baseVersion)

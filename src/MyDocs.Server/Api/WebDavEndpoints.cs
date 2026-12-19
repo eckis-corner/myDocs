@@ -61,7 +61,7 @@ internal static partial class WebDavEndpoints
             ? Prefix + "/…" + (slash > 0 ? path[slash..] : string.Empty)
             : path;
 
-    private static async Task<IResult> StartAsync(Guid id, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit,
+    private static async Task<IResult> StartAsync(Guid id, Guid? entry, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit,
         SettingsStore settings, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
@@ -94,6 +94,7 @@ internal static partial class WebDavEndpoints
             Id = Guid.CreateVersion7(),
             TokenHash = Hash(token),
             DocumentId = id,
+            FileName = await DocumentEndpoints.DownloadNameAsync(document, current, caller, access, db, entry, null, ct),
             UserId = caller.UserId,
             Version = current.Number,
             CreatedAt = now,
@@ -103,7 +104,7 @@ internal static partial class WebDavEndpoints
         audit.Add(AuditActions.DocumentCheckedOut, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title, details: "WebDAV");
         await db.SaveChangesAsync(ct);
 
-        return TypedResults.Ok(await LinkAsync(token, current.FileName, session, request, settings, ct));
+        return TypedResults.Ok(await LinkAsync(token, session.FileName, session, request, settings, ct));
     }
 
     private static string NewToken() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
@@ -169,7 +170,8 @@ internal static partial class WebDavEndpoints
         var current = await db.DocumentVersions.Where(v => v.DocumentId == document.Id).OrderByDescending(v => v.Number).FirstAsync(ct);
         var fileName = (name ?? string.Empty).Trim('/');
         var isFolder = fileName.Length == 0;
-        if (!isFolder && !string.Equals(fileName, current.FileName, StringComparison.OrdinalIgnoreCase))
+        var sessionName = session.FileName ?? current.FileName;
+        if (!isFolder && !string.Equals(fileName, sessionName, StringComparison.OrdinalIgnoreCase))
         {
             // Office fragt auch nach Hilfsdateien (desktop.ini, ~$…); die gibt es hier nicht.
             await db.SaveChangesAsync(ct);
@@ -269,7 +271,7 @@ internal static partial class WebDavEndpoints
             return;
         }
 
-        var upload = new DocumentEndpoints.Upload(current.FileName, current.ContentType, hash, size, null);
+        var upload = new DocumentEndpoints.Upload(current.FileName, current.ContentType, hash, size, null) { OriginalName = current.OriginalName };
         if (size == 0 || hash == current.BlobHash)
         {
             // Leere Datei (manche Programme legen erst an) oder unverändert: keine neue Version.
@@ -317,10 +319,10 @@ internal static partial class WebDavEndpoints
     {
         var folder = $"{request.PathBase}{Prefix}/{token}/";
         var file = new XElement(Dav + "response",
-            new XElement(Dav + "href", folder + Uri.EscapeDataString(current.FileName)),
+            new XElement(Dav + "href", folder + Uri.EscapeDataString(session.FileName ?? current.FileName)),
             new XElement(Dav + "propstat",
                 new XElement(Dav + "prop",
-                    new XElement(Dav + "displayname", current.FileName),
+                    new XElement(Dav + "displayname", session.FileName ?? current.FileName),
                     new XElement(Dav + "resourcetype"),
                     new XElement(Dav + "getcontentlength", current.Size.ToString(CultureInfo.InvariantCulture)),
                     new XElement(Dav + "getcontenttype", current.ContentType),

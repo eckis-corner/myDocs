@@ -123,7 +123,8 @@ internal static class PdfEndpoints
                 await stream.CopyToAsync(buffer, ct);
                 return buffer.ToArray();
             }, ct);
-            return (null, pdf, $"{TemplateEndpoints.SafeFileName(draft.Title)} (Entwurf).pdf");
+            var naming = await Infrastructure.Documents.FileNaming.LoadAsync(db, ct);
+            return (null, pdf, naming.Draft(document, draft.Title, await Infrastructure.Documents.FileNaming.EntryAsync(db, access, caller, id, null, ct)));
         }
         catch (Exception exception) when (exception is WorkerUnavailableException or WorkerRejectedException)
         {
@@ -132,7 +133,7 @@ internal static class PdfEndpoints
     }
 
     /// <summary>„Als PDF herunterladen“ (198): das PDF der aktuellen Fassung.</summary>
-    private static async Task<IResult> PdfAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs, AuditLog audit,
+    private static async Task<IResult> PdfAsync(Guid id, Guid? entry, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs, AuditLog audit,
         HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
@@ -150,7 +151,7 @@ internal static class PdfEndpoints
         await audit.WriteAsync(AuditActions.DocumentDownloaded, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
             details: $"{version.Number}: PDF", ct: ct);
         var disposition = new ContentDispositionHeaderValue("attachment");
-        disposition.SetHttpFileName($"{TemplateEndpoints.SafeFileName(document.Title)}.pdf");
+        disposition.SetHttpFileName(await DocumentEndpoints.DownloadNameAsync(document, version, caller, access, db, entry, "pdf", ct));
         response.Headers.ContentDisposition = disposition.ToString();
         response.Headers.CacheControl = "private, no-store";
         response.ContentLength = pdf.Size;
@@ -158,7 +159,7 @@ internal static class PdfEndpoints
     }
 
     /// <summary>„Als Word herunterladen“ (197): dasselbe DOCX, aus dem das PDF entsteht.</summary>
-    private static async Task<IResult> DocxAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs, RenditionService renditions,
+    private static async Task<IResult> DocxAsync(Guid id, Guid? entry, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs, RenditionService renditions,
         AuditLog audit, HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
@@ -172,7 +173,8 @@ internal static class PdfEndpoints
         var docx = await renditions.BuildAsync(id, file, await renditions.VersionInfoAsync(version, ct), watermark: false, document.RenderCurrentLayout, ct);
         await audit.WriteAsync(AuditActions.DocumentDownloaded, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
             details: $"{version.Number}: Word", ct: ct);
-        return File(response, docx.Docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"{TemplateEndpoints.SafeFileName(document.Title)}.docx", inline: false);
+        return File(response, docx.Docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            await DocumentEndpoints.DownloadNameAsync(document, version, caller, access, db, entry, "docx", ct), inline: false);
     }
 
     /// <summary>„PDF mit aktueller Vorlage neu erzeugen“ (189): die gemerkte Version der Layoutvorlage gilt dann nicht mehr.</summary>
@@ -239,7 +241,7 @@ internal static class PdfEndpoints
         var links = await db.DocumentObjects.Where(l => l.DocumentId == id).Select(l => l.ObjectId).ToListAsync(ct);
         db.DocumentObjects.AddRange(links.Select(o => new DocumentObject { DocumentId = copy.Id, ObjectId = o }));
         var fileName = $"{TemplateEndpoints.SafeFileName(document.Title)}.pdf";
-        db.DocumentVersions.Add(DocumentEndpoints.Version(copy.Id, 1, new DocumentEndpoints.Upload(fileName, "application/pdf", hash, size, null), caller.UserId, now));
+        db.DocumentVersions.Add(DocumentEndpoints.Version(copy.Id, 1, new DocumentEndpoints.Upload(fileName, "application/pdf", hash, size, null) { OriginalName = null }, caller.UserId, now));
         await processing.EnqueueAsync(hash, fileName, ct);
         copy.ContentText = await processing.TextAsync(hash, ct) ?? document.ContentText;
         await SearchIndex.UpdateAsync(db, copy, ct);

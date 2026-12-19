@@ -10,8 +10,9 @@ public sealed class DocumentClient(HttpClient http)
 
     public Task<DocumentDto> GetAsync(Guid id, CancellationToken ct = default) => http.GetAsync<DocumentDto>($"api/documents/{id}", ct);
 
-    public Task<DocumentDto> UploadAsync(Guid objectId, Stream content, string fileName, string contentType, CancellationToken ct = default) =>
-        PostFileAsync($"api/objects/{objectId}/documents", content, fileName, contentType, ct);
+    /// <param name="check">Vorher prüfen, ob die Datei schon vorhanden ist (300); dann <see cref="ApiException"/> mit den Treffern.</param>
+    public Task<DocumentDto> UploadAsync(Guid objectId, Stream content, string fileName, string contentType, bool check = false, CancellationToken ct = default) =>
+        PostFileAsync($"api/objects/{objectId}/documents{(check ? "?check=true" : string.Empty)}", content, fileName, contentType, ct);
 
     public Task<DocumentDto> AddVersionAsync(Guid id, Stream content, string fileName, string contentType, CancellationToken ct = default) =>
         PostFileAsync($"api/documents/{id}/versions", content, fileName, contentType, ct);
@@ -60,13 +61,16 @@ public sealed class DocumentClient(HttpClient http)
     public Task DeleteAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/documents/{id}", ct);
 
     /// <summary>Check-out (Desktop-Client): Sperre setzen und die ausgecheckte Versionsnummer erfahren.</summary>
-    public Task<CheckoutDto> CheckOutAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<CheckoutDto>($"api/documents/{id}/checkout", ct);
+    /// <param name="entry">Eintrag, an dem geöffnet wird; er steht im Dateinamen (299).</param>
+    public Task<CheckoutDto> CheckOutAsync(Guid id, Guid? entry = null, CancellationToken ct = default) =>
+        http.PostForAsync<CheckoutDto>(WithEntry($"api/documents/{id}/checkout", entry), ct);
 
     public Task RenewCheckoutAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Put, $"api/documents/{id}/checkout", ct);
 
     /// <summary>Einchecken bzw. Sperre aufheben (Person mit der Sperre oder Administrator).</summary>
     /// <summary>Adresse zum Bearbeiten über WebDAV (252); sperrt das Dokument für die Person.</summary>
-    public Task<WebDavLinkDto> StartWebDavAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<WebDavLinkDto>($"api/documents/{id}/webdav", ct);
+    public Task<WebDavLinkDto> StartWebDavAsync(Guid id, Guid? entry = null, CancellationToken ct = default) =>
+        http.PostForAsync<WebDavLinkDto>(WithEntry($"api/documents/{id}/webdav", entry), ct);
 
     public Task CheckInAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/documents/{id}/checkout", ct);
 
@@ -92,7 +96,8 @@ public sealed class DocumentClient(HttpClient http)
     }
 
     /// <summary>Adresse des Inhalts (für Vorschau und Download direkt im Browser, mit dem Sitzungs-Cookie).</summary>
-    public static string ContentUrl(Guid id, int? version = null, bool download = false)
+    /// <param name="entry">Eintrag, an dem heruntergeladen wird; er steht im Dateinamen (299).</param>
+    public static string ContentUrl(Guid id, int? version = null, bool download = false, Guid? entry = null)
     {
         var query = new List<string>();
         if (version is { } v)
@@ -105,8 +110,15 @@ public sealed class DocumentClient(HttpClient http)
             query.Add("download=true");
         }
 
+        if (entry is { } e)
+        {
+            query.Add($"entry={e}");
+        }
+
         return $"api/documents/{id}/content{(query.Count > 0 ? "?" + string.Join('&', query) : string.Empty)}";
     }
+
+    internal static string WithEntry(string path, Guid? entry) => entry is { } e ? $"{path}?entry={e}" : path;
 
     /// <summary>Vorschau: PDF aus dem Worker oder das Original, wenn der Browser es zeigen darf.</summary>
     public static string PreviewUrl(Guid id, int? version = null) => $"api/documents/{id}/preview{(version is { } v ? $"?version={v}" : string.Empty)}";

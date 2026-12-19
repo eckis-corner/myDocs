@@ -115,7 +115,7 @@ public sealed class CheckoutEngine : IDisposable
         await SyncAllAsync(ct);
     }
 
-    public async Task<CheckoutEntry> CheckOutAsync(Guid documentId, CancellationToken ct)
+    public async Task<CheckoutEntry> CheckOutAsync(Guid documentId, Guid? entryId, CancellationToken ct)
     {
         if (Find(documentId) is { } existing)
         {
@@ -124,18 +124,18 @@ public sealed class CheckoutEngine : IDisposable
 
         using var http = _api();
         var documents = new DocumentClient(http);
-        var checkout = await documents.CheckOutAsync(documentId, ct);
+        var checkout = await documents.CheckOutAsync(documentId, entryId, ct);
         var version = checkout.Document.Versions.First(v => v.Number == checkout.BaseVersion);
         var folder = System.IO.Path.Combine(_paths.Work, documentId.ToString("N"));
         DesktopPaths.EnsurePrivateDirectory(_paths.Work);
         DesktopPaths.EnsurePrivateDirectory(folder);
-        var path = System.IO.Path.Combine(folder, System.IO.Path.GetFileName(version.FileName));
+        var path = System.IO.Path.Combine(folder, System.IO.Path.GetFileName(version.DownloadName ?? version.FileName));
         await documents.DownloadAsync(documentId, checkout.BaseVersion, path, ct);
         var entry = new CheckoutEntry
         {
             DocumentId = documentId,
             Title = checkout.Document.Title,
-            FileName = version.FileName,
+            FileName = System.IO.Path.GetFileName(path),
             Path = path,
             BaseVersion = checkout.BaseVersion,
             UploadedHash = await HashAsync(path, ct),

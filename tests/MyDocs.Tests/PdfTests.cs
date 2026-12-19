@@ -24,6 +24,38 @@ public sealed class DocxBuilderTests
             PdfSettingsDto.Defaults.With(settings), name => name switch { "Eintrag.policyNumber" => "PHV-1", "Datum" => "29.11.2026", "Autor" => "Anna", "Fassung" => "2", "Titel" => "Haus-Doku", _ => null },
             _ => null);
 
+    /// <summary>Farben der Oberfläche (301): Menühintergrund für Überschriften und Kopflinie, Tabellen wie die Listen.</summary>
+    [Fact]
+    public void LayoutsUseTheColorsOfTheApp()
+    {
+        var palette = MyCommon.Ui.Theme.EckisTheme.Create(MyCommon.Ui.Theme.AppAccent.MyLife).PaletteLight;
+        static string Hex(MudBlazor.Utilities.MudColor color) => color.ToString(MudBlazor.Utilities.MudColorOutputFormats.Hex).TrimStart('#').ToUpperInvariant();
+
+        Assert.Equal(BuiltInLayouts.Menu, Hex(palette.DrawerBackground));
+        Assert.Equal(BuiltInLayouts.TableHead, Hex(palette.BackgroundGray));
+        Assert.Equal(BuiltInLayouts.TableHeadText, Hex(palette.TextSecondary));
+        Assert.Equal(BuiltInLayouts.TableBand, Hex(palette.TableStriped));
+        Assert.Equal(BuiltInLayouts.TableLine, Hex(palette.TableLines));
+
+        foreach (var layout in new[] { BuiltInLayouts.Standard(), BuiltInLayouts.Letter() })
+        {
+            using var doc = WordprocessingDocument.Open(new MemoryStream(layout), false);
+            var styles = doc.MainDocumentPart!.StyleDefinitionsPart!.Styles!.Elements<W.Style>().ToDictionary(s => s.StyleId!.Value!);
+            foreach (var id in new[] { "Heading1", "Heading2", "Heading3", "Heading4", "Title" })
+            {
+                Assert.Equal(BuiltInLayouts.Menu, styles[id].StyleRunProperties!.Color!.Val!.Value);
+                Assert.Null(styles[id].StyleParagraphProperties!.ParagraphBorders);
+            }
+
+            var fills = styles["myDocsTable"].Elements<W.TableStyleProperties>().ToDictionary(t => t.Type!.InnerText!, t => t.Descendants<W.Shading>().Single().Fill!.Value);
+            Assert.Equal(BuiltInLayouts.TableHead, fills["firstRow"]);
+            Assert.Equal(BuiltInLayouts.TableBand, fills["band1Horz"]);
+        }
+
+        using var standard = WordprocessingDocument.Open(new MemoryStream(BuiltInLayouts.Standard()), false);
+        Assert.Equal(BuiltInLayouts.Menu, standard.MainDocumentPart!.HeaderParts.SelectMany(h => h.Header!.Descendants<W.BottomBorder>()).Single().Color!.Value);
+    }
+
     [Fact]
     public void StandardLayoutGetsCoverTocChangeLogAndChaptersOnNewPages()
     {

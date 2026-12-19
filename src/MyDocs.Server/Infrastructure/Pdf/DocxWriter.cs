@@ -381,7 +381,7 @@ public sealed partial class DocxWriter(MainDocumentPart main, StyleIds styles, b
         {
             var row = rows[r];
             var tr = new WTableRow(new TableRowProperties(row.IsHeader ? [new TableHeader(), new CantSplit()] : [new CantSplit()]));
-            var manualBand = bandedTables && !styles.TableHasBanding && !row.IsHeader && r % 2 == 0;
+            var manualBand = bandedTables && !styles.TableHasBanding && !row.IsHeader && r % 2 == 1;
             for (var c = 0; c < columns; c++)
             {
                 var cell = c < row.Count ? (MdTableCell)row[c] : null;
@@ -389,7 +389,7 @@ public sealed partial class DocxWriter(MainDocumentPart main, StyleIds styles, b
                 var tcpr = new TableCellProperties(new TableCellWidth { Type = TableWidthUnitValues.Dxa, Width = twips[c].ToString(CultureInfo.InvariantCulture) });
                 if (manualBand)
                 {
-                    tcpr.Append(new Shading { Val = ShadingPatternValues.Clear, Fill = "EEF6F5", Color = "auto" });
+                    tcpr.Append(new Shading { Val = ShadingPatternValues.Clear, Fill = BuiltInLayouts.TableBand, Color = "auto" });
                 }
 
                 var content = cell is null ? [] : cell.OfType<ParagraphBlock>().SelectMany(p => Inlines(p.Inline)).ToList();

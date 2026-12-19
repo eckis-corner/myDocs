@@ -37,8 +37,8 @@ public static class BuiltInTemplates
             new MyDocs.Shared.Documents.ChapterFrontDto(), [new MyDocs.Shared.Documents.ChapterDto("einleitung", "Einleitung", 1, string.Empty)]))),
         new("blank-txt", TemplateKinds.File, "txt", "Leer.txt", 1, () => []),
         // Layoutvorlagen zuerst: Kapitelvorlagen verweisen darauf (190).
-        new(Pdf.RenditionService.StandardLayoutKey, TemplateKinds.Layout, "docx", "myDocs Standard.dotx", 2, Pdf.BuiltInLayouts.Standard),
-        new(Pdf.RenditionService.LetterLayoutKey, TemplateKinds.Layout, "docx", "Brief DIN 5008.dotx", 1, Pdf.BuiltInLayouts.Letter),
+        new(Pdf.RenditionService.StandardLayoutKey, TemplateKinds.Layout, "docx", "myDocs Standard.dotx", 3, Pdf.BuiltInLayouts.Standard),
+        new(Pdf.RenditionService.LetterLayoutKey, TemplateKinds.Layout, "docx", "Brief DIN 5008.dotx", 2, Pdf.BuiltInLayouts.Letter),
     ];
 
     public static IReadOnlyList<BuiltInTemplate> All => [.. Registered, .. BuiltInChapters.All.Where(c => Registered.All(r => r.Key != c.Key))];

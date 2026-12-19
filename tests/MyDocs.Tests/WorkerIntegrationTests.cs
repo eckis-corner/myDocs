@@ -67,7 +67,7 @@ public sealed class WorkerIntegrationTests
         var values = new MyDocs.Server.Infrastructure.Templates.PlaceholderValues { ["Titel"] = "Haus-Doku", ["Datum"] = "29.11.2026", ["Autor"] = "Anna", ["Fassung"] = "1" };
         MyDocs.Shared.Documents.ChapterDto[] chapters =
         [
-            new("heizung", "Heizung", 1, "Die Gastherme.\n\n| Zähler | Stand |\n|---|---:|\n| Gas | 31.877 |"),
+            new("heizung", "Heizung", 1, "Die Gastherme.\n\n| Zähler | Stand |\n|---|---:|\n| Gas | 31.877 |\n| Wasser | 412 |\n| Strom | 9.120 |"),
             new("druck", "Druck prüfen", 2, "1,5 bis 2,0 bar[^1].\n\n[^1]: Am Display ablesen."),
             new("wasser", "Wasser", 1, "Siehe [[kapitel:heizung]]."),
         ];
@@ -82,6 +82,12 @@ public sealed class WorkerIntegrationTests
         Assert.Matches(@"1\s+Heizung\s*\.{5,}\s*\d", text);
         Assert.Contains("Am Display ablesen.", text, StringComparison.Ordinal);
         Assert.NotEmpty(await worker.FontsAsync(Input(pdf), Ct));
+
+        // Zum Ansehen: MYDOCS_PDF_OUT=/pfad
+        if (Environment.GetEnvironmentVariable("MYDOCS_PDF_OUT") is { Length: > 0 } directory)
+        {
+            await File.WriteAllBytesAsync(Path.Combine(directory, "kapitel.pdf"), pdf, Ct);
+        }
     }
 
     [Fact]

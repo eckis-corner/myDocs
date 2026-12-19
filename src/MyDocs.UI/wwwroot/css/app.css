@@ -418,12 +418,6 @@ h1:focus {
 .mud-table-dense .mud-table-body .mud-table-cell,
 .mud-simple-table.mydocs-list table tbody tr > td { height: 60px; }
 
-/* Das Band von MudBlazor (2 % Deckkraft) ist kaum zu sehen, dunkel gar nicht. Aus der Textfarbe gemischt passt es zu beiden Designs. */
-.mud-table-striped {
-    --mud-palette-table-striped: color-mix(in srgb, var(--mud-palette-text-primary) 5%, transparent);
-    --mud-palette-table-hover: color-mix(in srgb, var(--mud-palette-text-primary) 10%, transparent);
-}
-
 /* Schmal stehen die Felder untereinander; dort bleibt es bei der Höhe des Inhalts. */
 @media (max-width: 599.98px) {
     .mud-table-dense:is(.mud-xs-table, .mud-sm-table) .mud-table-body .mud-table-cell { height: auto; min-height: 40px; }

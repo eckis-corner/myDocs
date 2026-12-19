@@ -10,7 +10,7 @@
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         <MudText Typo="Typo.body2" Class="mydocs-muted" Style="flex: 1 1 24rem">@L["DocumentKindsIntro"]</MudText>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="CreateAsync" Disabled="_busy || _kinds is null"
-                   data-testid="kind-create">@L["DocumentKindCreate"]</MudButton>
+                   aria-label="@L["DocumentKindCreate"]" data-testid="kind-create">@L["New"]</MudButton>
     </MudStack>
 
     @if (_failed)
@@ -28,8 +28,8 @@
                            OnClick="BulkDeleteAsync" data-testid="bulk-delete">@L["Delete"]</MudButton>
             </SelectionBar>
         }
-        <MudTable T="DocumentKindDto" Items="_kinds" Loading="_kinds is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
-                  RowsPerPage="100" LoadingProgressColor="Color.Primary" OnRowClick="args => OpenAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="kinds">
+        <MudTable T="DocumentKindDto" Items="_kinds" Loading="_kinds is null" Hover Striped Dense Elevation="1" Breakpoint="Breakpoint.Sm"
+                  LoadingProgressColor="Color.Primary" OnRowClick="args => OpenAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="kinds">
             <HeaderContent>
                 @if (_selection.Active)
                 {

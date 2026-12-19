@@ -1,28 +1,27 @@
 namespace MyDocs.UI.Help;
 
-/// <summary>Eine Aufgabe im Tutorial (275, 276), zum Abhaken.</summary>
-/// <param name="Id">Kurzname, unter dem der Fortschritt gespeichert wird (<c>kapitel:schritt</c>); in allen Sprachen gleich, nie umbenennen.</param>
-/// <param name="Text">Was zu tun ist, in eingeschränktem Markdown (<see cref="HelpMarkdown"/>).</param>
-/// <param name="Page">Wohin „Hier hin“ führt, relativ zur Basisadresse; <c>./</c> für die Übersicht (aus einer leeren Adresse macht MudBlazor keinen Link), null ohne Knopf.</param>
-/// <param name="Check">
-/// Woran sich die Aufgabe von selbst abhakt: eine Aktion des Protokolls wie <c>task-closed</c>, für neue Einträge mit Art
-/// wie <c>object-created:insurance</c>, mehrere durch <c>|</c> getrennt. <see cref="TutorialStep.HelpOpened"/> hakt beim Öffnen
-/// der Anleitung ab. Null: nur von Hand.
+/// <summary>Ein Punkt der Ersten Schritte (293), zum Abhaken.</summary>
+/// <param name="Id">
+/// Kurzname, unter dem der Fortschritt gespeichert wird; in allen Sprachen gleich, nie umbenennen. Die Form
+/// <c>kapitel:schritt</c> stammt aus dem Tutorial bis 1.8, damit Haken von dort weiter gelten.
 /// </param>
-/// <param name="Role">Die Rolle, ohne die sich die Aufgabe nicht ausführen lässt; angemeldet sieht sie nur, wer sie hat.</param>
-public sealed record TutorialStep(string Id, string Title, string Text, string? Page = null, string? Check = null, string? Role = null)
-{
-    /// <summary>Hakt ab, sobald die Anleitung im Hilfefenster aufgeht.</summary>
-    public const string HelpOpened = "help";
-}
+/// <param name="Text">Was zu tun ist, in eingeschränktem Markdown (<see cref="HelpMarkdown"/>).</param>
+/// <param name="Page">Wohin der Knopf führt, relativ zur Basisadresse; <c>./</c> für die Übersicht (aus einer leeren Adresse macht MudBlazor keinen Link).</param>
+/// <param name="PageName">Wie diese Seite im Menü heißt.</param>
+/// <param name="Topics">Kurznamen der Anleitungen, in denen es ausführlicher steht.</param>
+/// <param name="Check">
+/// Woran sich der Punkt von selbst abhakt: eine Aktion des Protokolls wie <c>task-closed</c>, für neue Einträge mit Art
+/// wie <c>object-created:insurance</c>, mehrere durch <c>|</c> getrennt. Null: nur von Hand.
+/// </param>
+/// <param name="Role">Die Rolle, ohne die sich der Punkt nicht ausführen lässt; angemeldet sieht ihn nur, wer sie hat.</param>
+public sealed record FirstStep(string Id, string Title, string Icon, string Text, string Page, string PageName, string[] Topics, string? Check = null, string? Role = null);
 
-/// <summary>Ein Kapitel des Tutorials, auf dem Weg vom ersten Anmelden bis zum gepflegten Bestand.</summary>
-/// <param name="Id">Kurzname für den Einsprung über <c>tutorial?chapter=…</c>; in allen Sprachen gleich.</param>
-/// <param name="Intro">Der Kernsatz des Kapitels, in eingeschränktem Markdown (<see cref="HelpMarkdown"/>).</param>
-/// <param name="Steps">Die Aufgaben in ihrer Reihenfolge.</param>
-/// <param name="Topics">Kurznamen der Themen der Anleitung, in denen es ausführlicher steht.</param>
-/// <param name="Role">Die Rolle, ohne die sich das Kapitel nicht ausführen lässt; angemeldet sieht es nur, wer sie hat. Leer: für alle.</param>
-public sealed record TutorialChapter(string Id, string Title, string Icon, string Intro, TutorialStep[] Steps, string[] Topics, string? Role = null);
+/// <summary>Die Hilfe zu einem Fenster (293): was darauf steht und was die einzelnen Funktionen tun.</summary>
+/// <param name="Id">Kurzname, mit dem Seiten, Reiter und Dialoge sich anmelden (<c>WindowHelp.Window</c>); in allen Sprachen gleich.</param>
+/// <param name="Title">Name des Fensters; Seiten und Dialoge mit eigenem Titel zeigen stattdessen diesen.</param>
+/// <param name="Intro">Wozu das Fenster da ist, in eingeschränktem Markdown.</param>
+/// <param name="Functions">Die Funktionen: Beschriftung wie in der Oberfläche und Erklärung in eingeschränktem Markdown.</param>
+public sealed record HelpWindow(string Id, string Title, string Intro, (string Name, string Text)[] Functions);
 
 /// <summary>Ein Thema der Anleitung: ein Ablauf, so wie man ihn in myDocs durchgeht.</summary>
 /// <param name="Id">Kurzname für den Einsprung über <c>guide?topic=…</c>; in allen Sprachen gleich.</param>
@@ -47,5 +46,5 @@ public sealed record GuideTopic(
 /// <param name="Id">Kurzname des Teils; in allen Sprachen gleich.</param>
 public sealed record GuidePart(string Id, string Title, string Description, GuideTopic[] Topics);
 
-/// <summary>Tutorial und Anleitung in einer Sprache.</summary>
-public sealed record HelpTexts(TutorialChapter[] Tutorial, GuidePart[] Guide);
+/// <summary>Die drei Bereiche des Hilfefensters in einer Sprache: Erste Schritte, Anleitungen und Hilfe je Fenster.</summary>
+public sealed record HelpTexts(FirstStep[] FirstSteps, GuidePart[] Guide, HelpWindow[] Windows);

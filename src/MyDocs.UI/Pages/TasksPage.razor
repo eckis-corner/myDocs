@@ -7,7 +7,7 @@
 @inject IDialogService Dialogs
 
 <PageTitle>@L["AppName"] – @L["TasksTitle"]</PageTitle>
-<WindowHelp Title="@L["TasksTitle"]" Topics="vorgaenge, pruefung, fristen, zurueckstellen, wiedervorlage-datei" />
+<WindowHelp Window="vorgaenge" Title="@L["TasksTitle"]" Topics="vorgaenge, pruefung, fristen, zurueckstellen, wiedervorlage-datei" />
 
 <MudStack Spacing="3">
     <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
@@ -20,7 +20,7 @@
         <ListViewSwitch View="@_view" ViewChanged="ViewChangedAsync" />
         @if (_canCreate)
         {
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="CreateAsync" data-testid="task-create">@L["TaskNew"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="CreateAsync" aria-label="@L["TaskNew"]" data-testid="task-create">@L["New"]</MudButton>
         }
     </MudStack>
     <MudText Typo="Typo.body2" Class="mydocs-muted">@L["TasksIntro"]</MudText>

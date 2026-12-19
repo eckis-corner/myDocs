@@ -79,6 +79,12 @@ public sealed record MeDto(Guid Id, string Email, string DisplayName, bool IsAdm
     public string LastName { get; init; } = string.Empty;
 
     public string? FirstName { get; init; }
+
+    /// <summary>Vorgabe für Zeilen je Seite (296); <see cref="Auth.ListRows.All"/> = alle.</summary>
+    public int RowsPerPage { get; init; } = Auth.ListRows.Default;
+
+    /// <summary>Zuletzt gewählte Zeilen je Liste (296).</summary>
+    public IReadOnlyDictionary<string, int> ListRows { get; init; } = new Dictionary<string, int>();
 }
 
 /// <summary>Eigene Details ändern (245): Name ist Pflicht, Vorname nicht. Die E-Mail-Adresse ändert nur der Administrator.</summary>

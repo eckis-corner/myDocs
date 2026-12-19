@@ -9,7 +9,7 @@
 @inject SessionService Session
 
 <PageTitle>@L["AppName"] – @L["PaymentsTitle"]</PageTitle>
-<WindowHelp Title="@L["PaymentsTitle"]" Topics="zahlungen, vertraege-termine" />
+<WindowHelp Window="zahlungen" Title="@L["PaymentsTitle"]" Topics="zahlungen, vertraege-termine" />
 
 <MudStack Spacing="3">
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
@@ -97,7 +97,7 @@
             @foreach (var group in Groups(shown))
             {
                 <MudPaper Elevation="1" data-testid="payments-groupbox">
-                    <MudSimpleTable Dense Elevation="0">
+                    <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list">
                         <thead>
                             <tr>
                                 @if (_selection.Active)

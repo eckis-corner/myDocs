@@ -12,7 +12,7 @@
 @inject ISnackbar Snackbar
 
 <PageTitle>@L["AppName"] – @L["DevicesTitle"]</PageTitle>
-<WindowHelp Title="@L["DevicesTitle"]" Topics="geraete, desktop-verbinden" />
+<WindowHelp Window="geraete" Title="@L["DevicesTitle"]" Topics="geraete, desktop-verbinden" />
 
 <MudStack Spacing="4">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["DevicesTitle"]</MudText>
@@ -32,7 +32,7 @@
             }
             else
             {
-                <MudTable Items="_devices" Hover Striped Dense="false" Elevation="0" data-testid="devices">
+                <MudTable Items="_devices" Hover Striped Dense Elevation="0" data-testid="devices">
                     <HeaderContent>
                         <MudTh><MudTableSortLabel T="DeviceDto" SortBy="d => d.Name">@L["DeviceName"]</MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel T="DeviceDto" SortBy="d => d.CreatedAt">@L["DeviceSince"]</MudTableSortLabel></MudTh>

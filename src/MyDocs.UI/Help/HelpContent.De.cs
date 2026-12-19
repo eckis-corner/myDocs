@@ -1,205 +1,11 @@
 using MudBlazor;
-using MyDocs.Shared.Household;
 
 namespace MyDocs.UI.Help;
 
-/// <summary>Tutorial und Anleitung auf Deutsch.</summary>
+/// <summary>Die Anleitungen auf Deutsch.</summary>
 public static partial class HelpContent
 {
-    private static HelpTexts German() => new(GermanTutorial(), GermanGuide());
-
-    private static TutorialChapter[] GermanTutorial() =>
-    [
-        new(WelcomeChapter, "Willkommen bei myDocs", Icons.Material.Outlined.School,
-            "myDocs verwaltet die Unterlagen eures Haushalts an **Einträgen** mit ihren Dokumenten; aus Fristen und Prüfregeln entstehen **Vorgänge**, damit nichts liegen bleibt. Dieses Tutorial führt dich in kleinen Aufgaben durch alles Wichtige. Hake ab, was du erledigt hast; vieles erkennt myDocs von selbst.",
-            [
-                new("seitenleiste", "Die Seitenleiste kennenlernen",
-                    "Links stehen **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern**, **Posteingang**, eure **Bereiche** mit den Einträgen, **Vorlagen**, **Haushalt** und **Aufräumen**. Unten findest du **Einstellungen**, **Hilfe** und **Konto**. Klicke einmal hindurch.", Page: "./"),
-                new("anleitung", "Die Anleitung öffnen",
-                    "Klicke oben auf das **Fragezeichen**. Rechts erscheinen die Abläufe zur Seite, auf der du stehst. Ein geöffnetes Thema bleibt stehen, während du daneben weiterarbeitest.", Check: "help"),
-                new("uebersicht", "Die Übersicht ansehen",
-                    "Die **Übersicht** zeigt, was fällig ist, die Fristen der nächsten 90 Tage, regelmäßige Zahlungen und den Posteingang. Oben schaltest du zwischen **Meine** und **Haushalt** um.", Page: "./"),
-                new("suche", "Etwas suchen",
-                    "Gib oben ins Suchfeld ein Wort ein. Die Suche findet Titel, Felder, Notizen und den erkannten Text von Scans, auch mit Tippfehlern und nach Teilen von Nummern.", Page: "search"),
-            ],
-            ["oberflaeche", "hilfe", "bereiche", "uebersicht", "suche", "rollen"]),
-
-        new("konto", "Dein Konto absichern", Icons.Material.Outlined.Security,
-            "Zur Anmeldung brauchst du dein Passwort und einen **zweiten Faktor**: den Code aus der Authenticator-App oder einen Passkey. Richte jetzt ein, was dich im Alltag schützt und informiert.",
-            [
-                new("codes", "Wiederherstellungscodes aufbewahren",
-                    "Bewahre die **10 Wiederherstellungscodes** aus der Einrichtung gedruckt oder im Passwortmanager auf. Unter **Konto → Sicherheit** siehst du, wie viele noch übrig sind.", Page: "account/security"),
-                new("passkey", "Einen Passkey einrichten",
-                    "Unter **Konto → Sicherheit** **Passkey hinzufügen** wählen. Danach genügen bei der Anmeldung Fingerabdruck, Gesicht oder PIN statt des Codes aus der App.", Page: "account/security", Check: "passkey-added"),
-                new("profil", "Name und Bild prüfen",
-                    "Unter **Konto → Details** Name und Vorname prüfen und ein Bild hinterlegen; es steht dann oben rechts statt des Kontosymbols.", Page: "account/profile", Check: "profile-changed|profile-picture-changed"),
-                new("benachrichtigungen", "Benachrichtigungen einstellen",
-                    "Unter **Konto → Benachrichtigungen** wählst du, wann deine **tägliche Zusammenfassung** kommt, und auf Wunsch Push-Nachrichten aufs Handy.", Page: "account/notifications"),
-            ],
-            ["wiederherstellungscode", "passkeys", "passwort-aendern", "profilbild", "benachrichtigungen"]),
-
-        new("haushalt", "Haushalt und Ablageorte", Icons.Material.Outlined.Diversity3,
-            "myDocs kennt einen **gemeinsamen Bestand** des Haushalts und **private** Einträge. Wer was darf, regelt die Rolle: Mitglieder lesen und ändern den gemeinsamen Bestand, Gäste lesen nur.",
-            [
-                new("personen", "Den Haushalt ansehen",
-                    "Unter **Haushalt** stehen alle Personen, auch Kinder ohne eigenes Konto. Die **Anschrift** einer Person dient als Absender in Briefen.", Page: "household"),
-                new("privat", "Haushalt oder privat",
-                    "Was dem **Haushalt** gehört, sehen alle, ändern dürfen es die Mitglieder. Was **mir** gehört, siehst nur du und wem du es freigibst. Jeder Eintrag hat dazu eine **zuständige** Person."),
-                new("ablageort", "Einen Ablageort anlegen",
-                    "In der Seitenleiste **Ablageorte** öffnen, **Neu: Ablageort** wählen und etwa „Ordner Versicherungen im Arbeitszimmer“ eintragen. Einträge wählen ihren Ort aus dieser Liste.", Page: "area/14", Check: "object-created:location", Role: HouseholdRoles.Member),
-                new("kontakt", "Einen wichtigen Kontakt anlegen",
-                    "Unter **Kontakte & Firmen** zum Beispiel deinen Versicherer oder deine Bank anlegen. Kontakte sind die Empfänger in Briefen.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
-                new("protokoll", "Das Protokoll ansehen",
-                    "Unter **Einstellungen → Protokoll** siehst du, was du getan hast und was andere mit deinen privaten Einträgen getan haben, auch jede Einsicht durch den Administrator.", Page: "admin?tab=audit"),
-            ],
-            ["personen", "rollen", "privat-freigeben", "ablageorte", "firmen", "protokoll"]),
-
-        new("eintraege", "Die ersten Einträge", Icons.Material.Outlined.Inventory2,
-            "Der Bestand ist in **Bereiche** gegliedert, von „Über mich“ über Versicherungen und Verträge bis zu Gesundheit und Technik. Jeder Eintrag hat ein Datenblatt mit passenden Feldern und beliebig viele Dokumente.",
-            [
-                new("bankkonto", "Dein Girokonto anlegen",
-                    "Unter **Bankkonten & Depots** **Neu** und dann **Bankkonto** wählen, Bank, IBAN und Kontoinhaber eintragen und **Speichern**. Von diesem Konto gehen später die Beiträge ab.", Page: "object/new/bankAccount", Check: "object-created:bankAccount"),
-                new("versicherung", "Eine Versicherung anlegen",
-                    "Unter **Versicherungen** zum Beispiel die Privathaftpflicht anlegen: Versicherer, Policennummer, Beitrag mit Rhythmus, Hauptfälligkeit und Kündigungsfrist. Daraus berechnet myDocs den letzten Kündigungstermin.", Page: "object/new/insurance", Check: "object-created:insurance"),
-                new("dokument", "Ein Dokument hochladen",
-                    "Am Eintrag unter **Dokumente** die Police hochladen und als Art **Police / Versicherungsschein** wählen. Eine überarbeitete Fassung lädst du später mit **Neue Version hochladen** hoch; die alten Versionen bleiben erhalten.", Check: "document-uploaded"),
-                new("aendern", "Einen Eintrag ändern",
-                    "Öffne einen Eintrag, ändere ein Feld, etwa den Beitrag, und **speichere**. Unter **Änderungen** steht, wer wann was geändert hat.", Check: "object-changed"),
-                new("zustaendig", "Gehört und Zuständig setzen",
-                    "Am Eintrag legst du unter **Gehört** fest, ob er dem Haushalt gehört oder privat ist, und unter **Zuständig**, wer sich kümmert. Die zuständige Person bekommt die Vorgänge dazu."),
-            ],
-            ["eintrag-anlegen", "dokumente", "dokument-angaben", "bearbeiten", "dokument-eintraege"], HouseholdRoles.Member),
-
-        new("posteingang", "Der Posteingang", Icons.Material.Outlined.Inbox,
-            "Was hereinkommt, landet zuerst im **Posteingang**: hochgeladene Dateien, Fotos mit der Kamera, Scans und weitergeleitete Mails. Dort wartet es, bis du es einem Eintrag zuordnest.",
-            [
-                new("hochladen", "Etwas in den Posteingang laden",
-                    "**Posteingang → Hochladen** wählen und einen Brief oder eine Rechnung hochladen. Texte in Scans und Fotos werden erkannt und sind danach durchsuchbar.", Page: "inbox"),
-                new("zuordnen", "Ein Dokument zuordnen",
-                    "Das Dokument anklicken, **Bezeichnung**, **Dokumentart** und **Datum des Dokuments** prüfen, unter **Einträge** einen oder mehrere Einträge ankreuzen und **Zuordnen**. Erkennt myDocs eine Policennummer oder IBAN, stehen passende Einträge als Vorschlag oben.", Page: "inbox", Check: "document-assigned"),
-                new("haushalt", "An den Haushalt geben",
-                    "Was du hochlädst, ist zuerst **privat**, außer du schaltest vorher **In den Posteingang des Haushalts** ein. Mit **An den Haushalt geben** sehen es die anderen Mitglieder, und jemand kann es **Selbst übernehmen**.", Page: "inbox"),
-                new("kamera", "Mit der Kamera erfassen",
-                    "Auf dem Handy **Posteingang → Kamera** wählen: Seiten fotografieren, sortieren, drehen, zuschneiden und als ein PDF ablegen.", Page: "inbox/camera"),
-                new("mail", "Per Mail oder Scanner",
-                    "Leite Rechnungen an die Adresse des **Mail-Eingangs** weiter oder scanne in den Scan-Ordner; myDocs holt beides selbst ab. Die Adresse des Mail-Eingangs steht unter **Konto → Benachrichtigungen**, den Scan-Ordner kennt euer Administrator."),
-            ],
-            ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang"], HouseholdRoles.Member),
-
-        new("wiedervorlage", "Vorgänge und Wiedervorlage", Icons.Material.Outlined.EventRepeat,
-            "Aus Prüfregeln, Fristen und Wiedervorlagen entstehen **Vorgänge** mit einer zuständigen Person. myDocs erinnert per Mail und, wenn etwas liegen bleibt, den ganzen Haushalt.",
-            [
-                new("ansehen", "Deine Vorgänge ansehen",
-                    "Unter **Vorgänge** stehen Prüfungen, Fristen und Aufgaben, oben umschaltbar zwischen **Meine** und **Haushalt**, dazu die geplanten Wiedervorlagen.", Page: "tasks"),
-                new("anlegen", "Einen Vorgang anlegen",
-                    "**Neuer Vorgang** wählen, etwa „Rechnung bezahlen“, Fälligkeit und Zuständigkeit setzen und **Speichern**.", Page: "tasks", Check: "task-created", Role: HouseholdRoles.Member),
-                new("erledigen", "Einen Vorgang erledigen",
-                    "Einen Vorgang öffnen, **Erledigen** wählen und das Ergebnis angeben. Bei einer Prüfung steht danach am Eintrag „Zuletzt geprüft“ mit dem heutigen Datum.", Page: "tasks", Check: "task-closed"),
-                new("zurueckstellen", "Zurückstellen verstehen",
-                    "Geht es gerade nicht, stellst du einen Vorgang mit Begründung höchstens 30 Tage **zurück**. Bleibt er 14 Tage überfällig, erfahren es alle, die ihn sehen dürfen."),
-                new("datei", "Eine Wiedervorlage an eine Datei setzen",
-                    "Im Menü einer Datei **Wiedervorlage** wählen: Datum, auf Wunsch ein Intervall in Monaten, zuständige Person und Hinweis. Am Stichtag entsteht daraus ein Vorgang.", Check: "document-reminder-set", Role: HouseholdRoles.Member),
-            ],
-            ["vorgaenge", "pruefung", "fristen", "wiedervorlage-datei", "zurueckstellen", "benachrichtigungen"]),
-
-        new("vertraege", "Verträge und Abos", Icons.Material.Outlined.Autorenew,
-            "Unter **Verträge & Abos** behältst du Laufzeiten, Kündigungsfristen und Preise im Blick. myDocs berechnet den letzten Kündigungstag und erinnert rechtzeitig daran.",
-            [
-                new("anlegen", "Einen Vertrag anlegen oder importieren",
-                    "Unter **Verträge & Abos** einen Vertrag anlegen, etwa Strom oder Streaming, oder viele auf einmal aus einer Tabelle **importieren**.", Page: "area/5", Check: "object-created:contract"),
-                new("termine", "Den Kündigungstermin prüfen",
-                    "Trage Beginn, Verlängerung und Kündigungsfrist ein. Am Vertrag steht dann der **letzte Kündigungstag**, und rechtzeitig vorher entsteht der Vorgang **Kündigen oder verlängern?**"),
-                new("kalender", "Termine im Kalender abonnieren",
-                    "Unter **Konto → Kalender-Abo** eine Adresse anlegen und in deiner Kalender-App abonnieren. Kündigungstage und Vertragsenden erscheinen dann dort.", Page: "account/calendar", Check: "calendar-created"),
-            ],
-            ["vertraege-importieren", "vertraege-termine", "kalender"], HouseholdRoles.Member),
-
-        new("ueberblick", "Den Überblick behalten", Icons.Material.Outlined.Dashboard,
-            "**Zahlungen**, **Steuern** und **Aufräumen** helfen, den Bestand zu nutzen und klein zu halten. Schau dir jede Seite einmal an.",
-            [
-                new("zahlungen", "Zahlungen ansehen",
-                    "**Zahlungen** summiert alle laufenden Beiträge je Monat und Jahr, nach Bereich, Konto oder Zuständigkeit, und zeigt, was nach Kündigungen wegfällt.", Page: "payments"),
-                new("steuern", "Steuerunterlagen sammeln",
-                    "**Steuern** sammelt je Jahr alle steuerlich relevanten Dokumente nach Kategorie, für die Steuerberatung auch als ZIP.", Page: "taxes"),
-                new("aufraeumen", "Aufräumen",
-                    "**Aufräumen** listet Dokumente, deren Aufbewahrungsfrist abgelaufen ist. myDocs löscht nie von selbst; du entscheidest.", Page: "cleanup"),
-                new("zustand", "Fehlende Angaben ergänzen",
-                    "Auf der **Übersicht** zeigt **Zustand des Bestands** Einträge mit fehlenden Angaben oder lange nicht geprüfte. Ergänze einen davon.", Page: "./"),
-            ],
-            ["uebersicht", "zahlungen", "steuern", "steuerjahr", "aufraeumen"]),
-
-        new("bestand", "Den Bestand pflegen", Icons.Material.Outlined.Checklist,
-            "Mit der Zeit ändert sich vieles: Verträge enden, Ausweise werden ersetzt, Dokumente gehören zu mehreren Einträgen. So hältst du den Bestand aktuell.",
-            [
-                new("mehrfach", "Mehrere auf einmal bearbeiten",
-                    "In einem Bereich **Auswählen** einschalten, Einträge ankreuzen und **Bearbeiten** wählen, dann etwa **Zuständig** ankreuzen und ändern. Auch **Löschen** geht so.", Page: "area/4"),
-                new("zustand", "Den Zustand ändern",
-                    "Ist ein Vertrag gekündigt oder ein Ausweis ersetzt, am Eintrag **Zustand ändern** wählen. myDocs legt passende Folgevorgänge an, etwa „Kündigungsbestätigung ablegen“."),
-                new("mehrere", "Ein Dokument an mehrere Einträge",
-                    "Im Menü eines Dokuments **Einträge zuordnen …** wählen, etwa die Hausrat-Police zur Versicherung und zur Wohnung. Abgelegt ist sie trotzdem nur einmal."),
-                new("archiv", "Archiv und Papierkorb",
-                    "Was nicht mehr gilt, kommt ins **Archiv** und bleibt lesbar. Gelöschtes liegt 30 Tage im **Papierkorb** unter **Einstellungen** und lässt sich zurückholen.", Page: "admin?tab=trash"),
-            ],
-            ["mehrfachauswahl", "zustand", "dokument-eintraege", "archiv", "korrespondenz-ausbildung", "technik-netzwerk"], HouseholdRoles.Member),
-
-        new("schreiben", "Dokumente schreiben", Icons.Material.Outlined.EditNote,
-            "myDocs legt neue Dokumente aus **Vorlagen** an: einen Kündigungsbrief in Word, eine Excel-Liste oder ein **Kapiteldokument**, das du im Browser schreibst und als PDF im eigenen Design ausgibst.",
-            [
-                new("brief", "Einen Brief aus einer Vorlage",
-                    "Am Eintrag unter **Dokumente** **Neues Dokument** wählen, eine Vorlage wie „Kündigung (Brief)“, Absender und Empfänger. Platzhalter wie die Versicherungsnummer sind schon ausgefüllt.", Check: "document-created"),
-                new("kapitel", "Ein Kapiteldokument schreiben",
-                    "Ein Kapiteldokument bearbeitest du mit **Im Editor bearbeiten**: Kapitel, Tabellen, Bilder und Fußnoten. **Fassung speichern** macht daraus eine neue Version, auch als PDF.", Check: "document-version-added"),
-                new("office", "Office-Dateien im Browser",
-                    "An einem Word-Dokument **In Word bearbeiten** wählen: Word speichert direkt zurück nach myDocs, und jede Speicherung wird eine Version."),
-                new("vorlage", "Eine eigene Vorlage hochladen",
-                    "Unter **Vorlagen** **Vorlage hochladen** wählen, etwa deinen Briefbogen in Word.", Page: "templates", Check: "template-created"),
-            ],
-            ["neues-dokument", "kapiteldokument", "pdf", "office-im-browser", "vorlagen", "layoutvorlage", "markdown"], HouseholdRoles.Member),
-
-        new("desktop", "Der Desktop-Client", Icons.Material.Outlined.Computer,
-            "Der Desktop-Client für Windows, macOS und Linux zeigt dieselbe Oberfläche wie der Browser und kann zusätzlich Office-Dateien **bearbeiten**, einen **Eingangsordner** beobachten und Einträge **offline** bereithalten.",
-            [
-                new("verbinden", "Den Client verbinden",
-                    "Unter **Konto → Geräte** den Client für dein System herunterladen und installieren, die Adresse eurer Instanz eingeben und im Browser **Erlauben**.", Page: "account/devices", Check: "device-added"),
-                new("bearbeiten", "Eine Datei bearbeiten",
-                    "Im Client an einem Dokument **Bearbeiten** wählen. Die Datei öffnet sich in Office, jedes Speichern wird eine Version, und **Fertig: einchecken** gibt sie wieder frei.", Check: "document-checked-out", Role: HouseholdRoles.Member),
-                new("ordner", "Einen Eingangsordner wählen",
-                    "Im Client unter **Posteingang → Ordner wählen** einen Ordner bestimmen. Was dort landet, geht in deinen Posteingang.", Role: HouseholdRoles.Member),
-                new("offline", "Einträge offline lesen",
-                    "Am Eintrag **Offline verfügbar** anklicken. Datenblatt und Dokumente liegen dann verschlüsselt auf dem Rechner, auch wenn die Synology nicht erreichbar ist."),
-            ],
-            ["desktop-verbinden", "office-bearbeiten", "eingangsordner", "offline-lesen", "geraete"]),
-
-        new("mylife", "Zusammen mit myLife", Icons.Material.Outlined.Shield,
-            "myDocs ist der Alltag, myLife der Notfall. Was deine Angehörigen im Ernstfall brauchen, holt sich **myLife** aus myDocs und verschlüsselt es im Browser.",
-            [
-                new("verbinden", "Mit myLife verbinden",
-                    "**Konto → myLife → Mit myLife verbinden** wählen, dann **In myLife öffnen** und die Verbindung dort bestätigen.", Page: "account/mylife", Check: "mylife-connected"),
-                new("umfang", "Festlegen, was übertragen wird",
-                    "Am Eintrag **In myLife führen** ein- oder ausschalten. Dokumente gehen nur mit, wenn du sie im Menü mit **Nach myLife übernehmen** markierst."),
-                new("uebernehmen", "In myLife übernehmen",
-                    "In myLife unter **Konto → myDocs** **Verschlüsselt übernehmen** wählen. Liegen Änderungen 30 Tage, erinnert dich ein Vorgang.", Check: "mylife-synced"),
-            ],
-            ["mylife-verbinden", "mylife-umfang", "mylife-trennen"]),
-
-        new(AdministrationChapter, "Für Administratoren", Icons.Material.Outlined.AdminPanelSettings,
-            "Als Administrator legst du Konten an, richtest Mail, Mail-Eingang und Scanner ein und kümmerst dich um **Sicherung und Hauptschlüssel**. Alle Seiten dazu stehen unter **Einstellungen**.",
-            [
-                new("mail", "Adresse und Mailversand einrichten",
-                    "Unter **Einstellungen → Allgemein** und **E-Mail** die Adresse von myDocs und den Mailversand eintragen, dann **Speichern und Testmail an mich**.", Page: "admin?tab=mail", Check: "settings-changed"),
-                new("benutzer", "Konten anlegen",
-                    "Unter **Einstellungen → Benutzer** Konten für den Haushalt anlegen und die Aktivierungslinks weitergeben.", Page: "admin?tab=users", Check: "user-created"),
-                new("hauptschluessel", "Den Hauptschlüssel sichern",
-                    "Unter **Einstellungen → Sicherung** **Hauptschlüssel anzeigen**, die 24 Wörter ausdrucken und getrennt von der NAS aufbewahren. Ohne ihn lassen sich die Dateien nicht wiederherstellen.", Page: "admin?tab=backup", Check: "master-key-shown"),
-                new("sicherung", "Die Sicherung prüfen",
-                    "Die letzte Sicherung sollte von heute oder gestern sein, ohne Fehler. Im Reiter **Verarbeitung** steht, ob der Worker bereit ist.", Page: "admin?tab=backup"),
-                new("regeln", "Posteingangsregeln anlegen",
-                    "Was regelmäßig kommt, etwa Gehaltsabrechnung oder Kontoauszug, erkennen **Posteingangsregeln** und setzen Titel, Dokumentart und Einträge selbst.", Page: "admin?tab=inbox-rules"),
-                new("update", "Updates einspielen",
-                    "Updates spielst du auf der Synology mit `update.sh` ein; es sichert vorher selbst. Die Desktop-Clients folgen von selbst."),
-            ],
-            ["installation", "benutzer", "einstellungen", "posteingangsregeln", "dokumentarten", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"], HouseholdRoles.Admin),
-    ];
+    private static HelpTexts German() => new(GermanFirstSteps(), GermanGuide(), GermanWindows());
 
     private static GuidePart[] GermanGuide() =>
     [
@@ -322,32 +128,35 @@ public static partial class HelpContent
                 "Links steht die **Seitenleiste** mit allen Seiten, oben die **Kopfleiste** mit Suche, Sprache, Konto und Hilfe.",
                 [
                     "Oben in der Seitenleiste: **Übersicht**, **Suche**, **Vorgänge**, **Zahlungen**, **Steuern** und **Posteingang**, dann die **Bereiche** mit den Einträgen, **Vorlagen**, **Haushalt** und **Aufräumen**. Im Desktop-Client kommen **In Bearbeitung** und **Offline verfügbar** dazu.",
-                    "Unten stehen immer **Einstellungen**, **Hilfe** mit **Tutorial** und **Anleitung** und **Konto** mit deinen eigenen Seiten und **Abmelden**.",
-                    "In der Kopfleiste suchst du im **Suchfeld** über alles. Rechts daneben wählst du die **Sprache**, öffnest das **Konto-Menü**, den **Doktorhut** für das Tutorial und das **Fragezeichen** für die Hilfe zur Seite und schaltest mit **Hell/Dunkel umschalten** das Design um.",
+                    "Unten stehen immer **Einstellungen**, **Hilfe** mit **Erste Schritte**, **Anleitungen** und **Hilfe zu diesem Fenster** und **Konto** mit deinen eigenen Seiten und **Abmelden**.",
+                    "In der Kopfleiste suchst du im **Suchfeld** über alles. Rechts daneben wählst du die **Sprache**, öffnest das **Konto-Menü** und mit dem **Fragezeichen** die Hilfe und schaltest mit **Hell/Dunkel umschalten** das Design um.",
+                    "Am rechten Rand der Seitenleiste ziehen, um sie breiter oder schmaler zu machen. Doppelklick setzt die Breite zurück; mit der Tastatur gehen die Pfeiltasten.",
                     "Auf schmalen Bildschirmen öffnet das Menüsymbol links oben die Seitenleiste.",
                 ],
                 [
                     "Unter **Einstellungen** sehen alle ihr **Protokoll** und den **Papierkorb**; Administratoren richten dort außerdem die ganze Instanz ein.",
                     "Die Sprache merkt sich der Browser; ohne eigene Wahl gilt die Sprache des Browsers. Die Sprache der Mails stellst du unter **Konto → Benachrichtigungen** ein.",
                     "Hell oder dunkel richtet sich beim Start nach deinem System; der Schalter gilt bis zum nächsten Laden der Seite.",
+                    "Wie viele Zeilen Listen zeigen, legst du unter **Konto → Details** fest, auch **Alle**. Was du unten in einer Liste wählst, merkt sich diese Liste.",
                     "Neben dem Logo und unten auf jeder Seite steht die Version. Im Desktop-Client steht oben die des Clients, unten die des Servers.",
                 ]),
 
-            new("hilfe", "Tutorial und Anleitung", Icons.Material.Outlined.School,
+            new("hilfe", "Erste Schritte, Anleitungen und Hilfe", Icons.Material.Outlined.HelpOutline,
                 "Alle",
-                "Die Hilfe öffnet sich rechts neben der Arbeit. Das **Tutorial** führt in kleinen Aufgaben durch myDocs, die **Anleitung** beschreibt jeden Ablauf.",
+                "Das Hilfefenster öffnet sich rechts neben der Arbeit. Oben wechselst du zwischen **Erste Schritte**, **Anleitungen** und **Hilfe**.",
                 [
-                    "Oben auf das **Fragezeichen** klicken. Das Fenster zeigt die Themen zur Seite und zum Reiter, auf dem du stehst; ein geöffnetes Thema bleibt beim Seitenwechsel stehen.",
-                    "Unter **Anleitung durchsuchen** ein Stichwort eingeben. **Als Seite öffnen** zeigt die ganze Anleitung, **Rechts im Fenster öffnen** holt ein Thema zurück ins Fenster.",
-                    "Den **Doktorhut** anklicken, ein Kapitel wählen und die Aufgaben der Reihe nach erledigen. **Hier hin** öffnet die passende Seite, das Tutorial bleibt daneben.",
-                    "Erledigtes abhaken. Vieles erkennt myDocs am Protokoll von selbst und schreibt **Von selbst erkannt** dazu.",
-                    "Was du nicht brauchst, mit **Brauche ich nicht** überspringen, ein ganzes Kapitel mit **Kapitel brauche ich nicht**.",
+                    "Oben auf das **Fragezeichen** klicken: Es öffnet das Fenster dort, wo du zuletzt warst, und schließt es wieder.",
+                    "**Erste Schritte** führt in zehn Punkten durch myDocs. Der Knopf an jedem Punkt öffnet die passende Seite, das Fenster bleibt daneben. Erledigtes abhaken; vieles erkennt myDocs von selbst.",
+                    "**Anleitungen** beschreibt jeden Ablauf Schritt für Schritt. Unter **Anleitungen durchsuchen** ein Stichwort eingeben; eine geöffnete Anleitung bleibt stehen, auch wenn du die Seite wechselst.",
+                    "**Hilfe** erklärt die Funktionen des Fensters, in dem du gerade bist, und wechselt von selbst mit, wenn du eine andere Seite, einen Reiter oder einen Dialog öffnest.",
+                    "Am linken Rand des Hilfefensters ziehen, um es breiter oder schmaler zu machen. Doppelklick setzt die Breite zurück.",
                 ],
                 [
-                    "Die Zahl am Doktorhut und hinter **Hilfe → Tutorial** sagt, wie viele Kapitel noch offen sind. Sind alle erledigt oder übersprungen, gratuliert myDocs.",
-                    "Der Fortschritt hängt an deinem Konto und ist auf allen Geräten gleich. **Von vorn beginnen** in der Kapitelübersicht nimmt alle Haken weg, auch die erkannten.",
-                    "Nach der ersten Anmeldung öffnet sich das Tutorial einmal von selbst.",
-                    "Dialoge haben oben ein eigenes **Fragezeichen** mit ihren Themen.",
+                    "Die Zahl am Fragezeichen und hinter **Hilfe → Erste Schritte** sagt, wie viele Punkte noch offen sind.",
+                    "Der Fortschritt hängt an deinem Konto und ist auf allen Geräten gleich. **Von vorn beginnen** nimmt alle Haken weg, auch die erkannten.",
+                    "Nach der ersten Anmeldung öffnen sich die Ersten Schritte einmal von selbst.",
+                    "Dialoge haben oben ein eigenes **Fragezeichen**, das ihre Hilfe zeigt.",
+                    "Die Breite von Menü und Hilfe merkt sich der Browser.",
                 ]),
 
             new("bereiche", "Bereiche und Arten", Icons.Material.Outlined.Folder,
@@ -388,7 +197,7 @@ public static partial class HelpContent
                 "Unter **Haushalt** stehen alle Personen, auch solche ohne eigenes Konto, etwa Kinder. Personen wählst du an Einträgen aus, etwa als versicherte Person, und ihre Anschrift dient als Absender in Briefen.",
                 [
                     "**Haushalt** öffnen.",
-                    "**Person hinzufügen**, Name und Geburtsdatum eingeben.",
+                    "**Neu** wählen, Name und Geburtsdatum eingeben.",
                     "Bei Bedarf die **Anschrift** eintragen, mehrzeilig. Sie steht dann als Absender in Briefen.",
                     "**Speichern**.",
                 ],
@@ -436,7 +245,7 @@ public static partial class HelpContent
                 "Ein Eintrag steht für eine Sache des Haushalts: eine Versicherung, ein Konto, einen Vertrag, einen Ausweis, eine Anschaffung. Welche Felder er hat, hängt von seiner **Art** ab.",
                 [
                     "In der Seitenleiste unter **Bereiche** den Bereich öffnen, etwa **Verträge & Abos**.",
-                    "**Neu** wählen und die Art aus der Liste, etwa **Bankkonto**. Hat der Bereich nur eine Art, heißt der Knopf gleich **Neu: Vertrag / Abo** oder ähnlich.",
+                    "**Neu** wählen und die Art aus der Liste, etwa **Bankkonto**. Hat der Bereich nur eine Art, öffnet **Neu** gleich das Formular.",
                     "**Titel** und die Felder ausfüllen. Pflichtfelder sind markiert; ein Fehler steht direkt am Feld.",
                     "**Gehört** und **Zuständig** wählen. Wo es auf den Ort ankommt, etwa bei Wertgegenständen oder Schließfächern, gibt es ein Feld für den Ablageort.",
                     "**Speichern**.",
@@ -560,7 +369,7 @@ public static partial class HelpContent
                 "Ablageorte sagen, wo die Papiere liegen: ein Ordner, eine Schublade, ein Schließfach. Einträge, bei denen es auf den Ort ankommt, wählen ihn aus dieser Liste.",
                 [
                     "In der Seitenleiste **Ablageorte** öffnen, den letzten Bereich.",
-                    "**Neu: Ablageort** wählen, Titel und Beschreibung eintragen, etwa „Ordner Versicherungen im Arbeitszimmer“.",
+                    "**Neu** wählen, Titel und Beschreibung eintragen, etwa „Ordner Versicherungen im Arbeitszimmer“.",
                     "Bei einem Schließfach (Bereich „Bankkonten & Depots“) den Ablageort des Schlüssels wählen.",
                     "Am Eintrag im passenden Feld den Ort wählen, etwa **Aufbewahrungsort** beim Wertgegenstand oder **Ablageort Zulassungsbescheinigung Teil II** beim Fahrzeug.",
                 ],
@@ -723,7 +532,7 @@ public static partial class HelpContent
                 [
                     "Vorschläge entstehen aus Policennummern, IBANs und anderen Nummern, die im Text des Dokuments stehen.",
                     "Einträge aus einer **Posteingangsregel** stehen mit „Regel …“ unter den Vorschlägen und sind schon angekreuzt. Was nicht passt, kreuzt du einfach wieder ab.",
-                    "Ein neues Dokument zu einem Brief legst du im Posteingang mit **Neues Dokument** an und ordnest es später zu.",
+                    "Ein neues Dokument zu einem Brief legst du im Posteingang mit **Neu** an und ordnest es später zu.",
                     "Was Regeln selbst abgelegt haben, steht 30 Tage lang im Posteingang unter **Automatisch zugeordnet**. **Zurück in den Posteingang** macht es rückgängig.",
                 ]),
 
@@ -793,7 +602,7 @@ public static partial class HelpContent
                 "Ein Vorgang sagt, was zu tun ist, bis wann und wer zuständig ist. Er kann einen oder mehrere Einträge betreffen.",
                 [
                     "**Vorgänge** öffnen. Oben zwischen **Meine** und **Haushalt** umschalten; unter **Archiv** stehen erledigte, unter **Papierkorb** verworfene.",
-                    "**Neuer Vorgang**: **Was ist zu tun?**, **Zuständig**, **Fällig**, bei Bedarf **Wichtig** und eine **Notiz**. Einen Vorgang zu einem Eintrag legst du am Eintrag unter **Vorgänge** an.",
+                    "**Neu** wählen: **Was ist zu tun?**, **Zuständig**, **Fällig**, bei Bedarf **Wichtig** und eine **Notiz**. Einen Vorgang zu einem Eintrag legst du am Eintrag unter **Vorgänge** an.",
                     "Einen Vorgang öffnen und den Status setzen: **In Arbeit**, **Wartet auf Dritte** mit **Wieder vorlegen am** oder **Erledigen**.",
                     "Unter **Kommentare** Notizen für die anderen hinterlassen.",
                 ],
@@ -969,9 +778,9 @@ public static partial class HelpContent
         [
             new("neues-dokument", "Ein neues Dokument anlegen", Icons.Material.Outlined.PostAdd,
                 "Mitglieder",
-                "**Neues Dokument** legt ein Dokument aus einer Vorlage an: leer, als Brief mit Absender und Empfänger oder als Kapiteldokument mit Gliederung.",
+                "**Neu** legt an einem Eintrag oder im Posteingang ein Dokument aus einer Vorlage an: leer, als Brief mit Absender und Empfänger oder als Kapiteldokument mit Gliederung.",
                 [
-                    "Am Eintrag unter **Dokumente** **Neues Dokument** wählen, oder im **Posteingang**.",
+                    "Am Eintrag unter **Dokumente** **Neu** wählen, oder im **Posteingang**.",
                     "Die **Vorlage** wählen, etwa „Leeres Word-Dokument“, „Kündigung (Brief)“ oder eine eigene Vorlage.",
                     "Bei Briefen **Absender**, **Empfänger aus den Kontakten** und **Betreff** angeben.",
                     "**Bezeichnung** und **Dokumentart** prüfen und **Anlegen**.",
@@ -1239,7 +1048,7 @@ public static partial class HelpContent
                 "Nur Administratoren legen Konten an. Jedes neue Konto bekommt einen **Aktivierungslink**, den du selbst weitergibst; ist der Mailversand eingerichtet, geht er zusätzlich per Mail.",
                 [
                     "**Einstellungen → Benutzer** öffnen.",
-                    "**Konto anlegen**: Name, E-Mail-Adresse, **Rolle im Haushalt** (Mitglied oder Gast) und bei Bedarf **Administrator**.",
+                    "**Neu** wählen: Name, E-Mail-Adresse, **Rolle im Haushalt** (Mitglied oder Gast) und bei Bedarf **Administrator**.",
                     "Den **Aktivierungslink** mit **Link kopieren** übernehmen und auf sicherem Weg weitergeben.",
                     "Unter **Aktionen** je Konto: **Bearbeiten**, **Sperren** und **Entsperren**, **Zugang zurücksetzen**.",
                 ],
@@ -1273,7 +1082,7 @@ public static partial class HelpContent
                 "Administratoren",
                 "Posteingangsregeln nehmen wiederkehrende Arbeit ab. Kommt etwa jeden Monat die Gehaltsabrechnung, setzt eine Regel Titel, Dokumentart und Steuerkategorie und schlägt die passenden Einträge vor. Auf Wunsch ordnet sie das Dokument auch gleich zu.",
                 [
-                    "**Einstellungen** öffnen, den Reiter **Posteingangsregeln** wählen und **Neue Regel**.",
+                    "**Einstellungen** öffnen, den Reiter **Posteingangsregeln** wählen und **Neu**.",
                     "Unter **Name** angeben, wofür die Regel ist, etwa „Gehaltsabrechnung“.",
                     "Unter **Wenn** die Bedingung: einen **Eingangskanal** wie Scanner oder Mail (leer heißt alle Kanäle), **Stichwörter** durch Komma getrennt, oder beides. Dazu wählen: **Alle Stichwörter müssen vorkommen** oder **Ein Stichwort genügt**.",
                     "Unter **Dann** mindestens eine Wirkung: **Titel setzen**, **Dokumentart**, **Steuerkategorie vorschlagen**, **Einträge vorschlagen** (in der Liste ankreuzen, höchstens 20) und **In den Posteingang von**.",
@@ -1297,7 +1106,7 @@ public static partial class HelpContent
                 [
                     "**Einstellungen** öffnen und den Reiter **Dokumentarten** wählen. Je Art stehen **Aufbewahrung** und wie viele **Dokumente** und **Vorlagen** sie verwenden.",
                     "Eine Art anklicken und **Name** oder **Aufbewahrung** ändern, etwa „Jahre ab Jahresende“ mit der Zahl der **Jahre** oder „dauerhaft“. **Speichern**.",
-                    "Mit **Neue Dokumentart** eine eigene Art anlegen, etwa „Nebenkostenabrechnung“.",
+                    "Mit **Neu** eine eigene Art anlegen, etwa „Nebenkostenabrechnung“.",
                     "Im Menü (⋮) **Deaktivieren**, was ihr nicht braucht. Eine geänderte eingebaute Art holt **Zurücksetzen** auf Name und Frist des Grundbestands zurück.",
                 ],
                 [

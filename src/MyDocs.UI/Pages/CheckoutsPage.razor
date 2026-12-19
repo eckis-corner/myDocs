@@ -7,7 +7,7 @@
 @inject ISnackbar Snackbar
 
 <PageTitle>@L["AppName"] – @L["CheckoutsTitle"]</PageTitle>
-<WindowHelp Title="@L["CheckoutsTitle"]" Topics="office-bearbeiten" />
+<WindowHelp Window="in-bearbeitung" Title="@L["CheckoutsTitle"]" Topics="office-bearbeiten" />
 
 <MudStack Spacing="3">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["CheckoutsTitle"]</MudText>
@@ -19,7 +19,7 @@
     else
     {
         <MudPaper Elevation="1">
-            <MudSimpleTable Dense Elevation="0">
+            <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list">
                 <tbody>
                     @foreach (var checkout in Desktop.Checkouts)
                     {

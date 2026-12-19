@@ -1,6 +1,7 @@
 @using System.Security.Claims
 @using MyDocs.Shared.Admin
 @inject IStringLocalizer<SharedResource> L
+@inject ListSettings Lists
 @inject AdminClient Admin
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
@@ -12,13 +13,13 @@
 <MudStack Spacing="3" data-testid="users-panel">
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         <MudText Typo="Typo.body2" Class="mydocs-muted" Style="flex: 1 1 24rem">@L["UsersIntro"]</MudText>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="CreateAsync" Disabled="_busy" data-testid="user-create">@L["UserCreate"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd" OnClick="CreateAsync" Disabled="_busy" aria-label="@L["UserCreate"]" data-testid="user-create">@L["New"]</MudButton>
     </MudStack>
 
-    <MudTable T="AdminUserDto" Items="_users" Loading="_users is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
-              RowsPerPage="100" LoadingProgressColor="Color.Primary" data-testid="users">
+    <MudTable T="AdminUserDto" Items="_users" Loading="_users is null" Hover Striped Dense Elevation="1" Breakpoint="Breakpoint.Sm"
+              RowsPerPage="@Lists.For("users")" RowsPerPageChanged="@(rows => Lists.SetAsync("users", rows))" LoadingProgressColor="Color.Primary" data-testid="users">
         <ToolBarContent>
-            <MudTablePager PageSizeOptions="@PageSizes" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+            <ListPager />
         </ToolBarContent>
         <HeaderContent>
             <MudTh><MudTableSortLabel T="AdminUserDto" SortBy="u => u.DisplayName" InitialDirection="SortDirection.Ascending">@L["DisplayName"]</MudTableSortLabel></MudTh>
@@ -75,13 +76,12 @@
             <MudText Typo="Typo.body2" Class="pa-4">@L["UsersEmpty"]</MudText>
         </NoRecordsContent>
         <PagerContent>
-            <MudTablePager PageSizeOptions="@PageSizes" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+            <ListPager />
         </PagerContent>
     </MudTable>
 </MudStack>
 
 @code {
-    private static readonly int[] PageSizes = [25, 50, 100];
     private List<AdminUserDto>? _users;
     private Guid? _me;
     private bool _busy;

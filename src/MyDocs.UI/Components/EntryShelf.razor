@@ -1,5 +1,6 @@
 @* Einträge im Archiv (29) oder Papierkorb, mit Wiederherstellen. Aus dem Archiv holt der Zustand am Eintrag zurück. *@
 @inject IStringLocalizer<SharedResource> L
+@inject ListSettings Lists
 @inject CatalogText Catalog
 @inject ObjectClient Objects
 @inject ISnackbar Snackbar
@@ -13,7 +14,7 @@
                        OnClick="() => RestoreAsync(_selection.Of(Ids))" data-testid="bulk-restore">@L["Restore"]</MudButton>
         </SelectionBar>
     }
-    <MudTable T="ObjectSummaryDto" Items="Shown" Loading="_items is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm" RowsPerPage="100"
+    <MudTable T="ObjectSummaryDto" Items="Shown" Loading="_items is null" Hover Striped Dense Elevation="1" Breakpoint="Breakpoint.Sm" RowsPerPage="@Lists.For("entries-" + View)" RowsPerPageChanged="@(rows => Lists.SetAsync("entries-" + View, rows))"
               LoadingProgressColor="Color.Primary" data-testid="@View">
         <HeaderContent>
             @if (_selection.Active)
@@ -44,9 +45,9 @@
         </RowTemplate>
         <NoRecordsContent><MudText Typo="Typo.body2" Class="pa-4">@(Trash ? L["EntryTrashEmpty"] : L["EntryArchiveEmpty"])</MudText></NoRecordsContent>
         <PagerContent>
-            @if (Ids.Count > 100)
+            @if (Ids.Count > ListPager.Smallest)
             {
-                <MudTablePager PageSizeOptions="[100]" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+                <ListPager />
             }
         </PagerContent>
     </MudTable>

@@ -12,7 +12,7 @@
 @inject TaskClient Tasks
 
 <PageTitle>@L["AppName"] – @(_item?.Data.Title ?? (_type is null ? string.Empty : Catalog.Type(_type)))</PageTitle>
-<WindowHelp Title="@(_item?.Data.Title ?? (_type is null ? string.Empty : Catalog.Type(_type)))" Topics="bearbeiten, dokumente, zustand, pruefung, dokument-angaben, dokument-eintraege, neues-dokument, office-im-browser, offline-lesen, mylife-umfang, wiedervorlage-datei" />
+<WindowHelp Window="@(_editing ? "eintrag-bearbeiten" : "eintrag")" Title="@(_item?.Data.Title ?? (_type is null ? string.Empty : Catalog.Type(_type)))" Topics="bearbeiten, dokumente, zustand, pruefung, dokument-angaben, dokument-eintraege, neues-dokument, office-im-browser, offline-lesen, mylife-umfang, wiedervorlage-datei" />
 
 @if (_error is not null)
 {
@@ -131,7 +131,7 @@ else
                     <MudSpacer />
                     @if (_item.CanEdit)
                     {
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="NewTaskAsync" data-testid="object-task-new">@L["TaskNew"]</MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="NewTaskAsync" aria-label="@L["TaskNew"]" data-testid="object-task-new">@L["New"]</MudButton>
                     }
                 </MudStack>
                 <ListViewSwitch View="@_taskView" ViewChanged="view => _taskView = view" />
@@ -172,7 +172,7 @@ else
                     }
                     else
                     {
-                        <MudSimpleTable Dense Elevation="0">
+                        <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list">
                             <tbody>
                                 @foreach (var entry in _history)
                                 {

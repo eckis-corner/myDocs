@@ -5,14 +5,14 @@
 
 @* Anleitung wie in myLife (Entscheidung 224): je Teil eine Gruppe zum Auf- und Zuklappen, darin die Themen.
    Anfangs ist alles zu; so ist die Seite selbst das Inhaltsverzeichnis. Ohne Anmeldung erreichbar. *@
-<PageTitle>@L["AppName"] – @L["NavGuide"]</PageTitle>
-<WindowHelp Title="@L["NavGuide"]" />
+<PageTitle>@L["AppName"] – @L["NavGuides"]</PageTitle>
+<WindowHelp Window="anleitungen" Title="@L["NavGuides"]" />
 
 <MudStack Spacing="1" Class="mb-4">
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
-        <MudText Typo="Typo.h4" HtmlTag="h1">@L["NavGuide"]</MudText>
+        <MudText Typo="Typo.h4" HtmlTag="h1">@L["NavGuides"]</MudText>
         <MudStack Row Wrap="Wrap.Wrap" Spacing="1">
-            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.School" OnClick="() => Help.ShowTutorialAsync()" data-testid="to-first-steps">@L["NavTutorial"]</MudButton>
+            <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.School" OnClick="() => Help.ShowAsync(HelpView.FirstSteps)" data-testid="to-first-steps">@L["NavFirstSteps"]</MudButton>
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.UnfoldMore" OnClick="ExpandAll" data-testid="expand-all">@L["HelpExpandAll"]</MudButton>
             <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.UnfoldLess" OnClick="CollapseAll">@L["HelpCollapseAll"]</MudButton>
         </MudStack>

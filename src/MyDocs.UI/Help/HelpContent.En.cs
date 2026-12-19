@@ -1,205 +1,11 @@
 using MudBlazor;
-using MyDocs.Shared.Household;
 
 namespace MyDocs.UI.Help;
 
-/// <summary>Tutorial und Anleitung auf Englisch (britisches Englisch wie in den Ressourcen).</summary>
+/// <summary>Die Anleitungen auf Englisch.</summary>
 public static partial class HelpContent
 {
-    private static HelpTexts English() => new(EnglishTutorial(), EnglishGuide());
-
-    private static TutorialChapter[] EnglishTutorial() =>
-    [
-        new(WelcomeChapter, "Welcome to myDocs", Icons.Material.Outlined.School,
-            "myDocs keeps your household paperwork on **entries** with their documents; deadlines and review rules create **tasks** so that nothing gets forgotten. This tutorial takes you through everything important in small exercises. Tick off what you have done; myDocs recognises much of it by itself.",
-            [
-                new("seitenleiste", "Get to know the sidebar",
-                    "On the left are **Overview**, **Search**, **Tasks**, **Payments**, **Taxes**, **Inbox**, your **areas** with their entries, **Templates**, **Household** and **Clean up**. At the bottom you find **Settings**, **Help** and **Account**. Click through them once.", Page: "./"),
-                new("anleitung", "Open the guide",
-                    "Click the **question mark** at the top. On the right you see the procedures for the page you are on. An open topic stays put while you keep working next to it.", Check: "help"),
-                new("uebersicht", "Look at the overview",
-                    "The **Overview** shows what is due, deadlines in the next 90 days, regular payments and the inbox. At the top you switch between **Mine** and **Household**.", Page: "./"),
-                new("suche", "Search for something",
-                    "Type a word into the search box at the top. Search finds titles, fields, notes and the recognised text of scans, even with typos and parts of numbers.", Page: "search"),
-            ],
-            ["oberflaeche", "hilfe", "bereiche", "uebersicht", "suche", "rollen"]),
-
-        new("konto", "Secure your account", Icons.Material.Outlined.Security,
-            "To log in you need your password and a **second factor**: the code from the authenticator app or a passkey. Now set up what protects and informs you day to day.",
-            [
-                new("codes", "Keep your recovery codes",
-                    "Keep the **10 recovery codes** from the setup printed or in your password manager. Under **Account → Security** you see how many are left.", Page: "account/security"),
-                new("passkey", "Set up a passkey",
-                    "Under **Account → Security** choose **Add passkey**. From then on, a fingerprint, face or PIN is enough when you log in instead of the code from the app.", Page: "account/security", Check: "passkey-added"),
-                new("profil", "Check your name and picture",
-                    "Under **Account → Details** check your last and first name and add a picture; it then appears at the top right instead of the account icon.", Page: "account/profile", Check: "profile-changed|profile-picture-changed"),
-                new("benachrichtigungen", "Set up notifications",
-                    "Under **Account → Notifications** you choose when your **daily summary** arrives and, if you like, push messages to your phone.", Page: "account/notifications"),
-            ],
-            ["wiederherstellungscode", "passkeys", "passwort-aendern", "profilbild", "benachrichtigungen"]),
-
-        new("haushalt", "Household and storage places", Icons.Material.Outlined.Diversity3,
-            "myDocs has a **shared collection** for the household and **private** entries. Roles decide who may do what: members read and change the shared collection, guests only read.",
-            [
-                new("personen", "Look at the household",
-                    "Under **Household** you find all people, including children without an account of their own. A person's **address** is used as the sender in letters.", Page: "household"),
-                new("privat", "Household or private",
-                    "What belongs to the **household** is visible to everyone and members may change it. What belongs to **me** is only visible to you and to whoever you share it with. Each entry also has a person **responsible** for it."),
-                new("ablageort", "Create a storage place",
-                    "Open **Storage places** in the sidebar, choose **New: storage place** and enter something like \"Insurance folder in the study\". Entries pick their place from this list.", Page: "area/14", Check: "object-created:location", Role: HouseholdRoles.Member),
-                new("kontakt", "Create an important contact",
-                    "Under **Contacts & companies** create, for example, your insurer or your bank. Contacts are the recipients of letters.", Page: "object/new/contact", Check: "object-created:contact", Role: HouseholdRoles.Member),
-                new("protokoll", "Look at the log",
-                    "Under **Settings → Log** you see what you have done and what others have done with your private entries, including every look by the administrator.", Page: "admin?tab=audit"),
-            ],
-            ["personen", "rollen", "privat-freigeben", "ablageorte", "firmen", "protokoll"]),
-
-        new("eintraege", "Your first entries", Icons.Material.Outlined.Inventory2,
-            "The collection is divided into **areas**, from \"About me\" through insurance and contracts to health and technology. Every entry has a data sheet with suitable fields and any number of documents.",
-            [
-                new("bankkonto", "Create your current account",
-                    "Under **Bank accounts & securities** choose **New** and then **Bank account**, enter the bank, IBAN and account holder and **Save**. Later, payments are linked to this account.", Page: "object/new/bankAccount", Check: "object-created:bankAccount"),
-                new("versicherung", "Create an insurance policy",
-                    "Under **Insurance** create, for example, your personal liability insurance: insurer, policy number, premium and frequency, main due date and notice period. From this, myDocs works out the last day to cancel.", Page: "object/new/insurance", Check: "object-created:insurance"),
-                new("dokument", "Upload a document",
-                    "On the entry, upload the policy under **Documents** and choose **Policy / insurance certificate** as its kind. Later you upload a revised copy with **Upload new version**; the old versions are kept.", Check: "document-uploaded"),
-                new("aendern", "Change an entry",
-                    "Open an entry, change a field such as the premium and **save**. **Changes** shows who changed what and when.", Check: "object-changed"),
-                new("zustaendig", "Set owner and responsible person",
-                    "On the entry, **Belongs to** sets whether it belongs to the household or is private, and **Responsible** sets who looks after it. The responsible person receives its tasks."),
-            ],
-            ["eintrag-anlegen", "dokumente", "dokument-angaben", "bearbeiten", "dokument-eintraege"], HouseholdRoles.Member),
-
-        new("posteingang", "The inbox", Icons.Material.Outlined.Inbox,
-            "Everything that comes in lands in the **inbox** first: uploaded files, camera photos, scans and forwarded emails. It waits there until you assign it to an entry.",
-            [
-                new("hochladen", "Put something into the inbox",
-                    "Choose **Inbox → Upload** and upload a letter or an invoice. Text in scans and photos is recognised and becomes searchable.", Page: "inbox"),
-                new("zuordnen", "Assign a document",
-                    "Click the document, check the **Title**, **Document kind** and **Date of the document**, tick one or more entries under **Entries** and choose **Assign**. If myDocs recognises a policy number or IBAN, matching entries are suggested at the top.", Page: "inbox", Check: "document-assigned"),
-                new("haushalt", "Pass it to the household",
-                    "What you upload is **private** at first unless you turn on **Into the household inbox** beforehand. With **Pass to household** the other members see it, and someone can **Take over** it.", Page: "inbox"),
-                new("kamera", "Capture with the camera",
-                    "On your phone choose **Inbox → Camera**: photograph pages, sort, rotate and crop them and save them as one PDF.", Page: "inbox/camera"),
-                new("mail", "By email or scanner",
-                    "Forward invoices to the **mail inbox** address or scan into the scan folder; myDocs collects both by itself. The mail inbox address is shown under **Account → Notifications**; your administrator knows the scan folder."),
-            ],
-            ["posteingang", "zuordnen", "analysieren", "kamera", "scanner", "mail-eingang"], HouseholdRoles.Member),
-
-        new("wiedervorlage", "Tasks and follow-ups", Icons.Material.Outlined.EventRepeat,
-            "Review rules, deadlines and follow-ups create **tasks** with a responsible person. myDocs reminds you by email and, if something is left lying, the whole household.",
-            [
-                new("ansehen", "Look at your tasks",
-                    "**Tasks** lists reviews, deadlines and to-dos, switchable at the top between **Mine** and **Household**, together with planned follow-ups.", Page: "tasks"),
-                new("anlegen", "Create a task",
-                    "Choose **New task**, for example \"Pay invoice\", set the due date and the responsible person and **Save**.", Page: "tasks", Check: "task-created", Role: HouseholdRoles.Member),
-                new("erledigen", "Complete a task",
-                    "Open a task, choose **Complete** and state the outcome. For a review, the entry then shows \"Last reviewed\" with today's date.", Page: "tasks", Check: "task-closed"),
-                new("zurueckstellen", "Understand postponing",
-                    "If now is not the right time, you **postpone** a task with a reason for at most 30 days. If it stays overdue for 14 days, everyone who may see it is informed."),
-                new("datei", "Set a follow-up on a file",
-                    "In a file's menu choose **Follow-up**: date, optionally an interval in months, responsible person and a note. On that day a task is created from it.", Check: "document-reminder-set", Role: HouseholdRoles.Member),
-            ],
-            ["vorgaenge", "pruefung", "fristen", "wiedervorlage-datei", "zurueckstellen", "benachrichtigungen"]),
-
-        new("vertraege", "Contracts and subscriptions", Icons.Material.Outlined.Autorenew,
-            "Under **Contracts & subscriptions** you keep track of terms, notice periods and prices. myDocs works out the last day to cancel and reminds you in good time.",
-            [
-                new("anlegen", "Create or import a contract",
-                    "Under **Contracts & subscriptions** create a contract, for example electricity or streaming, or **import** many at once from a spreadsheet.", Page: "area/5", Check: "object-created:contract"),
-                new("termine", "Check the cancellation date",
-                    "Enter the start, renewal and notice period. The contract then shows the **last day to cancel**, and in good time beforehand the task **Cancel or renew?** is created."),
-                new("kalender", "Subscribe to dates in your calendar",
-                    "Under **Account → Calendar subscription** create an address and subscribe to it in your calendar app. Cancellation days and contract ends then appear there.", Page: "account/calendar", Check: "calendar-created"),
-            ],
-            ["vertraege-importieren", "vertraege-termine", "kalender"], HouseholdRoles.Member),
-
-        new("ueberblick", "Keep track", Icons.Material.Outlined.Dashboard,
-            "**Payments**, **Taxes** and **Clean-up** help you use your collection and keep it small. Have a look at each page once.",
-            [
-                new("zahlungen", "Look at payments",
-                    "**Payments** adds up all regular costs per month and year, by area, account or responsibility, and shows what goes away after cancellations.", Page: "payments"),
-                new("steuern", "Collect tax documents",
-                    "**Taxes** collects all tax-relevant documents of a year by category, also as a ZIP for your tax adviser.", Page: "taxes"),
-                new("aufraeumen", "Clean up",
-                    "**Clean-up** lists documents whose retention period has ended. myDocs never deletes anything by itself; you decide.", Page: "cleanup"),
-                new("zustand", "Fill in missing details",
-                    "On the **Overview**, **State of the collection** shows entries with missing details or not reviewed for a long time. Complete one of them.", Page: "./"),
-            ],
-            ["uebersicht", "zahlungen", "steuern", "steuerjahr", "aufraeumen"]),
-
-        new("bestand", "Maintain your collection", Icons.Material.Outlined.Checklist,
-            "Over time many things change: contracts end, ID cards are replaced, documents belong to several entries. This is how you keep the collection up to date.",
-            [
-                new("mehrfach", "Edit several at once",
-                    "In an area, turn on **Select**, tick entries and choose **Edit**, then tick and change **Responsible**, for example. **Delete** works the same way.", Page: "area/4"),
-                new("zustand", "Change the state",
-                    "When a contract has been cancelled or an ID card replaced, choose **Change state** on the entry. myDocs creates suitable follow-up tasks, such as \"File cancellation confirmation\"."),
-                new("mehrere", "One document on several entries",
-                    "In a document's menu choose **Assign entries …**, for example the contents insurance policy to the insurance and to the flat. It is still stored only once."),
-                new("archiv", "Archive and recycle bin",
-                    "What no longer applies goes into the **archive** and stays readable. Deleted items stay in the **recycle bin** under **Settings** for 30 days and can be restored.", Page: "admin?tab=trash"),
-            ],
-            ["mehrfachauswahl", "zustand", "dokument-eintraege", "archiv", "korrespondenz-ausbildung", "technik-netzwerk"], HouseholdRoles.Member),
-
-        new("schreiben", "Write documents", Icons.Material.Outlined.EditNote,
-            "myDocs creates new documents from **templates**: a cancellation letter in Word, an Excel list or a **chapter document** that you write in the browser and export as a PDF in your own design.",
-            [
-                new("brief", "A letter from a template",
-                    "On the entry, choose **New document** under **Documents**, then a template such as \"Cancellation (letter)\", sender and recipient. Placeholders such as the policy number are already filled in.", Check: "document-created"),
-                new("kapitel", "Write a chapter document",
-                    "You edit a chapter document with **Edit in editor**: chapters, tables, pictures and footnotes. **Save version** turns it into a new version, also as a PDF.", Check: "document-version-added"),
-                new("office", "Office files from the browser",
-                    "On a Word document choose **Edit in Word**: Word saves straight back to myDocs, and every save becomes a version."),
-                new("vorlage", "Upload your own template",
-                    "Under **Templates** choose **Upload template**, for example your letterhead in Word.", Page: "templates", Check: "template-created"),
-            ],
-            ["neues-dokument", "kapiteldokument", "pdf", "office-im-browser", "vorlagen", "layoutvorlage", "markdown"], HouseholdRoles.Member),
-
-        new("desktop", "The desktop client", Icons.Material.Outlined.Computer,
-            "The desktop client for Windows, macOS and Linux shows the same interface as the browser and can also **edit** Office files, watch an **inbox folder** and keep entries available **offline**.",
-            [
-                new("verbinden", "Connect the client",
-                    "Under **Account → Devices** download and install the client for your system, enter the address of your instance and choose **Allow** in the browser.", Page: "account/devices", Check: "device-added"),
-                new("bearbeiten", "Edit a file",
-                    "In the client choose **Edit** on a document. The file opens in Office, every save becomes a version, and **Done: check in** releases it again.", Check: "document-checked-out", Role: HouseholdRoles.Member),
-                new("ordner", "Choose an inbox folder",
-                    "In the client choose a folder under **Inbox → Choose folder**. Whatever lands there goes into your inbox.", Role: HouseholdRoles.Member),
-                new("offline", "Read entries offline",
-                    "Click **Available offline** on an entry. The data sheet and documents are then kept encrypted on the computer, even when the server cannot be reached."),
-            ],
-            ["desktop-verbinden", "office-bearbeiten", "eingangsordner", "offline-lesen", "geraete"]),
-
-        new("mylife", "Together with myLife", Icons.Material.Outlined.Shield,
-            "myDocs is for everyday life, myLife for emergencies. What your family needs in an emergency, **myLife** fetches from myDocs and encrypts in the browser.",
-            [
-                new("verbinden", "Connect to myLife",
-                    "Choose **Account → myLife → Connect to myLife**, then **Open in myLife** and confirm the connection there.", Page: "account/mylife", Check: "mylife-connected"),
-                new("umfang", "Decide what is transferred",
-                    "Switch **Keep in myLife** on or off on the entry. Documents only go along if you mark them with **Transfer to myLife** in their menu."),
-                new("uebernehmen", "Take it over in myLife",
-                    "In myLife choose **Encrypt and apply** under **Account → myDocs**. If changes wait for 30 days, a task reminds you.", Check: "mylife-synced"),
-            ],
-            ["mylife-verbinden", "mylife-umfang", "mylife-trennen"]),
-
-        new(AdministrationChapter, "For administrators", Icons.Material.Outlined.AdminPanelSettings,
-            "As an administrator you create accounts, set up email, the mail inbox and the scanner and look after **backup and master key**. All pages for this are under **Settings**.",
-            [
-                new("mail", "Set up address and email",
-                    "Under **Settings → General** and **Email** enter the address of myDocs and the mail server, then **Save and send test mail to me**.", Page: "admin?tab=mail", Check: "settings-changed"),
-                new("benutzer", "Create accounts",
-                    "Under **Settings → Users** create accounts for the household and pass on the activation links.", Page: "admin?tab=users", Check: "user-created"),
-                new("hauptschluessel", "Secure the master key",
-                    "Under **Settings → Backup** choose **Show master key**, print the 24 words and keep them away from the NAS. Without it the files cannot be restored.", Page: "admin?tab=backup", Check: "master-key-shown"),
-                new("sicherung", "Check the backup",
-                    "The last backup should be from today or yesterday, without errors. The **Processing** tab shows whether the worker is ready.", Page: "admin?tab=backup"),
-                new("regeln", "Create inbox rules",
-                    "For what arrives regularly, such as payslips or bank statements, **inbox rules** recognise it and set title, document kind and entries by themselves.", Page: "admin?tab=inbox-rules"),
-                new("update", "Install updates",
-                    "You install updates on the server with `update.sh`; it makes a backup first. The desktop clients follow by themselves."),
-            ],
-            ["installation", "benutzer", "einstellungen", "posteingangsregeln", "dokumentarten", "sicherung", "meldungen", "versionen-ausduennen", "hauptschluessel", "admin-einsicht", "update"], HouseholdRoles.Admin),
-    ];
+    private static HelpTexts English() => new(EnglishFirstSteps(), EnglishGuide(), EnglishWindows());
 
     private static GuidePart[] EnglishGuide() =>
     [
@@ -322,32 +128,35 @@ public static partial class HelpContent
                 "On the left is the **sidebar** with all pages, at the top the **top bar** with search, language, account and help.",
                 [
                     "At the top of the sidebar: **Overview**, **Search**, **Tasks**, **Payments**, **Taxes** and **Inbox**, then the **areas** with their entries, **Templates**, **Household** and **Clean up**. The desktop client adds **Being edited** and **Available offline**.",
-                    "At the bottom you always find **Settings**, **Help** with **Tutorial** and **Guide**, and **Account** with your own pages and **Log out**.",
-                    "In the top bar, the **search field** searches everything. To its right you choose the **language**, open the **account menu**, the **mortarboard** for the tutorial and the **question mark** for help on the page, and switch the design with **Toggle light/dark mode**.",
+                    "At the bottom you always find **Settings**, **Help** with **First steps**, **Guides** and **Help for this window**, and **Account** with your own pages and **Log out**.",
+                    "In the top bar, the **search field** searches everything. To its right you choose the **language**, open the **account menu** and, with the **question mark**, the help, and switch the design with **Toggle light/dark mode**.",
+                    "Drag the right edge of the sidebar to make it wider or narrower. Double-click resets the width; on the keyboard, use the arrow keys.",
                     "On narrow screens, the menu icon at the top left opens the sidebar.",
                 ],
                 [
                     "Under **Settings** everyone sees their **Log** and the **Trash**; administrators also set up the whole instance there.",
                     "The browser remembers the language; without a choice of your own, the browser's language applies. You set the language of emails under **Account → Notifications**.",
                     "Light or dark follows your system when the page loads; the switch applies until the page is loaded again.",
+                    "You set how many rows lists show under **Account → Details**, including **All**. Whatever you choose below a list is remembered for that list.",
                     "The version appears next to the logo and at the bottom of every page. In the desktop client the top shows the client's version, the bottom the server's.",
                 ]),
 
-            new("hilfe", "Tutorial and guide", Icons.Material.Outlined.School,
+            new("hilfe", "First steps, guides and help", Icons.Material.Outlined.HelpOutline,
                 "Everyone",
-                "Help opens on the right, next to your work. The **tutorial** takes you through myDocs in small tasks, the **guide** describes every process.",
+                "The help panel opens on the right, next to your work. At the top you switch between **First steps**, **Guides** and **Help**.",
                 [
-                    "Click the **question mark** at the top. The panel shows the topics for the page and tab you are on; an open topic stays put when you change pages.",
-                    "Enter a keyword under **Search the guide**. **Open as a page** shows the whole guide, **Open in the panel on the right** brings a topic back into the panel.",
-                    "Click the **mortarboard**, choose a chapter and work through the tasks in order. **Go there** opens the right page while the tutorial stays beside it.",
-                    "Tick off what you have done. myDocs recognises much of it from the log and adds **Recognised automatically**.",
-                    "Skip what you do not need with **Not needed**, a whole chapter with **Skip this chapter**.",
+                    "Click the **question mark** at the top: it opens the panel where you last were, and closes it again.",
+                    "**First steps** takes you through myDocs in ten steps. The button on each step opens the right page while the panel stays beside it. Tick off what you have done; myDocs recognises much of it by itself.",
+                    "**Guides** describes every procedure step by step. Enter a keyword under **Search the guides**; an open guide stays put, even when you change pages.",
+                    "**Help** explains the functions of the window you are in and changes by itself when you open another page, tab or dialog.",
+                    "Drag the left edge of the help panel to make it wider or narrower. Double-click resets the width.",
                 ],
                 [
-                    "The number on the mortarboard and next to **Help → Tutorial** says how many chapters are still open. Once all are done or skipped, myDocs congratulates you.",
-                    "Your progress belongs to your account and is the same on every device. **Start again** in the chapter overview removes all ticks, including the recognised ones.",
-                    "After your first login, the tutorial opens once by itself.",
-                    "Dialogs have their own **question mark** at the top with their topics.",
+                    "The number on the question mark and next to **Help → First steps** says how many steps are still open.",
+                    "Your progress belongs to your account and is the same on every device. **Start again** removes all ticks, including the recognised ones.",
+                    "After your first login, the first steps open once by themselves.",
+                    "Dialogs have their own **question mark** at the top, which shows their help.",
+                    "The browser remembers the width of menu and help.",
                 ]),
 
             new("bereiche", "Areas and types", Icons.Material.Outlined.Folder,
@@ -388,7 +197,7 @@ public static partial class HelpContent
                 "**Household** lists everyone, including people without an account of their own, such as children. You choose people on entries, for example as the insured person, and their address is used as the sender in letters.",
                 [
                     "Open **Household**.",
-                    "Choose **Add person** and enter the name and date of birth.",
+                    "Choose **New** and enter the name and date of birth.",
                     "If needed, enter the **Address**, over several lines. It then appears as the sender in letters.",
                     "**Save**.",
                 ],
@@ -436,7 +245,7 @@ public static partial class HelpContent
                 "An entry stands for one thing in the household: an insurance policy, an account, a contract, an identity document, a purchase. Which fields it has depends on its **type**.",
                 [
                     "In the sidebar under **Areas**, open the area, such as **Contracts & subscriptions**.",
-                    "Choose **New** and the type from the list, such as **Bank account**. If the area has only one type, the button is called **New: Contract / subscription** or similar.",
+                    "Choose **New** and the type from the list, such as **Bank account**. If the area has only one type, **New** opens the form right away.",
                     "Fill in the **Title** and the fields. Required fields are marked; an error shows right at the field.",
                     "Choose **Belongs to** and **Responsible**. Where the place matters, such as for valuables or safe deposit boxes, there is a field for the storage place.",
                     "**Save**.",
@@ -560,7 +369,7 @@ public static partial class HelpContent
                 "Storage places tell you where the papers are: a folder, a drawer, a safe deposit box. Entries where the place matters pick it from this list.",
                 [
                     "In the sidebar, open **Storage places**, the last area.",
-                    "Choose **New: Storage place** and enter a title and description, such as \"Insurance folder in the study\".",
+                    "Choose **New** and enter a title and description, such as \"Insurance folder in the study\".",
                     "For a safe deposit box (area \"Bank accounts & securities\"), choose where the key is kept.",
                     "On the entry, choose the place in the matching field, such as **Storage location** for a valuable or the place of the registration certificate for a vehicle.",
                 ],
@@ -723,7 +532,7 @@ public static partial class HelpContent
                 [
                     "Suggestions come from policy numbers, IBANs and other numbers found in the text of the document.",
                     "Entries from an **inbox rule** appear among the suggestions with \"rule …\" and are already ticked. If one does not fit, just untick it.",
-                    "To write a reply, create one in the inbox with **New document** and assign it later.",
+                    "To write a reply, create one in the inbox with **New** and assign it later.",
                     "What rules have filed by themselves is listed in the inbox under **Assigned automatically** for 30 days. **Back to the inbox** undoes it.",
                 ]),
 
@@ -793,7 +602,7 @@ public static partial class HelpContent
                 "A task says what needs doing, by when and who is in charge. It can concern one or more entries.",
                 [
                     "Open **Tasks**. At the top, switch between **Mine** and **Household**; **Archive** lists completed ones, **Trash** discarded ones.",
-                    "**New task**: **What needs doing?**, **Responsible**, **Due** and, if needed, **Important** and a **Note**. You create a task for an entry on the entry under **Tasks**.",
+                    "Choose **New**: **What needs doing?**, **Responsible**, **Due** and, if needed, **Important** and a **Note**. You create a task for an entry on the entry under **Tasks**.",
                     "Open a task and set its status: **Start**, **Waiting for others** with **Follow up on**, or **Complete**.",
                     "Leave notes for the others under **Comments**.",
                 ],
@@ -969,9 +778,9 @@ public static partial class HelpContent
         [
             new("neues-dokument", "Creating a new document", Icons.Material.Outlined.PostAdd,
                 "Members",
-                "**New document** creates a document from a template: blank, as a letter with sender and recipient, or as a chapter document with an outline.",
+                "On an entry or in the inbox, **New** creates a document from a template: blank, as a letter with sender and recipient, or as a chapter document with an outline.",
                 [
-                    "On the entry, choose **New document** under **Documents**, or in the **Inbox**.",
+                    "On the entry, choose **New** under **Documents**, or in the **Inbox**.",
                     "Choose the **Template**, such as \"Blank Word document\", \"Cancellation (letter)\" or a template of your own.",
                     "For letters, choose the **Sender**, the **Recipient from contacts** and the **Subject**.",
                     "Check the **Title** and **Document type** and choose **Create**.",
@@ -1239,7 +1048,7 @@ public static partial class HelpContent
                 "Only administrators create accounts. Every new account gets an **activation link** that you pass on yourself; if email is set up, it is also sent by email.",
                 [
                     "Open **Settings → Users**.",
-                    "**Create account**: name, email address, **Role in the household** (member or guest) and, if needed, **Administrator**.",
+                    "Choose **New**: name, email address, **Role in the household** (member or guest) and, if needed, **Administrator**.",
                     "Take the **activation link** with **Copy link** and pass it on by a safe route.",
                     "Under **Actions** for each account: **Edit**, **Lock** and **Unlock**, **Reset access**.",
                 ],
@@ -1273,7 +1082,7 @@ public static partial class HelpContent
                 "Administrators",
                 "Inbox rules take recurring work off your hands. If the payslip arrives every month, a rule sets its title, document type and tax category and suggests the matching entries. If you like, it also assigns the document right away.",
                 [
-                    "Open **Settings**, choose the **Inbox rules** tab and **New rule**.",
+                    "Open **Settings**, choose the **Inbox rules** tab and **New**.",
                     "Under **Name**, say what the rule is for, such as \"Payslip\".",
                     "Under **If**, the condition: a **Channel** such as Scanner or Email (empty means all channels), **Keywords** separated by commas, or both. Then choose **All keywords must occur** or **Any keyword is enough**.",
                     "Under **Then**, at least one effect: **Set title**, **Document type**, **Suggest tax category**, **Suggest entries** (tick them in the list, at most 20) and **Move to the inbox of**.",
@@ -1297,7 +1106,7 @@ public static partial class HelpContent
                 [
                     "Open **Settings** and choose the **Document types** tab. Each type shows its **Retention** and how many **Documents** and **Templates** use it.",
                     "Click a type and change **Name** or **Retention**, such as \"years from the end of the year\" with the number of **Years**, or \"permanently\". **Save**.",
-                    "Use **New document type** to add your own, such as \"Service charge statement\".",
+                    "Use **New** to add your own, such as \"Service charge statement\".",
                     "In the menu (⋮), **Deactivate** what you do not need. **Reset** brings a changed built-in type back to the name and period it came with.",
                 ],
                 [
@@ -1315,7 +1124,7 @@ public static partial class HelpContent
                     "Open **Settings**.",
                     "On the **Processing** tab, check: \"The worker is ready.\", the number of waiting and failed files and \"The scan folder is being watched.\"",
                     "If something failed, choose **Process failed ones again**.",
-                    "On the **Formats** tab, decide which formats appear for \"New document\", or create one of your own with **Add format**.",
+                    "On the **Formats** tab, decide which formats appear when you create a document, or create one of your own with **Add format**.",
                     "On the **PDF** tab, choose the **Default layout template** and the basic settings for the PDF of chapter documents.",
                 ],
                 [

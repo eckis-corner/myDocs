@@ -36,7 +36,7 @@
         </div>
         @if (_status.Items.Count > 0)
         {
-            <MudSimpleTable Dense Elevation="0" data-testid="backups">
+            <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list" data-testid="backups">
                 <thead>
                     <tr><th>@L["BackupFile"]</th><th>@L["BackupCreated"]</th><th style="text-align: right">@L["BackupSize"]</th></tr>
                 </thead>

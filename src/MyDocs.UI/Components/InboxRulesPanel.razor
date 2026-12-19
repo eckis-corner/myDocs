@@ -13,7 +13,7 @@
     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
         <MudText Typo="Typo.body2" Class="mydocs-muted" Style="flex: 1 1 24rem">@L["InboxRulesIntro"]</MudText>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="CreateAsync" Disabled="_busy || _rules is null"
-                   data-testid="rule-create">@L["InboxRuleCreate"]</MudButton>
+                   aria-label="@L["InboxRuleCreate"]" data-testid="rule-create">@L["New"]</MudButton>
     </MudStack>
 
     @if (_failed)
@@ -31,7 +31,7 @@
                            data-testid="bulk-delete">@L["Delete"]</MudButton>
             </SelectionBar>
         }
-        <MudTable T="InboxRuleDto" Items="_rules" Loading="_rules is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
+        <MudTable T="InboxRuleDto" Items="_rules" Loading="_rules is null" Hover Striped Dense Elevation="1" Breakpoint="Breakpoint.Sm"
                   LoadingProgressColor="Color.Primary" OnRowClick="args => OpenAsync(args.Item!)" RowStyle="cursor: pointer" data-testid="inbox-rules">
             <HeaderContent>
                 @if (_selection.Active)

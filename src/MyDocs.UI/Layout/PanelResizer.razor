@@ -1,0 +1,27 @@
+@inject IServiceProvider ServiceProvider
+@inject IStringLocalizer<SharedResource> L
+
+@* Griff am Rand von Seitenleiste und Hilfefenster (291, 292): ziehen, mit den Pfeiltasten ändern, Doppelklick setzt zurück.
+   Das Verschieben übernimmt mydocs.js, damit beim Ziehen nichts neu gezeichnet wird; die Breite merkt sich der Browser. *@
+<div class="@($"mydocs-resizer mydocs-resizer-{Panel}")" @ref="_handle" role="separator" aria-orientation="vertical" tabindex="0"
+     aria-label="@Label" title="@L["ResizeHint"]" data-testid="@($"resize-{Panel}")"></div>
+
+@code {
+    public const string Navigation = "nav";
+    public const string Help = "help";
+
+    private ElementReference _handle;
+
+    [Parameter, EditorRequired] public string Panel { get; set; } = Navigation;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Dienste optional wie im Layout: Statische Seiten des Servers haben kein JavaScript.
+        if (firstRender && ServiceProvider.GetService<IJSRuntime>() is { } js)
+        {
+            await js.InvokeVoidAsync("myDocs.attachResizer", _handle, Panel);
+        }
+    }
+}

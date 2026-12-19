@@ -6,7 +6,7 @@
 @inject ISnackbar Snackbar
 
 <PageTitle>@L["AppName"] – @L["HouseholdTitle"]</PageTitle>
-<WindowHelp Title="@L["HouseholdTitle"]" Topics="personen, rollen, privat-freigeben" />
+<WindowHelp Window="haushalt" Title="@L["HouseholdTitle"]" Topics="personen, rollen, privat-freigeben" />
 
 <MudStack Spacing="3">
     <MudStack Row AlignItems="AlignItems.Center">
@@ -14,12 +14,12 @@
         <MudSpacer />
         @if (_canEdit)
         {
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => EditAsync(null)" data-testid="person-create">@L["PersonCreate"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="() => EditAsync(null)" aria-label="@L["PersonCreate"]" data-testid="person-create">@L["New"]</MudButton>
         }
     </MudStack>
     <MudText>@L["HouseholdIntro"]</MudText>
 
-    <MudTable T="PersonDto" Items="_persons" Loading="_persons is null" Hover Dense data-testid="persons">
+    <MudTable T="PersonDto" Items="_persons" Loading="_persons is null" Hover Striped Dense data-testid="persons">
         <HeaderContent>
             <MudTh>@L["DisplayName"]</MudTh>
             <MudTh>@L["BirthDate"]</MudTh>

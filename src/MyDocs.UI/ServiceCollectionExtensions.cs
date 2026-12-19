@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddMyCommonUi();
         services.AddScoped<CultureService>();
         services.AddScoped<SessionService>();
+        services.AddScoped<ListSettings>();
         services.AddScoped<ObjectDirectory>();
         services.AddScoped<DocumentKindDirectory>();
         services.AddScoped<BulkRunner>();
@@ -23,7 +24,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DocumentAnalyzer>();
         services.AddScoped<AdminViewService>();
         services.AddScoped<Help.HelpState>();
-        services.AddScoped<Help.TutorialProgress>();
+        services.AddScoped<Help.FirstStepsProgress>();
         services.AddScoped<WebAuthnService>();
         services.AddScoped<DocumentLinks>();
         services.AddScoped<WebDavOpener>();

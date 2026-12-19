@@ -7,7 +7,7 @@
 @inject SessionService Session
 
 <PageTitle>@L["AppName"] – @L["ContractImport"]</PageTitle>
-<WindowHelp Title="@L["ContractImport"]" Topics="vertraege-importieren, vertraege-termine" />
+<WindowHelp Window="import" Title="@L["ContractImport"]" Topics="vertraege-importieren, vertraege-termine" />
 
 <MudStack Spacing="3">
     <MudBreadcrumbs Items="_breadcrumbs" Class="px-0 py-0" />
@@ -133,7 +133,7 @@
                 <MudButton Href="@($"area/{_type.Area}")" Disabled="_busy">@L["ContractImportDone"]</MudButton>
             }
         </MudStack>
-        <MudTable T="Row" Items="_rows" Hover Dense data-testid="import-rows">
+        <MudTable T="Row" Items="_rows" Hover Striped Dense data-testid="import-rows">
             <HeaderContent>
                 <MudTh Style="width: 1%">
                     <MudCheckBox T="bool" Value="Open.Any() && Open.All(r => r.Selected)" ValueChanged="SelectAll" Disabled="_busy" Dense

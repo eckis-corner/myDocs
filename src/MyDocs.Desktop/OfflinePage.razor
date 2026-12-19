@@ -78,7 +78,7 @@
                                 }
                                 else
                                 {
-                                    <MudSimpleTable Dense Elevation="0">
+                                    <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list">
                                         <tbody>
                                             @foreach (var document in selected.Documents.OrderByDescending(d => d.Date))
                                             {

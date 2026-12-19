@@ -703,6 +703,17 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 289 | Bereichsname | Der Bereich 10 heißt **Kontakte & Firmen** statt „Wichtige Kontakte“ (englisch „Contacts & companies“), seit er auch die Firmen (284) enthält. Umbenannt im gemeinsamen Katalog (MyCommon 0.9.1), also in myDocs und myLife; Nummer und Schlüssel bleiben, es gibt nichts zu migrieren. |
 | 290 | Umfang für myLife | Ändert 163: Neben Ablageorten und Firmen kommen auch **Kontakte** mit, auf die Einträge verweisen (Versicherungsmakler, Vermieter, Steuerberatung, Arbeitgeber, Ansprechpartner vor Ort …), auch wenn jemand anderes für sie zuständig ist; vorher entfiel der Verweis in myLife ohne Hinweis. Mitgenommene Einträge ziehen ihre eigenen Ablageorte, Firmen und Kontakte nach. Private Einträge anderer bleiben draußen. **Berichtigt:** Ein Dokument an einem mitgenommenen Eintrag stand im Export, ließ sich aber nicht abholen (404), und myLife brach den Abgleich ab; Export und Abruf verwenden jetzt denselben Umfang. |
 
+## Runde 73 (19.12.2026, Redesign: Breiten, Hilfe, Listen)
+
+| Nr. | Thema | Entscheidung |
+| ---: | --- | --- |
+| 291 | Breite des Menüs | Die Seitenleiste hat am Rand einen **Griff**: ziehen, Pfeiltasten, Doppelklick setzt zurück. 200 bis 480 Pixel, höchstens 35 % des Fensters; gemerkt im **Browser**, weil die passende Breite am Bildschirm hängt, nicht an der Person. Unter 960 Pixeln bleibt es bei der festen Breite. |
+| 292 | Breite der Hilfe | Ebenso am linken Rand des Hilfefensters, 300 bis 800 Pixel, höchstens 45 %; Seite und Dialoge rücken entsprechend ein. |
+| 293 | Hilfe in drei Bereichen | Ändert 270, 271, 273, 275 und 277: Oben im Hilfefenster wechselt man zwischen **Erste Schritte** (zehn Punkte zum Abhaken, je mit Knopf in den Bereich), **Anleitungen** (Abläufe, ohne Haken) und **Hilfe** (Funktionen des angezeigten Fensters; wechselt mit Seite, Reiter und Dialog). Ein **Fragezeichen** öffnet und schließt das Fenster, der Doktorhut entfällt; die Zahl daran zählt offene Punkte. Das Tutorial mit 13 Kapiteln entfällt, seine Themen stehen in den Anleitungen. Die Schlüssel der Punkte bleiben (`kapitel:schritt`), Haken und Übersprungenes zählen weiter; `/tutorial` öffnet die Ersten Schritte. Ein Test verlangt zu jedem Fenster eine Hilfe in beiden Sprachen. |
+| 294 | Listen | Alle Listen haben den Kopf aus „Über mich“, 60 Pixel hohe Zeilen wie „Haushalt“ und gebänderte Zeilen; einfache Tabellen über die Klasse `mydocs-list`. Datenblätter sind keine Listen und bleiben, wie sie sind. |
+| 295 | Knöpfe zum Anlegen | Heißen überall **Neu**; was angelegt wird, sagt die Seite und für Vorlesehilfen das `aria-label`. Hinzufügen und Hochladen (Passkey, Format, Datei) behalten ihren Namen. |
+| 296 | Zeilen je Seite | Jede Liste merkt sich ihre Zahl, auch **Alle**; die Vorgabe steht unter **Konto → Details**. Eine neue Vorgabe gilt für alle Listen und hebt einzeln gewählte Werte auf. Beides liegt am **Konto** (`users.rows_per_page`, `users.list_rows`) und gilt auf jedem Gerät. |
+
 ## Offen
 
 | Thema | Was fehlt |

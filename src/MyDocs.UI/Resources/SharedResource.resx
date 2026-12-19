@@ -655,6 +655,14 @@
   <data name="FileType_word" xml:space="preserve"><value>Word</value></data>
   <data name="Filter" xml:space="preserve"><value>Filtern</value></data>
   <data name="FirstName" xml:space="preserve"><value>Vorname</value></data>
+  <data name="FirstStepsAuto" xml:space="preserve"><value>Von selbst erkannt</value></data>
+  <data name="FirstStepsCompleted" xml:space="preserve"><value>Geschafft! Zum Nachschlagen helfen dir die Anleitungen und die Hilfe zu jedem Fenster.</value></data>
+  <data name="FirstStepsCompletedToast" xml:space="preserve"><value>Erste Schritte abgeschlossen. Glückwunsch!</value></data>
+  <data name="FirstStepsIntro" xml:space="preserve"><value>myDocs in zehn Schritten. Hake ab, was du erledigt hast; vieles erkennt myDocs von selbst.</value></data>
+  <data name="FirstStepsLoadFailed" xml:space="preserve"><value>Der Fortschritt lässt sich gerade nicht laden.</value></data>
+  <data name="FirstStepsProgress" xml:space="preserve"><value>{0} von {1} erledigt</value></data>
+  <data name="FirstStepsRestart" xml:space="preserve"><value>Von vorn beginnen</value></data>
+  <data name="FirstStepsRestartConfirm" xml:space="preserve"><value>Alle Haken werden entfernt. Was du bisher getan hast, zählt nicht mehr; nur neue Handlungen haken sich wieder von selbst ab.</value></data>
   <data name="FooterClient" xml:space="preserve"><value>Client {0}</value></data>
   <data name="FooterServer" xml:space="preserve"><value>Server {0}</value></data>
   <data name="FormatAdd" xml:space="preserve"><value>Format hinzufügen</value></data>
@@ -678,29 +686,27 @@
   <data name="Format_xlsx" xml:space="preserve"><value>Excel</value></data>
   <data name="FormatsIntro" xml:space="preserve"><value>Welche Formate bei „Neues Dokument“ erscheinen. Eigene Formate bearbeitet man per Check-out im Desktop-Client; eine Vorschau gibt es nur, wenn der Worker das Format kennt.</value></data>
   <data name="FormatsTitle" xml:space="preserve"><value>Formate</value></data>
-  <data name="HelpAllTopics" xml:space="preserve"><value>Ganze Anleitung</value></data>
+  <data name="HelpAreas" xml:space="preserve"><value>Bereich der Hilfe</value></data>
   <data name="HelpBack" xml:space="preserve"><value>Zurück</value></data>
   <data name="HelpClose" xml:space="preserve"><value>Hilfe schließen</value></data>
   <data name="HelpCollapseAll" xml:space="preserve"><value>Alles zuklappen</value></data>
   <data name="HelpExpandAll" xml:space="preserve"><value>Alles aufklappen</value></data>
-  <data name="HelpFor" xml:space="preserve"><value>Anleitung zu</value></data>
+  <data name="HelpFor" xml:space="preserve"><value>Hilfe zu</value></data>
   <data name="HelpForDialog" xml:space="preserve"><value>Hilfe zu diesem Dialog</value></data>
   <data name="HelpGoTo" xml:space="preserve"><value>Zu „{0}“</value></data>
   <data name="HelpGuideText" xml:space="preserve"><value>Alle Abläufe in myDocs Schritt für Schritt. Je Thema steht dabei, wer den Ablauf ausführt.</value></data>
   <data name="HelpHowTo" xml:space="preserve"><value>So geht's</value></data>
-  <data name="HelpMoreInGuide" xml:space="preserve"><value>Mehr dazu in der Anleitung</value></data>
-  <data name="HelpNewHere" xml:space="preserve"><value>Neu hier? Zum Tutorial</value></data>
-  <data name="HelpNoHits" xml:space="preserve"><value>Zu „{0}“ steht nichts in der Anleitung.</value></data>
-  <data name="HelpNoTopics" xml:space="preserve"><value>Zu dieser Seite gibt es kein eigenes Thema.</value></data>
+  <data name="HelpMatchingGuides" xml:space="preserve"><value>Passende Anleitungen</value></data>
+  <data name="HelpNoHits" xml:space="preserve"><value>Zu „{0}“ steht nichts in den Anleitungen.</value></data>
+  <data name="HelpNoWindow" xml:space="preserve"><value>Zu diesem Fenster gibt es keine eigene Hilfe. Abläufe findest du unter „Anleitungen“.</value></data>
   <data name="HelpOpenBeside" xml:space="preserve"><value>Rechts im Fenster öffnen</value></data>
-  <data name="HelpSearchLabel" xml:space="preserve"><value>Anleitung durchsuchen</value></data>
+  <data name="HelpOpenSteps" xml:space="preserve"><value>Hilfe, Erste Schritte: noch {0} offen</value></data>
+  <data name="HelpSearchLabel" xml:space="preserve"><value>Anleitungen durchsuchen</value></data>
   <data name="HelpSearchPlaceholder" xml:space="preserve"><value>Etwa „Posteingang“ oder „Kündigung“</value></data>
   <data name="HelpTopicCount" xml:space="preserve"><value>{0} Themen</value></data>
   <data name="HelpTopicCountOne" xml:space="preserve"><value>1 Thema</value></data>
-  <data name="HelpTutorialAll" xml:space="preserve"><value>Alle Kapitel</value></data>
-  <data name="HelpTutorialChoose" xml:space="preserve"><value>Arbeite die Kapitel der Reihe nach durch und hake ab, was du erledigt hast. Vieles erkennt myDocs von selbst.</value></data>
   <data name="HelpWholeGuide" xml:space="preserve"><value>Als Seite öffnen</value></data>
-  <data name="HelpWindow" xml:space="preserve"><value>Hilfe zu dieser Seite</value></data>
+  <data name="HelpWindow" xml:space="preserve"><value>Hilfe zu diesem Fenster</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Änderungen</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Bereiche</value></data>
   <data name="HomeIntro" xml:space="preserve"><value>myDocs verwaltet die Unterlagen eures Haushalts: Versicherungen, Konten, Verträge und Abos als eigene Einträge mit ihren Dokumenten, mit Wiedervorlage und Zuständigkeit. Was im Ernstfall gebraucht wird, übernimmt myLife.</value></data>
@@ -853,6 +859,9 @@
   <data name="Lifecycle_present" xml:space="preserve"><value>vorhanden</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>ersetzt</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>gültig</value></data>
+  <data name="ListDefaultHelp" xml:space="preserve"><value>Vorgabe für alle Listen. Stellst du in einer Liste etwas anderes ein, merkt sie sich das, bis du hier wieder etwas änderst.</value></data>
+  <data name="ListDefaultRows" xml:space="preserve"><value>Zeilen je Seite</value></data>
+  <data name="ListDefaultTitle" xml:space="preserve"><value>Listen</value></data>
   <data name="ListViewLabel" xml:space="preserve"><value>Ansicht der Liste</value></data>
   <data name="ListView_all" xml:space="preserve"><value>Alle</value></data>
   <data name="ListView_archive" xml:space="preserve"><value>Archiv</value></data>
@@ -956,10 +965,10 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="NavAccount" xml:space="preserve"><value>Konto</value></data>
   <data name="NavAdmin" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="NavAreas" xml:space="preserve"><value>Bereiche</value></data>
-  <data name="NavGuide" xml:space="preserve"><value>Anleitung</value></data>
+  <data name="NavFirstSteps" xml:space="preserve"><value>Erste Schritte</value></data>
+  <data name="NavGuides" xml:space="preserve"><value>Anleitungen</value></data>
   <data name="NavHelp" xml:space="preserve"><value>Hilfe</value></data>
   <data name="NavHome" xml:space="preserve"><value>Übersicht</value></data>
-  <data name="NavTutorial" xml:space="preserve"><value>Tutorial</value></data>
   <data name="New" xml:space="preserve"><value>Neu</value></data>
   <data name="NewDocument" xml:space="preserve"><value>Neues Dokument</value></data>
   <data name="NewDocumentAt" xml:space="preserve"><value>Das Dokument entsteht am Eintrag „{0}“.</value></data>
@@ -1190,6 +1199,9 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ReminderNone" xml:space="preserve"><value>nicht</value></data>
   <data name="ReminderWeek" xml:space="preserve"><value>1 Woche vorher</value></data>
   <data name="ReminderWeeks" xml:space="preserve"><value>{0} Wochen vorher</value></data>
+  <data name="ResizeHelp" xml:space="preserve"><value>Breite der Hilfe ändern</value></data>
+  <data name="ResizeHint" xml:space="preserve"><value>Ziehen ändert die Breite, Doppelklick setzt sie zurück</value></data>
+  <data name="ResizeMenu" xml:space="preserve"><value>Breite des Menüs ändern</value></data>
   <data name="Restore" xml:space="preserve"><value>Wiederherstellen</value></data>
   <data name="RetentionBasis_DocumentDate" xml:space="preserve"><value>{0} Jahre ab Dokumentdatum</value></data>
   <data name="RetentionBasis_EndOfYear" xml:space="preserve"><value>{0} Jahre ab Jahresende</value></data>
@@ -1221,6 +1233,7 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="ReviewTitle" xml:space="preserve"><value>Prüfung</value></data>
   <data name="Role_guest" xml:space="preserve"><value>Gast</value></data>
   <data name="Role_member" xml:space="preserve"><value>Mitglied</value></data>
+  <data name="RowsAll" xml:space="preserve"><value>Alle</value></data>
   <data name="RowsPerPage" xml:space="preserve"><value>Zeilen je Seite</value></data>
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="Saved" xml:space="preserve"><value>Gespeichert.</value></data>
@@ -1516,22 +1529,6 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TotpCode" xml:space="preserve"><value>Code aus der Authenticator-App</value></data>
   <data name="TrashIntro" xml:space="preserve"><value>Gelöschte Einträge und Dokumente lassen sich hier 30 Tage lang wiederherstellen.</value></data>
   <data name="TrashTitle" xml:space="preserve"><value>Papierkorb</value></data>
-  <data name="TutorialAuto" xml:space="preserve"><value>Von selbst erkannt</value></data>
-  <data name="TutorialChapterDone" xml:space="preserve"><value>Erledigt</value></data>
-  <data name="TutorialChapterProgress" xml:space="preserve"><value>{0} von {1}</value></data>
-  <data name="TutorialChapterSkipped" xml:space="preserve"><value>Übersprungen</value></data>
-  <data name="TutorialCompleted" xml:space="preserve"><value>Geschafft! Du hast das Tutorial abgeschlossen. Zum Nachschlagen hilft dir die Anleitung.</value></data>
-  <data name="TutorialCompletedToast" xml:space="preserve"><value>Tutorial abgeschlossen. Glückwunsch!</value></data>
-  <data name="TutorialGoTo" xml:space="preserve"><value>Hier hin</value></data>
-  <data name="TutorialLoadFailed" xml:space="preserve"><value>Der Fortschritt lässt sich gerade nicht laden.</value></data>
-  <data name="TutorialOpenChapters" xml:space="preserve"><value>Tutorial: {0} Kapitel offen</value></data>
-  <data name="TutorialProgress" xml:space="preserve"><value>{0} von {1} Aufgaben erledigt</value></data>
-  <data name="TutorialRestart" xml:space="preserve"><value>Von vorn beginnen</value></data>
-  <data name="TutorialRestartConfirm" xml:space="preserve"><value>Alle Haken werden entfernt, auch übersprungene Kapitel. Was du bisher getan hast, zählt nicht mehr; nur neue Handlungen haken sich wieder von selbst ab.</value></data>
-  <data name="TutorialSkip" xml:space="preserve"><value>Brauche ich nicht</value></data>
-  <data name="TutorialSkipChapter" xml:space="preserve"><value>Kapitel brauche ich nicht</value></data>
-  <data name="TutorialUnskip" xml:space="preserve"><value>Doch nötig</value></data>
-  <data name="TutorialUnskipChapter" xml:space="preserve"><value>Kapitel wieder aufnehmen</value></data>
   <data name="UserActivationUntil" xml:space="preserve"><value>Link gültig bis {0}</value></data>
   <data name="UserCreate" xml:space="preserve"><value>Konto anlegen</value></data>
   <data name="UserCreatedAt" xml:space="preserve"><value>Angelegt</value></data>

@@ -28,7 +28,7 @@ else
     @foreach (var group in Documents.GroupBy(d => d.Category))
     {
         <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="mt-3" data-testid="tax-category">@L[$"TaxCategory_{group.Key}"] <span class="mydocs-muted">(@group.Count())</span></MudText>
-        <MudSimpleTable Dense Elevation="0" Hover Class="mydocs-document-table">
+        <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list mydocs-document-table">
             <tbody>
                 @foreach (var document in group)
                 {

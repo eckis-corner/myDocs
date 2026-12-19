@@ -1,5 +1,6 @@
 @* Posteingang → Automatisch zugeordnet (258): was Regeln in den letzten 30 Tagen zugeordnet haben, mit „Zurück in den Posteingang“. *@
 @inject IStringLocalizer<SharedResource> L
+@inject ListSettings Lists
 @inject InboxClient Inbox
 @inject DocumentLinks Links
 @inject BulkRunner Runner
@@ -14,7 +15,8 @@
                        OnClick="() => ReturnAsync(_selection.Of(Ids))" data-testid="bulk-return">@L["AutoAssignedReturn"]</MudButton>
         </SelectionBar>
     }
-    <MudTable T="AutoAssignedDto" Items="_items" Loading="_items is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm" RowsPerPage="100" LoadingProgressColor="Color.Primary">
+    <MudTable T="AutoAssignedDto" Items="_items" Loading="_items is null" Hover Striped Dense Elevation="1" Breakpoint="Breakpoint.Sm"
+              RowsPerPage="@Lists.For("auto-assigned")" RowsPerPageChanged="@(rows => Lists.SetAsync("auto-assigned", rows))" LoadingProgressColor="Color.Primary">
         <HeaderContent>
             @if (_selection.Active)
             {
@@ -52,9 +54,9 @@
         </RowTemplate>
         <NoRecordsContent><MudText Typo="Typo.body2" Class="pa-4">@L["AutoAssignedEmpty"]</MudText></NoRecordsContent>
         <PagerContent>
-            @if (_items is { Count: > 100 })
+            @if (_items is { Count: > ListPager.Smallest })
             {
-                <MudTablePager PageSizeOptions="[100]" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+                <ListPager />
             }
         </PagerContent>
     </MudTable>

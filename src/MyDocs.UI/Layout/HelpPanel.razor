@@ -2,30 +2,39 @@
 @using MyDocs.UI.Help
 @implements IDisposable
 @inject HelpState Help
-@inject TutorialProgress Tutorial
+@inject FirstStepsProgress FirstSteps
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject IJSRuntime Js
 @inject IStringLocalizer<SharedResource> L
 
 @* Das Hilfefenster nach dem Vorbild von cleverDocs (270): fährt von rechts herein und rückt Seite und Dialoge ein, damit man
-   daneben weiterarbeiten kann. Es zeigt die Anleitung – die Übersicht folgt der angezeigten Seite, ein geöffnetes Thema
-   bleibt stehen – oder das Tutorial zum Abhaken (275). *@
+   daneben weiterarbeiten kann. Oben wechselt man zwischen Ersten Schritten, Anleitungen und der Hilfe, die dem angezeigten
+   Fenster folgt (293). Die Breite bestimmt app.css, der Griff am Rand ändert sie (292). *@
 <MudDrawer Open="Help.IsOpen" OpenChanged="OpenChanged" Anchor="Anchor.End" Variant="DrawerVariant.Persistent" ClipMode="DrawerClipMode.Always"
-           Elevation="0" Width="380px" Class="mydocs-help-panel" data-testid="help-panel">
+           Elevation="0" Class="mydocs-help-panel" data-testid="help-panel">
     @if (Help.IsOpen)
     {
+        <PanelResizer Panel="@PanelResizer.Help" Label="@L["ResizeHelp"]" />
         <div class="d-flex align-center gap-2 px-4 py-2">
-            <MudIcon Icon="@(Help.View == HelpView.Guide ? Icons.Material.Filled.HelpOutline : Icons.Material.Outlined.School)" Color="Color.Primary" />
-            <MudText Typo="Typo.h6" HtmlTag="h2" Class="flex-grow-1" data-testid="help-heading">@(Help.View == HelpView.Guide ? L["NavGuide"] : L["NavTutorial"])</MudText>
+            <MudIcon Icon="@Icons.Material.Filled.HelpOutline" Color="Color.Primary" />
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="flex-grow-1">@L["NavHelp"]</MudText>
             <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" OnClick="Help.CloseAsync" aria-label="@L["HelpClose"]" data-testid="help-close" />
         </div>
-        <MudDivider Class="flex-grow-0" />
+        <div class="mydocs-help-areas" role="group" aria-label="@L["HelpAreas"]">
+            @AreaButton(HelpView.FirstSteps, "first-steps", L["NavFirstSteps"])
+            @AreaButton(HelpView.Guides, "guides", L["NavGuides"])
+            @AreaButton(HelpView.Window, "window", L["NavHelp"])
+        </div>
 
         <div class="pa-4 mydocs-help-body" data-view="@ViewKey" @ref="_body">
-            @if (Help.View == HelpView.Tutorial)
+            @if (Help.View == HelpView.FirstSteps)
             {
-                @TutorialView
+                @FirstStepsView
+            }
+            else if (Help.View == HelpView.Window)
+            {
+                @WindowView
             }
             else if (Help.TopicId is { } id && HelpContent.Topic(id) is { } topic)
             {
@@ -33,7 +42,7 @@
             }
             else
             {
-                @Overview
+                @GuidesView
             }
         </div>
     }
@@ -51,16 +60,19 @@
 
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
 
-    /// <summary>Woran die Leseposition hängt: Thema, Kapitel oder die Übersicht der jeweiligen Seite.</summary>
-    private string ViewKey => Help.View == HelpView.Tutorial ? $"chapter:{Help.ChapterId}"
-        : Help.TopicId is { } topic ? $"topic:{topic}"
-        : $"overview:{string.Join(',', Help.Topics)}";
+    /// <summary>Woran die Leseposition hängt: Bereich, Anleitung oder angezeigtes Fenster.</summary>
+    private string ViewKey => Help.View switch
+    {
+        HelpView.FirstSteps => "first-steps",
+        HelpView.Window => $"window:{Help.Window?.Id}",
+        _ => Help.TopicId is { } topic ? $"topic:{topic}" : "guides",
+    };
 
     protected override void OnInitialized()
     {
         Help.Changed += HelpChanged;
-        Tutorial.Changed += TutorialChanged;
-        Tutorial.Completed += TutorialCompleted;
+        FirstSteps.Changed += Refresh;
+        FirstSteps.Completed += Congratulate;
     }
 
     protected override async Task OnParametersSetAsync()
@@ -70,12 +82,12 @@
             return;
         }
 
-        // Ohne Anmeldung sind alle Kapitel zu sehen, damit neue Konten sie vorher lesen können.
+        // Ohne Anmeldung sind alle Punkte zu sehen, damit neue Konten sie vorher lesen können.
         var user = (await AuthenticationState).User;
         var signedIn = user.Identity?.IsAuthenticated == true;
         var userId = signedIn ? user.FindFirst(ClaimTypes.NameIdentifier)?.Value : null;
         await Help.LoadAsync(userId);
-        await Tutorial.SetUserAsync(userId, role => !signedIn || user.IsInRole(role));
+        await FirstSteps.SetUserAsync(userId, role => !signedIn || user.IsInRole(role));
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -97,43 +109,103 @@
 
     private void HelpChanged()
     {
-        if (Help.ShowsGuide)
+        if (Help.Shows(HelpView.FirstSteps))
         {
-            _ = InvokeAsync(Tutorial.HelpOpenedAsync);
-        }
-        else if (Help.ShowsTutorial)
-        {
-            _ = InvokeAsync(() => Tutorial.RefreshAsync());
+            _ = InvokeAsync(() => FirstSteps.RefreshAsync());
         }
 
-        InvokeAsync(StateHasChanged);
+        Refresh();
     }
 
-    private void TutorialChanged() => InvokeAsync(StateHasChanged);
+    private void Refresh() => InvokeAsync(StateHasChanged);
 
-    private void TutorialCompleted() => InvokeAsync(() => Snackbar.Add(L["TutorialCompletedToast"], Severity.Success));
+    private void Congratulate() => InvokeAsync(() => Snackbar.Add(L["FirstStepsCompletedToast"], Severity.Success));
 
-    // ---------------------------------------------------------------- Anleitung
-
-    private RenderFragment Overview => __builder =>
+    private RenderFragment AreaButton(HelpView view, string name, string label) => __builder =>
     {
-        if (string.IsNullOrWhiteSpace(_search))
+        <button type="button" class="mydocs-help-area" aria-pressed="@(Help.View == view ? "true" : "false")" @onclick="() => Help.ShowAsync(view)"
+                data-testid="@($"help-area-{name}")">@label</button>
+    };
+
+    // ---------------------------------------------------------------- Erste Schritte
+
+    private RenderFragment FirstStepsView => __builder =>
+    {
+        var steps = FirstSteps.Steps;
+        <MudText Typo="Typo.body2" Class="mydocs-muted mb-3">@L["FirstStepsIntro"]</MudText>
+        @if (FirstSteps.IsLoaded)
         {
-            <MudText Typo="Typo.caption" Class="mydocs-muted">@L["HelpFor"]</MudText>
-            <MudText Typo="Typo.subtitle1" HtmlTag="h3" Class="mb-1" data-testid="help-title"><b>@(Help.Current?.Title ?? L["HelpWindow"])</b></MudText>
-            <div class="mb-4" data-testid="help-page-topics">
-                @foreach (var topic in Find(Help.Topics))
+            var finished = FirstSteps.Finished;
+            <div class="mb-4" data-testid="first-steps-progress">
+                <MudText Typo="Typo.caption">@L["FirstStepsProgress", finished, steps.Count]</MudText>
+                <MudProgressLinear Color="Color.Primary" Value="@(steps.Count == 0 ? 0 : 100.0 * finished / steps.Count)" Rounded Size="Size.Medium" />
+            </div>
+            @if (FirstSteps.IsComplete)
+            {
+                <MudAlert Severity="Severity.Success" Dense Class="mb-4" data-testid="first-steps-complete">@L["FirstStepsCompleted"]</MudAlert>
+            }
+        }
+        else if (FirstSteps.LoadFailed)
+        {
+            <MudAlert Severity="Severity.Warning" Dense Class="mb-4">@L["FirstStepsLoadFailed"]</MudAlert>
+        }
+
+        @for (var i = 0; i < steps.Count; i++)
+        {
+            // Eigene Variablen: Die Inhalte zeichnen später, dann stünde i schon am Ende.
+            var number = i + 1;
+            var step = steps[i];
+            var state = FirstSteps.StateOf(step);
+            var name = step.Id.Replace(':', '-');
+            <div @key="step.Id" class="mydocs-first-step mydocs-help-card mb-3" data-testid="@($"step-{name}")" data-state="@state.ToString().ToLowerInvariant()">
+                @if (FirstSteps.IsLoaded)
                 {
-                    @TopicLink(topic)
+                    <MudCheckBox T="bool" Value="@(state != FirstStepState.Open)" ValueChanged="@(done => FirstSteps.SetAsync(step, done))"
+                                 Color="Color.Primary" Dense Class="mt-n1" aria-label="@step.Title" data-testid="@($"step-check-{name}")" />
                 }
-                @if (Help.Topics.Count == 0)
-                {
-                    <MudText Typo="Typo.body2" Class="mydocs-muted">@L["HelpNoTopics"]</MudText>
-                }
+                <div class="flex-grow-1">
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3">@number. @step.Title</MudText>
+                    <div class="mydocs-help-text mt-1">@Html(step.Text)</div>
+                    @if (state == FirstStepState.Recognised)
+                    {
+                        <MudText Typo="Typo.caption" Class="mydocs-muted d-block" data-testid="step-recognised">@L["FirstStepsAuto"]</MudText>
+                    }
+                    <div class="mt-2" @onclick="Help.PageLinkFollowedAsync">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Href="@step.Page" StartIcon="@step.Icon"
+                                   data-testid="@($"step-go-{name}")">@L["HelpGoTo", step.PageName]</MudButton>
+                    </div>
+                    <div class="mt-1 ml-n2">
+                        @foreach (var topic in Find(step.Topics))
+                        {
+                            @TopicLink(topic)
+                        }
+                    </div>
+                </div>
             </div>
         }
 
-        <MudText Typo="Typo.subtitle1" HtmlTag="h3" Class="mb-2"><b>@L["HelpAllTopics"]</b></MudText>
+        @if (FirstSteps.IsLoaded)
+        {
+            <div class="d-flex justify-end mt-2">
+                <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Replay" OnClick="RestartAsync"
+                           data-testid="first-steps-restart">@L["FirstStepsRestart"]</MudButton>
+            </div>
+        }
+    };
+
+    private async Task RestartAsync()
+    {
+        if (await Dialogs.ShowMessageBoxAsync(L["FirstStepsRestart"], L["FirstStepsRestartConfirm"].Value, L["FirstStepsRestart"], L["Cancel"]) == true)
+        {
+            await FirstSteps.RestartAsync();
+        }
+    }
+
+    // ---------------------------------------------------------------- Anleitungen
+
+    private RenderFragment GuidesView => __builder =>
+    {
+        <MudText Typo="Typo.body2" Class="mydocs-muted mb-3">@L["HelpGuideText"]</MudText>
         <MudTextField T="string" @bind-Value="_search" Label="@L["HelpSearchLabel"]" Immediate DebounceInterval="200" Clearable
                       Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined" Margin="Margin.Dense"
                       Class="mb-3" UserAttributes="@SearchAttributes" />
@@ -157,7 +229,7 @@
                     <MudExpansionPanel @key="part.Id" Dense Expanded="@_openParts.Contains(part.Id)" ExpandedChanged="@(open => Toggle(part.Id, open))"
                                        Class="mb-2 mydocs-help-part" data-testid="@($"help-part-{part.Id}")">
                         <TitleContent>
-                            <MudText Typo="Typo.subtitle2" HtmlTag="h4">@part.Title</MudText>
+                            <MudText Typo="Typo.subtitle2" HtmlTag="h3">@part.Title</MudText>
                         </TitleContent>
                         <ChildContent>
                             @foreach (var topic in topics)
@@ -170,12 +242,8 @@
             </MudExpansionPanels>
         }
 
-        <div class="d-flex flex-wrap justify-space-between gap-1 mt-4">
-            <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Outlined.School" OnClick="() => Help.ShowTutorialAsync()"
-                       data-testid="help-new-here">@L["HelpNewHere"]</MudButton>
-            <div @onclick="Help.PageLinkFollowedAsync">
-                <MudButton Variant="Variant.Text" Size="Size.Small" Href="guide" StartIcon="@Icons.Material.Outlined.MenuBook">@L["HelpWholeGuide"]</MudButton>
-            </div>
+        <div class="d-flex justify-end mt-4" @onclick="Help.PageLinkFollowedAsync">
+            <MudButton Variant="Variant.Text" Size="Size.Small" Href="guide" StartIcon="@Icons.Material.Outlined.MenuBook">@L["HelpWholeGuide"]</MudButton>
         </div>
     };
 
@@ -183,10 +251,7 @@
     {
         <button type="button" class="mydocs-help-topic-link" @onclick="() => Help.ShowTopicAsync(topic.Id)" data-testid="@($"help-topic-{topic.Id}")">
             <MudIcon Icon="@topic.Icon" Color="Color.Primary" Size="Size.Small" />
-            <span class="flex-grow-1">
-                <MudText Typo="Typo.body2" HtmlTag="span" Class="d-block">@topic.Title</MudText>
-                <MudText Typo="Typo.caption" HtmlTag="span" Class="mydocs-muted">@topic.Who</MudText>
-            </span>
+            <MudText Typo="Typo.body2" HtmlTag="span" Class="flex-grow-1">@topic.Title</MudText>
             <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
         </button>
     };
@@ -213,155 +278,39 @@
         </div>
     };
 
-    // ---------------------------------------------------------------- Tutorial
+    // ---------------------------------------------------------------- Hilfe zum angezeigten Fenster
 
-    private RenderFragment TutorialView => __builder =>
+    private RenderFragment WindowView => __builder =>
     {
-        var chapters = Tutorial.Chapters;
-        if (chapters.FirstOrDefault(c => c.Id == Help.ChapterId) is not { } chapter)
+        if (Help.Window is { } window)
         {
-            <MudText Typo="Typo.body2" Class="mydocs-muted mb-3">@L["HelpTutorialChoose"]</MudText>
-            @if (Tutorial.IsLoaded)
-            {
-                var (finished, total) = Tutorial.Total;
-                <div class="mb-4" data-testid="tutorial-progress">
-                    <MudText Typo="Typo.caption">@L["TutorialProgress", finished, total]</MudText>
-                    <MudProgressLinear Color="Color.Primary" Value="@(total == 0 ? 0 : 100.0 * finished / total)" Rounded Size="Size.Medium" />
-                </div>
-                @if (Tutorial.IsComplete)
+            <MudText Typo="Typo.caption" Class="mydocs-muted">@L["HelpFor"]</MudText>
+            <MudText Typo="Typo.subtitle1" HtmlTag="h3" Class="mb-2" data-testid="help-title"><b>@Help.WindowTitle</b></MudText>
+            <div class="mydocs-help-text mb-4">@Html(window.Intro)</div>
+            <dl class="mydocs-help-functions" data-testid="help-functions">
+                @foreach (var (name, text) in window.Functions)
                 {
-                    <MudAlert Severity="Severity.Success" Dense Class="mb-4" data-testid="tutorial-complete">@L["TutorialCompleted"]</MudAlert>
+                    <dt>@name</dt>
+                    <dd class="mydocs-help-text">@Html(text)</dd>
                 }
-            }
-            else if (Tutorial.LoadFailed)
-            {
-                <MudAlert Severity="Severity.Warning" Dense Class="mb-4">@L["TutorialLoadFailed"]</MudAlert>
-            }
-            <MudStack Spacing="2">
-                @foreach (var entry in chapters)
-                {
-                    <button type="button" class="@($"mydocs-help-card mydocs-help-chapter{(Tutorial.IsSkipped(entry) ? " mydocs-tutorial-skipped" : "")}")"
-                            @onclick="() => Help.ShowTutorialAsync(entry.Id)" data-testid="@($"chapter-{entry.Id}")">
-                        <MudIcon Icon="@entry.Icon" Color="Color.Primary" />
-                        <MudText Typo="Typo.subtitle2" HtmlTag="span" Class="flex-grow-1">@entry.Title</MudText>
-                        @ChapterStatus(entry)
-                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
-                    </button>
-                }
-            </MudStack>
-            @if (Tutorial.IsLoaded)
-            {
-                <div class="d-flex justify-end mt-4">
-                    <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.Replay" OnClick="RestartAsync"
-                               data-testid="tutorial-restart">@L["TutorialRestart"]</MudButton>
-                </div>
-            }
-            return;
-        }
-
-        var skipped = Tutorial.IsSkipped(chapter);
-        <MudButton Variant="Variant.Text" Size="Size.Small" StartIcon="@Icons.Material.Filled.ArrowBack" OnClick="() => Help.ShowTutorialAsync()"
-                   Class="mb-2 ml-n2" data-testid="all-chapters">@L["HelpTutorialAll"]</MudButton>
-        <div class="d-flex align-center gap-2 mb-2">
-            <MudIcon Icon="@chapter.Icon" Color="Color.Primary" />
-            <MudText Typo="Typo.h6" HtmlTag="h3" Class="flex-grow-1" data-testid="chapter-title">@chapter.Title</MudText>
-            @ChapterStatus(chapter)
-        </div>
-        <div class="mydocs-help-text mb-4">@Html(chapter.Intro)</div>
-
-        @for (var i = 0; i < chapter.Steps.Length; i++)
-        {
-            // Eigene Variablen: Die Inhalte zeichnen später, dann stünde i schon am Ende.
-            var number = i + 1;
-            var step = chapter.Steps[i];
-            var state = Tutorial.StateOf(chapter, step);
-            <div @key="(chapter.Id, step.Id)" class="@($"mydocs-tutorial-step mb-3{(state == TutorialStepState.Skipped ? " mydocs-tutorial-skipped" : "")}")"
-                 data-testid="@($"step-{step.Id}")" data-state="@state.ToString().ToLowerInvariant()">
-                @if (Tutorial.IsLoaded)
-                {
-                    <MudCheckBox T="bool" Value="@TutorialProgress.IsFinished(state)" ValueChanged="@(done => Tutorial.SetAsync(chapter, step, done))"
-                                 Disabled="@(state == TutorialStepState.Skipped)" Color="Color.Primary" Dense Class="mt-n1"
-                                 aria-label="@step.Title" data-testid="@($"step-check-{step.Id}")" />
-                }
-                <div class="flex-grow-1">
-                    <MudText Typo="Typo.subtitle2" HtmlTag="h4">@number. @step.Title</MudText>
-                    <div class="mydocs-help-text mt-1">@Html(step.Text)</div>
-                    @if (state == TutorialStepState.Recognised)
-                    {
-                        <MudText Typo="Typo.caption" Class="mydocs-muted d-block" data-testid="step-recognised">@L["TutorialAuto"]</MudText>
-                    }
-                    <div class="d-flex flex-wrap gap-1 mt-1">
-                        @if (step.Page is not null)
-                        {
-                            <div @onclick="Help.PageLinkFollowedAsync">
-                                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Href="@step.Page" StartIcon="@Icons.Material.Outlined.OpenInNew"
-                                           data-testid="@($"step-go-{step.Id}")">@L["TutorialGoTo"]</MudButton>
-                            </div>
-                        }
-                        @if (Tutorial.IsLoaded && !skipped && state is TutorialStepState.Open or TutorialStepState.Skipped)
-                        {
-                            var skip = state == TutorialStepState.Open;
-                            <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="@(() => Tutorial.SkipAsync(chapter, step, skip))"
-                                       data-testid="@($"step-skip-{step.Id}")">@(skip ? L["TutorialSkip"] : L["TutorialUnskip"])</MudButton>
-                        }
-                    </div>
-                </div>
-            </div>
-        }
-
-        @if (Tutorial.IsLoaded)
-        {
-            <div class="d-flex justify-end mb-3">
-                <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="@(() => Tutorial.SkipAsync(chapter, !skipped))"
-                           data-testid="chapter-skip">@(skipped ? L["TutorialUnskipChapter"] : L["TutorialSkipChapter"])</MudButton>
-            </div>
-        }
-
-        <MudText Typo="Typo.subtitle2" HtmlTag="h4" Class="mb-1">@L["HelpMoreInGuide"]</MudText>
-        @foreach (var topic in Find(chapter.Topics))
-        {
-            @TopicLink(topic)
-        }
-
-        @if (chapters.SkipWhile(c => c.Id != chapter.Id).Skip(1).FirstOrDefault() is { } next)
-        {
-            <div class="d-flex justify-end mt-4">
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" EndIcon="@Icons.Material.Filled.ChevronRight"
-                           OnClick="() => Help.ShowTutorialAsync(next.Id)" data-testid="chapter-next">@next.Title</MudButton>
-            </div>
-        }
-    };
-
-    /// <summary>„3 von 5“, ein Haken, wenn alles erledigt ist, oder „Übersprungen“.</summary>
-    private RenderFragment ChapterStatus(TutorialChapter chapter) => __builder =>
-    {
-        if (!Tutorial.IsLoaded)
-        {
-            return;
-        }
-
-        if (Tutorial.IsSkipped(chapter))
-        {
-            <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="chapter-status">@L["TutorialChapterSkipped"]</MudText>
-        }
-        else if (Tutorial.IsFinished(chapter))
-        {
-            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small" Title="@L["TutorialChapterDone"]" data-testid="chapter-status" />
+            </dl>
         }
         else
         {
-            var (finished, total) = Tutorial.CountOf(chapter);
-            <MudText Typo="Typo.caption" Class="mydocs-muted text-nowrap" data-testid="chapter-status">@L["TutorialChapterProgress", finished, total]</MudText>
+            <MudText Typo="Typo.body2" Class="mydocs-muted mb-4" data-testid="help-no-window">@L["HelpNoWindow"]</MudText>
+        }
+
+        @if (Find(Help.Topics) is { Length: > 0 } topics)
+        {
+            <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="mb-1">@L["HelpMatchingGuides"]</MudText>
+            <div data-testid="help-page-topics">
+                @foreach (var topic in topics)
+                {
+                    @TopicLink(topic)
+                }
+            </div>
         }
     };
-
-    private async Task RestartAsync()
-    {
-        if (await Dialogs.ShowMessageBoxAsync(L["TutorialRestart"], L["TutorialRestartConfirm"].Value, L["TutorialRestart"], L["Cancel"]) == true)
-        {
-            await Tutorial.RestartAsync();
-        }
-    }
 
     private void Toggle(string id, bool open)
     {
@@ -382,7 +331,7 @@
     public void Dispose()
     {
         Help.Changed -= HelpChanged;
-        Tutorial.Changed -= TutorialChanged;
-        Tutorial.Completed -= TutorialCompleted;
+        FirstSteps.Changed -= Refresh;
+        FirstSteps.Completed -= Congratulate;
     }
 }

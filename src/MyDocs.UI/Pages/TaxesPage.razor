@@ -10,7 +10,7 @@
 @inject ISnackbar Snackbar
 
 <PageTitle>@L["AppName"] – @L["TaxesTitle"]</PageTitle>
-<WindowHelp Title="@L["TaxesTitle"]" Topics="steuern, steuerjahr" />
+<WindowHelp Window="steuern" Title="@L["TaxesTitle"]" Topics="steuern, steuerjahr" />
 
 <MudStack Spacing="3">
     <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
@@ -56,7 +56,7 @@
             <MudPaper Class="pa-4" Elevation="1" data-testid="tax-suggestions">
                 <MudText Typo="Typo.subtitle1" HtmlTag="h2"><b>@L["TaxSuggestionsTitle", _overview.Suggestions.Count]</b></MudText>
                 <MudText Typo="Typo.body2" Class="mydocs-muted mb-2">@L["TaxSuggestionsIntro"]</MudText>
-                <MudSimpleTable Dense Elevation="0" Hover>
+                <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list">
                     <tbody>
                         @foreach (var suggestion in _overview.Suggestions)
                         {

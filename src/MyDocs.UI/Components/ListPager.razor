@@ -1,0 +1,11 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* Seitenwahl aller Listen (296), im PagerContent einer MudTable. Die Tabelle nimmt ihre Zeilen je Seite aus ListSettings. *@
+<MudTablePager PageSizeOptions="@Choices" AllItemsText="@L["RowsAll"]" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+
+@code {
+    /// <summary>Bis zu so vielen Zeilen braucht eine Liste keine Seitenwahl.</summary>
+    public const int Smallest = 10;
+
+    private static readonly int[] Choices = [.. ListRows.Choices.Select(r => r == ListRows.All ? int.MaxValue : r)];
+}

@@ -32,7 +32,7 @@ Gebraucht werden drei Konten mit eigenen Mail-Adressen: **A** (Administrator), *
 - [ ] Einstellungen → Benutzer: B als Mitglied und C als Gast angelegt, Aktivierungslinks kopiert
 - [ ] B und C aktivieren ihr Konto über den Link (im privaten Fenster des Browsers oder auf dem Smartphone); ein zweites Öffnen des Links sagt „ungültig“
 - [ ] Haushalt: alle drei als Personen sichtbar; als A ein Kind ohne Konto mit Geburtsdatum hinzugefügt
-- [ ] Als C: Haushalt nur lesbar, kein Knopf „Person hinzufügen“
+- [ ] Als C: Haushalt nur lesbar, kein Knopf „Neu“
 - [ ] C gesperrt: Anmeldung von C sagt „gesperrt“; entsperrt: Anmeldung geht wieder
 - [ ] Zugang von B zurückgesetzt: altes Passwort geht nicht mehr, neuer Link funktioniert
 - [ ] Das eigene Konto lässt sich weder sperren noch herabstufen
@@ -237,14 +237,14 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 **Punkt 1: Word-Brief aus einer Dateivorlage**
 
 - [ ] Vorlagen → Dateivorlagen → **Vorlage hochladen**: `Kündigung (Abnahme).dotx`, Name „Kündigung“, Dokumentart „Kündigung“, für den ganzen Haushalt
-- [ ] Desktop-Client: Eintrag „Privathaftpflicht“ → **Neues Dokument** → Vorlage „Kündigung“; der Dialog fragt nach Absender und Empfänger; Empfänger aus den Kontakten „Muster Versicherung AG“ → **Anlegen**
+- [ ] Desktop-Client: Eintrag „Privathaftpflicht“ → Dokumente **Neu** → Vorlage „Kündigung“; der Dialog fragt nach Absender und Empfänger; Empfänger aus den Kontakten „Muster Versicherung AG“ → **Anlegen**
 - [ ] Das Dokument steht am Eintrag mit Dokumentart „Kündigung“ und öffnet sich sofort in Word (Check-out)
 - [ ] Im Brief: Absender mit Anschrift oben rechts, Anschrift der Versicherung mehrzeilig, Datum von heute, Betreff „Kündigung meiner Privathaftpflicht, Versicherungsnummer PHV-55443“, im Text Policennummer und Versicherer; **nirgends ein `{{…}}`**
 - [ ] Einen Satz ändern, speichern, **Fertig** → am Eintrag „2 Versionen“
 
 **Punkt 2: Kapiteldokument „Dokumentation“ im Browser**
 
-- [ ] Im Browser am Eintrag des Hauses (oder im Posteingang) **Neues Dokument** → Kapitelvorlage „Dokumentation“ → der Editor öffnet sich mit der Gliederung der Vorlage
+- [ ] Im Browser am Eintrag des Hauses (oder im Posteingang) **Neu** → Kapitelvorlage „Dokumentation“ → der Editor öffnet sich mit der Gliederung der Vorlage
 - [ ] Text schreiben, ein Kapitel hinzufügen und einrücken, eine Tabelle, ein Bild (PNG oder JPEG) mit Beschriftung und eine Fußnote einfügen
 - [ ] Neu laden: Der Arbeitsstand ist da („Ungespeicherte Änderungen seit …“)
 - [ ] **Fassung speichern** mit Änderungsnotiz → „Fassung gespeichert.“, am Dokument Version 2
@@ -319,18 +319,20 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 
 ## 23. Hilfe und Menü (als A und C)
 
-- [ ] Seitenleiste: oben das Hauptmenü bis „Aufräumen“, unten immer sichtbar **Einstellungen**, **Hilfe** (Tutorial, Anleitung), **Konto**; mit aufgeklappten „Einstellungen“ und „Konto“ scrollt die untere Leiste selbst
+- [ ] Seitenleiste: oben das Hauptmenü bis „Aufräumen“, unten immer sichtbar **Einstellungen**, **Hilfe** (Erste Schritte, Anleitungen, Hilfe zu diesem Fenster), **Konto**; mit aufgeklappten „Einstellungen“ und „Konto“ scrollt die untere Leiste selbst
 - [ ] Als A: unter **Einstellungen** Protokoll, Papierkorb, Allgemein, Benutzer, Gesamtes Protokoll, Sicherung; als C nur Protokoll und Papierkorb
 - [ ] **Konto**: Benachrichtigungen, Sicherheit, Geräte, myLife, Abmelden; **Konto → Abmelden** führt zur Anmeldung (im Desktop-Client zu „Verbinden“)
 - [ ] Konto-Menü oben rechts: Name, Sicherheit, als A die Admin-Einsicht, Abmelden
-- [ ] **❓** oben in der Leiste: Das Hilfefenster fährt von rechts herein, die Seite rückt ein; **Hilfe** zeigt beim Wechsel der Seite deren Themen, auch je Reiter der Einstellungen
-- [ ] **Haushalt → Person hinzufügen**: Der Dialog steht neben dem Hilfefenster, sein ❓ zeigt das passende Thema; das Fenster lässt sich dabei scrollen und schließen
-- [ ] **Tutorial** (Doktorhut): Kapitel mit Aufgaben zum Abhaken; ein neuer Eintrag hakt „Eine Versicherung anlegen“ von selbst ab; die Haken sind auch auf einem anderen Gerät da; die Zahl am Doktorhut sinkt mit jedem erledigten Kapitel
+- [ ] **❓** oben in der Leiste öffnet und schließt das Hilfefenster, die Seite rückt ein; im Bereich **Hilfe** wechselt der Inhalt mit Seite, Reiter und Dialog
+- [ ] **Haushalt → Neu**: Der Dialog steht neben dem Hilfefenster, sein ❓ zeigt die Hilfe zum Dialog; das Fenster lässt sich dabei scrollen und schließen
+- [ ] **Erste Schritte**: zehn Punkte zum Abhaken, jeder Knopf öffnet den richtigen Bereich; ein neuer Eintrag hakt „Den ersten Eintrag anlegen“ von selbst ab; die Haken sind auch auf einem anderen Gerät da; die Zahl am Fragezeichen sinkt mit jedem Punkt
+- [ ] Rand des Menüs und des Hilfefensters ziehen: Die Breite bleibt nach dem Neuladen, Doppelklick setzt sie zurück
+- [ ] Unter einer langen Liste **Zeilen je Seite** auf **Alle** stellen, wegwechseln und zurück: Die Wahl bleibt; **Konto → Details → Zeilen je Seite** gilt für alle Listen
 - [ ] Auf dem Smartphone liegt das Hilfefenster über der Seite und lässt sich mit dem Kreuz schließen
-- [ ] **Anleitung**: Suche nach „Posteingang“ klappt die Treffer auf; „Zu …“ führt auf die richtige Seite
-- [ ] Abmelden, dann `https://mydocs.eckis-corner.de/tutorial` und `/guide` aufrufen: Das Hilfefenster mit dem Tutorial und die Anleitung sind ohne Anmeldung lesbar, die Seitenleiste ist leer
-- [ ] Sprache auf Englisch: Hilfefenster und Anleitung sind englisch
-- [ ] Stichproben: Was Tutorial und Anleitung zu Posteingang, Vorgängen und Desktop-Client sagen, stimmt mit der App überein (Abweichungen notieren)
+- [ ] **Anleitungen**: Suche nach „Posteingang“ klappt die Treffer auf; „Zu …“ führt auf die richtige Seite
+- [ ] Abmelden, dann `https://mydocs.eckis-corner.de/tutorial` und `/guide` aufrufen: Die Ersten Schritte und die Anleitungen sind ohne Anmeldung lesbar, die Seitenleiste ist leer
+- [ ] Sprache auf Englisch: Alle drei Bereiche der Hilfe sind englisch
+- [ ] Stichproben: Was Hilfe und Anleitungen zu Posteingang, Vorgängen und Desktop-Client sagen, stimmt mit der App überein (Abweichungen notieren)
 
 ## 24. Konto zurücksetzen (als A, per SSH)
 
@@ -441,7 +443,7 @@ Voraussetzung: Microsoft Office auf Windows und/oder Mac, LibreOffice zum Vergle
 - [ ] **Einstellungen → Dokumentarten**: die eingebauten Arten mit Aufbewahrung und den Spalten **Dokumente** und **Vorlagen**; nach jeder Spalte sortierbar
 - [ ] „Rechnung“ anklicken, Frist von 2 auf 1 Jahr ab Jahresende → gibt es alte Rechnungen, nennt myDocs vorher ihre Zahl; **Trotzdem speichern** → sie stehen unter **Aufräumen**, gelöscht ist nichts. Danach wieder auf 2 Jahre
 - [ ] Namen von „Schreiben“ in „Brief“ ändern → in den Auswahllisten (Posteingang, Dokumentangaben) und im Englischen steht „Brief“; **Zurücksetzen** holt Name und Frist zurück, die Markierung „angepasst“ verschwindet
-- [ ] **Neue Dokumentart** „Nebenkostenabrechnung“, 3 Jahre ab Jahresende → erscheint als „eigene“ in den Auswahllisten; einem Dokument zuweisen → **Löschen** ist gesperrt
+- [ ] **Neu**: Dokumentart „Nebenkostenabrechnung“, 3 Jahre ab Jahresende → erscheint als „eigene“ in den Auswahllisten; einem Dokument zuweisen → **Löschen** ist gesperrt
 - [ ] Eine unbenutzte eigene Art anlegen und **Löschen** → weg; eine eingebaute Art lässt sich nicht löschen
 - [ ] „Garantieschein“ **Deaktivieren** → nicht mehr in den Auswahllisten; ein Dokument mit Garantieschein zeigt die Art weiter; wieder **Aktivieren**
 - [ ] Als B: kein Reiter **Dokumentarten** in den Einstellungen
@@ -450,7 +452,7 @@ Voraussetzung: Microsoft Office auf Windows und/oder Mac, LibreOffice zum Vergle
 
 Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; zwei Einträge für B, etwa „Girokonto“ und „Arbeitgeber“.
 
-- [ ] Als A **Einstellungen → Posteingangsregeln → Neue Regel** ohne Bedingung oder ohne Wirkung → Hinweis, **Speichern** gesperrt
+- [ ] Als A **Einstellungen → Posteingangsregeln → Neu** ohne Bedingung oder ohne Wirkung → Hinweis, **Speichern** gesperrt
 - [ ] Regel „Gehaltsabrechnung“: Stichwörter `Gehaltsabrechnung, Entgelt`, **Ein Stichwort genügt**; **Titel setzen** `Gehaltsabrechnung {JJJJ}-{MM}`, Dokumentart „Gehaltsabrechnung“, **Steuerkategorie vorschlagen** „Arbeit & Beruf“, unter **Einträge vorschlagen** beide Einträge in der nach Art gruppierten Liste ankreuzen (die Liste bleibt offen), **In den Posteingang von** B → in der Übersicht eine Zeile mit je einem Chip pro Wirkung und Eintrag
 - [ ] Eine Gehaltsabrechnung in den Posteingang des Haushalts scannen → sie liegt im privaten Posteingang von B, mit Titel „Gehaltsabrechnung <Jahr>-<Monat>“ und Dokumentart „Gehaltsabrechnung“
 - [ ] Als B beim Zuordnen: beide Einträge unter **Vorschläge:** mit „Regel „Gehaltsabrechnung““ und schon angekreuzt; **Steuerlich relevant** ist an, Steuerjahr und Kategorie vorausgefüllt mit „erkannt: Regel „Gehaltsabrechnung““
@@ -470,8 +472,8 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 
 ## 36. Hilfe zu den neuen Funktionen (als A)
 
-- [ ] **Anleitung**: Suche nach „Posteingangsregel“ und „Dokumentart“ findet die Themen **Regeln für den Posteingang** und **Dokumentarten und Aufbewahrungsfristen**; ihre Knöpfe führen in die richtigen Reiter der Einstellungen
-- [ ] **Tutorial → Für Administratoren** verweist auf beide Themen; dasselbe auf Englisch
+- [ ] **Anleitungen**: Suche nach „Posteingangsregel“ und „Dokumentart“ findet die Themen **Regeln für den Posteingang** und **Dokumentarten und Aufbewahrungsfristen**; ihre Knöpfe führen in die richtigen Reiter der Einstellungen
+- [ ] Im Bereich **Hilfe** zeigen die beiden Reiter ihre eigene Erklärung und verweisen auf diese Themen; dasselbe auf Englisch
 
 ## 37. Archiv und Papierkorb (als B)
 

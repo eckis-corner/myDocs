@@ -268,6 +268,7 @@ app.MapMyLifeEndpoints();
 app.MapPaymentEndpoints();
 app.MapCalendarEndpoints();
 app.MapTutorialEndpoints();
+app.MapListRowsEndpoints();
 app.MapCleanupEndpoints();
 app.MapReminderEndpoints();
 app.MapDocumentKindEndpoints();

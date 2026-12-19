@@ -9,7 +9,7 @@
 @inject IJSRuntime Js
 
 <PageTitle>@L["AppName"] – @L["MyLifeTitle"]</PageTitle>
-<WindowHelp Title="@L["MyLifeTitle"]" Topics="mylife-verbinden, mylife-umfang, mylife-trennen" />
+<WindowHelp Window="mylife" Title="@L["MyLifeTitle"]" Topics="mylife-verbinden, mylife-umfang, mylife-trennen" />
 
 <MudStack Spacing="3">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["MyLifeTitle"]</MudText>
@@ -92,7 +92,7 @@
         else
         {
             <MudPaper Elevation="1">
-                <MudSimpleTable Dense Elevation="0" data-testid="mylife-objects">
+                <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list" data-testid="mylife-objects">
                     <tbody>
                         @foreach (var item in _status.Objects)
                         {

@@ -68,6 +68,14 @@ public sealed class AuthClient(HttpClient http)
     public Task UpdateProfileAsync(UpdateProfileRequest request, CancellationToken ct = default) =>
         http.SendAsync(HttpMethod.Put, "api/account/profile", request, ct);
 
+    /// <summary>Vorgabe für Zeilen je Seite (296); einzeln gewählte Werte entfallen.</summary>
+    public Task SetDefaultListRowsAsync(int rows, CancellationToken ct = default) =>
+        http.SendAsync(HttpMethod.Put, "api/account/list-rows", new ListRowsRequest(rows), ct);
+
+    /// <summary>Zeilen je Seite für eine Liste (296).</summary>
+    public Task SetListRowsAsync(string list, int rows, CancellationToken ct = default) =>
+        http.SendAsync(HttpMethod.Put, $"api/account/list-rows/{list}", new ListRowsRequest(rows), ct);
+
     /// <summary>Adresse des eigenen Profilbilds; die Kennung aus <see cref="MeDto.Picture"/> hält den Browser-Cache aktuell.</summary>
     public static string PictureUrl(string picture) => $"api/account/picture?v={Uri.EscapeDataString(picture)}";
 

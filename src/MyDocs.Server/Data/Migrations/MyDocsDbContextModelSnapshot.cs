@@ -315,6 +315,10 @@ namespace MyDocs.Server.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("last_totp_step");
 
+                    b.Property<string>("ListRows")
+                        .HasColumnType("text")
+                        .HasColumnName("list_rows");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("lockout_enabled");
@@ -369,6 +373,12 @@ namespace MyDocs.Server.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("picture_type");
+
+                    b.Property<int>("RowsPerPage")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(25)
+                        .HasColumnName("rows_per_page");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text")

@@ -45,7 +45,7 @@
         {
             <MudText Typo="Typo.body2" Class="mydocs-muted">@L["ContractNoDebits"]</MudText>
         }
-        <MudSimpleTable Dense Elevation="0" Class="mt-2">
+        <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list mt-2">
             <thead><tr><th>@L["PriceFrom"]</th><th>@L["PaymentsAmount"]</th><th>@L["PriceChange"]</th><th></th></tr></thead>
             <tbody>
                 @for (var i = _prices.Count - 1; i >= 0; i--)

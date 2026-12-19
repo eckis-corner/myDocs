@@ -3,12 +3,13 @@
 @inject IStringLocalizer<SharedResource> L
 @inject AuthClient Auth
 @inject SessionService Session
+@inject ListSettings Lists
 @inject DocumentLinks Links
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 
 <PageTitle>@L["AppName"] – @L["ProfileTitle"]</PageTitle>
-<WindowHelp Title="@L["ProfileTitle"]" Topics="profilbild" />
+<WindowHelp Window="details" Title="@L["ProfileTitle"]" Topics="profilbild" />
 
 @*
     Eigenes Konto wie „Details“ in myLife: Bild oder Initialen (232), Name und Vorname zum Ändern (245), E-Mail-Adresse nur zur Ansicht.
@@ -74,6 +75,17 @@
                 </MudItem>
             </MudGrid>
         </MudPaper>
+
+        <MudPaper Class="pa-4" Elevation="1">
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">@L["ListDefaultTitle"]</MudText>
+            <MudSelect T="int" Value="me.RowsPerPage" ValueChanged="SetRowsAsync" Label="@L["ListDefaultRows"]" HelperText="@L["ListDefaultHelp"]"
+                       Variant="Variant.Outlined" Disabled="_busy" Style="max-width: 28rem" UserAttributes="@(new() { ["data-testid"] = "list-default" })">
+                @foreach (var rows in ListRows.Choices)
+                {
+                    <MudSelectItem T="int" Value="rows">@(rows == ListRows.All ? L["RowsAll"] : rows.ToString(CultureInfo.CurrentCulture))</MudSelectItem>
+                }
+            </MudSelect>
+        </MudPaper>
     }
 </MudStack>
 
@@ -120,6 +132,25 @@
         catch (ApiException exception) when (exception.Code == MyDocs.Shared.Household.HouseholdErrors.NameRequired)
         {
             _lastNameError = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            Snackbar.Add(L["ProfileSaveFailed"], Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Wirkt sofort, ohne „Speichern“: Es ist eine Anzeigeeinstellung, keine Angabe zur Person.</summary>
+    private async Task SetRowsAsync(int rows)
+    {
+        _busy = true;
+        try
+        {
+            await Lists.SetDefaultAsync(rows);
+            Snackbar.Add(L["Saved"], Severity.Success);
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {

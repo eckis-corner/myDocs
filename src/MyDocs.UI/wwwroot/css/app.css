@@ -400,12 +400,33 @@ h1:focus {
     background: linear-gradient(120deg, #202a33, #1a2026);
 }
 
-.mydocs-rixio .mud-table-head .mud-table-cell {
+/* Listen (294): überall derselbe Kopf wie im Bereich „Über mich“, Zeilen so hoch wie unter „Haushalt“ und gebändert.
+   MudTable bekommt es von selbst, einfache Tabellen (MudSimpleTable) über mydocs-list, auch in Dialogen. */
+.mydocs-rixio .mud-table-head .mud-table-cell,
+.mud-simple-table.mydocs-list table thead tr > th {
     background: var(--mud-palette-background-gray);
     color: var(--mud-palette-text-secondary);
     font-size: 11px;
+    font-weight: 600;
     letter-spacing: 1.2px;
     text-transform: uppercase;
+}
+
+.mud-table-dense .mud-table-head .mud-table-cell,
+.mud-simple-table.mydocs-list table thead tr > th { height: 40px; }
+
+.mud-table-dense .mud-table-body .mud-table-cell,
+.mud-simple-table.mydocs-list table tbody tr > td { height: 60px; }
+
+/* Das Band von MudBlazor (2 % Deckkraft) ist kaum zu sehen, dunkel gar nicht. Aus der Textfarbe gemischt passt es zu beiden Designs. */
+.mud-table-striped {
+    --mud-palette-table-striped: color-mix(in srgb, var(--mud-palette-text-primary) 5%, transparent);
+    --mud-palette-table-hover: color-mix(in srgb, var(--mud-palette-text-primary) 10%, transparent);
+}
+
+/* Schmal stehen die Felder untereinander; dort bleibt es bei der Höhe des Inhalts. */
+@media (max-width: 599.98px) {
+    .mud-table-dense:is(.mud-xs-table, .mud-sm-table) .mud-table-body .mud-table-cell { height: auto; min-height: 40px; }
 }
 
 /* Akzenttexte im hellen Modus lesbar halten. */
@@ -851,7 +872,7 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .chapter-outline .chapter-item.selected { background-color: var(--mud-palette-primary-hover); }
 .text-editor textarea { font-family: "JetBrains Mono NL", "Cascadia Mono", Consolas, "Courier New", monospace; font-size: .9rem; line-height: 1.5; }
 
-/* Tutorial und Anleitung (224): Texte aus HelpMarkdown, wie in myLife. */
+/* Anleitungen und Hilfe (224, 293): Texte aus HelpMarkdown. */
 .mydocs-help-text p { margin: 0 0 0.75rem; }
 .mydocs-help-text p:last-child { margin-bottom: 0; }
 .mydocs-help-text ul,
@@ -878,7 +899,6 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
     background: var(--mud-palette-surface);
     color: var(--mud-palette-text-primary);
     border-left: 1px solid var(--mud-palette-lines-default);
-    max-width: 100vw;
 }
 .mydocs-help-panel .mud-drawer-content { display: flex; flex-direction: column; overflow: hidden; }
 .mydocs-help-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -893,8 +913,6 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
     border: 1px solid var(--mud-palette-lines-default);
     border-radius: var(--mud-default-borderradius);
 }
-.mydocs-help-chapter { align-items: center; gap: 12px; width: 100%; text-align: left; color: inherit; background: none; cursor: pointer; }
-.mydocs-help-chapter:hover { border-color: var(--mud-palette-primary); }
 .mydocs-help-panel .mydocs-help-part .mud-expand-panel-content { padding: 4px 8px 8px; }
 .mydocs-help-topic-link {
     display: flex;
@@ -913,7 +931,7 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 
 /* Dialoge samt Abdunklung stehen neben dem offenen Hilfefenster. Unter 960 px reicht der Platz nicht: Es liegt dann über allem. */
 .mydocs-with-help .mud-dialog-container,
-.mydocs-with-help .mud-dialog-container > .mud-overlay { width: calc(100% - 380px); }
+.mydocs-with-help .mud-dialog-container > .mud-overlay { width: calc(100% - var(--mydocs-help-shown)); }
 @media (max-width: 959.98px) {
     .mud-layout.mud-drawer-open-persistent-right .mud-main-content { margin-right: 0 !important; }
     .mydocs-with-help .mud-dialog-container,
@@ -947,12 +965,9 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
     padding-left: 32px;
 }
 
-/* Tutorial zum Abhaken (275, 277). */
-.mydocs-tutorial-step { display: flex; align-items: flex-start; gap: 4px; }
-.mydocs-tutorial-step .mud-checkbox { margin-left: -12px; }
-.mydocs-tutorial-skipped { opacity: 0.6; }
-.mydocs-tutorial-step[data-state="done"] h4,
-.mydocs-tutorial-step[data-state="recognised"] h4 { text-decoration: line-through; text-decoration-color: var(--mud-palette-text-disabled); }
+/* Erste Schritte zum Abhaken (293). */
+.mydocs-first-step .mud-checkbox { margin-left: -8px; }
+.mydocs-first-step:is([data-state="done"], [data-state="recognised"]) h3 { text-decoration: line-through; text-decoration-color: var(--mud-palette-text-disabled); }
 .mydocs-nav-count {
     margin-left: 8px;
     padding: 0 7px;
@@ -962,3 +977,76 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
     background: var(--mydocs-accent, var(--mud-palette-primary));
     color: #1b2a38;
 }
+
+/* Breite von Seitenleiste und Hilfefenster (291, 292): mydocs.js setzt --mydocs-nav-width und --mydocs-help-width; in
+   kleineren Fenstern geben beide nach, damit für die Seite Platz bleibt. */
+:root {
+    --mydocs-nav-shown: 240px;
+    --mydocs-help-shown: min(380px, 100vw);
+}
+@media (min-width: 960px) {
+    :root {
+        --mydocs-nav-shown: min(var(--mydocs-nav-width, 240px), 35vw);
+        --mydocs-help-shown: min(var(--mydocs-help-width, 380px), 45vw);
+    }
+}
+.mud-layout {
+    --mud-drawer-width-left: var(--mydocs-nav-shown) !important;
+    --mud-drawer-width-right: var(--mydocs-help-shown) !important;
+}
+.mydocs-resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    width: 9px;
+    cursor: col-resize;
+    touch-action: none;
+}
+.mydocs-resizer-nav { right: 0; }
+.mydocs-resizer-help { left: 0; }
+.mydocs-resizer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: transparent;
+    transition: background-color 120ms;
+}
+.mydocs-resizer-nav::after { right: 0; }
+.mydocs-resizer-help::after { left: 0; }
+.mydocs-resizer:hover::after,
+.mydocs-resizer:focus-visible::after,
+.mydocs-resizing .mydocs-resizer-active::after { background: var(--mud-palette-primary); }
+.mydocs-resizer:focus-visible { outline: none; }
+/* Beim Ziehen folgt alles sofort, und es wird kein Text markiert. */
+.mydocs-resizing, .mydocs-resizing * { cursor: col-resize !important; user-select: none; transition: none !important; }
+@media (max-width: 959.98px) { .mydocs-resizer { display: none; } }
+
+/* Umschalter im Hilfefenster (293) */
+.mydocs-help-areas { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.mydocs-help-area {
+    flex: 1 1 auto;
+    padding: 10px 6px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--mud-palette-text-secondary);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.mydocs-help-area:hover { color: var(--mud-palette-text-primary); }
+.mydocs-help-area[aria-pressed="true"] { color: var(--mydocs-primary-ink, var(--mud-palette-primary)); border-bottom-color: var(--mud-palette-primary); }
+.mydocs-help-functions { margin: 0; }
+.mydocs-help-functions dt { font-weight: 600; font-size: 0.875rem; }
+.mydocs-help-functions dd { margin: 2px 0 12px; }
+
+/* Die Zahl sitzt am Fragezeichen, nicht an der Ecke der viel größeren Klickfläche. */
+.mydocs-help-badge .mud-badge { transform: translate(-9px, 9px); }
+
+/* Tooltips bleiben nach einem Klick stehen, solange der Knopf den Fokus hat; sie dürfen nichts darunter verdecken, etwa das Kreuz der Hilfe. */
+.mud-tooltip { pointer-events: none; }

@@ -199,6 +199,8 @@ internal static partial class AuthEndpoints
         {
             LastName = user.LastName,
             FirstName = user.FirstName,
+            RowsPerPage = user.RowsPerPage,
+            ListRows = ListRowsEndpoints.Parse(user.ListRows),
         });
     }
 }

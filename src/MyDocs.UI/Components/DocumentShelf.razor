@@ -1,5 +1,6 @@
 @* Dokumente im Archiv oder Papierkorb (259), eingegrenzt wie die Liste, aus der man wechselt, mit Zurückholen. *@
 @inject IStringLocalizer<SharedResource> L
+@inject ListSettings Lists
 @inject DocumentKindDirectory Kinds
 @inject DocumentClient Documents
 @inject ReminderEditor Reminders
@@ -16,7 +17,8 @@
                        OnClick="() => BackAsync(_selection.Of(Editable))" data-testid="bulk-back">@ActionText</MudButton>
         </SelectionBar>
     }
-    <MudTable T="ShelfDocumentDto" Items="_items" Loading="_items is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm" RowsPerPage="100" LoadingProgressColor="Color.Primary">
+    <MudTable T="ShelfDocumentDto" Items="_items" Loading="_items is null" Hover Striped Dense Elevation="1" Breakpoint="Breakpoint.Sm"
+              RowsPerPage="@Lists.For("documents-" + View)" RowsPerPageChanged="@(rows => Lists.SetAsync("documents-" + View, rows))" LoadingProgressColor="Color.Primary">
         <HeaderContent>
             @if (_selection.Active)
             {
@@ -81,9 +83,9 @@
         </RowTemplate>
         <NoRecordsContent><MudText Typo="Typo.body2" Class="pa-4" data-testid="shelf-empty">@(Trash ? L["ShelfTrashEmpty"] : L["ShelfArchiveEmpty"])</MudText></NoRecordsContent>
         <PagerContent>
-            @if (_items is { Count: > 100 })
+            @if (_items is { Count: > ListPager.Smallest })
             {
-                <MudTablePager PageSizeOptions="[100]" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+                <ListPager />
             }
         </PagerContent>
     </MudTable>

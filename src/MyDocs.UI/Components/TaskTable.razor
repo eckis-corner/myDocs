@@ -9,7 +9,7 @@
         <BulkActions Tasks="[.. Items!.Where(t => t.CanEdit && _selection.Contains(t.Id))]" OnDone="BulkDoneAsync" />
     </SelectionBar>
 }
-<MudTable T="TaskDto" Items="Items" Loading="Items is null" Dense Hover OnRowClick="OpenAsync" RowClass="mydocs-clickable" data-testid="tasks">
+<MudTable T="TaskDto" Items="Items" Loading="Items is null" Dense Striped Hover OnRowClick="OpenAsync" RowClass="mydocs-clickable" data-testid="tasks">
     <HeaderContent>
         @if (_selection.Active)
         {

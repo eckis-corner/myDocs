@@ -3,11 +3,12 @@
 @using FieldType = MyCommon.Catalog.FieldType
 @using MyDocs.Shared.Payments
 @inject IStringLocalizer<SharedResource> L
+@inject ListSettings Lists
 @inject CatalogText Catalog
 @inject ObjectDirectory Directory
 
 <PageTitle>@L["AppName"] – @Catalog.Area(Number)</PageTitle>
-<WindowHelp Title="@Catalog.Area(Number)" Topics="@(Number == 10 ? "eintrag-anlegen, firmen, bereiche, mehrfachauswahl, archiv" : "eintrag-anlegen, bereiche, mehrfachauswahl, archiv")" />
+<WindowHelp Window="@(Number switch { 5 => "bereich-vertraege", 10 => "bereich-kontakte", _ => "bereich" })" Title="@Catalog.Area(Number)" Topics="@(Number == 10 ? "eintrag-anlegen, firmen, bereiche, mehrfachauswahl, archiv" : "eintrag-anlegen, bereiche, mehrfachauswahl, archiv")" />
 
 @if (MyDocsCatalog.Areas.All(a => a.Number != Number))
 {
@@ -29,7 +30,7 @@ else
                 @if (_types.Count == 1)
                 {
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Href="@($"object/new/{_types[0].Key}")"
-                               data-testid="new-object">@L["NewObject", Catalog.Type(_types[0])]</MudButton>
+                               aria-label="@L["NewObject", Catalog.Type(_types[0])]" data-testid="new-object">@L["New"]</MudButton>
                 }
                 else
                 {
@@ -82,7 +83,8 @@ else
                     <BulkActions Objects="_selection.Of(Visible)" OnDone="LoadAsync" />
                 </SelectionBar>
             }
-            <MudTable T="ObjectSummaryDto" Items="_items" Loading="_items is null" Hover Dense Filter="Matches" OnRowClick="Open" RowClass="mydocs-clickable" data-testid="objects">
+            <MudTable T="ObjectSummaryDto" Items="_items" Loading="_items is null" Hover Striped Dense Filter="Matches" OnRowClick="Open" RowClass="mydocs-clickable"
+                      @key="Number" RowsPerPage="@Lists.For(ListKey)" RowsPerPageChanged="@(rows => Lists.SetAsync(ListKey, rows))" data-testid="objects">
                 <ToolBarContent>
                     <MudTextField T="string" @bind-Value="_filter" Placeholder="@L["Filter"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
                                   Immediate Clearable Class="mt-0" />
@@ -172,7 +174,7 @@ else
                     <MudTd DataLabel="@L["Expiry_default"]">@(context.ExpiresOn?.ToString("d", CultureInfo.CurrentCulture) ?? "–")</MudTd>
                 </RowTemplate>
                 <NoRecordsContent><MudText>@L["AreaEmpty"]</MudText></NoRecordsContent>
-                <PagerContent><MudTablePager PageSizeOptions="[25, 50, 100]" RowsPerPageString="@L["RowsPerPage"]" /></PagerContent>
+                <PagerContent><ListPager /></PagerContent>
             </MudTable>
         }
     </MudStack>
@@ -184,6 +186,9 @@ else
     private string? _filter;
     private bool _canCreate;
     private string _view = ListViews.Current;
+
+    /// <summary>Jeder Bereich merkt sich seine Zeilen je Seite (296).</summary>
+    private string ListKey => $"area-{Number}";
 
     /// <summary>Bereich „Verträge & Abos“: mit Terminen und Monatsübersicht (261).</summary>
     private bool _contracts, _months;

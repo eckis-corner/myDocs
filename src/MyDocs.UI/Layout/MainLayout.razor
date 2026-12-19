@@ -36,28 +36,16 @@
         <UserMenu />
         @if (Help is { } help)
         {
-            @* Wie cleverDocs (270): Doktorhut für das Tutorial, mit der Zahl offener Kapitel (277), Fragezeichen für die Anleitung.
-               Auf dem Handy ist dafür kein Platz; dort führen „Hilfe“ in der Seitenleiste und der Verweis im Fenster zum Tutorial. *@
-            <div class="d-none d-sm-flex">
-                <MudTooltip Text="@TutorialLabel">
-                    <MudBadge Content="@OpenChapters" Visible="@(OpenChapters > 0)" Color="Color.Primary" Overlap Dot="false" Class="mydocs-tutorial-badge"
-                              data-testid="tutorial-badge">
-                    <MudIconButton Icon="@(help.ShowsTutorial ? Icons.Material.Filled.School : Icons.Material.Outlined.School)"
+            @* Ein Knopf für das ganze Hilfefenster (293); die Bereiche wechselt man darin. Die Zahl zeigt offene Erste Schritte. *@
+            <MudTooltip Text="@HelpLabel">
+                <MudBadge Content="@OpenSteps" Visible="@(OpenSteps > 0)" Color="Color.Primary" Overlap Class="mydocs-help-badge" data-testid="first-steps-badge">
+                    <MudIconButton Icon="@(help.IsOpen ? Icons.Material.Filled.Help : Icons.Material.Filled.HelpOutline)"
                                    Color="Color.Inherit"
-                                   aria-label="@L["NavTutorial"]"
-                                   aria-pressed="@(help.ShowsTutorial ? "true" : "false")"
-                                   data-testid="tutorial-toggle"
-                                   OnClick="help.ToggleTutorialAsync" />
-                    </MudBadge>
-                </MudTooltip>
-            </div>
-            <MudTooltip Text="@L["HelpWindow"]">
-                <MudIconButton Icon="@(help.ShowsGuide ? Icons.Material.Filled.Help : Icons.Material.Filled.HelpOutline)"
-                               Color="Color.Inherit"
-                               aria-label="@L["HelpWindow"]"
-                               aria-pressed="@(help.ShowsGuide ? "true" : "false")"
-                               data-testid="help-toggle"
-                               OnClick="help.ToggleGuideAsync" />
+                                   aria-label="@L["HelpWindow"]"
+                                   aria-pressed="@(help.IsOpen ? "true" : "false")"
+                                   data-testid="help-toggle"
+                                   OnClick="help.ToggleAsync" />
+                </MudBadge>
             </MudTooltip>
         }
         <MudTooltip Text="@L["ToggleDarkMode"]">
@@ -69,6 +57,7 @@
     </MudAppBar>
 
     <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="0" Variant="DrawerVariant.Responsive" Class="mydocs-drawer">
+        <PanelResizer Panel="@PanelResizer.Navigation" Label="@L["ResizeMenu"]" />
         <AuthorizeView>
             <Authorized>
                 @* Wie in myLife (225): Das Hauptmenü scrollt; Verwaltung, Hilfe und Konto stehen immer sichtbar am unteren Rand. *@
@@ -101,18 +90,19 @@
                     <MudNavLink Href="household" Icon="@Icons.Material.Outlined.Diversity3" data-testid="nav-household">@L["HouseholdTitle"]</MudNavLink>
                     <MudNavLink Href="cleanup" Icon="@Icons.Material.Outlined.CleaningServices" data-testid="nav-cleanup">@L["CleanupTitle"]</MudNavLink>
                 </MudNavMenu>
-                @* Unten immer sichtbar: Verwaltung, darunter „Hilfe“ mit Tutorial und Anleitung direkt über „Konto“ (224, 225, 270). *@
+                @* Unten immer sichtbar: Verwaltung, darunter „Hilfe“ mit den drei Bereichen des Hilfefensters direkt über „Konto“ (225, 293). *@
                 <MudNavMenu Class="mydocs-nav mydocs-nav-account">
                     @* Verwaltung wie in myLife als eine Seite mit Reitern (Protokoll, Papierkorb; für Administratoren auch Einstellungen, Benutzer, Gesamtes Protokoll). *@
                     <MudNavLink Href="admin" Icon="@Icons.Material.Outlined.AdminPanelSettings" data-testid="nav-admin">@L["NavAdmin"]</MudNavLink>
-                    <MudNavGroup Title="@L["NavHelp"]" Icon="@Icons.Material.Outlined.HelpOutline" @bind-Expanded="_helpExpanded" data-testid="nav-help">
-                        <MudNavLink OnClick="ShowTutorialAsync" Icon="@Icons.Material.Outlined.School" data-testid="nav-tutorial">
-                            @L["NavTutorial"]@if (OpenChapters > 0)
+                    <MudNavGroup Title="@L["NavHelp"]" Icon="@Icons.Material.Outlined.HelpOutline" Expanded="false" data-testid="nav-help">
+                        <MudNavLink OnClick="() => ShowHelpAsync(HelpView.FirstSteps)" Icon="@Icons.Material.Outlined.School" data-testid="nav-first-steps">
+                            @L["NavFirstSteps"]@if (OpenSteps > 0)
                             {
-                                <span class="mydocs-nav-count" data-testid="nav-tutorial-count">@OpenChapters</span>
+                                <span class="mydocs-nav-count" data-testid="nav-first-steps-count">@OpenSteps</span>
                             }
                         </MudNavLink>
-                        <MudNavLink Href="guide" Icon="@Icons.Material.Outlined.MenuBook" data-testid="nav-guide">@L["NavGuide"]</MudNavLink>
+                        <MudNavLink OnClick="() => ShowHelpAsync(HelpView.Guides)" Icon="@Icons.Material.Outlined.MenuBook" data-testid="nav-guides">@L["NavGuides"]</MudNavLink>
+                        <MudNavLink OnClick="() => ShowHelpAsync(HelpView.Window)" Icon="@Icons.Material.Outlined.HelpCenter" data-testid="nav-window-help">@L["HelpWindow"]</MudNavLink>
                     </MudNavGroup>
                     <MudNavGroup Title="@L["NavAccount"]" Icon="@Icons.Material.Outlined.AccountCircle" Expanded="false" data-testid="nav-account">
                         <MudNavLink Href="account/notifications" Icon="@Icons.Material.Outlined.NotificationsActive" data-testid="nav-notifications">@L["NotificationsTitle"]</MudNavLink>
@@ -180,7 +170,6 @@
     private MudThemeProvider? _themeProvider;
     private bool _isDarkMode;
     private bool _drawerOpen = true;
-    private bool _helpExpanded, _onGuide;
     private string? _version, _clientVersion;
     private int? _commitCount;
     private bool? _appliedLight;
@@ -192,9 +181,9 @@
             help.Changed += Refresh;
         }
 
-        if (Tutorial is { } tutorial)
+        if (FirstSteps is { } steps)
         {
-            tutorial.Changed += Refresh;
+            steps.Changed += Refresh;
         }
 
         if (ServiceProvider.GetService<AdminViewService>() is { } adminView)
@@ -221,20 +210,8 @@
         }
     }
 
-    /// <summary>Wer auf die Seite „Anleitung“ kommt, sieht sie im Menü: Die Gruppe „Hilfe“ klappt auf und bleibt es, bis man sie zuklappt.</summary>
-    protected override void OnParametersSet()
-    {
-        var onGuide = ServiceProvider.GetService<NavigationManager>() is { } navigation
-            && navigation.ToBaseRelativePath(navigation.Uri).Split('?', '#')[0] == "guide";
-        _helpExpanded |= onGuide && !_onGuide;
-        _onGuide = onGuide;
-
-        // Nach einem Seitenwechsel kann eine Aufgabe erledigt sein; die Zahl am Doktorhut folgt (höchstens alle 15 s).
-        if (Tutorial is { } tutorial)
-        {
-            _ = tutorial.RefreshAsync();
-        }
-    }
+    /// <summary>Nach einem Seitenwechsel kann ein Erster Schritt erledigt sein; die Zahl am Fragezeichen folgt (höchstens alle 15 s).</summary>
+    protected override void OnParametersSet() => _ = FirstSteps?.RefreshAsync();
 
     /// <summary>Sprunglink „Zum Inhalt“ auf die aktuelle Seite (mit &lt;base href="/"&gt; sonst die Startseite).</summary>
     private string SkipTarget => $"{(ServiceProvider.GetService<NavigationManager>()?.Uri ?? string.Empty).Split('#')[0]}#main-content";
@@ -256,16 +233,16 @@
 
     private HelpState? Help => ServiceProvider.GetService<HelpState>();
 
-    private TutorialProgress? Tutorial => ServiceProvider.GetService<TutorialProgress>();
+    private FirstStepsProgress? FirstSteps => ServiceProvider.GetService<FirstStepsProgress>();
 
-    private int OpenChapters => Tutorial?.OpenChapters ?? 0;
+    private int OpenSteps => FirstSteps?.Open ?? 0;
 
-    private string TutorialLabel => OpenChapters > 0 ? L["TutorialOpenChapters", OpenChapters] : L["NavTutorial"];
+    private string HelpLabel => OpenSteps > 0 ? L["HelpOpenSteps", OpenSteps] : L["NavHelp"];
 
     private void Refresh() => InvokeAsync(StateHasChanged);
 
-    /// <summary>„Tutorial“ in der Seitenleiste öffnet die Auswahl im Hilfefenster.</summary>
-    private Task ShowTutorialAsync() => Help?.ShowTutorialAsync() ?? Task.CompletedTask;
+    /// <summary>Die Punkte unter „Hilfe“ in der Seitenleiste öffnen den Bereich im Hilfefenster.</summary>
+    private Task ShowHelpAsync(HelpView view) => Help?.ShowAsync(view) ?? Task.CompletedTask;
 
     private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
 
@@ -279,9 +256,9 @@
             help.Changed -= Refresh;
         }
 
-        if (Tutorial is { } tutorial)
+        if (FirstSteps is { } steps)
         {
-            tutorial.Changed -= Refresh;
+            steps.Changed -= Refresh;
         }
     }
 }

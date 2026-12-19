@@ -8,7 +8,10 @@
     /// <summary>Wie das Hilfefenster die Seite nennt.</summary>
     [Parameter] public string? Title { get; set; }
 
-    /// <summary>Kurznamen der Themen aus der Anleitung, durch Komma getrennt, das wichtigste zuerst.</summary>
+    /// <summary>Kurzname der Hilfe zu diesem Fenster (<c>HelpWindows.*.cs</c>).</summary>
+    [Parameter, EditorRequired] public string Window { get; set; } = string.Empty;
+
+    /// <summary>Kurznamen der passenden Anleitungen, durch Komma getrennt, das wichtigste zuerst.</summary>
     [Parameter] public string Topics { get; set; } = string.Empty;
 
     /// <summary>Steht im Inhalt eines Reiters. MudTabs zeichnet nur den offenen; so meldet sich das Thema mit ihm an und ab.</summary>
@@ -24,12 +27,12 @@
     protected override void OnParametersSet()
     {
         var topics = Topics.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (_context is not null && _context.Title == Title && _context.Topics.SequenceEqual(topics))
+        if (_context is not null && _context.Title == Title && _context.Window == Window && _context.Topics.SequenceEqual(topics))
         {
             return;
         }
 
-        var context = new HelpContext(Title, topics, Dialog ? HelpContextKind.Dialog : Tab ? HelpContextKind.Tab : HelpContextKind.Page);
+        var context = new HelpContext(Title, Window, topics, Dialog ? HelpContextKind.Dialog : Tab ? HelpContextKind.Tab : HelpContextKind.Page);
         Help?.Register(context, _context);
         _context = context;
     }

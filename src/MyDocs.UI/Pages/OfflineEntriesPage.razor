@@ -8,7 +8,7 @@
 @inject ISnackbar Snackbar
 
 <PageTitle>@L["AppName"] – @L["OfflineTitle"]</PageTitle>
-<WindowHelp Title="@L["OfflineTitle"]" Topics="offline-lesen" />
+<WindowHelp Window="offline" Title="@L["OfflineTitle"]" Topics="offline-lesen" />
 
 <MudStack Spacing="3">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["OfflineTitle"]</MudText>
@@ -33,7 +33,7 @@
         else
         {
             <MudPaper Elevation="1">
-                <MudSimpleTable Dense Elevation="0">
+                <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list">
                     <tbody>
                         @foreach (var entry in desktop.OfflineEntries.OrderBy(e => e.Title, StringComparer.CurrentCultureIgnoreCase))
                         {

@@ -1,14 +1,15 @@
 @* Einträge des Audit-Logs als Tabelle mit Filter; Darstellung wie das Protokoll in der Verwaltung von myLife
    (gestreift, Pager oben und unten, Aktion als Chip mit Warnfarbe für heikle Ereignisse). *@
 @inject IStringLocalizer<SharedResource> L
+@inject ListSettings Lists
 
-<MudTable T="AuditEntryDto" Items="Entries" Loading="Entries is null" Hover Striped Dense="false" Elevation="1" Breakpoint="Breakpoint.Sm"
-          RowsPerPage="50" LoadingProgressColor="Color.Primary" Filter="Matches" data-testid="audit">
+<MudTable T="AuditEntryDto" Items="Entries" Loading="Entries is null" Hover Striped Dense Elevation="1" Breakpoint="Breakpoint.Sm"
+          RowsPerPage="@Lists.For("audit")" RowsPerPageChanged="@(rows => Lists.SetAsync("audit", rows))" LoadingProgressColor="Color.Primary" Filter="Matches" data-testid="audit">
     <ToolBarContent>
         <MudStack Row Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="width: 100%">
             <MudTextField T="string" @bind-Value="_filter" Placeholder="@L["Filter"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
                           Immediate Clearable Class="mt-0" Style="max-width: 24rem" />
-            <MudTablePager PageSizeOptions="@PageSizes" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+            <ListPager />
         </MudStack>
     </ToolBarContent>
     <HeaderContent>
@@ -50,12 +51,11 @@
         <MudText Typo="Typo.body2" Class="pa-4">@L["AuditEmpty"]</MudText>
     </NoRecordsContent>
     <PagerContent>
-        <MudTablePager PageSizeOptions="@PageSizes" RowsPerPageString="@L["RowsPerPage"]" InfoFormat="@L["PagerInfo"]" />
+        <ListPager />
     </PagerContent>
 </MudTable>
 
 @code {
-    private static readonly int[] PageSizes = [50, 100, 250];
     private string? _filter;
 
     [Parameter] public List<AuditEntryDto>? Entries { get; set; }

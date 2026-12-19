@@ -10,14 +10,17 @@
     {
         <MudTooltip Text="@L["HelpForDialog"]">
             <MudIconButton Icon="@Icons.Material.Filled.HelpOutline" Size="Size.Small" aria-label="@L["HelpForDialog"]"
-                           OnClick="help.ShowOverviewAsync" data-testid="dialog-help" />
+                           OnClick="() => help.ShowAsync(HelpView.Window)" data-testid="dialog-help" />
         </MudTooltip>
     }
 </div>
-<WindowHelp Dialog Title="@Dialog.Title" Topics="@Topics" />
+<WindowHelp Dialog Title="@Dialog.Title" Window="@Window" Topics="@Topics" />
 
 @code {
-    /// <summary>Kurznamen der Themen aus der Anleitung, durch Komma getrennt, das wichtigste zuerst.</summary>
+    /// <summary>Kurzname der Hilfe zu diesem Dialog (<c>HelpWindows.*.cs</c>).</summary>
+    [Parameter, EditorRequired] public string Window { get; set; } = string.Empty;
+
+    /// <summary>Kurznamen der passenden Anleitungen, durch Komma getrennt, das wichtigste zuerst.</summary>
     [Parameter, EditorRequired] public string Topics { get; set; } = string.Empty;
 
     /// <summary>Der Dialog selbst: Seine Kaskade reicht in MudBlazor nur bis in den Inhalt, nicht in die Titelzeile.</summary>

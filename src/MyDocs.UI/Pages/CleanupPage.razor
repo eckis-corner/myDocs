@@ -10,7 +10,7 @@
 @inject ISnackbar Snackbar
 
 <PageTitle>@L["AppName"] – @L["CleanupTitle"]</PageTitle>
-<WindowHelp Title="@L["CleanupTitle"]" Topics="aufraeumen, archiv" />
+<WindowHelp Window="aufraeumen" Title="@L["CleanupTitle"]" Topics="aufraeumen, archiv" />
 
 <MudStack Spacing="3">
     <MudText Typo="Typo.h4" HtmlTag="h1">@L["CleanupTitle"]</MudText>
@@ -37,7 +37,7 @@
             </SelectionBar>
         }
         <MudPaper Elevation="1">
-            <MudSimpleTable Dense Elevation="0" data-testid="cleanup-table">
+            <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list" data-testid="cleanup-table">
                 <thead>
                     <tr>
                         @if (_selection.Active)

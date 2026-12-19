@@ -11,7 +11,7 @@
 @inject WebDavOpener WebDav
 
 <PageTitle>@L["TemplatesTitle"] – myDocs</PageTitle>
-<WindowHelp Title="@L["TemplatesTitle"]" Topics="vorlagen, layoutvorlage, neues-dokument" />
+<WindowHelp Window="vorlagen" Title="@L["TemplatesTitle"]" Topics="vorlagen, layoutvorlage, neues-dokument" />
 
 <MudStack Spacing="3">
     <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
@@ -59,7 +59,7 @@
                            OnClick="BulkDeleteAsync" data-testid="bulk-delete">@L["Delete"]</MudButton>
             }
         </SelectionBar>
-        <MudSimpleTable Dense Elevation="1" Hover>
+        <MudSimpleTable Dense Striped Hover Elevation="1" Class="mydocs-list">
             <thead>
                 <tr>
                     @if (_selection.Active)

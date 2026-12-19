@@ -33,6 +33,77 @@ window.myDocs = {
             };
         };
     })(),
+    // Breite von Seitenleiste und Hilfefenster: Griff am Rand, Pfeiltasten, Doppelklick für den Anfangswert. Nur in diesem Browser.
+    attachResizer: (handle, panel) => {
+        if (!handle || handle.dataset.ready) {
+            return;
+        }
+        handle.dataset.ready = "1";
+        const size = window.myDocs.panelSizes[panel];
+        const fromLeft = panel === "nav";
+        const shown = () => Math.round(handle.parentElement.closest(".mud-drawer").getBoundingClientRect().width);
+        const announce = () => handle.setAttribute("aria-valuenow", shown());
+        const set = (width) => {
+            const limit = Math.min(size.max, Math.floor(window.innerWidth * size.share));
+            window.myDocs.applyPanelSize(panel, Math.round(Math.min(Math.max(width, size.min), limit)));
+            announce();
+        };
+        const save = () => window.localStorage.setItem("mydocs.width." + panel, shown());
+        handle.setAttribute("aria-valuemin", size.min);
+        handle.setAttribute("aria-valuemax", size.max);
+        announce();
+        handle.addEventListener("pointerdown", (event) => {
+            if (event.button !== 0) {
+                return;
+            }
+            event.preventDefault();
+            const start = event.clientX;
+            const before = shown();
+            let moved = false;
+            handle.setPointerCapture(event.pointerId);
+            handle.classList.add("mydocs-resizer-active");
+            document.documentElement.classList.add("mydocs-resizing");
+            const move = (e) => { moved = true; set(before + (fromLeft ? e.clientX - start : start - e.clientX)); };
+            const end = () => {
+                handle.removeEventListener("pointermove", move);
+                handle.removeEventListener("pointerup", end);
+                handle.removeEventListener("pointercancel", end);
+                handle.classList.remove("mydocs-resizer-active");
+                document.documentElement.classList.remove("mydocs-resizing");
+                if (moved) {
+                    save();
+                }
+            };
+            handle.addEventListener("pointermove", move);
+            handle.addEventListener("pointerup", end);
+            handle.addEventListener("pointercancel", end);
+        });
+        handle.addEventListener("dblclick", () => {
+            window.localStorage.removeItem("mydocs.width." + panel);
+            window.myDocs.applyPanelSize(panel, null);
+            announce();
+        });
+        handle.addEventListener("keydown", (event) => {
+            const step = { ArrowLeft: -20, ArrowRight: 20 }[event.key];
+            if (step) {
+                event.preventDefault();
+                // Ohne Übergang, sonst mäße der nächste Tastendruck eine Zwischenbreite.
+                document.documentElement.classList.add("mydocs-resizing");
+                set(shown() + (fromLeft ? step : -step));
+                save();
+                document.documentElement.classList.remove("mydocs-resizing");
+            }
+        });
+    },
+    panelSizes: { nav: { min: 200, max: 480, share: 0.35 }, help: { min: 300, max: 800, share: 0.45 } },
+    applyPanelSize: (panel, width) => {
+        const name = `--mydocs-${panel}-width`;
+        if (width) {
+            document.documentElement.style.setProperty(name, width + "px");
+        } else {
+            document.documentElement.style.removeProperty(name);
+        }
+    },
     hasRoomForHelp: () => window.matchMedia("(min-width: 960px)").matches,
     getBrowserLanguage: () => navigator.language || "de",
     setDocumentLanguage: (culture) => { document.documentElement.lang = culture; },
@@ -50,3 +121,11 @@ window.myDocs = {
     // Aktivierungslink: Das Token steht hinter #, damit es in keinem Server-Protokoll landet.
     getFragment: () => window.location.hash.length > 1 ? window.location.hash.substring(1) : null
 };
+
+// Gemerkte Breiten gelten schon vor dem ersten Zeichnen, damit nichts springt.
+for (const panel of Object.keys(window.myDocs.panelSizes)) {
+    const width = Number(window.localStorage.getItem("mydocs.width." + panel));
+    if (width > 0) {
+        window.myDocs.applyPanelSize(panel, width);
+    }
+}

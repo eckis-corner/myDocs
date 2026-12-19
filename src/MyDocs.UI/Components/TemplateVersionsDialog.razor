@@ -5,7 +5,7 @@
 
 <MudDialog>
     <TitleContent>
-        <HelpDialogTitle Dialog="Dialog" Topics="vorlagen" />
+        <HelpDialogTitle Dialog="Dialog" Window="dialog-vorlagenversionen" Topics="vorlagen" />
     </TitleContent>
     <DialogContent>
         @if (_versions is null)
@@ -14,7 +14,7 @@
         }
         else
         {
-            <MudSimpleTable Dense Elevation="0">
+            <MudSimpleTable Dense Striped Hover Elevation="0" Class="mydocs-list">
                 <tbody>
                     @foreach (var version in _versions)
                     {

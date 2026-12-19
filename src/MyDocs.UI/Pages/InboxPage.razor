@@ -18,7 +18,7 @@
 @inject DocumentClient Documents
 
 <PageTitle>@L["AppName"] – @L["InboxTitle"]</PageTitle>
-<WindowHelp Title="@L["InboxTitle"]" Topics="posteingang, zuordnen, analysieren, kamera, scanner, mail-eingang, eingangsordner, wiedervorlage-datei" />
+<WindowHelp Window="posteingang" Title="@L["InboxTitle"]" Topics="posteingang, zuordnen, analysieren, kamera, scanner, mail-eingang, eingangsordner, wiedervorlage-datei" />
 
 <MudStack Spacing="3">
     <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
@@ -29,7 +29,7 @@
         @if (Active)
         {
             <MudSwitch T="bool" @bind-Value="_household" Color="Color.Primary" Label="@L["InboxForHousehold"]" data-testid="inbox-household" />
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.NoteAdd" OnClick="NewAsync" data-testid="inbox-new">@L["NewDocument"]</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.NoteAdd" OnClick="NewAsync" aria-label="@L["NewDocument"]" data-testid="inbox-new">@L["New"]</MudButton>
             <MudButton Href="inbox/camera" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.PhotoCamera" data-testid="inbox-camera">@L["InboxCamera"]</MudButton>
             <InputFile id="inbox-upload" class="mydocs-hidden-input" OnChange="UploadAsync" multiple data-testid="inbox-input" />
             <MudButton HtmlTag="label" for="inbox-upload" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.UploadFile"

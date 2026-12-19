@@ -40,6 +40,12 @@ public sealed class AppUser : IdentityUser<Guid>
     /// <summary>Startseite zeigt die Veränderung der Vertragskosten zum Vorjahr (262).</summary>
     public bool ShowPriceTrend { get; set; }
 
+    /// <summary>Vorgabe für Zeilen je Seite in Listen (296); 0 = alle.</summary>
+    public int RowsPerPage { get; set; } = MyDocs.Shared.Auth.ListRows.Default;
+
+    /// <summary>Zuletzt gewählte Zeilen je Liste als JSON, etwa <c>{"area-4":50}</c> (296); null = überall die Vorgabe.</summary>
+    public string? ListRows { get; set; }
+
     /// <summary>Profilbild (232): verschlüsselt im BlobStore wie Dokumente; null = keins.</summary>
     public string? PictureHash { get; set; }
 

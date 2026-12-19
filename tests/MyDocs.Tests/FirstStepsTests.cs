@@ -20,14 +20,16 @@ using MyDocs.UI.Layout;
 
 namespace MyDocs.Tests;
 
-/// <summary>Inhalt des Tutorials (275, 276): Schlüssel, Automatik und Seiten passen zu dem, was myDocs kennt.</summary>
-public sealed partial class TutorialContentTests
+/// <summary>Inhalt der Ersten Schritte (276, 293): Schlüssel, Automatik und Seiten passen zu dem, was myDocs kennt.</summary>
+public sealed partial class FirstStepsContentTests
 {
     [Fact]
     public void BothLanguagesHaveTheSameSteps()
     {
-        static IEnumerable<string> Shape(HelpTexts texts) => texts.Tutorial.SelectMany(c =>
-            c.Steps.Select(s => $"{c.Id}:{s.Id} {c.Role} {s.Role} {s.Page} {s.Check}"));
+        static IEnumerable<string> Shape(HelpTexts texts) =>
+            texts.FirstSteps.Select(s => $"{s.Id} {s.Role} {s.Page} {s.Check} {s.Icon} {string.Join(',', s.Topics)}");
+
+        Assert.Equal(10, HelpContent.All["de"].FirstSteps.Length);
 
         Assert.Equal(Shape(HelpContent.All["de"]), Shape(HelpContent.All["en"]));
     }
@@ -35,7 +37,7 @@ public sealed partial class TutorialContentTests
     [Fact]
     public void KeysAreValidAndUnique()
     {
-        var keys = HelpContent.All["de"].Tutorial.SelectMany(c => c.Steps.Select(s => $"{c.Id}:{s.Id}").Prepend(c.Id)).ToList();
+        var keys = HelpContent.All["de"].FirstSteps.Select(s => s.Id).ToList();
 
         Assert.All(keys, key => Assert.True(TutorialMarks.IsKey(key), key));
         Assert.Empty(keys.GroupBy(k => k).Where(g => g.Count() > 1).Select(g => g.Key));
@@ -47,11 +49,10 @@ public sealed partial class TutorialContentTests
     {
         var actions = typeof(AuditActions).GetFields().Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!).ToHashSet(StringComparer.Ordinal);
         var types = ObjectCatalog.Types.Select(t => t.Key).ToHashSet(StringComparer.Ordinal);
-        var checks = HelpContent.All["de"].Tutorial.SelectMany(c => c.Steps).Where(s => s.Check is not null).SelectMany(s => s.Check!.Split('|')).ToList();
+        var checks = HelpContent.All["de"].FirstSteps.Where(s => s.Check is not null).SelectMany(s => s.Check!.Split('|')).ToList();
 
         Assert.NotEmpty(checks);
-        Assert.All(checks, check => Assert.True(check == TutorialStep.HelpOpened
-            || actions.Contains(check)
+        Assert.All(checks, check => Assert.True(actions.Contains(check)
             || (check.Split(':') is [AuditActions.ObjectCreated, var type] && types.Contains(type)), check));
     }
 
@@ -62,7 +63,7 @@ public sealed partial class TutorialContentTests
         var routes = Directory.GetFiles(Path.Combine(ResourceParityTests.FindRepositoryRoot(), "src", "MyDocs.UI", "Pages"), "*.razor", SearchOption.AllDirectories)
             .SelectMany(f => Route().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value.TrimStart('/').Split('/')))
             .ToList();
-        var pages = HelpContent.All["de"].Tutorial.SelectMany(c => c.Steps).Where(s => s.Page is not null).Select(s => s.Page!).Distinct().ToList();
+        var pages = HelpContent.All["de"].FirstSteps.Select(s => s.Page).Distinct().ToList();
 
         Assert.All(pages, page => Assert.Contains(routes, route => Matches(route, page == "./" ? [string.Empty] : page.Split('?')[0].Split('/'))));
     }
@@ -75,7 +76,7 @@ public sealed partial class TutorialContentTests
 }
 
 /// <summary>Fortschritt am Konto (275, 276): Marken, Automatik aus dem Protokoll und „Von vorn beginnen“.</summary>
-public sealed class TutorialServerTests(ServerFixture server) : IClassFixture<ServerFixture>
+public sealed class FirstStepsServerTests(ServerFixture server) : IClassFixture<ServerFixture>
 {
     private static CancellationToken Ct => Xunit.TestContext.Current.CancellationToken;
 
@@ -130,8 +131,8 @@ public sealed class TutorialServerTests(ServerFixture server) : IClassFixture<Se
     }
 }
 
-/// <summary>Das Tutorial im Hilfefenster (275–277): abhaken, überspringen, Automatik, Zahl am Doktorhut und Abschluss.</summary>
-public sealed class TutorialPanelTests : BunitContext
+/// <summary>Erste Schritte im Hilfefenster (276, 293): abhaken, Automatik, Knöpfe, Rollen, Zahl am Fragezeichen und Abschluss.</summary>
+public sealed class FirstStepsPanelTests : BunitContext
 {
     private static readonly DateTimeOffset Earlier = new(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
     private readonly FakeApi _api = new();
@@ -139,7 +140,7 @@ public sealed class TutorialPanelTests : BunitContext
     private readonly Dictionary<string, DateTimeOffset> _facts = new(StringComparer.Ordinal);
     private DateTimeOffset _now = new(2026, 12, 18, 9, 0, 0, TimeSpan.Zero);
 
-    public TutorialPanelTests()
+    public FirstStepsPanelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -155,7 +156,7 @@ public sealed class TutorialPanelTests : BunitContext
                 _marks[TutorialMarks.ResetKey] = new(TutorialMarks.ResetKey, TutorialMarks.Done, Tick());
                 return Progress();
             });
-        foreach (var key in HelpContent.All["de"].Tutorial.SelectMany(c => c.Steps.Select(s => $"{c.Id}:{s.Id}").Prepend(c.Id)))
+        foreach (var key in HelpContent.All["de"].FirstSteps.Select(s => s.Id))
         {
             _api.On($"PUT /api/account/tutorial/{key}", request =>
             {
@@ -170,113 +171,82 @@ public sealed class TutorialPanelTests : BunitContext
     public async Task StepsAreTickedByHandAndRecognisedFromTheLog()
     {
         _facts[$"{AuditActions.ObjectCreated}:insurance"] = Earlier;
-        var (help, panel) = await OpenAsync(HouseholdRoles.Member);
-
-        await panel.InvokeAsync(() => help.ShowTutorialAsync("eintraege"));
-        var insurance = panel.Find("[data-testid=step-versicherung]");
-        Assert.Equal("recognised", insurance.GetAttribute("data-state"));
-        Assert.NotNull(insurance.QuerySelector("[data-testid=step-recognised]"));
-        Assert.Equal("1 von 5", panel.Find("[data-testid=chapter-status]").TextContent);
+        var panel = await OpenAsync(HouseholdRoles.Member);
+        Assert.Equal("recognised", State(panel, "eintraege-versicherung"));
+        Assert.NotNull(panel.Find("[data-testid=step-eintraege-versicherung] [data-testid=step-recognised]"));
+        Assert.Contains("1 von 10", panel.Find("[data-testid=first-steps-progress]").TextContent, StringComparison.Ordinal);
 
         // Haken herausnehmen: bleibt weg, bis die Handlung noch einmal geschieht.
-        await panel.Find("input[data-testid=step-check-versicherung]").ChangeAsync(new ChangeEventArgs { Value = false });
-        panel.WaitForAssertion(() => Assert.Equal("open", panel.Find("[data-testid=step-versicherung]").GetAttribute("data-state")));
+        await TickAsync(panel, "eintraege-versicherung", false);
+        panel.WaitForAssertion(() => Assert.Equal("open", State(panel, "eintraege-versicherung")));
         _facts[$"{AuditActions.ObjectCreated}:insurance"] = Tick();
-        await panel.InvokeAsync(() => panel.Services.GetRequiredService<TutorialProgress>().RefreshAsync(force: true));
-        panel.WaitForAssertion(() => Assert.Equal("recognised", panel.Find("[data-testid=step-versicherung]").GetAttribute("data-state")));
+        await panel.InvokeAsync(() => panel.Services.GetRequiredService<FirstStepsProgress>().RefreshAsync(force: true));
+        panel.WaitForAssertion(() => Assert.Equal("recognised", State(panel, "eintraege-versicherung")));
 
-        await panel.Find("input[data-testid=step-check-zustaendig]").ChangeAsync(new ChangeEventArgs { Value = true });
-        panel.WaitForAssertion(() => Assert.Equal("done", panel.Find("[data-testid=step-zustaendig]").GetAttribute("data-state")));
-        Assert.Equal(TutorialMarks.Done, _marks["eintraege:zustaendig"].State);
-        Assert.Equal("object/new/insurance", panel.Find("[data-testid=step-go-versicherung]").GetAttribute("href"));
+        await TickAsync(panel, "haushalt-personen", true);
+        panel.WaitForAssertion(() => Assert.Equal("done", State(panel, "haushalt-personen")));
+        Assert.Equal(TutorialMarks.Done, _marks["haushalt:personen"].State);
     }
 
-    /// <summary>Jedes „Hier hin“ ist ein Link. Aus einer leeren Adresse macht MudBlazor einen Knopf, der nichts tut.</summary>
+    /// <summary>Jeder Punkt führt über einen Link in seinen Bereich. Aus einer leeren Adresse macht MudBlazor einen Knopf, der nichts tut.</summary>
     [Fact]
-    public async Task EveryGoThereIsALink()
+    public async Task EveryStepHasALinkToItsPage()
     {
-        var (help, panel) = await OpenAsync(HouseholdRoles.Member);
-        foreach (var chapter in panel.Services.GetRequiredService<TutorialProgress>().Chapters)
-        {
-            await panel.InvokeAsync(() => help.ShowTutorialAsync(chapter.Id));
+        var panel = await OpenAsync(HouseholdRoles.Member);
 
-            Assert.Equal(chapter.Steps.Where(s => s.Page is not null).Select(s => $"step-go-{s.Id} {s.Page}"),
-                panel.FindAll("a[data-testid^=step-go-]").Select(a => $"{a.GetAttribute("data-testid")} {a.GetAttribute("href")}"));
-        }
-
-        await panel.InvokeAsync(() => help.ShowTutorialAsync("willkommen"));
-        Assert.Equal("./", panel.Find("[data-testid=step-go-uebersicht]").GetAttribute("href"));
+        Assert.Equal(HelpContent.Current.FirstSteps.Select(s => $"step-go-{s.Id.Replace(':', '-')} {s.Page}"),
+            panel.FindAll("a[data-testid^=step-go-]").Select(a => $"{a.GetAttribute("data-testid")} {a.GetAttribute("href")}"));
     }
 
+    /// <summary>Haken aus dem Tutorial bis 1.8 gelten weiter, auch übersprungene Aufgaben und Kapitel.</summary>
     [Fact]
-    public async Task StepsAndChaptersCanBeSkipped()
+    public async Task MarksFromTheOldTutorialStillCount()
     {
-        var (help, panel) = await OpenAsync(HouseholdRoles.Member);
-        await panel.InvokeAsync(() => help.ShowTutorialAsync("desktop"));
+        _marks["willkommen:suche"] = new("willkommen:suche", TutorialMarks.Done, Earlier);
+        _marks["konto:passkey"] = new("konto:passkey", TutorialMarks.Skipped, Earlier);
+        _marks["haushalt"] = new("haushalt", TutorialMarks.Skipped, Earlier);
+        var panel = await OpenAsync(HouseholdRoles.Member);
 
-        await panel.Find("[data-testid=step-skip-ordner]").ClickAsync(new());
-        panel.WaitForAssertion(() => Assert.Equal("skipped", panel.Find("[data-testid=step-ordner]").GetAttribute("data-state")));
-        Assert.Equal("Doch nötig", panel.Find("[data-testid=step-skip-ordner]").TextContent);
-        Assert.Equal("1 von 4", panel.Find("[data-testid=chapter-status]").TextContent);
+        Assert.All(["willkommen-suche", "konto-passkey", "haushalt-personen", "haushalt-ablageort"], step => Assert.Equal("done", State(panel, step)));
+        Assert.Contains("4 von 10", panel.Find("[data-testid=first-steps-progress]").TextContent, StringComparison.Ordinal);
 
-        await panel.Find("[data-testid=chapter-skip]").ClickAsync(new());
-        panel.WaitForAssertion(() => Assert.Equal("Übersprungen", panel.Find("[data-testid=chapter-status]").TextContent));
-        Assert.All(panel.FindAll("[data-testid^=step-][data-state]"), step => Assert.Equal("skipped", step.GetAttribute("data-state")));
-        Assert.Empty(panel.FindAll("[data-testid^=step-skip-]"));
-        Assert.Equal("Kapitel wieder aufnehmen", panel.Find("[data-testid=chapter-skip]").TextContent);
+        // Auch aus einem übersprungenen Kapitel lässt sich ein einzelner Haken herausnehmen.
+        await TickAsync(panel, "haushalt-personen", false);
+        panel.WaitForAssertion(() => Assert.Equal("open", State(panel, "haushalt-personen")));
+        Assert.Equal("done", State(panel, "haushalt-ablageort"));
     }
 
-    /// <summary>Gäste sehen nur, was sie selbst tun können; Aufgaben für Mitglieder fehlen auch in gemeinsamen Kapiteln.</summary>
+    /// <summary>Gäste sehen nur, was sie selbst tun können.</summary>
     [Fact]
     public async Task GuestsOnlySeeWhatTheyCanDo()
     {
-        var (help, panel) = await OpenAsync(HouseholdRoles.Guest);
-        await panel.InvokeAsync(() => help.ShowTutorialAsync());
+        var panel = await OpenAsync(HouseholdRoles.Guest);
 
-        Assert.Empty(panel.FindAll("[data-testid=chapter-eintraege], [data-testid=chapter-verwaltung]"));
-        await panel.Find("[data-testid=chapter-wiedervorlage]").ClickAsync(new());
-        Assert.Empty(panel.FindAll("[data-testid=step-anlegen], [data-testid=step-datei]"));
-        Assert.NotNull(panel.Find("[data-testid=step-erledigen]"));
+        Assert.Empty(panel.FindAll("[data-testid=step-eintraege-versicherung], [data-testid=step-posteingang-zuordnen]"));
+        Assert.NotNull(panel.Find("[data-testid=step-wiedervorlage-erledigen]"));
     }
 
     [Fact]
-    public async Task OpeningTheGuideTicksItsStep()
+    public async Task TheBadgeCountsOpenStepsAndTheLastTickCongratulates()
     {
-        var (help, panel) = await OpenAsync(HouseholdRoles.Member);
-
-        await panel.InvokeAsync(() => help.ToggleGuideAsync());
-
-        panel.WaitForAssertion(() => Assert.Equal(TutorialMarks.Done, _marks.GetValueOrDefault("willkommen:anleitung")?.State));
-    }
-
-    [Fact]
-    public async Task TheBadgeCountsOpenChaptersAndTheLastTickCongratulates()
-    {
-        var chapters = HelpContent.All["de"].Tutorial.Where(c => c.Role is null or HouseholdRoles.Member).ToList();
-        foreach (var chapter in chapters.Skip(1))
+        var steps = HelpContent.All["de"].FirstSteps;
+        foreach (var step in steps.Skip(1))
         {
-            _marks[chapter.Id] = new(chapter.Id, TutorialMarks.Skipped, Earlier);
-        }
-
-        var welcome = chapters[0];
-        foreach (var step in welcome.Steps.Skip(1))
-        {
-            _marks[$"{welcome.Id}:{step.Id}"] = new($"{welcome.Id}:{step.Id}", TutorialMarks.Done, Earlier);
+            _marks[step.Id] = new(step.Id, TutorialMarks.Done, Earlier);
         }
 
         AddAuthorization().SetAuthorized("Tina").SetRoles(HouseholdRoles.Member).SetClaims(new Claim(ClaimTypes.NameIdentifier, "tina"));
         var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>Inhalt</p>"));
-        layout.WaitForAssertion(() => Assert.Equal("1", layout.Find("[data-testid=nav-tutorial-count]").TextContent));
+        layout.WaitForAssertion(() => Assert.Equal("1", layout.Find("[data-testid=nav-first-steps-count]").TextContent));
 
-        var help = layout.Services.GetRequiredService<HelpState>();
-        await layout.InvokeAsync(() => help.ShowTutorialAsync(welcome.Id));
-        layout.WaitForElement($"input[data-testid=step-check-{welcome.Steps[0].Id}]");
-        await layout.Find($"input[data-testid=step-check-{welcome.Steps[0].Id}]").ChangeAsync(new ChangeEventArgs { Value = true });
+        await layout.Find("[data-testid=nav-first-steps]").ClickAsync(new());
+        var box = $"input[data-testid=step-check-{steps[0].Id.Replace(':', '-')}]";
+        layout.WaitForElement(box);
+        await layout.Find(box).ChangeAsync(new ChangeEventArgs { Value = true });
 
-        layout.WaitForAssertion(() => Assert.Empty(layout.FindAll("[data-testid=nav-tutorial-count]")));
-        layout.WaitForAssertion(() => Assert.Contains("Tutorial abgeschlossen", layout.Markup, StringComparison.Ordinal));
-        await layout.InvokeAsync(() => help.ShowTutorialAsync());
-        Assert.NotNull(layout.Find("[data-testid=tutorial-complete]"));
+        layout.WaitForAssertion(() => Assert.Empty(layout.FindAll("[data-testid=nav-first-steps-count]")));
+        layout.WaitForAssertion(() => Assert.Contains("Erste Schritte abgeschlossen", layout.Markup, StringComparison.Ordinal));
+        Assert.NotNull(layout.Find("[data-testid=first-steps-complete]"));
     }
 
     /// <summary>„Von vorn beginnen“ nimmt alle Haken, auch die erkannten: Was vorher im Protokoll steht, zählt nicht mehr.</summary>
@@ -284,29 +254,31 @@ public sealed class TutorialPanelTests : BunitContext
     public async Task StartingAgainClearsEverything()
     {
         _facts[$"{AuditActions.ObjectCreated}:insurance"] = Earlier;
-        _marks["desktop"] = new("desktop", TutorialMarks.Skipped, Earlier);
-        var (help, panel) = await OpenAsync(HouseholdRoles.Member);
+        _marks["haushalt:personen"] = new("haushalt:personen", TutorialMarks.Done, Earlier);
+        var panel = await OpenAsync(HouseholdRoles.Member);
         var dialogs = Render<MudDialogProvider>();
-        await panel.InvokeAsync(() => help.ShowTutorialAsync());
-        Assert.Contains("Übersprungen", panel.Find("[data-testid=chapter-desktop]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("2 von", panel.Find("[data-testid=first-steps-progress]").TextContent, StringComparison.Ordinal);
 
         // Nicht warten: Der Klick endet erst, wenn der Dialog beantwortet ist.
-        panel.Find("[data-testid=tutorial-restart]").Click();
+        panel.Find("[data-testid=first-steps-restart]").Click();
         dialogs.WaitForAssertion(() => Assert.Contains("Alle Haken werden entfernt", dialogs.Markup, StringComparison.Ordinal));
         await dialogs.FindAll("button").First(b => b.TextContent.Contains("Von vorn beginnen", StringComparison.Ordinal)).ClickAsync(new());
 
-        panel.WaitForAssertion(() => Assert.DoesNotContain("Übersprungen", panel.Find("[data-testid=chapter-desktop]").TextContent, StringComparison.Ordinal));
-        Assert.Contains("0 von", panel.Find("[data-testid=tutorial-progress]").TextContent, StringComparison.Ordinal);
+        panel.WaitForAssertion(() => Assert.Contains("0 von", panel.Find("[data-testid=first-steps-progress]").TextContent, StringComparison.Ordinal));
     }
 
-    private async Task<(HelpState Help, IRenderedComponent<HelpPanel> Panel)> OpenAsync(string role)
+    private static string? State(IRenderedComponent<HelpPanel> panel, string step) => panel.Find($"[data-testid=step-{step}]").GetAttribute("data-state");
+
+    private static Task TickAsync(IRenderedComponent<HelpPanel> panel, string step, bool done) =>
+        panel.Find($"input[data-testid=step-check-{step}]").ChangeAsync(new ChangeEventArgs { Value = done });
+
+    private async Task<IRenderedComponent<HelpPanel>> OpenAsync(string role)
     {
         AddAuthorization().SetAuthorized("Tina").SetRoles(role).SetClaims(new Claim(ClaimTypes.NameIdentifier, "tina"));
-        var help = Services.GetRequiredService<HelpState>();
         var panel = Render<HelpPanel>();
-        panel.WaitForAssertion(() => Assert.True(Services.GetRequiredService<TutorialProgress>().IsLoaded));
-        await panel.InvokeAsync(() => help.ShowTutorialAsync());
-        return (help, panel);
+        panel.WaitForAssertion(() => Assert.True(Services.GetRequiredService<FirstStepsProgress>().IsLoaded));
+        await panel.InvokeAsync(() => Services.GetRequiredService<HelpState>().ShowAsync(HelpView.FirstSteps));
+        return panel;
     }
 
     private DateTimeOffset Tick() => _now = _now.AddMinutes(1);

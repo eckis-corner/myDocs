@@ -78,7 +78,8 @@
                         <MudNavLink Href="inbox" Icon="@Icons.Material.Outlined.Inbox" data-testid="nav-inbox">@L["InboxTitle"]</MudNavLink>
                     }
                     <MudNavGroup Title="@L["NavAreas"]" Icon="@Icons.Material.Outlined.FolderOpen" Expanded>
-                        @foreach (var area in Areas.Visible)
+                        @* Nach dem Namen in der Sprache der Oberfläche (302). *@
+                        @foreach (var area in Areas.Visible.OrderBy(a => Catalog.Area(a.Number), StringComparer.CurrentCultureIgnoreCase))
                         {
                             <MudNavLink Href="@($"area/{area.Number}")" Icon="@AreaIcons.For(area.Number)">@Catalog.Area(area.Number)</MudNavLink>
                         }

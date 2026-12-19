@@ -82,6 +82,25 @@ public sealed class UiTests : BunitContext
         Assert.NotEmpty(layout.FindAll("[data-testid=user-menu]"));
     }
 
+    /// <summary>Bereiche im Menü nach Namen, in jeder Sprache (302).</summary>
+    [Theory]
+    [InlineData("de", "Ablageorte")]
+    [InlineData("en", "About me")]
+    public void AreasInTheMenuAreSortedByName(string culture, string first)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        AddAuthorization().SetAuthorized("Anna");
+        var count = Areas.Visible.Count();
+
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>Inhalt</p>"));
+
+        var names = layout.FindAll("a[href^='area/']").Select(a => a.TextContent.Trim()).ToList();
+
+        Assert.Equal(count, names.Count);
+        Assert.Equal(names.Order(StringComparer.Create(CultureInfo.GetCultureInfo(culture), ignoreCase: true)), names);
+        Assert.Equal(first, names[0]);
+    }
+
     [Fact]
     public void TextsFollowTheLanguage()
     {

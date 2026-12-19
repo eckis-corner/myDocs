@@ -729,6 +729,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | --- | --- | --- |
 | 301 | Farben der Layoutvorlagen | Ändert 234: PDFs aus dem eingebauten Editor nehmen die Farben der Oberfläche (heller Modus, `EckisTheme`). Titel und alle **Überschriften** sowie die **Linie der Kopfzeile** haben die Farbe des Menühintergrunds #2A4256; unter Überschriften und auf dem Deckblatt steht kein Strich mehr. **Tabellen**: Titelzeile #EAF0F5 mit Schrift #53687A, klein, fett und in Großbuchstaben wie in den Listen; gebändert ab der ersten Zeile mit #F7FAFC, Linien #D5DFE7. Orange bleiben nur Links (#8A5800) und der Strich neben Zitaten. **„myDocs Standard“** kommt als Revision 3, **„Brief DIN 5008“** als Revision 2. Wie bisher (189): Fertige Fassungen behalten ihr PDF, bis man **PDF mit aktueller Vorlage neu erzeugen** wählt; selbst bearbeitete und eigene Layoutvorlagen bleiben unverändert. Fehlt einer eigenen Vorlage das gebänderte Tabellenformat, bändert myDocs in derselben Farbe. |
 
+## Runde 76 (19.12.2026, Bereiche im Menü alphabetisch)
+
+| Nr. | Thema | Entscheidung |
+| --- | --- | --- |
+| 302 | Bereiche im Menü | Die Gruppe **Bereiche** in der Seitenleiste ist **alphabetisch** sortiert, nach dem Namen in der Sprache der Oberfläche (Umlaute wie im Wörterbuch). Kacheln der Übersicht und Auswahllisten behalten die Reihenfolge des Katalogs. Ebenso in myLife (dort 155). |
+
 ## Offen
 
 | Thema | Was fehlt |

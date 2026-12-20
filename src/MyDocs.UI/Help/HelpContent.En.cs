@@ -269,7 +269,7 @@ public static partial class HelpContent
                 [
                     "The German column names `Name`, `Währung`, `Preis`, `Kategorie`, `Zyklus`, `Beginn`, `Ende`, `Zahlungskonto` and `Notizen` are read; everything else goes into the notes.",
                     "Contracts whose title already exists are marked \"Already exists\" and not ticked.",
-                    "If the end date is in the past, the contract is added as ended. If it is still running, clear the tick.",
+                    "If the end date is in the past, the contract goes to the archive as ended. If it is still running, clear the tick.",
                 ],
                 "import/contracts", "Import contracts & subscriptions"),
 
@@ -284,7 +284,7 @@ public static partial class HelpContent
                 [
                     "If the renewal or the notice period is missing, myDocs calculates cautiously and marks the date as **assumed**.",
                     "To set the reminder for several contracts at once, use **Select** and **Edit**.",
-                    "Cancelled contracts and those that end by themselves are set to ended automatically after their end date. The area hides ended ones; **Show ended** above the list brings them back.",
+                    "Cancelled contracts and those that end by themselves are set to ended automatically after their end date. Ended ones are under **Archive** above the list; **Change state** to \"active\" brings them back.",
                     "On the contract, **Dates** shows **Next payment**, **Cancel by** and the end. **Costs** shows the prices with the change in per cent, the total so far and the **Latest payments**; **Add price** records earlier prices and announced increases, which apply by themselves from their date.",
                     "Above the list, the area **Contracts & subscriptions** shows what is paid in the next 30 days; **Months** shows the payments per month.",
                 ]),
@@ -339,7 +339,7 @@ public static partial class HelpContent
 
             new("zustand", "Changing the state of an entry", Icons.Material.Outlined.Sync,
                 "Members",
-                "Every entry has a **state**: contracts are active, cancelled or ended, identity documents valid or expired, purchases present or disposed of. A change can create follow-up tasks.",
+                "Every entry has a **state**: contracts & subscriptions are active, cancelled, paused or ended, identity documents valid or expired, purchases present or disposed of. A change can create follow-up tasks.",
                 [
                     "Open the entry and choose **Change state**.",
                     "Choose the **New state** and, where asked, the date, such as **Cancelled as of**.",
@@ -350,6 +350,8 @@ public static partial class HelpContent
                     "Cancelled: task \"File the cancellation confirmation\", due in 14 days. Ended: \"Check the final invoice\" and \"Check the direct debit\", due in 30 days. Disposed of: \"Check related contracts\".",
                     "myDocs sets \"expiring\" and \"expired\" itself from the expiry date, for example for identity documents and cards. They bring the deadline \"Renew or replace?\" and then the task \"Create a replacement\", due in 7 days.",
                     "Cancelled contracts stay in the payments until their date.",
+                    "**paused** is available for contracts & subscriptions: the contract stays in the list and can be cancelled, but from **Paused since** on it no longer counts towards the payments.",
+                    "**ended** moves contracts & subscriptions to the archive straight away. Other entries have **archived** for that.",
                     "**archived** takes an entry out of the lists; search still finds it.",
                 ]),
 

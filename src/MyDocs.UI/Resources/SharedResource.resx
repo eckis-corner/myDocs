@@ -293,7 +293,7 @@
   <data name="ContractImportCommon" xml:space="preserve"><value>Für alle Verträge</value></data>
   <data name="ContractImportDone" xml:space="preserve"><value>Zur Liste</value></data>
   <data name="ContractImportDrop" xml:space="preserve"><value>CSV-Datei hierher ziehen oder klicken</value></data>
-  <data name="ContractImportEndedHelp" xml:space="preserve"><value>Ende liegt in der Vergangenheit: {0}. Sie kommen als beendet in die Liste und zählen nicht zu den Zahlungen. Läuft ein Vertrag weiter, nimm den Haken bei „beendet“ weg.</value></data>
+  <data name="ContractImportEndedHelp" xml:space="preserve"><value>Ende liegt in der Vergangenheit: {0}. Sie kommen als beendet ins Archiv und zählen nicht zu den Zahlungen. Läuft ein Vertrag weiter, nimm den Haken bei „beendet“ weg.</value></data>
   <data name="ContractImportExists" xml:space="preserve"><value>Gibt es schon</value></data>
   <data name="ContractImportExistsHelp" xml:space="preserve"><value>Schon vorhanden und deshalb nicht angekreuzt: {0}</value></data>
   <data name="ContractImportIntro" xml:space="preserve"><value>Wähle eine CSV-Datei mit einer Zeile je Vertrag. Gelesen werden die Spalten Name, Währung, Preis, Kategorie, Zyklus, Beginn, Ende, Zahlungskonto und Notizen; alles Weitere kommt in die Notizen. Gespeichert wird erst, wenn du den Import nach der Kontrolle startest.</value></data>
@@ -313,8 +313,6 @@
   <data name="ContractNextDebit" xml:space="preserve"><value>Nächste Abbuchung</value></data>
   <data name="ContractNoDebits" xml:space="preserve"><value>Für die Summe seit Beginn fehlt der Beginn oder der Rhythmus, oder es wurde noch nichts abgebucht.</value></data>
   <data name="ContractTerms" xml:space="preserve"><value>Termine</value></data>
-  <data name="ContractsHideEnded" xml:space="preserve"><value>Beendete ausblenden</value></data>
-  <data name="ContractsShowEnded" xml:space="preserve"><value>Beendete einblenden ({0})</value></data>
   <data name="Copied" xml:space="preserve"><value>In die Zwischenablage kopiert.</value></data>
   <data name="Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="CopyLink" xml:space="preserve"><value>Link kopieren</value></data>
@@ -874,14 +872,17 @@
   <data name="LifecycleDate_disposed" xml:space="preserve"><value>Abgegeben am</value></data>
   <data name="LifecycleDate_done" xml:space="preserve"><value>Erledigt am</value></data>
   <data name="LifecycleDate_ended" xml:space="preserve"><value>Beendet am</value></data>
+  <data name="LifecycleDate_paused" xml:space="preserve"><value>Ruht seit</value></data>
   <data name="LifecycleFollowUp_archived" xml:space="preserve"><value>Archivierte Einträge verschwinden aus den Listen; die Suche findet sie weiterhin.</value></data>
   <data name="LifecycleFollowUp_cancelled" xml:space="preserve"><value>myDocs legt den Vorgang „Kündigungsbestätigung ablegen“ an, fällig in 14 Tagen.</value></data>
   <data name="LifecycleFollowUp_disposed" xml:space="preserve"><value>myDocs legt den Vorgang „Zugehörige Verträge prüfen“ an, mit allen Einträgen, die hierher verweisen.</value></data>
   <data name="LifecycleFollowUp_ended" xml:space="preserve"><value>myDocs legt die Vorgänge „Letzte Abrechnung prüfen“ und „Lastschrift prüfen“ an.</value></data>
+  <data name="LifecycleFollowUp_paused" xml:space="preserve"><value>Der Vertrag bleibt in der Liste, zählt aber nicht mehr zu den Zahlungen.</value></data>
   <data name="LifecycleLabel" xml:space="preserve"><value>Zustand</value></data>
   <data name="LifecycleNew" xml:space="preserve"><value>Neuer Zustand</value></data>
   <data name="LifecycleReplacedBy" xml:space="preserve"><value>Ersetzt durch</value></data>
   <data name="LifecycleReplacedByLink" xml:space="preserve"><value>Ersetzt durch {0}</value></data>
+  <data name="LifecycleToArchive" xml:space="preserve"><value>Der Vertrag liegt dann im Archiv.</value></data>
   <data name="Lifecycle_active" xml:space="preserve"><value>aktiv</value></data>
   <data name="Lifecycle_archived" xml:space="preserve"><value>archiviert</value></data>
   <data name="Lifecycle_assessed" xml:space="preserve"><value>beschieden</value></data>
@@ -896,6 +897,7 @@
   <data name="Lifecycle_final" xml:space="preserve"><value>bestandskräftig</value></data>
   <data name="Lifecycle_inProgress" xml:space="preserve"><value>in Arbeit</value></data>
   <data name="Lifecycle_open" xml:space="preserve"><value>offen</value></data>
+  <data name="Lifecycle_paused" xml:space="preserve"><value>ruhend</value></data>
   <data name="Lifecycle_present" xml:space="preserve"><value>vorhanden</value></data>
   <data name="Lifecycle_replaced" xml:space="preserve"><value>ersetzt</value></data>
   <data name="Lifecycle_valid" xml:space="preserve"><value>gültig</value></data>

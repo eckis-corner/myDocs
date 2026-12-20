@@ -113,7 +113,7 @@
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         _terms = ContractTerms.Of(Item.Data, Item.LifecycleState, Item.LifecycleDate, today);
-        _past = ContractPrices.Past(Item.Data, CreatedOn, ContractTerms.FixedEnd(Item.Data, Item.LifecycleState, Item.LifecycleDate), today);
+        _past = ContractPrices.Past(Item.Data, CreatedOn, ContractTerms.LastDebit(Item.Data, Item.LifecycleState, Item.LifecycleDate), today);
         // Ohne Preisliste ist der eingetragene Betrag der einzige bekannte, seit der Vertrag in myDocs steht.
         _prices = Item.Data.Prices.Count > 0 ? Item.Data.Prices
             : ContractPrices.At(Item.Data, today) is { } cost ? [new PriceEntry(CreatedOn, cost)] : [];

@@ -63,6 +63,23 @@ public sealed class ContractTermsTests
         Assert.Equal(new ContractTerms(null, null, null), ContractTerms.Of(data, LifecycleStates.Ended, Today, Today));
     }
 
+    /// <summary>Ruhende Verträge (309) buchen nicht ab und zahlen nichts, lassen sich aber weiter kündigen.</summary>
+    [Fact]
+    public void PausedContractsDoNotPayButCanBeCancelled()
+    {
+        Assert.Equal([LifecycleStates.Active, LifecycleStates.Cancelled, LifecycleStates.Ended, LifecycleStates.Paused], Lifecycle.StatesOf("contract").Order(StringComparer.Ordinal));
+        var since = Today.AddMonths(-2);
+        var data = Data("2025-01-31", "monthly", "unlimited", "weeks2");
+        data.Set("cost", "10");
+        Assert.NotNull(ContractTerms.Of(data, LifecycleStates.Active, null, Today).NextDebit);
+        Assert.True(ContractTerms.Of(data, LifecycleStates.Paused, since, Today) is { NextDebit: null, Anytime: true });
+        Assert.Equal(since, ContractTerms.LastDebit(data, LifecycleStates.Paused, since));
+
+        var item = new ObjectSummaryDto(Guid.NewGuid(), "contract", "Verein", null, null, null, default, data.Fields, LifecycleStates.Paused, since);
+        Assert.DoesNotContain(MyDocs.Shared.Payments.PaymentCalendar.Events([item], Today), e => e.Kind == MyDocs.Shared.Payments.PaymentEventKind.Debit);
+        Assert.Contains(MyDocs.Shared.Payments.PaymentCalendar.Events([item with { LifecycleState = LifecycleStates.Active }], Today), e => e.Kind == MyDocs.Shared.Payments.PaymentEventKind.Debit);
+    }
+
     [Fact]
     public void DebitsCountFromTheFirstOne()
     {

@@ -35,7 +35,8 @@ public sealed record ContractTerms(DateOnly? NextDebit, DateOnly? CancelBy, Date
         }
 
         var end = FixedEnd(data, state, stateDate);
-        var next = Debits(data, today, end ?? DateOnly.MaxValue).Select(d => (DateOnly?)d).FirstOrDefault();
+        // Ein ruhender Vertrag bucht nicht ab, lässt sich aber weiter kündigen (309).
+        var next = state == LifecycleStates.Paused ? null : Debits(data, today, end ?? DateOnly.MaxValue).Select(d => (DateOnly?)d).FirstOrDefault();
         return end is not null || state == LifecycleStates.Cancelled || data.Get("renewal") == EndsByItself
             ? new ContractTerms(next, null, end)
             : Cancellation(data, today) with { NextDebit = next };
@@ -46,6 +47,13 @@ public sealed record ContractTerms(DateOnly? NextDebit, DateOnly? CancelBy, Date
     {
         ArgumentNullException.ThrowIfNull(data);
         return state is LifecycleStates.Cancelled or LifecycleStates.Ended ? stateDate : data.Get("renewal") == EndsByItself ? data.ExpiresOn : null;
+    }
+
+    /// <summary>Letzter Tag, an dem abgebucht wurde oder wird: das feste Ende oder der Tag, seit dem der Vertrag ruht.</summary>
+    public static DateOnly? LastDebit(ObjectData data, string? state, DateOnly? stateDate)
+    {
+        var end = FixedEnd(data, state, stateDate);
+        return state == LifecycleStates.Paused && stateDate is { } since && !(end < since) ? since : end;
     }
 
     /// <summary>Abbuchungen von <paramref name="from"/> bis <paramref name="to"/>, gezählt ab „Abbuchung ab“ oder dem Beginn; leer ohne beides.</summary>

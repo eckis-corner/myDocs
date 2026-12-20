@@ -766,6 +766,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | --- | --- | --- |
 | 308 | Verknüpfungen | Ändert 288: Am geöffneten Eintrag steht unter dem Datenblatt der Abschnitt **Verknüpfungen** statt der Zeile „Verweise von“ / „Verwendet in“. Er zeigt nur **eingehende** Verweise (ausgehende stehen als Felder im Datenblatt), nach Art gruppiert mit Anzahl, je Eintrag Titel, verknüpfendes Feld und zwei wichtige Angaben (beim Service Port und Adresse, ebenso in der Bereichsliste). Beendete, abgegebene und ersetzte blendet ein Schalter ein, archivierte fehlen. **Neu** bietet Mitgliedern alle Arten an, die auf diesen Eintrag verweisen können (bei mehreren Feldern mit Feldname), und öffnet das Formular mit eingetragenem Verweis (`/object/new/{Art}?link={Feld}&to={ID}`); an einem privaten Eintrag ist auch der neue privat. Gespeichert führt es zum neuen Eintrag, **Abbrechen** zurück. Ohne Verknüpfungen bleibt nur die Zeile mit **Neu**; passt keine Art, fehlt der Abschnitt. Offline und im Papierkorb bleibt die Zeile im Datenblatt. Ebenso in myLife (dort 159). |
 
+## Runde 82 (19.12.2026, Zustände der Verträge & Abos)
+
+| Nr. | Thema | Entscheidung |
+| --- | --- | --- |
+| 309 | Zustände der Verträge & Abos | Ändert 9 und 281, nur für die Art **Vertrag / Abo**: genau vier Zustände, **aktiv, beendet, gekündigt, ruhend**. **Beendete** liegen sofort im **Archiv** (auch die nach 261 von selbst beendeten und importierten), der Knopf „Beendete einblenden“ entfällt; zurück geht es über den Zustand *aktiv*. Den eigenen Schritt „archiviert“ gibt es hier nicht mehr, archivierte sind per Migration *beendet* (Datum aus dem Verlauf). **Ruhend** hat ein Datum („Ruht seit“): Der Vertrag bleibt in der Liste und kündbar, wird weiter geprüft, zählt aber nicht zu Zahlungen, nächster Abbuchung und Summe bisher; nach dem Reaktivieren rechnet die Summe die Pause wieder mit. Versicherungen, Konten, Kredite, Domains, Arbeit und Rente behalten das Muster Vertrag. myLife zeigt „ruht seit“ und lässt ruhende in seinen Zahlungen weg (dort 160). |
+
 ## Offen
 
 | Thema | Was fehlt |

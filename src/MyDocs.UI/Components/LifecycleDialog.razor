@@ -16,7 +16,7 @@
             </MudSelect>
             @if (_state is not null && Lifecycle.NeedsDate(_state))
             {
-                <MudDatePicker Label="@L[$"LifecycleDate_{_state}"]" @bind-Date="_date" Variant="Variant.Outlined" Editable Required />
+                <MudDatePicker Label="@L[$"LifecycleDate_{_state}"]" @bind-Date="_date" MaxDate="@(_state == LifecycleStates.Paused ? DateTime.Today : null)" Variant="Variant.Outlined" Editable Required />
             }
             @if (_state == LifecycleStates.Replaced)
             {
@@ -54,6 +54,11 @@
     private void SetState(string? state)
     {
         _state = state;
+        if (state == LifecycleStates.Paused)
+        {
+            _date = DateTime.Today;
+        }
+
         if (state == LifecycleStates.Cancelled && Item.TypeKey == ContractTerms.TypeKey
             && ContractTerms.Of(Item.Data, Item.LifecycleState, Item.LifecycleDate, DateOnly.FromDateTime(DateTime.Today)).EndsOn is { } end)
         {
@@ -62,7 +67,9 @@
     }
 
     private string? FollowUpText(string state) =>
-        state is LifecycleStates.Cancelled or LifecycleStates.Ended or LifecycleStates.Disposed or LifecycleStates.Archived
+        state == LifecycleStates.Paused ? L["LifecycleFollowUp_paused"].Value
+        : state == LifecycleStates.Ended && Lifecycle.InArchive(Item.TypeKey, state) ? $"{L["LifecycleFollowUp_ended"].Value} {L["LifecycleToArchive"].Value}"
+        : state is LifecycleStates.Cancelled or LifecycleStates.Ended or LifecycleStates.Disposed or LifecycleStates.Archived
             ? L[$"LifecycleFollowUp_{state}"].Value
             : null;
 

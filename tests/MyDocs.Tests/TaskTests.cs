@@ -107,10 +107,17 @@ public sealed partial class TaskTests(ServerFixture server) : IClassFixture<Serv
         var ended = (await (await ChangeAsync(_admin, gym, LifecycleStates.Ended, new DateOnly(2026, 12, 31))).Content.ReadFromJsonAsync<ObjectDto>(Ct))!;
         Assert.Equal(2, (await _admin.GetFromJsonAsync<List<TaskDto>>($"/api/objects/{gym.Id}/tasks", Ct))!.Count);
 
-        await ChangeAsync(_admin, ended, LifecycleStates.Archived);
+        // Beendete Verträge & Abos liegen sofort im Archiv, „archiviert“ gibt es für sie nicht mehr (309).
+        Task<List<ObjectSummaryDto>?> Archive() => _admin.GetFromJsonAsync<List<ObjectSummaryDto>>("/api/objects?archived=true", Ct);
+        Assert.Contains(await Archive() ?? [], o => o.Id == gym.Id);
+        Assert.Equal(HttpStatusCode.BadRequest, (await ChangeAsync(_admin, ended, LifecycleStates.Archived)).StatusCode);
 
-        Assert.DoesNotContain(await _admin.GetFromJsonAsync<List<ObjectSummaryDto>>("/api/objects?area=5", Ct) ?? [], o => o.Id == gym.Id);
-        Assert.Contains(await _admin.GetFromJsonAsync<List<ObjectSummaryDto>>("/api/objects?archived=true", Ct) ?? [], o => o.Id == gym.Id);
+        var domain = await CreateAsync(_admin, "domain", "example.test", new() { ["domainName"] = "example.test" }, null, _adminPerson);
+        domain = (await (await ChangeAsync(_admin, domain, LifecycleStates.Ended, new DateOnly(2026, 12, 31))).Content.ReadFromJsonAsync<ObjectDto>(Ct))!;
+        Assert.DoesNotContain(await Archive() ?? [], o => o.Id == domain.Id);
+        await ChangeAsync(_admin, domain, LifecycleStates.Archived);
+        Assert.DoesNotContain(await _admin.GetFromJsonAsync<List<ObjectSummaryDto>>("/api/objects", Ct) ?? [], o => o.Id == domain.Id);
+        Assert.Contains(await Archive() ?? [], o => o.Id == domain.Id);
     }
 
     [Fact]

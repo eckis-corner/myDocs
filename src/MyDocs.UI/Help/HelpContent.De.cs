@@ -269,7 +269,7 @@ public static partial class HelpContent
                 [
                     "Gelesen werden die Spalten Name, Währung, Preis, Kategorie, Zyklus, Beginn, Ende, Zahlungskonto und Notizen; alles Weitere kommt in die Notizen.",
                     "Verträge, die es mit demselben Titel schon gibt, tragen „Gibt es schon“ und sind nicht angekreuzt.",
-                    "Liegt das Ende in der Vergangenheit, kommt der Vertrag als beendet an. Läuft er weiter, nimm den Haken weg.",
+                    "Liegt das Ende in der Vergangenheit, kommt der Vertrag als beendet ins Archiv. Läuft er weiter, nimm den Haken weg.",
                 ],
                 "import/contracts", "Verträge & Abos importieren"),
 
@@ -284,7 +284,7 @@ public static partial class HelpContent
                 [
                     "Fehlen „Danach“ oder die Frist, rechnet myDocs vorsichtig weiter und schreibt **angenommen** dazu.",
                     "Für mehrere Verträge zugleich stellst du die Erinnerung über **Auswählen** und **Bearbeiten** ein.",
-                    "Gekündigte und von selbst endende Verträge werden nach ihrem Ende automatisch beendet. Beendete blendet der Bereich aus; **Beendete einblenden** über der Liste holt sie zurück.",
+                    "Gekündigte und von selbst endende Verträge werden nach ihrem Ende automatisch beendet. Beendete stehen unter **Archiv** über der Liste; mit **Zustand ändern** auf „aktiv“ kommen sie zurück.",
                     "Am Vertrag stehen unter **Termine** **Nächste Abbuchung**, **Kündbar bis** und das Ende. Unter **Kosten** stehen die Preise mit Änderung in Prozent, die Summe bisher und die **Letzten Abbuchungen**; **Preis eintragen** nimmt frühere Preise und angekündigte Erhöhungen auf, die am Stichtag von selbst gelten.",
                     "Der Bereich **Verträge & Abos** zeigt über der Liste, was in den nächsten 30 Tagen abgeht; **Monate** zeigt die Abbuchungen je Monat.",
                 ]),
@@ -339,7 +339,7 @@ public static partial class HelpContent
 
             new("zustand", "Den Zustand eines Eintrags ändern", Icons.Material.Outlined.Sync,
                 "Mitglieder",
-                "Jeder Eintrag hat einen **Zustand**: Verträge sind etwa aktiv, gekündigt oder beendet, Ausweise gültig oder abgelaufen, Anschaffungen vorhanden oder abgegeben. Ein Wechsel kann Folgevorgänge auslösen.",
+                "Jeder Eintrag hat einen **Zustand**: Verträge & Abos sind aktiv, gekündigt, ruhend oder beendet, Ausweise gültig oder abgelaufen, Anschaffungen vorhanden oder abgegeben. Ein Wechsel kann Folgevorgänge auslösen.",
                 [
                     "Den Eintrag öffnen und **Zustand ändern** wählen.",
                     "Den **Neuen Zustand** wählen und, wo verlangt, das Datum, etwa **Gekündigt zum**.",
@@ -350,6 +350,8 @@ public static partial class HelpContent
                     "Gekündigt: Vorgang „Kündigungsbestätigung ablegen“, fällig in 14 Tagen. Beendet: „Letzte Abrechnung prüfen“ und „Lastschrift prüfen“, fällig in 30 Tagen. Abgegeben: „Zugehörige Verträge prüfen“.",
                     "„läuft ab“ und „abgelaufen“ setzt myDocs selbst aus dem Ablaufdatum, etwa bei Ausweisen und Karten. Dazu kommen die Frist „Verlängern oder ersetzen?“ und danach der Vorgang „Ersatz anlegen“, fällig in 7 Tagen.",
                     "Gekündigte Verträge laufen bis zu ihrem Datum in den Zahlungen mit.",
+                    "**ruhend** gibt es für Verträge & Abos, etwa bei einer Beitragspause: Der Vertrag bleibt in der Liste und lässt sich kündigen, zählt ab **Ruht seit** aber nicht mehr zu den Zahlungen.",
+                    "**beendet** legt Verträge & Abos sofort ins Archiv. Bei anderen Einträgen gibt es dafür **archiviert**.",
                     "**archiviert** nimmt einen Eintrag aus den Listen; die Suche findet ihn weiterhin.",
                 ]),
 

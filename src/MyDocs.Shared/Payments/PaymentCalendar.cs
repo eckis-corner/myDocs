@@ -8,13 +8,13 @@ public sealed record Payment(decimal Amount, string? Frequency, Guid? AccountId)
 {
     /// <summary>
     /// Die Zahlung oder null: ohne Zahlung im Typ, ohne Betrag, wenn die Bedingung nicht passt (Kredit, der mir geschuldet
-    /// wird), im Entwurf und wenn der Eintrag nicht mehr läuft (beendet, abgelaufen, ersetzt, abgegeben, archiviert).
+    /// wird), im Entwurf, wenn er ruht und wenn der Eintrag nicht mehr läuft (beendet, abgelaufen, ersetzt, abgegeben, archiviert).
     /// </summary>
     public static Payment? Of(string typeKey, IReadOnlyDictionary<string, string> fields, string? state)
     {
         ArgumentNullException.ThrowIfNull(fields);
         if (MyDocsCatalog.Lookup(typeKey)?.Payment is not { } definition
-            || state is LifecycleStates.Draft or LifecycleStates.Expired || (state is not null && LifecycleStates.Inactive.Contains(state)))
+            || state is LifecycleStates.Draft or LifecycleStates.Expired or LifecycleStates.Paused || (state is not null && LifecycleStates.Inactive.Contains(state)))
         {
             return null;
         }

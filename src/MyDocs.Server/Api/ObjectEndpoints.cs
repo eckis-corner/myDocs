@@ -36,8 +36,10 @@ internal static class ObjectEndpoints
     {
         var caller = await access.CallerAsync(principal, ct);
         // Archivierte Einträge verschwinden aus den Listen (29), bleiben aber über die Suche und den Schalter „Archiv“ erreichbar.
+        // Beendete Verträge & Abos stehen in beiden (309): im Archiv, und hier, damit Verweise auf sie ihren Titel behalten.
         var query = archived == true
-            ? access.Visible(caller).Where(o => o.LifecycleState == LifecycleStates.Archived)
+            ? access.Visible(caller).Where(o => o.LifecycleState == LifecycleStates.Archived
+                || (o.TypeKey == ContractTerms.TypeKey && o.LifecycleState == LifecycleStates.Ended))
             : access.Visible(caller).Where(o => o.LifecycleState == null || o.LifecycleState != LifecycleStates.Archived);
         if (type is not null)
         {
@@ -96,7 +98,7 @@ internal static class ObjectEndpoints
             return ApiProblems.Of(ObjectErrors.OwnerInvalid);
         }
 
-        if (request.EndedOn is not null && Lifecycle.PatternOf(type.Key) != LifecyclePattern.Contract)
+        if (request.EndedOn is not null && Lifecycle.PatternOf(type.Key) is not (LifecyclePattern.Contract or LifecyclePattern.Subscription))
         {
             return ApiProblems.Of(ObjectErrors.LifecycleInvalid);
         }

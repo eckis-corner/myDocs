@@ -32,7 +32,7 @@ public sealed class ReviewEngine(MyDocsDbContext db, Notifications.Notifier noti
             {
                 var data = new ObjectData { Fields = new(item.Fields), ExpiresOn = item.ExpiresOn, Prices = item.Prices };
                 // Gekündigte und von selbst endende Verträge enden an ihrem Datum (261).
-                if (item.LifecycleState is LifecycleStates.Active or LifecycleStates.Cancelled
+                if (item.LifecycleState is LifecycleStates.Active or LifecycleStates.Cancelled or LifecycleStates.Paused
                     && ContractTerms.FixedEnd(data, item.LifecycleState, item.LifecycleDate) is { } end && end < today)
                 {
                     History(item, "lifecycle", item.LifecycleState, LifecycleStates.Ended, now);

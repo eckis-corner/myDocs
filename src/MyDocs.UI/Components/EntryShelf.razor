@@ -1,4 +1,4 @@
-@* Einträge im Archiv (29) oder Papierkorb, mit Wiederherstellen. Aus dem Archiv holt der Zustand am Eintrag zurück. *@
+@* Einträge im Archiv (29, 309) oder Papierkorb, mit Wiederherstellen. Aus dem Archiv holt der Zustand am Eintrag zurück. *@
 @inject IStringLocalizer<SharedResource> L
 @inject ListSettings Lists
 @inject CatalogText Catalog
@@ -101,6 +101,7 @@
             if (!Trash && IncludeEnded)
             {
                 items = [.. items, .. (await Objects.ListAsync()).Where(o => o.LifecycleState is { } state && (LifecycleStates.Inactive.Contains(state) || state == LifecycleStates.Expired))];
+                items = [.. items.DistinctBy(o => o.Id)];
             }
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)

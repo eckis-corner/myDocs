@@ -8,6 +8,9 @@ public enum LifecyclePattern
     /// <summary>in Abschluss → aktiv → gekündigt (läuft bis …) → beendet → archiviert.</summary>
     Contract,
 
+    /// <summary>Verträge &amp; Abos (309): aktiv, gekündigt, ruhend, beendet. Beendete liegen von selbst im Archiv.</summary>
+    Subscription,
+
     /// <summary>gültig → läuft ab → abgelaufen → ersetzt → archiviert; „läuft ab“ und „abgelaufen“ setzt das System.</summary>
     Validity,
 
@@ -44,6 +47,7 @@ public static class LifecycleStates
     public const string Final = "final";
     public const string Open = "open";
     public const string Done = "done";
+    public const string Paused = "paused";
 
     /// <summary>Zustände, die nur der Wiedervorlage-Dienst setzt (aus dem Ablaufdatum).</summary>
     public static IReadOnlySet<string> Automatic { get; } = new HashSet<string>(StringComparer.Ordinal) { Expiring, Expired };
@@ -70,6 +74,13 @@ public static class Lifecycle
             [LifecycleStates.Cancelled] = [LifecycleStates.Active, LifecycleStates.Ended],
             [LifecycleStates.Ended] = [LifecycleStates.Archived, LifecycleStates.Active],
             [LifecycleStates.Archived] = [LifecycleStates.Ended],
+        }),
+        [LifecyclePattern.Subscription] = (LifecycleStates.Active, new()
+        {
+            [LifecycleStates.Active] = [LifecycleStates.Ended, LifecycleStates.Cancelled, LifecycleStates.Paused],
+            [LifecycleStates.Cancelled] = [LifecycleStates.Active, LifecycleStates.Ended],
+            [LifecycleStates.Paused] = [LifecycleStates.Active, LifecycleStates.Ended, LifecycleStates.Cancelled],
+            [LifecycleStates.Ended] = [LifecycleStates.Active],
         }),
         [LifecyclePattern.Validity] = (LifecycleStates.Valid, new()
         {
@@ -117,7 +128,7 @@ public static class Lifecycle
         ["safeDeposit"] = LifecyclePattern.Contract,
         ["loan"] = LifecyclePattern.Contract,
         ["insurance"] = LifecyclePattern.Contract,
-        ["contract"] = LifecyclePattern.Contract,
+        ["contract"] = LifecyclePattern.Subscription,
         ["domain"] = LifecyclePattern.Contract,
         ["employment"] = LifecyclePattern.Contract,
         ["pension"] = LifecyclePattern.Contract,
@@ -150,6 +161,10 @@ public static class Lifecycle
 
     public static bool CanChange(string typeKey, string? from, string to) => NextStates(typeKey, from).Contains(to);
 
-    /// <summary>Braucht der Zustand ein Datum? „gekündigt zum“, „beendet am“, „abgegeben am“, „erledigt am“.</summary>
-    public static bool NeedsDate(string state) => state is LifecycleStates.Cancelled or LifecycleStates.Ended or LifecycleStates.Disposed or LifecycleStates.Done;
+    /// <summary>Braucht der Zustand ein Datum? „gekündigt zum“, „beendet am“, „abgegeben am“, „erledigt am“, „ruht seit“.</summary>
+    public static bool NeedsDate(string state) => state is LifecycleStates.Cancelled or LifecycleStates.Ended or LifecycleStates.Disposed or LifecycleStates.Done or LifecycleStates.Paused;
+
+    /// <summary>Steht der Eintrag im Archiv statt in der Liste? Archivierte (29), bei Verträgen &amp; Abos schon beendete (309).</summary>
+    public static bool InArchive(string typeKey, string? state) =>
+        state == LifecycleStates.Archived || (state == LifecycleStates.Ended && PatternOf(typeKey) == LifecyclePattern.Subscription);
 }

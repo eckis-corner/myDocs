@@ -50,15 +50,6 @@ else
             @if (_contracts && _view == ListViews.Current)
             {
                 <MonthSwitch @bind-Months="_months" />
-                @* Beendete Verträge und Abos sind ausgeblendet (281); der Knopf holt sie in die Liste. *@
-                @if (!_months && EndedCount > 0)
-                {
-                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                               StartIcon="@(_showEnded ? Icons.Material.Outlined.VisibilityOff : Icons.Material.Outlined.Visibility)"
-                               aria-pressed="@(_showEnded ? "true" : "false")" OnClick="ToggleEnded" data-testid="toggle-ended">
-                        @(_showEnded ? L["ContractsHideEnded"] : L["ContractsShowEnded", EndedCount])
-                    </MudButton>
-                }
             }
         </MudStack>
         @if (_view != ListViews.Current)
@@ -204,8 +195,6 @@ else
 
     private List<FieldDefinition> _columns = [];
 
-    /// <summary>Beendete Verträge und Abos zeigen (281); beim Wechsel des Bereichs wieder aus.</summary>
-    private bool _showEnded;
     private decimal _next30Days;
     private Dictionary<Guid, ContractTerms> _terms = [];
 
@@ -226,7 +215,6 @@ else
     {
         _items = null;
         _view = ListViews.Current;
-        _showEnded = false;
         _selection.SetActive(false);
         _types = [.. MyDocsCatalog.TypesIn(Number)];
         _contracts = _types is [{ Key: ContractTerms.TypeKey }];
@@ -253,7 +241,7 @@ else
         _selection.Clear();
         await Directory.LoadAsync();
         var keys = _types.Select(t => t.Key).ToHashSet();
-        List<ObjectSummaryDto> items = [.. Directory.Objects.Where(o => keys.Contains(o.TypeKey)).OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase)];
+        List<ObjectSummaryDto> items = [.. Directory.Objects.Where(o => keys.Contains(o.TypeKey) && !Lifecycle.InArchive(o.TypeKey, o.LifecycleState)).OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase)];
         if (_contracts)
         {
             var today = DateOnly.FromDateTime(DateTime.Today);
@@ -269,19 +257,11 @@ else
     private string Column(ObjectSummaryDto item, FieldDefinition field) =>
         new ObjectData { Fields = item.Fields }.Get(field.Key) is { Length: > 0 } value ? Catalog.Display(field, value, Directory.TitleOf) : string.Empty;
 
-    private static bool IsEnded(ObjectSummaryDto item) => item.LifecycleState == LifecycleStates.Ended;
-
-    private int EndedCount => _items?.Count(IsEnded) ?? 0;
-
-    /// <summary>Aktionen der Auswahl treffen nur sichtbare Zeilen (<see cref="ListSelection{TKey}.Of"/>), auch nach dem Ausblenden.</summary>
-    private void ToggleEnded() => _showEnded = !_showEnded;
-
     private bool Matches(ObjectSummaryDto item) =>
-        (!_contracts || _showEnded || !IsEnded(item))
-        && (string.IsNullOrWhiteSpace(_filter)
+        string.IsNullOrWhiteSpace(_filter)
         || item.Title.Contains(_filter, StringComparison.CurrentCultureIgnoreCase)
         || Summary(item).Contains(_filter, StringComparison.CurrentCultureIgnoreCase)
-        || _columns.Any(f => Column(item, f).Contains(_filter, StringComparison.CurrentCultureIgnoreCase)));
+        || _columns.Any(f => Column(item, f).Contains(_filter, StringComparison.CurrentCultureIgnoreCase));
 
     /// <summary>Im Auswahlmodus kreuzt ein Klick auf die Zeile an, sonst öffnet er den Eintrag.</summary>
     private void Open(TableRowClickEventArgs<ObjectSummaryDto> row)

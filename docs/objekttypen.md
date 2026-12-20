@@ -38,6 +38,10 @@ stateDiagram-v2
 | → gekündigt | „Kündigungsbestätigung ablegen“, fällig nach 14 Tagen |
 | → beendet | „Letzte Abrechnung prüfen“, „Lastschrift prüfen“ |
 
+### Vertrag / Abo (309)
+
+*aktiv, gekündigt, ruhend, beendet*, nur für den Typ `contract`. Beendete liegen sofort im Archiv, ruhende zahlen nichts. Folgevorgänge wie beim Muster Vertrag.
+
 ### Gültigkeit
 
 ```mermaid

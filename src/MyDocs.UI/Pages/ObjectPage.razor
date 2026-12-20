@@ -70,7 +70,7 @@ else
             <MudText Typo="Typo.caption" Class="mydocs-muted">@Catalog.Type(_type)</MudText>
             @if (_item?.LifecycleState is { } state)
             {
-                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(LifecycleStates.Inactive.Contains(state) ? Color.Default : state == LifecycleStates.Expired ? Color.Error : state is LifecycleStates.Cancelled or LifecycleStates.Expiring ? Color.Warning : Color.Success)"
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(LifecycleStates.Inactive.Contains(state) || state == LifecycleStates.Paused ? Color.Default : state == LifecycleStates.Expired ? Color.Error : state is LifecycleStates.Cancelled or LifecycleStates.Expiring ? Color.Warning : Color.Success)"
                          data-testid="lifecycle-chip">
                     @L[$"Lifecycle_{state}"]@(_item.LifecycleDate is { } date ? $" · {date.ToString("d", CultureInfo.CurrentCulture)}" : string.Empty)
                 </MudChip>

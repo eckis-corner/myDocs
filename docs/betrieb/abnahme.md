@@ -510,6 +510,7 @@ Voraussetzung: App und Worker sind auf demselben Stand; der Stempel braucht den 
 - [ ] **Entwurf verwerfen** → wieder Version 1, freigegeben; **Freigabe zurücknehmen** → Version 1 ist wieder Entwurf
 - [ ] Mehrere Entwürfe **Auswählen** und zusammen **Freigeben**
 - [ ] Im Kapitel-Editor reichen Gliederung und Text bis zum unteren Fensterrand; ein langer Text scrollt, die Gliederung bleibt stehen
+- [ ] In der Gliederung stehen Unterkapitel eingerückt; **Auswählen** → mehrere ankreuzen → **Löschen** entfernt sie auf einmal, die Nummern stimmen danach
 - [ ] **?** in der Werkzeugleiste öffnet rechts die Markdown-Übersicht, daneben lässt sich weiterschreiben
 - [ ] Etwas tippen, ohne **Speichern** schließen: Das Dokument ist unverändert, beim nächsten Öffnen bietet myDocs den Text an
 - [ ] Für myLife markiertes Dokument mit neuer Fassung als Entwurf: Der Abgleich überträgt weiter die freigegebene

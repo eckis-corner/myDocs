@@ -29,7 +29,7 @@
             <div class="verweis-liste">
                 @foreach (var item in _items)
                 {
-                    <div class="@(item.Value == _selected?.Value ? "verweis-eintrag gewaehlt" : "verweis-eintrag")" style="@($"padding-left: {0.5 + item.Indent}rem")"
+                    <div class="@(item.Value == _selected?.Value ? "verweis-eintrag gewaehlt" : "verweis-eintrag")" style="@(FormattableString.Invariant($"padding-left: {0.5 + item.Indent}rem"))"
                          @onclick="() => _selected = item" @ondblclick="() => Pick(item)" data-testid="link-item">
                         <MudText Typo="Typo.body2">@item.Label</MudText>
                         @if (item.Detail is { } detail)

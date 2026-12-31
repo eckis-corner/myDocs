@@ -858,6 +858,7 @@ public static partial class HelpContent
                 [
                     "Am Dokument **Im Editor bearbeiten** wählen. Links steht die **Gliederung**, rechts der Text.",
                     "Kapitel mit **Kapitel dahinter** und **Unterkapitel** anlegen, mit **Einrücken**, **Ausrücken**, **Nach oben** und **Nach unten** ordnen.",
+                    "Mehrere Kapitel auf einmal löschen: über der Gliederung **Auswählen** einschalten, ankreuzen und **Löschen**. Ein Kapitel nimmt seine Unterkapitel mit; was du davon wieder abwählst, bleibt und rückt eine Ebene auf.",
                     "In der Leiste formatieren, **Tabelle einfügen**, **Bild einfügen** mit Beschriftung, **Fußnote** setzen oder einen **Verweis auf ein Kapitel**, eine Textmarke, ein Dokument oder einen Eintrag.",
                     "**Speichern** übernimmt deine Änderungen in den Entwurf. Bis dahin steht oben „Noch nicht gespeichert“.",
                     "Ist das Dokument fertig, **Freigeben**; siehe „Dokumente freigeben und neue Fassungen anlegen“.",

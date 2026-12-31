@@ -191,6 +191,19 @@ public sealed class ChapterFormatTests
         Assert.True(SectionOutline.CanIndent(levels, 2));
         Assert.False(SectionOutline.CanIndent(levels, 0));
     }
+
+    [Theory]
+    [InlineData("1 2 2 1 2", "0 1 2", "1 2")]
+    [InlineData("1 2 2 1 2", "0", "1 1 1 2")]
+    [InlineData("1 2 3 4 1", "1", "1 2 3 1")]
+    [InlineData("1 2 3 4 1", "0 2", "1 2 1")]
+    [InlineData("1 2 3 2 1", "1 3", "1 2 1")]
+    [InlineData("1 2", "0 1", "")]
+    [InlineData("1 2 3", "", "1 2 3")]
+    public void WithoutTheirParentSubchaptersMoveUp(string levels, string removed, string expected) =>
+        Assert.Equal(expected, string.Join(' ', SectionOutline.LevelsWithout(Numbers(levels), Numbers(removed).ToHashSet())));
+
+    private static List<int> Numbers(string text) => [.. text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse)];
 }
 
 /// <summary>Arbeitsstand, Fassung, Sperre, Bilder und Texteditor über die API (M7.2).</summary>

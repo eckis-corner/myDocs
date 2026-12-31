@@ -859,7 +859,17 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .verweis-eintrag.gewaehlt { background-color: var(--mud-palette-primary-hover); }
 
 /* Gliederung im Kapitel-Editor */
-.chapter-outline .chapter-item { cursor: pointer; border-radius: 4px; padding: 2px 4px; }
+.chapter-outline .chapter-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 2px 4px;
+    padding-left: calc(4px + var(--chapter-depth, 0) * 1.25rem);
+}
+.chapter-outline .chapter-number { flex: 0 0 auto; }
+.chapter-outline .chapter-name { min-width: 0; overflow-wrap: anywhere; }
 .chapter-outline .chapter-item:hover { background-color: var(--mud-palette-action-default-hover); }
 .chapter-outline .chapter-item.selected { background-color: var(--mud-palette-primary-hover); }
 

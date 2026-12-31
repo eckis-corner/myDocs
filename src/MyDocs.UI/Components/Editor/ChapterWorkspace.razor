@@ -1,5 +1,5 @@
 @* Kapitel bearbeiten (191–195): links die Gliederung, rechts Titel und Text des gewählten Kapitels. Ändert die übergebene
-   Liste; für Kapiteldokumente und Kapitelvorlagen (264). Beide Spalten füllen die Höhe und scrollen für sich (313). *@
+   Liste; für Kapiteldokumente und Kapitelvorlagen (264). Beide Spalten füllen die Höhe und scrollen für sich (313). Mit „Auswählen“ lassen sich mehrere Kapitel auf einmal löschen (314). *@
 @inject IStringLocalizer<SharedResource> L
 @inject IDialogService Dialogs
 
@@ -7,24 +7,45 @@
     <MudPaper Class="pa-2 chapter-outline" Elevation="1" data-testid="chapter-outline">
         <MudStack Row AlignItems="AlignItems.Center" Spacing="0">
             <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@L["ChapterOutline"]</MudText>
-            @if (Editing)
+            @if (Editing && !_choosing)
             {
                 <MudTooltip Text="@L["ChapterAdd"]"><MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" OnClick="() => AddAsync(false)" data-testid="chapter-add" /></MudTooltip>
                 <MudTooltip Text="@L["ChapterAddSub"]"><MudIconButton Icon="@Icons.Material.Filled.SubdirectoryArrowRight" Size="Size.Small" Disabled="@(Chapters[_selected].Level >= SectionOutline.MaxLevel)" OnClick="() => AddAsync(true)" /></MudTooltip>
             }
         </MudStack>
+        @if (Editing && (Chapters.Count > 1 || _choosing))
+        {
+            <MudSwitch T="bool" Value="_choosing" ValueChanged="ChoosingChanged" Color="Color.Primary" Size="Size.Small" Label="@L["BulkSelect"]" data-testid="chapter-choose" />
+        }
         <div class="chapter-list">
             @{ var numbers = SectionOutline.Numbers(Chapters.Select(c => c.Level).ToList()); }
             @for (var i = 0; i < Chapters.Count; i++)
             {
                 var index = i;
-                <div class="@(index == _selected ? "chapter-item selected" : "chapter-item")" style="@($"padding-left: {(Chapters[index].Level - 1) * 0.9 + 0.25}rem")"
+                <div class="@(index == _selected ? "chapter-item selected" : "chapter-item")" style="@($"--chapter-depth: {Chapters[index].Level - 1}")"
                      @onclick="() => SelectAsync(index)" data-testid="chapter-item">
-                    <MudText Typo="Typo.body2">@numbers[index] @Chapters[index].Title</MudText>
+                    @if (_choosing)
+                    {
+                        <div @onclick:stopPropagation>
+                            <MudCheckBox T="bool" Value="_chosen.Contains(Chapters[index].Key)" ValueChanged="on => Choose(index, on)" Dense Size="Size.Small"
+                                         aria-label="@L["BulkSelectRow", Chapters[index].Title]" data-testid="chapter-check" />
+                        </div>
+                    }
+                    <MudText Typo="Typo.body2" Class="chapter-number">@numbers[index]</MudText>
+                    <MudText Typo="Typo.body2" Class="chapter-name">@Chapters[index].Title</MudText>
                 </div>
             }
         </div>
-        @if (Editing)
+        @if (Editing && _choosing)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" Class="mt-2" Disabled="@(_chosen.Count == 0 || _chosen.Count == Chapters.Count)"
+                       OnClick="DeleteChosenAsync" data-testid="chapter-delete-chosen">@L["ChapterDeleteChosen", _chosen.Count]</MudButton>
+            @if (_chosen.Count == Chapters.Count)
+            {
+                <MudText Typo="Typo.caption" Class="mydocs-muted mt-1" data-testid="chapter-keep-one">@L["ChapterKeepOne"]</MudText>
+            }
+        }
+        else if (Editing)
         {
             <MudStack Row Spacing="0" Class="mt-2" Wrap="Wrap.Wrap">
                 <MudTooltip Text="@L["ChapterUp"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="@(Move(-1) is null)" OnClick="() => MoveAsync(-1)" /></MudTooltip>
@@ -60,6 +81,10 @@
     private int _selected;
     private bool _loaded;
     private bool _pending;
+    private bool _choosing;
+
+    /// <summary>Kennungen der zum Löschen gewählten Kapitel.</summary>
+    private readonly HashSet<string> _chosen = new(StringComparer.Ordinal);
 
     /// <summary>Die Kapitel; eine neue Liste lädt den Editor neu.</summary>
     [Parameter, EditorRequired] public List<ChapterDto> Chapters { get; set; } = default!;
@@ -90,6 +115,7 @@
         if (!ReferenceEquals(_shown, Chapters))
         {
             _shown = Chapters;
+            _chosen.Clear();
             _selected = Math.Clamp(_selected, 0, Chapters.Count - 1);
             _loaded = false;
             _pending = true;
@@ -100,6 +126,7 @@
         {
             _loaded = false;
             _pending = true;
+            ChoosingChanged(false);
         }
     }
 
@@ -176,25 +203,64 @@
 
     private async Task DeleteAsync()
     {
-        var end = SectionOutline.BlockEnd(Levels, _selected);
-        var count = end - _selected;
-        if (await Dialogs.ShowMessageBoxAsync(L["ChapterDelete"], L["ChapterDeleteConfirm", Chapters[_selected].Title, count - 1].Value, L["Delete"], L["Cancel"]) != true)
+        var start = _selected;
+        var count = SectionOutline.BlockEnd(Levels, start) - start;
+        if (await Dialogs.ShowMessageBoxAsync(L["ChapterDelete"], L["ChapterDeleteConfirm", Chapters[start].Title, count - 1].Value, L["Delete"], L["Cancel"]) != true)
         {
             return;
         }
 
-        Chapters.RemoveRange(_selected, count);
-        if (Chapters.Count == 0 || Chapters[0].Level != 1)
+        await RemoveAsync([.. Enumerable.Range(start, count)]);
+    }
+
+    private void ChoosingChanged(bool choosing)
+    {
+        _choosing = choosing;
+        _chosen.Clear();
+    }
+
+    /// <summary>Ein Kapitel nimmt seine Unterkapitel mit; einzelne davon lassen sich danach wieder abwählen.</summary>
+    private void Choose(int index, bool on)
+    {
+        foreach (var chapter in Chapters.Take(SectionOutline.BlockEnd(Levels, index)).Skip(index))
         {
-            // Die Gliederung beginnt immer mit Ebene 1.
-            for (var i = 0; i < Chapters.Count && (i == 0 || Chapters[i].Level > Chapters[0].Level); i++)
-            {
-                Chapters[i] = Chapters[i] with { Level = Math.Max(1, Chapters[i].Level - 1) };
-            }
+            _ = on ? _chosen.Add(chapter.Key) : _chosen.Remove(chapter.Key);
+        }
+    }
+
+    private async Task DeleteChosenAsync()
+    {
+        var removed = Enumerable.Range(0, Chapters.Count).Where(i => _chosen.Contains(Chapters[i].Key)).ToHashSet();
+        if (await Dialogs.ShowMessageBoxAsync(L["ChapterDeleteMany"], L["ChapterDeleteManyConfirm", removed.Count].Value, L["Delete"], L["Cancel"]) != true)
+        {
+            return;
         }
 
-        _selected = Math.Clamp(_selected - 1, 0, Chapters.Count - 1);
-        await LoadAsync(Chapters[_selected].Body);
+        await FlushAsync();
+        await RemoveAsync(removed);
+        ChoosingChanged(false);
+    }
+
+    /// <summary>Entfernt die Kapitel; gezeigt wird danach dasselbe wie vorher oder das letzte davor, das noch da ist.</summary>
+    private async Task RemoveAsync(HashSet<int> removed)
+    {
+        var levels = SectionOutline.LevelsWithout(Levels, removed);
+        if (levels.Count == 0)
+        {
+            return;
+        }
+
+        var stays = !removed.Contains(_selected);
+        var before = Enumerable.Range(0, _selected).Count(i => !removed.Contains(i));
+        var kept = Chapters.Where((_, i) => !removed.Contains(i)).Select((c, i) => c with { Level = levels[i] }).ToList();
+        Chapters.Clear();
+        Chapters.AddRange(kept);
+        _selected = stays ? before : Math.Max(0, before - 1);
+        if (!stays)
+        {
+            await LoadAsync(Chapters[_selected].Body);
+        }
+
         await Changed.InvokeAsync();
     }
 

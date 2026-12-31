@@ -87,6 +87,34 @@ public static class SectionOutline
         return before >= 0 && levels[before] == level && levels.Skip(index).Take(BlockEnd(levels, index) - index).Max() < MaxLevel;
     }
 
+    /// <summary>
+    /// Ebenen der Kapitel, die bleiben, wenn die Kapitel <paramref name="removed"/> wegfallen (314): Ein Unterkapitel ohne
+    /// sein Oberkapitel rückt auf. Das Ergebnis beginnt mit Ebene 1 und überspringt keine.
+    /// </summary>
+    public static List<int> LevelsWithout(IReadOnlyList<int> levels, IReadOnlySet<int> removed)
+    {
+        ArgumentNullException.ThrowIfNull(levels);
+        ArgumentNullException.ThrowIfNull(removed);
+        var result = new List<int>(levels.Count);
+        var parents = new Stack<int>();
+        for (var i = 0; i < levels.Count; i++)
+        {
+            while (parents.TryPeek(out var parent) && levels[parent] >= levels[i])
+            {
+                parents.Pop();
+            }
+
+            if (!removed.Contains(i))
+            {
+                result.Add(Math.Clamp(levels[i] - parents.Count(removed.Contains), 1, result.Count == 0 ? 1 : result[^1] + 1));
+            }
+
+            parents.Push(i);
+        }
+
+        return result;
+    }
+
     public static int PreviousAtOrAbove(IReadOnlyList<int> levels, int index, int level)
     {
         ArgumentNullException.ThrowIfNull(levels);

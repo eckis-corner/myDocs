@@ -57,7 +57,7 @@ public static partial class HelpContent
         new("in-bearbeitung", "In Bearbeitung",
             "Dateien, die du im Desktop-Client gerade bearbeitest. Andere können sie so lange nicht ändern.",
             [
-                ("Öffnen", "Öffnet die Datei wieder im passenden Programm. Jede Speicherung wird eine neue Version."),
+                ("Öffnen", "Öffnet die Datei wieder im passenden Programm. Jede Speicherung landet im Entwurf."),
                 ("Fertig: einchecken", "Lädt den letzten Stand hoch und gibt die Datei wieder frei."),
                 ("Änderungen verwerfen", "Gibt die Datei frei, ohne noch nicht Hochgeladenes zu übernehmen."),
                 ("Wartet auf Upload", "Der Server ist gerade nicht erreichbar; der Client lädt später von selbst hoch."),
@@ -152,9 +152,10 @@ public static partial class HelpContent
                 ("Prüfung", "Wann der Eintrag zuletzt geprüft wurde und wann wieder. **Jetzt prüfen** legt den Vorgang sofort an."),
                 ("Verknüpfungen", "Alle Einträge, die auf diesen verweisen, nach Art geordnet. **Neu** legt einen weiteren an, in dem dieser schon eingetragen ist."),
                 ("Dokumente: Neu / Hochladen", "Legt ein Dokument aus einer Vorlage an oder lädt Dateien hoch."),
-                ("Dokumente: Neue Version hochladen", "Ersetzt die aktuelle Fassung; die alten Versionen bleiben erhalten."),
+                ("Dokumente: Pfeil nach oben", "Ersetzt einen Entwurf durch eine Datei. Bei freigegebenen Dokumenten, Scans und PDFs kommt eine neue Fassung dazu."),
+                ("Dokumente: Status", "**Entwurf** lässt sich bearbeiten, **Freigegeben** nur lesen. Freigeben, Freigabe zurücknehmen, neue Fassung und Entwurf verwerfen stehen im Menü an der Zeile."),
                 ("Dokumente: Herunterladen", "Holt die Originaldatei. Im Desktop-Client landet sie im Ordner „Downloads“."),
-                ("Dokumente: Menü an der Zeile", "Wiedervorlage setzen, Einträge zuordnen, verschieben, archivieren, nach myLife übernehmen und frühere Versionen."),
+                ("Dokumente: Menü an der Zeile", "Wiedervorlage setzen, Einträge zuordnen, verschieben, archivieren, nach myLife übernehmen und die **Historie** aller Fassungen."),
                 ("Vorgänge: Neu", "Legt einen Vorgang an, der zu diesem Eintrag gehört."),
                 ("Freigaben", "Nur bei privaten Einträgen: wer ihn lesen oder bearbeiten darf."),
                 ("In myLife führen", "Ob der Eintrag beim Abgleich nach myLife übernommen wird."),
@@ -192,21 +193,24 @@ public static partial class HelpContent
             ]),
 
         new("kapiteleditor", "Kapiteldokument",
-            "Schreibt ein Dokument in Kapiteln. Der Arbeitsstand wird laufend gesichert, eine Version entsteht erst mit **Fassung speichern**.",
+            "Schreibt ein Dokument in Kapiteln. **Speichern** überschreibt den Entwurf. Ein freigegebenes Dokument lässt sich hier nur lesen.",
             [
                 ("Gliederung", "Kapitel anlegen, verschieben, einrücken und löschen."),
-                ("Werkzeugleiste", "Formatierung, Tabellen, Bilder, Fußnoten, Verweise und Platzhalter."),
-                ("Vorschau (PDF)", "Zeigt den aktuellen Arbeitsstand als PDF."),
+                ("Werkzeugleiste", "Formatierung, Tabellen, Bilder, Fußnoten, Verweise und Platzhalter. Das **?** zeigt alles, was Markdown kann, mit Schreibweise und Ergebnis."),
+                ("Vorschau (PDF)", "Zeigt den Stand im Editor als PDF mit dem Stempel „ENTWURF“."),
                 ("PDF-Einstellungen", "Layout und bei Briefen Absender, Empfänger und Betreff."),
-                ("Fassung speichern", "Macht aus dem Arbeitsstand eine neue Version. Die Notiz dazu steht im Änderungsverzeichnis des PDF."),
-                ("Änderungen verwerfen", "Kehrt zur letzten gespeicherten Fassung zurück."),
+                ("Speichern", "Übernimmt deine Änderungen in den Entwurf. Ungespeichertes sichert myDocs im Hintergrund und bietet es beim nächsten Öffnen an."),
+                ("Freigeben", "Speichert und macht die Fassung fest; der Stempel im PDF entfällt. Die Notiz dazu steht im Änderungsverzeichnis des PDF."),
+                ("Neue Fassung", "Nur bei freigegebenen Dokumenten: legt den nächsten Entwurf an."),
+                ("Ungespeicherte Änderungen verwerfen", "Kehrt zum gespeicherten Stand zurück."),
             ]),
 
         new("texteditor", "Textdatei",
             "Bearbeitet eine Textdatei direkt im Browser.",
             [
                 ("Herunterladen", "Holt die zuletzt gespeicherte Fassung der Datei."),
-                ("Speichern", "Legt eine neue Version des Dokuments an; die alten bleiben erhalten."),
+                ("Speichern", "Überschreibt den Entwurf. Ungespeichertes sichert myDocs im Hintergrund und bietet es beim nächsten Öffnen an."),
+                ("Freigeben", "Speichert und macht die Fassung fest. Danach geht es nur mit **Neue Fassung** weiter."),
             ]),
 
         new("haushalt", "Haushalt",
@@ -238,7 +242,7 @@ public static partial class HelpContent
             [
                 ("Adresse von myDocs", "Wird für Links in Mails und Push-Nachrichten gebraucht."),
                 ("Größte Datei (MB)", "Größere Dateien lehnt myDocs beim Hochladen ab."),
-                ("Alte Versionen ausdünnen", "Löscht nach den eingestellten Fristen Zwischenstände. Erste und aktuelle Version sowie Versionen mit Änderungsnotiz bleiben immer."),
+                ("Alte Versionen ausdünnen", "Löscht nach den eingestellten Fristen Zwischenstände. Erste und aktuelle Version, freigegebene Fassungen und Versionen mit Änderungsnotiz bleiben immer."),
                 ("Vorschau", "Zeigt vorher, wie viele Versionen wegfielen."),
             ]),
 
@@ -583,6 +587,21 @@ public static partial class HelpContent
             [
                 ("Herunterladen", "Holt genau diese Version."),
                 ("Wiederherstellen", "Macht eine frühere Version wieder zur aktuellen."),
+            ]),
+
+        new("dialog-freigabe", "Freigeben",
+            "Macht eine Fassung fest. Danach lässt sie sich nur noch lesen.",
+            [
+                ("Was hat sich geändert?", "Freiwillige Notiz für die Historie, bei Kapiteldokumenten auch für das Änderungsverzeichnis im PDF."),
+                ("Freigeben", "Setzt den Status auf **Freigegeben** und nimmt den Stempel „ENTWURF“ aus dem PDF."),
+            ]),
+
+        new("dialog-historie", "Historie",
+            "Alle Fassungen eines Dokuments, die neueste oben.",
+            [
+                ("Status", "Ob die Fassung freigegeben ist, von wem und wann. Scans und PDFs haben keinen Status."),
+                ("Ansehen", "Zeigt genau diese Fassung."),
+                ("Herunterladen", "Holt genau diese Fassung als Originaldatei."),
             ]),
     ];
 }

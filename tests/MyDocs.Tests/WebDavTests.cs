@@ -122,13 +122,13 @@ public sealed class WebDavTests(ServerFixture server) : IClassFixture<ServerFixt
 
         // Ein neuer Titel benennt das Dokument um, nicht die offene Adresse.
         Assert.Equal(HttpStatusCode.OK, (await _bea.PutAsJsonAsync($"/api/documents/{document}", new DocumentUpdateRequest("Schreiben", null, null), Ct)).StatusCode);
-        // Speichern: neue Version, unverändert nochmal: keine.
+        // Speichern überschreibt den Entwurf (310), unverändert nochmal: nichts.
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync("PUT", file, body: "Fassung 2")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync("PUT", file, body: "Fassung 2")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync("PUT", file, body: "Fassung 3")).StatusCode);
         Assert.Equal("Fassung 3", await (await SendAsync("GET", file)).Content.ReadAsStringAsync(Ct));
         dto = await _bea.GetFromJsonAsync<DocumentDto>($"/api/documents/{document}", Ct);
-        Assert.Equal([3, 2, 1], dto!.Versions.Select(v => v.Number));
+        Assert.Equal((1, 2), (Assert.Single(dto!.Versions).Number, dto.Current.Revision));
         Assert.StartsWith("Schreiben - ", dto.Current.FileName, StringComparison.Ordinal);
         Assert.Equal("Brief.docx", dto.Current.OriginalName);
 
@@ -145,7 +145,7 @@ public sealed class WebDavTests(ServerFixture server) : IClassFixture<ServerFixt
 
         using var scope = server.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<MyDocsDbContext>();
-        Assert.True(await db.AuditLog.AnyAsync(a => a.Action == AuditActions.DocumentVersionAdded && a.DocumentId == document && a.Details!.EndsWith("(WebDAV)"), Ct));
+        Assert.True(await db.AuditLog.AnyAsync(a => a.Action == AuditActions.DocumentSaved && a.DocumentId == document && a.Details!.EndsWith("(WebDAV)"), Ct));
         Assert.True(await db.AuditLog.AnyAsync(a => a.Action == AuditActions.DocumentCheckedOut && a.DocumentId == document && a.Details == "WebDAV", Ct));
         // Der Schlüssel steht nur als Hash in der Datenbank.
         var token = file.Split('/')[2];
@@ -201,12 +201,12 @@ public sealed class WebDavTests(ServerFixture server) : IClassFixture<ServerFixt
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync("PUT", file, body: "Beas Fassung")).StatusCode);
         var list = (await _bea.GetFromJsonAsync<List<DocumentDto>>($"/api/objects/{_object}/documents", Ct))!;
         var original = list.Single(d => d.Id == document);
-        Assert.Equal(2, original.Current.Number);
+        Assert.Equal((1, 1), (original.Current.Number, original.Current.Revision));
         var conflict = list.Single(d => d.Title.StartsWith("Plan (Konflikt", StringComparison.Ordinal));
         Assert.True(conflict.LockedByMe);
         // Weitere Speicherungen gehen ins Konfliktdokument.
         Assert.Equal(HttpStatusCode.NoContent, (await SendAsync("PUT", file, body: "Beas zweite Fassung")).StatusCode);
-        Assert.Equal(2, (await _bea.GetFromJsonAsync<DocumentDto>($"/api/documents/{conflict.Id}", Ct))!.Current.Number);
+        Assert.Equal(1, (await _bea.GetFromJsonAsync<DocumentDto>($"/api/documents/{conflict.Id}", Ct))!.Current.Revision);
     }
 
     [Fact]

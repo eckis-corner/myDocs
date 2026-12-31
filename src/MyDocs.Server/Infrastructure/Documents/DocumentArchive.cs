@@ -102,7 +102,7 @@ internal static class DocumentArchive
         }
 
         var versions = (await db.DocumentVersions.Where(v => ids.Contains(v.DocumentId))
-                .Select(v => new { v.DocumentId, v.Number, v.FileName, v.ContentType, v.BlobHash }).ToListAsync(ct))
+                .Select(v => new { v.DocumentId, v.Number, v.FileName, v.ContentType, v.BlobHash, v.IsDraft }).ToListAsync(ct))
             .GroupBy(v => v.DocumentId).ToDictionary(g => g.Key, g => g.MaxBy(v => v.Number)!);
         var hashes = versions.Values.Select(v => v.BlobHash).Distinct().ToList();
         var pdfs = (await db.BlobDerivatives.Where(d => hashes.Contains(d.SourceHash) && d.Kind == DerivativeKinds.Pdf).Select(d => d.SourceHash).ToListAsync(ct)).ToHashSet();
@@ -113,7 +113,8 @@ internal static class DocumentArchive
             return new ShelfDocumentDto(d.Id, DocumentNumbers.Format(d.Number), d.Title, d.Kind, d.DocumentDate, version.FileName, version.ContentType,
                 pdfs.Contains(version.BlobHash) ? "application/pdf" : Previews.InlineTypes.Contains(version.ContentType) ? version.ContentType : null,
                 [.. byDocument[d.Id].OrderBy(o => o.Title, StringComparer.CurrentCultureIgnoreCase).Select(o => new DocumentObjectRefDto(o.Id, o.Title, o.TypeKey))],
-                d.InInbox || byDocument[d.Id].Any(o => editable.Contains(o.Id)), d.ArchivedAt is not null, d.DeletedAt);
+                d.InInbox || byDocument[d.Id].Any(o => editable.Contains(o.Id)), d.ArchivedAt is not null, d.DeletedAt)
+            { Status = ReleaseRules.StateOf(version.FileName, version.IsDraft) };
         })];
     }
 }

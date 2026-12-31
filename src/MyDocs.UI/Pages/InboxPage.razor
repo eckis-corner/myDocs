@@ -183,6 +183,7 @@
                             }
                             <MudStack Row Spacing="2" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
                                 <MudText Typo="Typo.body2" Style="overflow-wrap: anywhere">@selected.Current.FileName</MudText>
+                                <ReleaseChip Status="@selected.Current.Status" />
                                 @if (Links.IsDesktop)
                                 {
                                     <MudButton OnClick="() => Links.OpenAsync(selected.Id, null, selected.Current.FileName)" StartIcon="@Icons.Material.Outlined.OpenInNew" Size="Size.Small">@L["CheckoutOpen"]</MudButton>

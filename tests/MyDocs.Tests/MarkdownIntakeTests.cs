@@ -66,8 +66,13 @@ public sealed class MarkdownIntakeTests(ServerFixture server) : IClassFixture<Se
         Assert.Contains($"anlage:{attachment.Id}", draft.Chapters[1].Body, StringComparison.Ordinal);
         Assert.Contains("html", draft.Warnings);
 
-        // Erst „Fassung speichern“ schreibt Version 2 im eigenen Format; Version 1 bleibt das Original.
-        await _member.PostAsJsonAsync($"/api/documents/{document.Id}/chapters/commit", new ChapterCommitRequest("übernommen"), Ct);
+        // Freigeben und neue Fassung lassen die Datei von außen, wie sie ist; erst „Speichern“ schreibt das eigene Format.
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsJsonAsync($"/api/documents/{document.Id}/release", new ReleaseRequest("übernommen"), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsync($"/api/documents/{document.Id}/draft", null, Ct)).StatusCode);
+        Assert.Equal(markdown, await _member.GetStringAsync($"/api/documents/{document.Id}/content?download=true", Ct));
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsync($"/api/documents/{document.Id}/editor", null, Ct)).StatusCode);
+        await _member.GetFromJsonAsync<ChapterDocumentDto>($"/api/documents/{document.Id}/chapters", Ct);
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsJsonAsync($"/api/documents/{document.Id}/chapters/commit", new ChapterCommitRequest(null), Ct)).StatusCode);
         Assert.Equal(markdown, await _member.GetStringAsync($"/api/documents/{document.Id}/content?version=1&download=true", Ct));
         Assert.StartsWith("---\nmydocs: 1\n", await _member.GetStringAsync($"/api/documents/{document.Id}/content?download=true", Ct), StringComparison.Ordinal);
     }

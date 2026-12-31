@@ -119,14 +119,14 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
             new BridgeInstance(instanceUrl), new BridgePerson(person.Id, person.DisplayName), objects);
     }
 
-    /// <summary>Ist das Dokument für diese Person mit einem übertragenen Eintrag markiert? Dann die aktuelle Version.</summary>
+    /// <summary>Ist das Dokument für diese Person mit einem übertragenen Eintrag markiert? Dann die letzte freigegebene Fassung (310).</summary>
     public async Task<DocumentVersion?> DocumentAsync(Person person, Guid documentId, CancellationToken ct)
     {
         // Derselbe Umfang wie im Export: Sonst bekäme myLife ein gelistetes Dokument nicht und bräche den Abgleich ab.
         var exported = (await ExportedAsync(person, ct)).Select(o => o.Id).ToList();
         var marked = await db.Documents.AnyAsync(d => d.Id == documentId && d.ToMyLife && !d.IsDeleted && !d.InInbox
             && db.DocumentObjects.Any(l => l.DocumentId == d.Id && exported.Contains(l.ObjectId)), ct);
-        return marked && await db.DocumentVersions.AsNoTracking().Where(v => v.DocumentId == documentId).OrderByDescending(v => v.Number).FirstOrDefaultAsync(ct) is { } version
+        return marked && await db.DocumentVersions.AsNoTracking().Where(v => v.DocumentId == documentId && !v.IsDraft).OrderByDescending(v => v.Number).FirstOrDefaultAsync(ct) is { } version
             ? (await AsPdfAsync([version], ct))[0]
             : null;
     }
@@ -204,7 +204,7 @@ public sealed class MyLifeBridge(MyDocsDbContext db, UserManager<AppUser> users,
                           select new { l.ObjectId, ObjectTitle = o.Title, o.TypeKey, d.Id, d.Title, d.DocumentDate, d.Number, d.Kind, d.CreatedAt }).ToListAsync(ct);
         var naming = await Documents.FileNaming.LoadAsync(db, ct);
         var documentIds = rows.Select(r => r.Id).Distinct().ToList();
-        var versions = (await AsPdfAsync((await db.DocumentVersions.AsNoTracking().Where(v => documentIds.Contains(v.DocumentId)).ToListAsync(ct))
+        var versions = (await AsPdfAsync((await db.DocumentVersions.AsNoTracking().Where(v => documentIds.Contains(v.DocumentId) && !v.IsDraft).ToListAsync(ct))
             .GroupBy(v => v.DocumentId).Select(g => g.MaxBy(v => v.Number)!).ToList(), ct)).ToDictionary(v => v.DocumentId);
         return rows.Where(r => versions.ContainsKey(r.Id))
             .GroupBy(r => r.ObjectId)

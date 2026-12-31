@@ -8,6 +8,7 @@
 @inject DocumentAnalyzer Analyzer
 @inject IDialogService Dialogs
 @inject ReminderEditor Reminders
+@inject DocumentReleases Releases
 
 @if (Documents.Count > 0)
 {
@@ -17,6 +18,8 @@
                data-testid="bulk-reminder">@L["FileReminder"]</MudButton>
     <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AutoAwesome" Disabled="_busy" OnClick="() => RunAsync(() => Analyzer.RunAsync(Documents))"
                data-testid="bulk-analyze">@L["DocumentAnalyze"]</MudButton>
+    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Verified" Disabled="_busy" OnClick="ReleaseAsync"
+               data-testid="bulk-release">@L["Release"]</MudButton>
     @if (!Inbox)
     {
         <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@(Archived ? Icons.Material.Outlined.Unarchive : Icons.Material.Outlined.Archive)" Disabled="_busy"
@@ -65,12 +68,16 @@
 
     private Task ArchiveAsync() => RunAsync(() => Runner.RunAsync(Documents, id => DocumentsApi.SetArchivedAsync(id, !Archived), "DocumentError"));
 
-    private async Task RemindAsync()
+    private Task RemindAsync() => IfDoneAsync(() => Reminders.EditAsync(Documents));
+
+    private Task ReleaseAsync() => IfDoneAsync(() => Releases.ReleaseAsync(Documents));
+
+    private async Task IfDoneAsync(Func<Task<bool>> action)
     {
         _busy = true;
         try
         {
-            if (!await Reminders.EditAsync(Documents))
+            if (!await action())
             {
                 return;
             }

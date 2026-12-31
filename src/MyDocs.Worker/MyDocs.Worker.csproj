@@ -5,6 +5,8 @@
   <ItemGroup>
     <!-- UNO-Skript für DOCX → PDF mit aktualisiertem Verzeichnis (207) -->
     <None Include="convert.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Stempel „ENTWURF“ auf PDFs nicht freigegebener Dokumente (311) -->
+    <None Include="stamp.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="MyDocs.Tests" />

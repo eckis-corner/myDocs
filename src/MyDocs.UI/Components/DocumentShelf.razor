@@ -25,6 +25,7 @@
                 <MudTh Style="width: 1%" />
             }
             <MudTh><MudTableSortLabel T="ShelfDocumentDto" SortBy="d => d.Title">@L["DocumentTitle"]</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel T="ShelfDocumentDto" SortBy="@(d => d.Status ?? string.Empty)">@L["ReleaseStatus"]</MudTableSortLabel></MudTh>
             <MudTh>@L["InboxEntries"]</MudTh>
             <MudTh><MudTableSortLabel T="ShelfDocumentDto" SortBy="d => Kinds.Name(d.Kind)">@L["DocumentKind"]</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel T="ShelfDocumentDto" SortBy="d => d.DocumentDate ?? DateOnly.MinValue">@L["DocumentColumnDate"]</MudTableSortLabel></MudTh>
@@ -54,6 +55,16 @@
                     <MudLink Href="@Links.Download(context.Id)" download="" OnClick="() => Links.IsDesktop ? Links.OpenAsync(context.Id, null, context.FileName) : Task.CompletedTask">@context.Title</MudLink>
                 }
                 <MudText Typo="Typo.caption" HtmlTag="div" Class="mydocs-muted">@context.Number</MudText>
+            </MudTd>
+            <MudTd DataLabel="@L["ReleaseStatus"]">
+                @if (context.Status is null)
+                {
+                    @("–")
+                }
+                else
+                {
+                    <ReleaseChip Status="@context.Status" />
+                }
             </MudTd>
             <MudTd DataLabel="@L["InboxEntries"]">
                 <MudStack Row Wrap="Wrap.Wrap" Spacing="1">

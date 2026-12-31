@@ -11,6 +11,7 @@ using Microsoft.Extensions.Options;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Processing;
@@ -76,6 +77,11 @@ internal static partial class WebDavEndpoints
             return ApiProblems.Of(DocumentErrors.WebDavType);
         }
 
+        if (VersionWriter.IsReleased(current))
+        {
+            return ApiProblems.Of(DocumentErrors.Released, StatusCodes.Status409Conflict);
+        }
+
         var now = access.Now;
         // Eine andere Sperre (auch der Check-out derselben Person im Desktop-Client) geht vor.
         if (DocumentEndpoints.IsLocked(document, now) && (document.LockedBy != caller.UserId || document.LockKind != LockKinds.WebDav))
@@ -97,6 +103,7 @@ internal static partial class WebDavEndpoints
             FileName = await DocumentEndpoints.DownloadNameAsync(document, current, caller, access, db, entry, null, ct),
             UserId = caller.UserId,
             Version = current.Number,
+            Revision = current.Revision,
             CreatedAt = now,
             ExpiresAt = now + CheckoutRules.LockLifetime,
         };
@@ -116,7 +123,7 @@ internal static partial class WebDavEndpoints
     }
 
     private static async Task HandleAsync(string token, string? name, HttpContext context, MyDocsDbContext db, UserManager<AppUser> users, ObjectAccess access,
-        BlobStore blobs, ProcessingScheduler processing, IDocumentWorker worker, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time)
+        BlobStore blobs, VersionWriter writer, ProcessingScheduler processing, IDocumentWorker worker, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time)
     {
         var ct = context.RequestAborted;
         var request = context.Request;
@@ -207,7 +214,8 @@ internal static partial class WebDavEndpoints
                 await WriteXmlAsync(response, StatusCodes.Status207MultiStatus, await PropPatchAsync(request, ct));
                 break;
             case "LOCK" when !isFolder:
-                if (lockedByOther)
+                // Freigegeben (310): Office öffnet dann nur zum Lesen.
+                if (lockedByOther || VersionWriter.IsReleased(current))
                 {
                     response.StatusCode = StatusCodes.Status423Locked;
                     break;
@@ -240,7 +248,7 @@ internal static partial class WebDavEndpoints
                     break;
                 }
 
-                await SaveAsync(context, session, document, current, user.Id, db, blobs, processing, audit, options.Value, now, ct);
+                await SaveAsync(context, session, document, current, user.Id, db, blobs, writer, processing, audit, options.Value, now, ct);
                 return;
             default:
                 // Anlegen, Löschen, Verschieben, Kopieren und alles andere: nicht über WebDAV.
@@ -252,11 +260,11 @@ internal static partial class WebDavEndpoints
     }
 
     /// <summary>
-    /// Eine Speicherung aus Office: neue Version wie beim Check-out (156). Hat jemand anderes inzwischen eine Version
-    /// hochgeladen, entsteht ein Konfliktdokument (158), und weitere Speicherungen gehen dorthin.
+    /// Eine Speicherung aus Office überschreibt den Entwurf wie beim Check-out (156, 310). Ist das Dokument inzwischen
+    /// freigegeben oder hat jemand anderes gespeichert, entsteht ein Konfliktdokument (158), und weitere Speicherungen gehen dorthin.
     /// </summary>
     private static async Task SaveAsync(HttpContext context, WebDavSession session, Document document, DocumentVersion current, Guid userId, MyDocsDbContext db,
-        BlobStore blobs, ProcessingScheduler processing, AuditLog audit, MyDocsOptions options, DateTimeOffset now, CancellationToken ct)
+        BlobStore blobs, VersionWriter writer, ProcessingScheduler processing, AuditLog audit, MyDocsOptions options, DateTimeOffset now, CancellationToken ct)
     {
         string hash;
         long size;
@@ -287,10 +295,9 @@ internal static partial class WebDavEndpoints
         }
 
         var owner = await DocumentEndpoints.OwnerAsync(db, document.Id, ct);
-        if (current.Number == session.Version)
+        if (current.Number == session.Version && current.Revision == session.Revision && !VersionWriter.IsReleased(current))
         {
-            db.DocumentVersions.Add(DocumentEndpoints.Version(document.Id, current.Number + 1, upload, userId, now));
-            await processing.EnqueueAsync(hash, upload.FileName, ct);
+            var saved = await writer.SaveAsync(current, upload, userId, now, ct);
             document.ContentText = await processing.TextAsync(hash, ct);
             document.UpdatedAt = now;
             document.LockedAt = DocumentEndpoints.IsLocked(document, now) ? document.LockedAt : now;
@@ -298,9 +305,10 @@ internal static partial class WebDavEndpoints
             document.LockExpiresAt = now + CheckoutRules.LockLifetime;
             document.LockKind = LockKinds.WebDav;
             await SearchIndex.UpdateAsync(db, document, ct);
-            session.Version = current.Number + 1;
-            audit.Add(AuditActions.DocumentVersionAdded, userId, owner, documentId: document.Id, title: document.Title,
-                details: $"{current.Number + 1}: {upload.FileName} (WebDAV)");
+            session.Version = saved.Number;
+            session.Revision = saved.Revision;
+            audit.Add(AuditActions.DocumentSaved, userId, owner, documentId: document.Id, title: document.Title,
+                details: $"{saved.Number}: {upload.FileName} (WebDAV)");
         }
         else
         {
@@ -308,6 +316,7 @@ internal static partial class WebDavEndpoints
             conflict.LockKind = LockKinds.WebDav;
             session.DocumentId = conflict.Id;
             session.Version = 1;
+            session.Revision = 0;
             audit.Add(AuditActions.DocumentUploaded, userId, owner, documentId: conflict.Id, title: conflict.Title, details: $"Konflikt: {upload.FileName} (WebDAV)");
         }
 
@@ -393,7 +402,7 @@ internal static partial class WebDavEndpoints
         await response.WriteAsync(new XDeclaration("1.0", "utf-8", null) + body.ToString(SaveOptions.DisableFormatting), Encoding.UTF8);
     }
 
-    private static string ETag(DocumentVersion version) => $"\"{version.DocumentId:N}-{version.Number}\"";
+    private static string ETag(DocumentVersion version) => $"\"{version.DocumentId:N}-{version.Number}-{version.Revision}\"";
 
     private static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 }

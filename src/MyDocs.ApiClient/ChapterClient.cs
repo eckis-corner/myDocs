@@ -19,7 +19,7 @@ public sealed class ChapterClient(HttpClient http)
     public Task<ChapterDocumentDto> SaveAsync(Guid id, ChapterSaveRequest request, CancellationToken ct = default) =>
         http.SendAsync<ChapterSaveRequest, ChapterDocumentDto>(HttpMethod.Put, $"api/documents/{id}/chapters", request, ct);
 
-    public Task<ChapterDocumentDto> CommitAsync(Guid id, string? note, CancellationToken ct = default) =>
+    public Task<ChapterDocumentDto> CommitAsync(Guid id, string? note = null, CancellationToken ct = default) =>
         http.SendAsync<ChapterCommitRequest, ChapterDocumentDto>(HttpMethod.Post, $"api/documents/{id}/chapters/commit", new ChapterCommitRequest(note), ct);
 
     public async Task<ChapterDocumentDto> DiscardAsync(Guid id, CancellationToken ct = default)
@@ -76,6 +76,12 @@ public sealed class ChapterClient(HttpClient http)
 
     public Task<TextDocumentDto> TextAsync(Guid id, CancellationToken ct = default) => http.GetAsync<TextDocumentDto>($"api/documents/{id}/text", ct);
 
-    public Task<TextDocumentDto> SaveTextAsync(Guid id, string text, int baseVersion, CancellationToken ct = default) =>
-        http.SendAsync<TextSaveRequest, TextDocumentDto>(HttpMethod.Put, $"api/documents/{id}/text", new TextSaveRequest(text, baseVersion), ct);
+    public Task<TextDocumentDto> SaveTextAsync(Guid id, string text, int baseVersion, int? baseRevision = null, CancellationToken ct = default) =>
+        http.SendAsync<TextSaveRequest, TextDocumentDto>(HttpMethod.Put, $"api/documents/{id}/text", new TextSaveRequest(text, baseVersion) { BaseRevision = baseRevision }, ct);
+
+    /// <summary>Ungespeicherten Text im Hintergrund sichern bzw. die Sicherung verwerfen (312).</summary>
+    public Task BackupTextAsync(Guid id, string text, CancellationToken ct = default) =>
+        http.SendAsync(HttpMethod.Put, $"api/documents/{id}/text/backup", new TextBackupRequest(text), ct);
+
+    public Task DiscardTextBackupAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/documents/{id}/text/backup", ct);
 }

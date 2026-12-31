@@ -149,7 +149,7 @@ public sealed class ProcessedMail
     public DateTimeOffset At { get; set; }
 }
 
-/// <summary>Unveränderliche Fassung eines Dokuments.</summary>
+/// <summary>Fassung eines Dokuments. Als Entwurf (310) überschreibt Speichern ihren Inhalt, danach ist sie unveränderlich.</summary>
 public sealed class DocumentVersion
 {
     public Guid Id { get; set; }
@@ -174,8 +174,21 @@ public sealed class DocumentVersion
 
     public Guid CreatedBy { get; set; }
 
-    /// <summary>Änderungsnotiz beim Speichern einer Fassung (192, 200).</summary>
+    /// <summary>Änderungsnotiz der Fassung (200), seit 310 beim Freigeben.</summary>
     public string? Note { get; set; }
+
+    /// <summary>
+    /// Noch nicht freigegeben (310). Nur bei Dateien, für die <see cref="MyDocs.Shared.Documents.ReleaseRules.Applies"/>
+    /// gilt; alles von vor der Freigabe ist freigegeben.
+    /// </summary>
+    public bool IsDraft { get; set; }
+
+    /// <summary>Zählt jedes Überschreiben des Entwurfs; so fällt auf, wenn inzwischen jemand anderes gespeichert hat.</summary>
+    public int Revision { get; set; }
+
+    public DateTimeOffset? ReleasedAt { get; set; }
+
+    public Guid? ReleasedBy { get; set; }
 }
 
 /// <summary>Zuordnung Dokument ↔ Objekt (n:m, 21).</summary>
@@ -209,6 +222,9 @@ public sealed class WebDavSession
 
     /// <summary>Version, auf der die Bearbeitung aufbaut; jede Speicherung hebt sie.</summary>
     public int Version { get; set; }
+
+    /// <summary>Stand des Entwurfs (<see cref="DocumentVersion.Revision"/>), auf dem die Bearbeitung aufbaut.</summary>
+    public int Revision { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 

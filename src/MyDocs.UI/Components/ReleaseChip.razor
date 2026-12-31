@@ -1,0 +1,12 @@
+@* Freigabestatus eines Dokuments (310); Scans und PDFs haben keinen. *@
+@inject IStringLocalizer<SharedResource> L
+
+@if (Status is { } status)
+{
+    <MudChip T="string" Size="Size.Small" Variant="@(status == ReleaseStates.Released ? Variant.Outlined : Variant.Filled)"
+             Color="@(status == ReleaseStates.Released ? Color.Success : Color.Warning)" Class="ma-0" data-testid="release-status" data-status="@status">@L[$"Release_{status}"]</MudChip>
+}
+
+@code {
+    [Parameter, EditorRequired] public string? Status { get; set; }
+}

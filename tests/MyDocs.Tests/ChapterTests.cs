@@ -221,7 +221,7 @@ public sealed class ChapterTests(ServerFixture server) : IClassFixture<ServerFix
     }
 
     [Fact]
-    public async Task EditingWorksOnADraftAndSavingAFassungWritesANewVersion()
+    public async Task EditingWorksOnABackupAndSavingOverwritesTheDraft()
     {
         var document = await NewChapterDocumentAsync("Haus-Dokumentation");
         Assert.Equal(EditModes.Chapters, document.EditMode);
@@ -251,7 +251,7 @@ public sealed class ChapterTests(ServerFixture server) : IClassFixture<ServerFix
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         Assert.NotNull((await saved.Content.ReadFromJsonAsync<ChapterDocumentDto>(Ct))!.ChangedSince);
 
-        // Noch keine neue Version, und der Arbeitsstand ist nicht durchsuchbar (206).
+        // Noch nicht im Dokument, und der Arbeitsstand ist nicht durchsuchbar (206).
         Assert.Single((await _member.GetFromJsonAsync<DocumentDto>($"/api/documents/{document.Id}", Ct))!.Versions);
         Assert.DoesNotContain(await SearchAsync("Vitodens"), h => h.Id == document.Id);
 
@@ -259,27 +259,32 @@ public sealed class ChapterTests(ServerFixture server) : IClassFixture<ServerFix
         Assert.Equal(HttpStatusCode.OK, committed.StatusCode);
         var after = (await committed.Content.ReadFromJsonAsync<ChapterDocumentDto>(Ct))!;
         Assert.Null(after.ChangedSince);
-        Assert.Equal(2, after.BaseVersion);
-        Assert.Equal(2, after.Front.History.Count);
-        Assert.Equal("Heizung ergänzt", after.Front.History[^1].Note);
+        // Speichern überschreibt den Entwurf (310): weiter Fassung 1.
+        Assert.Equal((1, ReleaseStates.Draft), (after.BaseVersion, after.Status));
+        Assert.Equal("Heizung ergänzt", Assert.Single(after.Front.History).Note);
 
         var dto = (await _member.GetFromJsonAsync<DocumentDto>($"/api/documents/{document.Id}", Ct))!;
         Assert.Equal("Haus-Dokumentation Gartenstraße", dto.Title);
         Assert.Matches("^Haus-Dokumentation Gartenstraße - \\d{4}-\\d{2}-\\d{2}\\.md$", dto.Current.FileName);
-        Assert.Equal("Heizung ergänzt", dto.Current.Note);
+        Assert.Equal((1, "Heizung ergänzt"), (Assert.Single(dto.Versions).Number, dto.Current.Note));
         Assert.Contains(await SearchAsync("Vitodens"), h => h.Id == document.Id);
 
         var markdown = await _member.GetStringAsync($"/api/documents/{document.Id}/content?download=true", Ct);
         Assert.Contains("## Druck prüfen {#druck}", markdown, StringComparison.Ordinal);
         Assert.Contains("untertitel: \"Technik\"", markdown, StringComparison.Ordinal);
 
-        // Version 1 zurückholen: der Arbeitsstand hat dann wieder ein Kapitel.
+        // Freigeben, neue Fassung ohne die Heizung; dann den Inhalt von Fassung 1 zurückholen.
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsJsonAsync($"/api/documents/{document.Id}/release", new ReleaseRequest(null), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsync($"/api/documents/{document.Id}/draft", null, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsync($"/api/documents/{document.Id}/editor", null, Ct)).StatusCode);
+        await _member.PutAsJsonAsync($"/api/documents/{document.Id}/chapters", request with { Chapters = [new("wasser", "Wasser", 1, "Nur Wasser.")] }, Ct);
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsJsonAsync($"/api/documents/{document.Id}/chapters/commit", new ChapterCommitRequest(null), Ct)).StatusCode);
         var restored = await _member.PostAsync($"/api/documents/{document.Id}/chapters/restore?version=1", null, Ct);
         var back = (await restored.Content.ReadFromJsonAsync<ChapterDocumentDto>(Ct))!;
         Assert.NotNull(back.ChangedSince);
-        Assert.DoesNotContain(back.Chapters, c => c.Key == "heizung");
+        Assert.Contains(back.Chapters, c => c.Key == "heizung");
         var discarded = await _member.DeleteAsync($"/api/documents/{document.Id}/chapters", Ct);
-        Assert.Contains((await discarded.Content.ReadFromJsonAsync<ChapterDocumentDto>(Ct))!.Chapters, c => c.Key == "heizung");
+        Assert.DoesNotContain((await discarded.Content.ReadFromJsonAsync<ChapterDocumentDto>(Ct))!.Chapters, c => c.Key == "heizung");
 
         // Freigeben: dann darf der andere.
         Assert.Equal(HttpStatusCode.NoContent, (await _member.DeleteAsync($"/api/documents/{document.Id}/checkout", Ct)).StatusCode);
@@ -338,7 +343,7 @@ public sealed class ChapterTests(ServerFixture server) : IClassFixture<ServerFix
     }
 
     [Fact]
-    public async Task TextFilesAreEditedWithTheSameLockAndBecomeVersions()
+    public async Task TextFilesAreEditedWithTheSameLockAndOverwriteTheDraft()
     {
         var templates = (await _member.GetFromJsonAsync<List<TemplateDto>>("/api/templates", Ct))!;
         var created = await _member.PostAsJsonAsync("/api/documents/new", new NewDocumentRequest(templates.Single(t => t.BuiltInKey == "blank-txt").Id, "Notizen")
@@ -351,10 +356,24 @@ public sealed class ChapterTests(ServerFixture server) : IClassFixture<ServerFix
         Assert.Equal(HttpStatusCode.Conflict, (await _member.PutAsJsonAsync($"/api/documents/{document.Id}/text", new TextSaveRequest("x", 1), Ct)).StatusCode);
         await _member.PostAsync($"/api/documents/{document.Id}/editor", null, Ct);
         var saved = await _member.PutAsJsonAsync($"/api/documents/{document.Id}/text", new TextSaveRequest("Einkaufsliste:\n- Salz", text.Version), Ct);
-        Assert.Equal(2, (await saved.Content.ReadFromJsonAsync<TextDocumentDto>(Ct))!.Version);
+        var after = (await saved.Content.ReadFromJsonAsync<TextDocumentDto>(Ct))!;
+        Assert.Equal((1, text.Revision + 1), (after.Version, after.Revision));
         Assert.Equal("Einkaufsliste:\n- Salz", await _member.GetStringAsync($"/api/documents/{document.Id}/content?download=true", Ct));
-        // Mit veralteter Version: Konflikt statt Überschreiben.
-        Assert.Equal(HttpStatusCode.Conflict, (await _member.PutAsJsonAsync($"/api/documents/{document.Id}/text", new TextSaveRequest("alt", 1), Ct)).StatusCode);
+        // Mit veraltetem Stand: Konflikt statt Überschreiben.
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await _member.PutAsJsonAsync($"/api/documents/{document.Id}/text", new TextSaveRequest("alt", 1) { BaseRevision = text.Revision }, Ct)).StatusCode);
+
+        // Ungespeichertes liegt als Sicherung daneben (312), bis es gespeichert oder verworfen ist.
+        Assert.Equal(HttpStatusCode.NoContent, (await _member.PutAsJsonAsync($"/api/documents/{document.Id}/text/backup", new TextBackupRequest("Entwurf im Kopf"), Ct)).StatusCode);
+        var open = (await _member.GetFromJsonAsync<TextDocumentDto>($"/api/documents/{document.Id}/text", Ct))!;
+        Assert.Equal(("Einkaufsliste:\n- Salz", "Entwurf im Kopf"), (open.Text, open.Backup));
+        Assert.NotNull(open.BackupByName);
+        Assert.Equal(HttpStatusCode.Conflict, (await _other.PutAsJsonAsync($"/api/documents/{document.Id}/text/backup", new TextBackupRequest("fremd"), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _member.DeleteAsync($"/api/documents/{document.Id}/text/backup", Ct)).StatusCode);
+        Assert.Null((await _member.GetFromJsonAsync<TextDocumentDto>($"/api/documents/{document.Id}/text", Ct))!.Backup);
+        await _member.PutAsJsonAsync($"/api/documents/{document.Id}/text/backup", new TextBackupRequest("neu"), Ct);
+        await _member.PutAsJsonAsync($"/api/documents/{document.Id}/text", new TextSaveRequest("neu", 1) { BaseRevision = after.Revision }, Ct);
+        Assert.Null((await _member.GetFromJsonAsync<TextDocumentDto>($"/api/documents/{document.Id}/text", Ct))!.Backup);
     }
 
     // ----- Hilfen -----

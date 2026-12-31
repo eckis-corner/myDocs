@@ -58,8 +58,6 @@ public sealed record PdfSettingsDto
 
     public bool? HideEmptyChapters { get; init; }
 
-    public bool? DraftWatermark { get; init; }
-
     public bool? LetterMode { get; init; }
 
     /// <summary>Darüber legen: was <paramref name="over"/> setzt, gilt.</summary>
@@ -74,7 +72,6 @@ public sealed record PdfSettingsDto
         ChangeLog = over.ChangeLog ?? ChangeLog,
         BandedTables = over.BandedTables ?? BandedTables,
         HideEmptyChapters = over.HideEmptyChapters ?? HideEmptyChapters,
-        DraftWatermark = over.DraftWatermark ?? DraftWatermark,
         LetterMode = over.LetterMode ?? LetterMode,
     };
 
@@ -92,7 +89,6 @@ public sealed record PdfSettingsDto
         ChangeLog = true,
         BandedTables = true,
         HideEmptyChapters = false,
-        DraftWatermark = true,
         LetterMode = false,
     };
 }
@@ -126,16 +122,22 @@ public sealed record ChapterDocumentDto(Guid DocumentId, string Title, ChapterFr
     /// <summary>Ungespeicherte Änderungen seit (192); null, wenn der Arbeitsstand der letzten Fassung entspricht.</summary>
     public DateTimeOffset? ChangedSince { get; init; }
 
+    /// <summary>Von wem die Sicherung stammt, wenn es <see cref="ChangedSince"/> gibt.</summary>
+    public string? ChangedByName { get; init; }
+
+    /// <summary>Status der Fassung (<see cref="ReleaseStates"/>, 310).</summary>
+    public string? Status { get; init; }
+
     public IReadOnlyList<AttachmentDto> Attachments { get; init; } = [];
 
     /// <summary>Was beim Lesen der Datei verloren ging (204): relative Bilder, HTML, Trennlinien …</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
 }
 
-/// <summary>Arbeitsstand speichern (automatisch, verzögert).</summary>
+/// <summary>Arbeitsstand im Hintergrund sichern (automatisch, verzögert); das Dokument ändert sich dadurch nicht (312).</summary>
 public sealed record ChapterSaveRequest(string Title, ChapterFrontDto Front, IReadOnlyList<ChapterDto> Chapters);
 
-/// <summary>Fassung speichern mit Änderungsnotiz (192, 200).</summary>
+/// <summary>Speichern (310): der Arbeitsstand überschreibt den Entwurf. Eine Notiz gehört zur Freigabe, darf aber schon hier kommen.</summary>
 public sealed record ChapterCommitRequest(string? Note);
 
 /// <summary>Erzeugtes Entwurfs-PDF (199), abrufbar unter <c>api/documents/{id}/chapters/preview/{Token}</c>.</summary>
@@ -145,9 +147,29 @@ public sealed record DraftPreviewDto(Guid Token);
 public sealed record AttachmentDto(Guid Id, string Name, int Width, int Height);
 
 /// <summary>Textdatei im Texteditor (205).</summary>
-public sealed record TextDocumentDto(Guid DocumentId, string Title, string Text, int Version, bool Editing);
+public sealed record TextDocumentDto(Guid DocumentId, string Title, string Text, int Version, bool Editing)
+{
+    public int Revision { get; init; }
 
-public sealed record TextSaveRequest(string Text, int BaseVersion);
+    /// <summary>Status der Fassung (<see cref="ReleaseStates"/>, 310).</summary>
+    public string? Status { get; init; }
+
+    /// <summary>Im Hintergrund gesicherter, noch nicht gespeicherter Text (312); nur für den, der bearbeitet.</summary>
+    public string? Backup { get; init; }
+
+    public DateTimeOffset? BackupAt { get; init; }
+
+    public string? BackupByName { get; init; }
+}
+
+public sealed record TextSaveRequest(string Text, int BaseVersion)
+{
+    /// <summary>Stand, auf dem der Text aufbaut; null bei älteren Clients, dann gilt nur die Nummer.</summary>
+    public int? BaseRevision { get; init; }
+}
+
+/// <summary>Text im Hintergrund sichern (312).</summary>
+public sealed record TextBackupRequest(string Text);
 
 public static class ChapterRules
 {
@@ -171,4 +193,7 @@ public static class ChapterErrors
     public const string InvalidImage = "invalid-image";
     public const string NoDraft = "no-draft";
     public const string Conflict = "conflict";
+
+    /// <summary>Freigegeben (310): erst eine neue Fassung anlegen.</summary>
+    public const string Released = DocumentErrors.Released;
 }

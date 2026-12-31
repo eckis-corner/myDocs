@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Processing;
@@ -20,7 +21,7 @@ namespace MyDocs.Server.Api;
 
 /// <summary>
 /// Kapiteldokumente (191–195) und Textdateien (205). Den Editor öffnen heißt sperren wie beim Check-out (193). Der
-/// Arbeitsstand liegt in der Datenbank; „Fassung speichern“ schreibt ihn als .md in eine neue, unveränderliche Version.
+/// Arbeitsstand liegt als Sicherung in der Datenbank (312); „Speichern“ schreibt ihn als .md in den Entwurf (310).
 /// </summary>
 internal static partial class ChapterEndpoints
 {
@@ -41,6 +42,8 @@ internal static partial class ChapterEndpoints
         group.MapGet("/attachments/{attachmentId:guid}", ImageAsync);
         group.MapGet("/text", TextAsync);
         group.MapPut("/text", SaveTextAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
+        group.MapPut("/text/backup", BackupTextAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
+        group.MapDelete("/text/backup", DiscardTextAsync).RequireAuthorization(PersonEndpoints.MemberPolicy);
         return app;
     }
 
@@ -57,6 +60,11 @@ internal static partial class ChapterEndpoints
         if (await CurrentAsync(db, id, ct) is not { } version || DocumentEndpoints.EditModeOf(version.FileName) is not (EditModes.Chapters or EditModes.Text))
         {
             return ApiProblems.Of(ChapterErrors.NotChapterDocument);
+        }
+
+        if (VersionWriter.IsReleased(version))
+        {
+            return ApiProblems.Of(ChapterErrors.Released, StatusCodes.Status409Conflict);
         }
 
         var now = access.Now;
@@ -126,6 +134,7 @@ internal static partial class ChapterEndpoints
         {
             Attachments = await AttachmentsAsync(db, id, ct),
             Warnings = file.Warnings,
+            Status = ReleaseRules.StateOf(version.FileName, version.IsDraft),
         });
     }
 
@@ -180,9 +189,12 @@ internal static partial class ChapterEndpoints
         return TypedResults.Ok(await DraftDtoAsync(document, db, ct));
     }
 
-    /// <summary>Fassung speichern (192): der Arbeitsstand als .md in eine neue Version, mit Änderungsnotiz (200).</summary>
+    /// <summary>
+    /// Speichern (310): der Arbeitsstand überschreibt den Entwurf als .md. Eine neue Fassung entsteht nur aus einem
+    /// freigegebenen Dokument (<see cref="ReleaseEndpoints"/>).
+    /// </summary>
     private static async Task<IResult> CommitAsync(Guid id, ChapterCommitRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
-        BlobStore blobs, ProcessingScheduler processing, Infrastructure.Pdf.RenditionService renditions, AuditLog audit, CancellationToken ct)
+        BlobStore blobs, VersionWriter writer, Infrastructure.Pdf.RenditionService renditions, AuditLog audit, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await EditableAsync(id, caller, access, db, ct) is not { } document)
@@ -200,23 +212,57 @@ internal static partial class ChapterEndpoints
             return ApiProblems.Of(ChapterErrors.NoDraft);
         }
 
+        var current = await writer.CurrentAsync(id, ct);
+        if (VersionWriter.IsReleased(current))
+        {
+            return ApiProblems.Of(ChapterErrors.Released, StatusCodes.Status409Conflict);
+        }
+
         var chapters = await ChaptersAsync(db, id, ct);
         var front = JsonSerializer.Deserialize<ChapterFrontDto>(draft.Front, Json) ?? new ChapterFrontDto();
         var now = access.Now;
-        var name = await db.Users.Where(u => u.Id == caller.UserId).Select(u => u.DisplayName).FirstAsync(ct);
-        var number = await db.DocumentVersions.Where(v => v.DocumentId == id).MaxAsync(v => v.Number, ct) + 1;
-        var note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim()[..Math.Min(request.Note.Trim().Length, 500)];
+        current.Note = CleanNote(request.Note) ?? current.Note;
+        var upload = await RenderAsync(document, current.Number, draft.Title, front, chapters, current.Note, caller.UserId, now, caller, access, db, blobs, renditions, ct);
+        document.RenderCurrentLayout = false;
+        current = await writer.SaveAsync(current, upload, caller.UserId, now, ct);
+        document.Title = draft.Title;
+        document.UpdatedAt = now;
+        document.LockExpiresAt = now + CheckoutRules.LockLifetime;
+        document.ContentText = Shorten(ChapterMarkdown.PlainText(draft.Title, chapters));
+        await SearchIndex.UpdateAsync(db, document, ct);
+        db.DocumentDrafts.Remove(draft);
+        audit.Add(AuditActions.DocumentSaved, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
+            details: $"{current.Number}: {current.FileName}");
+        await db.SaveChangesAsync(ct);
+
+        await EnsureDraftAsync(document, current, caller, db, blobs, now, ct);
+        return TypedResults.Ok(await DraftDtoAsync(document, db, ct));
+    }
+
+    internal static string? CleanNote(string? note) =>
+        string.IsNullOrWhiteSpace(note) ? null : note.Trim()[..Math.Min(note.Trim().Length, ReleaseRules.MaxNoteLength)];
+
+    /// <summary>
+    /// Die .md einer Fassung: Vorspann mit Änderungsverzeichnis (200), Mitgeltenden (196) und benutzter Layoutvorlage
+    /// (189), dazu die Kapitel. Der Inhalt ist danach abgelegt, aber noch keiner Fassung zugeordnet.
+    /// </summary>
+    internal static async Task<DocumentEndpoints.Upload> RenderAsync(Document document, int number, string title, ChapterFrontDto front, IReadOnlyList<ChapterDto> chapters,
+        string? note, Guid author, DateTimeOffset at, Caller caller, ObjectAccess access, MyDocsDbContext db, BlobStore blobs,
+        Infrastructure.Pdf.RenditionService renditions, CancellationToken ct)
+    {
+        var id = document.Id;
+        var name = await db.Users.Where(u => u.Id == author).Select(u => u.DisplayName).FirstOrDefaultAsync(ct) ?? "?";
         // Änderungsverzeichnis (200) aus allen Versionen, auch der ersten aus der Vorlage
         var earlier = await (from v in db.DocumentVersions
                              join u in db.Users on v.CreatedBy equals u.Id into users
                              from user in users.DefaultIfEmpty()
-                             where v.DocumentId == id
+                             where v.DocumentId == id && v.Number < number
                              orderby v.Number
                              select new { v.Number, v.CreatedAt, v.Note, Name = user != null ? user.DisplayName : "?" }).ToListAsync(ct);
         front = front with
         {
             History = [.. earlier.Select(v => new ChangeLogEntryDto(v.Number, DateOnly.FromDateTime(v.CreatedAt.UtcDateTime), v.Name, v.Note)),
-                new ChangeLogEntryDto(number, DateOnly.FromDateTime(now.UtcDateTime), name, note)],
+                new ChangeLogEntryDto(number, DateOnly.FromDateTime(at.UtcDateTime), name, note)],
         };
         // Mitgeltende Dokumente (196): Titel und Datum mit den Rechten dessen, der speichert, festgehalten.
         // Links per Nummer (234) gehen über die Kennung; wer das Dokument nicht sieht, bekommt nur die Nummer zurück, die
@@ -252,30 +298,13 @@ internal static partial class ChapterEndpoints
         // Die Fassung merkt sich Layoutvorlage und deren Version (189).
         var (layout, layoutVersion) = await renditions.LayoutAsync(front.LayoutTemplateId, null, ct);
         front = front with { LayoutTemplateId = layout.Id, LayoutVersion = layoutVersion.Number };
-        document.RenderCurrentLayout = false;
-        var markdown = ChapterMarkdown.Write(draft.Title, front, chapters);
+        var markdown = ChapterMarkdown.Write(title, front, chapters);
 
         var (hash, size) = await blobs.StoreAsync(new MemoryStream(Encoding.UTF8.GetBytes(markdown)), long.MaxValue, ct);
-        var fileName = $"{TemplateEndpoints.SafeFileName(draft.Title)}.md";
-        var version = DocumentEndpoints.Version(id, number, new DocumentEndpoints.Upload(fileName, "text/markdown", hash, size, null) { OriginalName = null }, caller.UserId, now);
-        version.Note = note;
-        db.DocumentVersions.Add(version);
-        await processing.EnqueueAsync(hash, fileName, ct);
-        document.Title = draft.Title;
-        document.UpdatedAt = now;
-        document.LockExpiresAt = now + CheckoutRules.LockLifetime;
-        document.ContentText = Shorten(ChapterMarkdown.PlainText(draft.Title, chapters));
-        await SearchIndex.UpdateAsync(db, document, ct);
-        db.DocumentDrafts.Remove(draft);
-        audit.Add(AuditActions.DocumentVersionAdded, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
-            details: $"{number}: {fileName} (Fassung)");
-        await db.SaveChangesAsync(ct);
-
-        await EnsureDraftAsync(document, version, caller, db, blobs, now, ct);
-        return TypedResults.Ok(await DraftDtoAsync(document, db, ct));
+        return new DocumentEndpoints.Upload($"{TemplateEndpoints.SafeFileName(title)}.md", "text/markdown", hash, size, null) { OriginalName = null };
     }
 
-    /// <summary>Eine ältere Fassung zurück in den Arbeitsstand holen (192); gespeichert wird sie mit „Fassung speichern“.</summary>
+    /// <summary>Eine ältere Fassung zurück in den Arbeitsstand holen (192); ins Dokument kommt sie mit „Speichern“.</summary>
     private static async Task<IResult> RestoreAsync(Guid id, int version, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
@@ -388,11 +417,84 @@ internal static partial class ChapterEndpoints
             return ApiProblems.Of(ChapterErrors.NotChapterDocument);
         }
 
-        return TypedResults.Ok(new TextDocumentDto(id, document.Title, await ReadTextAsync(blobs, version, ct), version.Number, Holds(document, caller, access.Now)));
+        var editing = Holds(document, caller, access.Now);
+        var dto = new TextDocumentDto(id, document.Title, await ReadTextAsync(blobs, version, ct), version.Number, editing)
+        {
+            Revision = version.Revision,
+            Status = ReleaseRules.StateOf(version.FileName, version.IsDraft),
+        };
+        if (editing && await db.DocumentDrafts.AsNoTracking().FirstOrDefaultAsync(d => d.DocumentId == id, ct) is { } backup)
+        {
+            dto = dto with
+            {
+                Backup = await db.DocumentChapters.Where(c => c.DocumentId == id).Select(c => c.Body).FirstOrDefaultAsync(ct),
+                BackupAt = backup.UpdatedAt,
+                BackupByName = await db.Users.Where(u => u.Id == backup.UpdatedBy).Select(u => u.DisplayName).FirstOrDefaultAsync(ct),
+            };
+        }
+
+        return TypedResults.Ok(dto);
     }
 
     private static async Task<IResult> SaveTextAsync(Guid id, TextSaveRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
-        BlobStore blobs, ProcessingScheduler processing, AuditLog audit, CancellationToken ct)
+        BlobStore blobs, VersionWriter writer, AuditLog audit, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        if (await EditableAsync(id, caller, access, db, ct) is not { } document)
+        {
+            return NotFound();
+        }
+
+        if (!Holds(document, caller, access.Now))
+        {
+            return ApiProblems.Of(ChapterErrors.NotLocked, StatusCodes.Status409Conflict);
+        }
+
+        if (request.Text.Length > ChapterRules.MaxTextLength)
+        {
+            return ApiProblems.Of(ChapterErrors.TooLong);
+        }
+
+        var current = await writer.CurrentAsync(id, ct);
+        if (DocumentEndpoints.EditModeOf(current.FileName) != EditModes.Text)
+        {
+            return ApiProblems.Of(ChapterErrors.NotChapterDocument);
+        }
+
+        if (VersionWriter.IsReleased(current))
+        {
+            return ApiProblems.Of(ChapterErrors.Released, StatusCodes.Status409Conflict);
+        }
+
+        if (current.Number != request.BaseVersion || (request.BaseRevision is { } revision && revision != current.Revision))
+        {
+            return ApiProblems.Of(ChapterErrors.Conflict, StatusCodes.Status409Conflict);
+        }
+
+        var now = access.Now;
+        document.LockExpiresAt = now + CheckoutRules.LockLifetime;
+        if (await ReadTextAsync(blobs, current, ct) != request.Text)
+        {
+            var (hash, size) = await blobs.StoreAsync(new MemoryStream(Encoding.UTF8.GetBytes(request.Text)), long.MaxValue, ct);
+            current = await writer.SaveAsync(current, new DocumentEndpoints.Upload(current.FileName, "text/plain", hash, size, null) { OriginalName = current.OriginalName }, caller.UserId, now, ct);
+            document.UpdatedAt = now;
+            document.ContentText = Shorten(request.Text);
+            await SearchIndex.UpdateAsync(db, document, ct);
+            audit.Add(AuditActions.DocumentSaved, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
+                details: $"{current.Number}: {current.FileName}");
+        }
+
+        await db.SaveChangesAsync(ct);
+        await db.DocumentDrafts.Where(d => d.DocumentId == id).ExecuteDeleteAsync(ct);
+        return TypedResults.Ok(new TextDocumentDto(id, document.Title, request.Text, current.Number, true)
+        {
+            Revision = current.Revision,
+            Status = ReleaseRules.StateOf(current.FileName, current.IsDraft),
+        });
+    }
+
+    /// <summary>Text im Hintergrund sichern (312): Das Dokument bleibt, wie es ist.</summary>
+    private static async Task<IResult> BackupTextAsync(Guid id, TextBackupRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await EditableAsync(id, caller, access, db, ct) is not { } document)
@@ -415,28 +517,36 @@ internal static partial class ChapterEndpoints
             return ApiProblems.Of(ChapterErrors.NotChapterDocument);
         }
 
-        if (current.Number != request.BaseVersion)
+        if (await db.DocumentDrafts.FirstOrDefaultAsync(d => d.DocumentId == id, ct) is not { } draft)
         {
-            return ApiProblems.Of(ChapterErrors.Conflict, StatusCodes.Status409Conflict);
+            draft = new DocumentDraft { DocumentId = id };
+            db.DocumentDrafts.Add(draft);
         }
 
-        var now = access.Now;
-        document.LockExpiresAt = now + CheckoutRules.LockLifetime;
-        if (await ReadTextAsync(blobs, current, ct) != request.Text)
-        {
-            var (hash, size) = await blobs.StoreAsync(new MemoryStream(Encoding.UTF8.GetBytes(request.Text)), long.MaxValue, ct);
-            db.DocumentVersions.Add(DocumentEndpoints.Version(id, current.Number + 1, new DocumentEndpoints.Upload(current.FileName, "text/plain", hash, size, null) { OriginalName = current.OriginalName }, caller.UserId, now));
-            await processing.EnqueueAsync(hash, current.FileName, ct);
-            document.UpdatedAt = now;
-            document.ContentText = Shorten(request.Text);
-            await SearchIndex.UpdateAsync(db, document, ct);
-            audit.Add(AuditActions.DocumentVersionAdded, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
-                details: $"{current.Number + 1}: {current.FileName} (Texteditor)");
-        }
-
+        draft.BaseVersion = current.Number;
+        draft.BaseRevision = current.Revision;
+        await ReplaceAsync(db, draft, document.Title, new ChapterFrontDto(), [new ChapterDto("text", "Text", 1, request.Text)], caller.UserId, access.Now, ct);
+        document.LockExpiresAt = access.Now + CheckoutRules.LockLifetime;
         await db.SaveChangesAsync(ct);
-        var latest = await CurrentAsync(db, id, ct);
-        return TypedResults.Ok(new TextDocumentDto(id, document.Title, request.Text, latest!.Number, true));
+        return TypedResults.NoContent();
+    }
+
+    /// <summary>Gesicherten Text verwerfen (312).</summary>
+    private static async Task<IResult> DiscardTextAsync(Guid id, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, CancellationToken ct)
+    {
+        var caller = await access.CallerAsync(principal, ct);
+        if (await EditableAsync(id, caller, access, db, ct) is not { } document)
+        {
+            return NotFound();
+        }
+
+        if (!Holds(document, caller, access.Now))
+        {
+            return ApiProblems.Of(ChapterErrors.NotLocked, StatusCodes.Status409Conflict);
+        }
+
+        await db.DocumentDrafts.Where(d => d.DocumentId == id).ExecuteDeleteAsync(ct);
+        return TypedResults.NoContent();
     }
 
     // ----- Hilfen -----
@@ -489,10 +599,10 @@ internal static partial class ChapterEndpoints
     }
 
     /// <summary>Hält der Aufrufer die Editor-Sperre?</summary>
-    private static bool Holds(Document document, Caller caller, DateTimeOffset now) =>
+    internal static bool Holds(Document document, Caller caller, DateTimeOffset now) =>
         document.LockedBy == caller.UserId && document.LockKind == LockKinds.Editor && DocumentEndpoints.IsLocked(document, now);
 
-    private static async Task<Document?> EditableAsync(Guid id, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct) =>
+    internal static async Task<Document?> EditableAsync(Guid id, Caller caller, ObjectAccess access, MyDocsDbContext db, CancellationToken ct) =>
         await DocumentEndpoints.FindVisibleAsync(id, caller, access, db, ct) is { IsDeleted: false } document
             && await DocumentEndpoints.CanEditAsync(id, caller, access, db, ct)
             ? document
@@ -528,7 +638,14 @@ internal static partial class ChapterEndpoints
     {
         if (await db.DocumentDrafts.FirstOrDefaultAsync(d => d.DocumentId == document.Id, ct) is { } existing)
         {
-            return existing;
+            // Ohne eigene Änderungen gilt immer die Fassung, auch wenn sie inzwischen auf anderem Weg überschrieben wurde (310).
+            if (existing.ChangedSince is not null || (existing.BaseVersion == version.Number && existing.BaseRevision == version.Revision))
+            {
+                return existing;
+            }
+
+            db.DocumentDrafts.Remove(existing);
+            await db.SaveChangesAsync(ct);
         }
 
         var file = await ReadAsync(blobs, version, document.Title, ct);
@@ -538,7 +655,7 @@ internal static partial class ChapterEndpoints
             chapters.Add(chapter with { Body = await EmbeddedImagesAsync(chapter.Body, document.Id, caller, db, blobs, now, ct) });
         }
 
-        var draft = new DocumentDraft { DocumentId = document.Id, BaseVersion = version.Number, UpdatedAt = now, UpdatedBy = caller.UserId };
+        var draft = new DocumentDraft { DocumentId = document.Id, BaseVersion = version.Number, BaseRevision = version.Revision, UpdatedAt = now, UpdatedBy = caller.UserId };
         db.DocumentDrafts.Add(draft);
         await ReplaceAsync(db, draft, file.Title, file.Front, chapters, caller.UserId, now, ct, changed: false);
         await db.SaveChangesAsync(ct);
@@ -629,6 +746,8 @@ internal static partial class ChapterEndpoints
         {
             Editing = true,
             ChangedSince = draft.ChangedSince,
+            ChangedByName = draft.ChangedSince is null ? null : await db.Users.Where(u => u.Id == draft.UpdatedBy).Select(u => u.DisplayName).FirstOrDefaultAsync(ct),
+            Status = ReleaseStates.Draft,
             Attachments = await AttachmentsAsync(db, document.Id, ct),
         };
     }
@@ -637,7 +756,7 @@ internal static partial class ChapterEndpoints
         await db.DocumentAttachments.AsNoTracking().Where(a => a.DocumentId == id).OrderBy(a => a.CreatedAt)
             .Select(a => new AttachmentDto(a.Id, a.Name, a.Width, a.Height)).ToListAsync(ct);
 
-    private static string Shorten(string text) => text.Length > DocumentProcessor.MaxTextLength ? text[..DocumentProcessor.MaxTextLength] : text;
+    internal static string Shorten(string text) => text.Length > DocumentProcessor.MaxTextLength ? text[..DocumentProcessor.MaxTextLength] : text;
 
     private static IResult NotFound() => ApiProblems.Of(DocumentErrors.NotFound, StatusCodes.Status404NotFound);
 }

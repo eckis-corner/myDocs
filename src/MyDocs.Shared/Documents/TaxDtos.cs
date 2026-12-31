@@ -97,6 +97,9 @@ public sealed record TaxDocumentDto(Guid Id, string Title, string? Kind, DateOnl
     /// <summary>Dokumentnummer (234) wie <c>D-000123</c>.</summary>
     public string? Number { get; init; }
 
+    /// <summary>Status der aktuellen Fassung (<see cref="ReleaseStates"/>, 310).</summary>
+    public string? Status { get; init; }
+
     /// <summary>Bei Vorschlägen: das Stichwort, an dem er erkannt wurde, etwa „Lohnsteuerbescheinigung“.</summary>
     public string? Hint { get; init; }
 

@@ -19,6 +19,9 @@ public sealed record CheckoutEntry
     /// <summary>Version, auf der die lokale Datei aufbaut.</summary>
     public int BaseVersion { get; init; }
 
+    /// <summary>Stand des Entwurfs (310); null bei Check-outs aus älteren Versionen des Clients.</summary>
+    public int? BaseRevision { get; init; }
+
     /// <summary>SHA-256 der zuletzt hochgeladenen bzw. heruntergeladenen Fassung.</summary>
     public string UploadedHash { get; init; } = string.Empty;
 
@@ -138,6 +141,7 @@ public sealed class CheckoutEngine : IDisposable
             FileName = System.IO.Path.GetFileName(path),
             Path = path,
             BaseVersion = checkout.BaseVersion,
+            BaseRevision = checkout.BaseRevision,
             UploadedHash = await HashAsync(path, ct),
             CheckedOutAt = _time.GetUtcNow(),
         };
@@ -185,7 +189,7 @@ public sealed class CheckoutEngine : IDisposable
                 CheckoutUploadResult result;
                 await using (var file = new FileStream(entry.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                 {
-                    result = await new DocumentClient(http).UploadCheckoutAsync(entry.DocumentId, entry.BaseVersion, file, entry.FileName, "application/octet-stream", ct);
+                    result = await new DocumentClient(http).UploadCheckoutAsync(entry.DocumentId, entry.BaseVersion, entry.BaseRevision, file, entry.FileName, "application/octet-stream", ct);
                 }
 
                 var next = entry with
@@ -193,6 +197,7 @@ public sealed class CheckoutEngine : IDisposable
                     DocumentId = result.Document.Id,
                     Title = result.Document.Title,
                     BaseVersion = result.BaseVersion,
+                    BaseRevision = result.BaseRevision,
                     UploadedHash = hash,
                     Pending = false,
                     Conflict = entry.Conflict || result.Conflict,

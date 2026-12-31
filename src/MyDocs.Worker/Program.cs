@@ -26,5 +26,7 @@ app.MapPost(WorkerPaths.DocxPdf, (HttpRequest request, Tools tools, Cancellation
     tools.RunAsync(request, "in.docx", "application/pdf", tools.DocxToPdfAsync, ct));
 app.MapPost(WorkerPaths.Fonts, (HttpRequest request, Tools tools, CancellationToken ct) =>
     tools.RunAsync(request, "in.pdf", "text/plain; charset=utf-8", tools.FontsAsync, ct));
+app.MapPost(WorkerPaths.Stamp, (HttpRequest request, Tools tools, CancellationToken ct) =>
+    tools.RunAsync(request, "in.pdf", "application/pdf", tools.StampAsync, ct));
 
 await app.RunAsync();

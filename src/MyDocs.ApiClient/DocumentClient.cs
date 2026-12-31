@@ -34,6 +34,19 @@ public sealed class DocumentClient(HttpClient http)
     public Task SetArchivedAsync(Guid id, bool archived, CancellationToken ct = default) =>
         http.SendAsync(HttpMethod.Put, $"api/documents/{id}/archive", new DocumentArchiveRequest(archived), ct);
 
+    /// <summary>Freigeben, mit Änderungsnotiz (310).</summary>
+    public Task<DocumentDto> ReleaseAsync(Guid id, string? note = null, CancellationToken ct = default) =>
+        http.SendAsync<ReleaseRequest, DocumentDto>(HttpMethod.Post, $"api/documents/{id}/release", new ReleaseRequest(note), ct);
+
+    /// <summary>Freigabe zurücknehmen: Dieselbe Fassung ist wieder Entwurf.</summary>
+    public Task<DocumentDto> WithdrawReleaseAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<DocumentDto>($"api/documents/{id}/release/withdraw", ct);
+
+    /// <summary>Neue Fassung aus einem freigegebenen Dokument.</summary>
+    public Task<DocumentDto> NewDraftAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<DocumentDto>($"api/documents/{id}/draft", ct);
+
+    /// <summary>Neue Fassung verwerfen: Es gilt wieder die vorige.</summary>
+    public Task<DocumentDto> DiscardDraftAsync(Guid id, CancellationToken ct = default) => http.PostForAsync<DocumentDto>($"api/documents/{id}/draft/discard", ct);
+
     public Task RestoreAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Post, $"api/documents/{id}/restore", ct);
 
     /// <summary>Archiv oder Papierkorb (<see cref="ListViews"/>), eingegrenzt wie die Liste (259).</summary>
@@ -74,13 +87,13 @@ public sealed class DocumentClient(HttpClient http)
 
     public Task CheckInAsync(Guid id, CancellationToken ct = default) => http.SendAsync(HttpMethod.Delete, $"api/documents/{id}/checkout", ct);
 
-    public async Task<CheckoutUploadResult> UploadCheckoutAsync(Guid id, int baseVersion, Stream content, string fileName, string contentType, CancellationToken ct = default)
+    public async Task<CheckoutUploadResult> UploadCheckoutAsync(Guid id, int baseVersion, int? baseRevision, Stream content, string fileName, string contentType, CancellationToken ct = default)
     {
         using var form = new MultipartFormDataContent();
         var file = new StreamContent(content);
         file.Headers.ContentType = MediaTypeHeaderValue.TryParse(contentType, out var type) ? type : new MediaTypeHeaderValue("application/octet-stream");
         form.Add(file, "file", fileName);
-        using var message = new HttpRequestMessage(HttpMethod.Post, new Uri($"api/documents/{id}/checkout/versions?baseVersion={baseVersion}", UriKind.Relative)) { Content = form };
+        using var message = new HttpRequestMessage(HttpMethod.Post, new Uri($"api/documents/{id}/checkout/versions?baseVersion={baseVersion}{(baseRevision is { } revision ? $"&baseRevision={revision}" : string.Empty)}", UriKind.Relative)) { Content = form };
         using var response = await http.SendAsync(message, ct);
         await ApiException.EnsureSuccessAsync(response, ct);
         return (await System.Net.Http.Json.HttpContentJsonExtensions.ReadFromJsonAsync<CheckoutUploadResult>(response.Content, ct))!;

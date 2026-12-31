@@ -141,7 +141,7 @@ public sealed class CheckoutTests(ServerFixture server) : IClassFixture<ServerFi
     }
 
     [Fact]
-    public async Task EverySaveBecomesAVersionAndCheckInCleansUp()
+    public async Task EverySaveOverwritesTheDraftAndCheckInCleansUp()
     {
         var document = await UploadAsync("Version 1");
         using var engine = Engine();
@@ -151,15 +151,16 @@ public sealed class CheckoutTests(ServerFixture server) : IClassFixture<ServerFi
         Assert.True((await GetAsync(_bea, document.Id)).LockedByMe);
 
         await File.WriteAllTextAsync(entry.Path, "Version 2 aus Excel", Ct);
-        // Der Server speichert die Version, bevor der Client die Antwort verarbeitet hat: auf beides warten.
-        await WaitUntilAsync(async () => (await GetAsync(_bea, document.Id)).Versions.Count == 2 && engine.Entries.Single().BaseVersion == 2);
+        // Der Server speichert, bevor der Client die Antwort verarbeitet hat: auf beides warten.
+        await WaitUntilAsync(async () => (await GetAsync(_bea, document.Id)).Current.Revision == 1 && engine.Entries.Single().BaseRevision == 1);
         Assert.Equal("Version 2 aus Excel", await _bea.GetStringAsync($"/api/documents/{document.Id}/content", Ct));
 
         await File.WriteAllTextAsync(entry.Path, "Version 3", Ct);
         await engine.CheckInAsync(document.Id, Ct);
 
         var after = await GetAsync(_bea, document.Id);
-        Assert.Equal(3, after.Versions.Count);
+        Assert.Equal((1, 2), (Assert.Single(after.Versions).Number, after.Current.Revision));
+        Assert.Equal("Version 3", await _bea.GetStringAsync($"/api/documents/{document.Id}/content", Ct));
         Assert.Null(after.LockedByName);
         Assert.Empty(engine.Entries);
         Assert.False(Directory.Exists(Path.GetDirectoryName(entry.Path)));
@@ -199,7 +200,7 @@ public sealed class CheckoutTests(ServerFixture server) : IClassFixture<ServerFi
         // Sperre aufgehoben, Carl lädt eine eigene Version hoch.
         Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync($"/api/documents/{document.Id}/checkout", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _carl.PostAsync(new Uri($"/api/documents/{document.Id}/checkout", UriKind.Relative), null, Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await PostVersionAsync(_carl, $"/api/documents/{document.Id}/checkout/versions?baseVersion=1", "Carls Fassung")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await PostVersionAsync(_carl, $"/api/documents/{document.Id}/checkout/versions?baseVersion=1&baseRevision=0", "Carls Fassung")).StatusCode);
 
         await File.WriteAllTextAsync(entry.Path, "Beas Fassung", Ct);
         await engine.SyncAsync(document.Id, Ct);
@@ -217,6 +218,6 @@ public sealed class CheckoutTests(ServerFixture server) : IClassFixture<ServerFi
 
         // Weitere Speicherungen gehen an das Konfliktdokument.
         await File.WriteAllTextAsync(entry.Path, "Beas Fassung, ergänzt", Ct);
-        await WaitUntilAsync(async () => (await GetAsync(_bea, current.DocumentId)).Versions.Count == 2 && engine.Entries.Single().BaseVersion == 2);
+        await WaitUntilAsync(async () => (await GetAsync(_bea, current.DocumentId)).Current.Revision == 1 && engine.Entries.Single().BaseRevision == 1);
     }
 }

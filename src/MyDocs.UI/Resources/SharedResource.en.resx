@@ -55,9 +55,14 @@
   <data name="Audit_document-created" xml:space="preserve"><value>Document created</value></data>
   <data name="Audit_document-deleted" xml:space="preserve"><value>Document deleted</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Document opened</value></data>
+  <data name="Audit_document-draft-created" xml:space="preserve"><value>New version created</value></data>
+  <data name="Audit_document-draft-discarded" xml:space="preserve"><value>Draft discarded</value></data>
   <data name="Audit_document-kind-changed" xml:space="preserve"><value>Document type changed</value></data>
+  <data name="Audit_document-release-withdrawn" xml:space="preserve"><value>Release withdrawn</value></data>
+  <data name="Audit_document-released" xml:space="preserve"><value>Document released</value></data>
   <data name="Audit_document-reminder-set" xml:space="preserve"><value>Follow-up set</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Document restored</value></data>
+  <data name="Audit_document-saved" xml:space="preserve"><value>Draft saved</value></data>
   <data name="Audit_document-unarchived" xml:space="preserve"><value>Document taken out of the archive</value></data>
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Document removed from entry</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Document uploaded</value></data>
@@ -208,27 +213,25 @@
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="ChapterAdd" xml:space="preserve"><value>Chapter after this one</value></data>
   <data name="ChapterAddSub" xml:space="preserve"><value>Subchapter</value></data>
-  <data name="ChapterCommit" xml:space="preserve"><value>Save version</value></data>
-  <data name="ChapterCommitHelp" xml:space="preserve"><value>Appears in the change log of the PDF.</value></data>
-  <data name="ChapterCommitNote" xml:space="preserve"><value>What has changed?</value></data>
-  <data name="ChapterCommitted" xml:space="preserve"><value>Version saved.</value></data>
+  <data name="ChapterCommitted" xml:space="preserve"><value>Saved.</value></data>
   <data name="ChapterDelete" xml:space="preserve"><value>Delete chapter</value></data>
   <data name="ChapterDeleteConfirm" xml:space="preserve"><value>Delete chapter “{0}” with {1} subchapter(s)?</value></data>
-  <data name="ChapterDiscard" xml:space="preserve"><value>Discard changes</value></data>
-  <data name="ChapterDiscardConfirm" xml:space="preserve"><value>Discard the working copy and return to the last saved version?</value></data>
+  <data name="ChapterDiscard" xml:space="preserve"><value>Discard unsaved changes</value></data>
+  <data name="ChapterDiscardConfirm" xml:space="preserve"><value>Discard the unsaved changes and return to the saved state?</value></data>
   <data name="ChapterDown" xml:space="preserve"><value>Move down</value></data>
   <data name="ChapterEditorTitle" xml:space="preserve"><value>Chapter document</value></data>
-  <data name="ChapterError_conflict" xml:space="preserve"><value>There is a newer version by now. Please open it again.</value></data>
+  <data name="ChapterError_conflict" xml:space="preserve"><value>The document has been changed elsewhere in the meantime. Please open it again.</value></data>
   <data name="ChapterError_duplicate-key" xml:space="preserve"><value>Two chapters have the same key.</value></data>
   <data name="ChapterError_invalid-image" xml:space="preserve"><value>PNG or JPEG up to 5 MB only.</value></data>
   <data name="ChapterError_invalid-key" xml:space="preserve"><value>Invalid chapter key.</value></data>
   <data name="ChapterError_invalid-structure" xml:space="preserve"><value>The outline starts at level 1 and goes at most one level deeper at a time.</value></data>
   <data name="ChapterError_locked" xml:space="preserve"><value>Someone else is editing this document.</value></data>
-  <data name="ChapterError_no-draft" xml:space="preserve"><value>There is no working copy.</value></data>
+  <data name="ChapterError_no-draft" xml:space="preserve"><value>There is nothing to save.</value></data>
   <data name="ChapterError_no-file" xml:space="preserve"><value>No file selected.</value></data>
   <data name="ChapterError_not-chapter-document" xml:space="preserve"><value>This is not a chapter document or text file.</value></data>
   <data name="ChapterError_not-found" xml:space="preserve"><value>The document does not exist (anymore).</value></data>
   <data name="ChapterError_not-locked" xml:space="preserve"><value>You are not editing this document (lock expired?). Please open it again.</value></data>
+  <data name="ChapterError_released" xml:space="preserve"><value>The document is released. Create a new version to change it.</value></data>
   <data name="ChapterError_title-required" xml:space="preserve"><value>The document and every chapter need a title (at most 200 characters).</value></data>
   <data name="ChapterError_too-large" xml:space="preserve"><value>The file is too large.</value></data>
   <data name="ChapterError_too-long" xml:space="preserve"><value>The text is too long.</value></data>
@@ -241,14 +244,14 @@
   <data name="ChapterOutline" xml:space="preserve"><value>Outline</value></data>
   <data name="ChapterPdfSettings" xml:space="preserve"><value>PDF settings</value></data>
   <data name="ChapterPreview" xml:space="preserve"><value>Preview (PDF)</value></data>
-  <data name="ChapterRestore" xml:space="preserve"><value>Bring back version {0} of {1}</value></data>
-  <data name="ChapterRestored" xml:space="preserve"><value>Version {0} is now the working copy. “Save version” makes it the new version.</value></data>
-  <data name="ChapterSaving" xml:space="preserve"><value>Saving …</value></data>
+  <data name="ChapterRestore" xml:space="preserve"><value>Get the content of version {0} of {1}</value></data>
+  <data name="ChapterRestored" xml:space="preserve"><value>The content of version {0} is in the editor. “Save” takes it over into the draft.</value></data>
+  <data name="ChapterSaving" xml:space="preserve"><value>Not saved yet</value></data>
   <data name="ChapterSubtitle" xml:space="preserve"><value>Subtitle</value></data>
   <data name="ChapterTitle" xml:space="preserve"><value>Chapter title</value></data>
-  <data name="ChapterUnsavedSince" xml:space="preserve"><value>Unsaved changes since {0}</value></data>
+  <data name="ChapterUnsavedSince" xml:space="preserve"><value>Not saved yet, backed up since {0}</value></data>
   <data name="ChapterUp" xml:space="preserve"><value>Move up</value></data>
-  <data name="ChapterUpToDate" xml:space="preserve"><value>Matches the last saved version</value></data>
+  <data name="ChapterUpToDate" xml:space="preserve"><value>Saved</value></data>
   <data name="ChapterWarning_deep-heading" xml:space="preserve"><value>Headings deeper than level 4 became bold text.</value></data>
   <data name="ChapterWarning_front-matter" xml:space="preserve"><value>A foreign front matter (YAML) was removed.</value></data>
   <data name="ChapterWarning_html" xml:space="preserve"><value>HTML was removed.</value></data>
@@ -260,7 +263,7 @@
   <data name="CheckoutOpen" xml:space="preserve"><value>Open</value></data>
   <data name="CheckoutPending" xml:space="preserve"><value>Waiting for upload</value></data>
   <data name="CheckoutsEmpty" xml:space="preserve"><value>No files being edited.</value></data>
-  <data name="CheckoutsIntro" xml:space="preserve"><value>These files are checked out on this computer. Every save becomes a new version; “Done” uploads the last one and releases the lock.</value></data>
+  <data name="CheckoutsIntro" xml:space="preserve"><value>These files are checked out on this computer. Every save goes into the draft in myDocs; “Done” uploads the last one and releases the lock.</value></data>
   <data name="CheckoutsTitle" xml:space="preserve"><value>Being edited</value></data>
   <data name="CleanupEmpty" xml:space="preserve"><value>Nothing to clean up.</value></data>
   <data name="CleanupIntro" xml:space="preserve"><value>Documents whose suggested retention has ended. myDocs never deletes on its own: move them to the trash or keep them longer. The periods are suggestions, not legal advice.</value></data>
@@ -343,7 +346,7 @@
   <data name="DesktopNoticeConflict" xml:space="preserve"><value>Someone changed the document in the meantime. Your version is kept next to it as a conflict document.</value></data>
   <data name="DesktopNoticeInbox" xml:space="preserve"><value>In the inbox</value></data>
   <data name="DesktopNoticeOffline" xml:space="preserve"><value>No connection: the change will be uploaded once myDocs is reachable again.</value></data>
-  <data name="DesktopNoticeUploaded" xml:space="preserve"><value>Saved: new version uploaded.</value></data>
+  <data name="DesktopNoticeUploaded" xml:space="preserve"><value>Saved and uploaded.</value></data>
   <data name="DesktopOffline" xml:space="preserve"><value>No connection</value></data>
   <data name="DesktopRetry" xml:space="preserve"><value>Try again</value></data>
   <data name="DesktopServer" xml:space="preserve"><value>Address</value></data>
@@ -422,6 +425,7 @@
   <data name="DocumentDeleteSharedAll" xml:space="preserve"><value>“{0}” belongs to several entries: {1}. Deleting removes it from all of them; all versions go to the trash.</value></data>
   <data name="DocumentDiscardCheckout" xml:space="preserve"><value>Discard changes</value></data>
   <data name="DocumentDocxDownload" xml:space="preserve"><value>Download as Word</value></data>
+  <data name="DocumentDraftSaved" xml:space="preserve"><value>Draft saved.</value></data>
   <data name="DocumentEdit" xml:space="preserve"><value>Edit</value></data>
   <data name="DocumentEditInApp" xml:space="preserve"><value>Edit in the editor</value></data>
   <data name="DocumentEditInLibreOffice" xml:space="preserve"><value>Edit in LibreOffice</value></data>
@@ -437,11 +441,16 @@
   <data name="DocumentError_locked" xml:space="preserve"><value>Someone else is editing the document right now.</value></data>
   <data name="DocumentError_needs-object" xml:space="preserve"><value>A document belongs to at least one entry.</value></data>
   <data name="DocumentError_no-file" xml:space="preserve"><value>No file received.</value></data>
+  <data name="DocumentError_no-release" xml:space="preserve"><value>Files of this type have no release status.</value></data>
   <data name="DocumentError_not-found" xml:space="preserve"><value>This document does not exist or you may not see it.</value></data>
   <data name="DocumentError_not-locked" xml:space="preserve"><value>The document is not checked out.</value></data>
+  <data name="DocumentError_not-released" xml:space="preserve"><value>This is only possible once the document is released.</value></data>
+  <data name="DocumentError_only-version" xml:space="preserve"><value>There is no earlier version the document could return to.</value></data>
+  <data name="DocumentError_released" xml:space="preserve"><value>The document is released. Create a new version to change it.</value></data>
   <data name="DocumentError_reminder-date" xml:space="preserve"><value>The follow-up date must not be in the past.</value></data>
   <data name="DocumentError_reminder-invalid" xml:space="preserve"><value>Please check the interval (1 to 120 months) and the note.</value></data>
   <data name="DocumentError_reminder-person" xml:space="preserve"><value>This person may not see the file. Please choose someone else.</value></data>
+  <data name="DocumentError_stamp-failed" xml:space="preserve"><value>The “ENTWURF” (draft) stamp cannot be created right now. Please try again later.</value></data>
   <data name="DocumentError_task-title-required" xml:space="preserve"><value>Please enter a title for the task.</value></data>
   <data name="DocumentError_title-required" xml:space="preserve"><value>Please enter a title.</value></data>
   <data name="DocumentError_too-large" xml:space="preserve"><value>The file is too large (at most {1} MB).</value></data>
@@ -460,6 +469,8 @@
   <data name="DocumentFilterVersionsFrom" xml:space="preserve"><value>Versions from</value></data>
   <data name="DocumentFilterVersionsTo" xml:space="preserve"><value>Versions to</value></data>
   <data name="DocumentHasMacros" xml:space="preserve"><value>Contains macros: only open it if you trust the sender.</value></data>
+  <data name="DocumentHistory" xml:space="preserve"><value>History</value></data>
+  <data name="DocumentHistoryTitle" xml:space="preserve"><value>History of “{0}”</value></data>
   <data name="DocumentKind" xml:space="preserve"><value>Document type</value></data>
   <data name="DocumentKindActivate" xml:space="preserve"><value>Activate</value></data>
   <data name="DocumentKindActive" xml:space="preserve"><value>Active: offer in selection lists</value></data>
@@ -530,6 +541,7 @@
   <data name="DocumentOriginalName" xml:space="preserve"><value>Name at upload</value></data>
   <data name="DocumentPdfDownload" xml:space="preserve"><value>Download as PDF</value></data>
   <data name="DocumentPdfFreeze" xml:space="preserve"><value>File the PDF as a document of its own</value></data>
+  <data name="DocumentPdfFreezeDraft" xml:space="preserve"><value>Only after release</value></data>
   <data name="DocumentPdfFrozen" xml:space="preserve"><value>“{0}” filed.</value></data>
   <data name="DocumentPdfRefresh" xml:space="preserve"><value>Recreate the PDF with the current template</value></data>
   <data name="DocumentPdfRefreshing" xml:space="preserve"><value>The PDF is being recreated.</value></data>
@@ -537,6 +549,7 @@
   <data name="DocumentProcessing" xml:space="preserve"><value>Processing …</value></data>
   <data name="DocumentProcessingFailed" xml:space="preserve"><value>Text recognition and preview failed</value></data>
   <data name="DocumentReleaseLock" xml:space="preserve"><value>Release lock</value></data>
+  <data name="DocumentReplaceDraft" xml:space="preserve"><value>Replace the draft with a file</value></data>
   <data name="DocumentSource_camera" xml:space="preserve"><value>Camera</value></data>
   <data name="DocumentSource_desktop" xml:space="preserve"><value>Desktop</value></data>
   <data name="DocumentSource_mail" xml:space="preserve"><value>Email</value></data>
@@ -553,8 +566,8 @@
   <data name="DocumentUnlinkHere" xml:space="preserve"><value>Remove here only</value></data>
   <data name="DocumentUnlinked" xml:space="preserve"><value>“{0}” no longer belongs to this entry.</value></data>
   <data name="DocumentUpload" xml:space="preserve"><value>Upload</value></data>
+  <data name="DocumentUploadNextVersion" xml:space="preserve"><value>Upload a new version</value></data>
   <data name="DocumentVersionAdded" xml:space="preserve"><value>New version saved.</value></data>
-  <data name="DocumentVersionDownload" xml:space="preserve"><value>Version {0} of {1} ({2})</value></data>
   <data name="DocumentVersions" xml:space="preserve"><value>{0} versions</value></data>
   <data name="DocumentWebDavCopied" xml:space="preserve"><value>Address copied. It is only valid for you, until 24 hours after its last use or until you finish editing.</value></data>
   <data name="DocumentWebDavCopy" xml:space="preserve"><value>Copy address for editing</value></data>
@@ -567,6 +580,9 @@
   <data name="DownloadFailed" xml:space="preserve"><value>The download did not work. Please try again.</value></data>
   <data name="DownloadSaved" xml:space="preserve"><value>“{0}” is in your Downloads folder.</value></data>
   <data name="DownloadShow" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="DraftDiscard" xml:space="preserve"><value>Discard draft</value></data>
+  <data name="DraftDiscardConfirm" xml:space="preserve"><value>Discard version {1} of “{0}” with all its changes? The previous version then applies again. This cannot be undone.</value></data>
+  <data name="DraftDiscarded" xml:space="preserve"><value>Draft discarded. Version {1} of “{0}” applies again.</value></data>
   <data name="DropZone" xml:space="preserve"><value>Drag files here or click</value></data>
   <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="DuplicateAsVersion" xml:space="preserve"><value>Store as new version</value></data>
@@ -586,6 +602,9 @@
   <data name="EditorAlignCenter" xml:space="preserve"><value>Center column</value></data>
   <data name="EditorAlignLeft" xml:space="preserve"><value>Align column left</value></data>
   <data name="EditorAlignRight" xml:space="preserve"><value>Align column right</value></data>
+  <data name="EditorBackupDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="EditorBackupFound" xml:space="preserve"><value>Unsaved changes by {0} from {1} are still here. You can carry on or discard them.</value></data>
+  <data name="EditorBackupKeep" xml:space="preserve"><value>Carry on</value></data>
   <data name="EditorBold" xml:space="preserve"><value>Bold (Ctrl+B)</value></data>
   <data name="EditorBullets" xml:space="preserve"><value>Bulleted list</value></data>
   <data name="EditorCode" xml:space="preserve"><value>Code</value></data>
@@ -612,6 +631,7 @@
   <data name="EditorLinkHelp" xml:space="preserve"><value>http, https or mailto. First select the text that becomes the link.</value></data>
   <data name="EditorMarkHelp" xml:space="preserve"><value>Lower-case letters, digits and hyphen.</value></data>
   <data name="EditorMarkName" xml:space="preserve"><value>Bookmark name</value></data>
+  <data name="EditorMarkdownHelp" xml:space="preserve"><value>Help: everything Markdown can do</value></data>
   <data name="EditorMarkdownOnly" xml:space="preserve"><value>This chapter contains something the editor cannot show. It stays in Markdown mode so that nothing gets lost when saving.</value></data>
   <data name="EditorNotStarted" xml:space="preserve"><value>The editor could not start ({0}). You can edit the text as Markdown.</value></data>
   <data name="EditorNothingFound" xml:space="preserve"><value>Nothing found.</value></data>
@@ -624,6 +644,7 @@
   <data name="EditorRefEntry" xml:space="preserve"><value>Reference to an entry …</value></data>
   <data name="EditorRefMark" xml:space="preserve"><value>Reference to a bookmark …</value></data>
   <data name="EditorReference" xml:space="preserve"><value>Reference, bookmark or placeholder</value></data>
+  <data name="EditorReleased" xml:space="preserve"><value>This document is released and read-only. Create a new version to change it.</value></data>
   <data name="EditorRemove" xml:space="preserve"><value>Remove</value></data>
   <data name="EditorRowAbove" xml:space="preserve"><value>Row above</value></data>
   <data name="EditorRowBelow" xml:space="preserve"><value>Row below</value></data>
@@ -745,7 +766,12 @@
   <data name="HelpTopicCountOne" xml:space="preserve"><value>1 topic</value></data>
   <data name="HelpWholeGuide" xml:space="preserve"><value>Open as a page</value></data>
   <data name="HelpWindow" xml:space="preserve"><value>Help for this window</value></data>
+  <data name="HistoryNote" xml:space="preserve"><value>Change note</value></data>
+  <data name="HistoryPreview" xml:space="preserve"><value>View</value></data>
+  <data name="HistoryReleasedBy" xml:space="preserve"><value>Released</value></data>
+  <data name="HistorySavedBy" xml:space="preserve"><value>Saved</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Changes</value></data>
+  <data name="HistoryVersion" xml:space="preserve"><value>Version</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Areas</value></data>
   <data name="HomeIntro" xml:space="preserve"><value>myDocs manages your household's records: insurance policies, accounts, contracts and subscriptions as entries of their own with their documents, follow-ups and a person in charge. What is needed in an emergency goes to myLife.</value></data>
   <data name="HomeStatusUnreachable" xml:space="preserve"><value>The server cannot be reached. Please try again later.</value></data>
@@ -1022,6 +1048,8 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="NewDocumentInbox" xml:space="preserve"><value>The document goes to your inbox; you can assign it later.</value></data>
   <data name="NewDocumentLetter" xml:space="preserve"><value>Letter</value></data>
   <data name="NewDocumentNoTemplates" xml:space="preserve"><value>There are no visible formats with templates yet. The administrator enables formats under Settings; templates are under “Templates”.</value></data>
+  <data name="NewDraft" xml:space="preserve"><value>New version</value></data>
+  <data name="NewDraftCreated" xml:space="preserve"><value>Version {1} of “{0}” has been created and can be edited.</value></data>
   <data name="NewObject" xml:space="preserve"><value>New: {0}</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
   <data name="NotFoundText" xml:space="preserve"><value>The page you requested does not exist.</value></data>
@@ -1172,7 +1200,6 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="PdfDefaultLayout" xml:space="preserve"><value>Default layout template</value></data>
   <data name="PdfDefaultsIntro" xml:space="preserve"><value>Defaults for the PDF of chapter documents. Layout templates and individual documents can override them.</value></data>
   <data name="PdfDefaultsTitle" xml:space="preserve"><value>PDF</value></data>
-  <data name="PdfDraftWatermark" xml:space="preserve"><value>“Draft” watermark in the preview</value></data>
   <data name="PdfHideEmptyChapters" xml:space="preserve"><value>Hide empty chapters</value></data>
   <data name="PdfHideEmptyRelated" xml:space="preserve"><value>Hide related documents if there are none</value></data>
   <data name="PdfInherit" xml:space="preserve"><value>as inherited</value></data>
@@ -1238,6 +1265,22 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="RecoveryCodesIntro" xml:space="preserve"><value>Use a recovery code to sign in when the device with the authenticator app is missing. Each code works only once.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>{0} of 10 recovery codes left.</value></data>
   <data name="RecoveryCodesTitle" xml:space="preserve"><value>Recovery codes</value></data>
+  <data name="Release" xml:space="preserve"><value>Release</value></data>
+  <data name="ReleaseDone" xml:space="preserve"><value>“{0}” is released.</value></data>
+  <data name="ReleaseDoneMany" xml:space="preserve"><value>Released: {0}, already released or without status: {1}.</value></data>
+  <data name="ReleaseNone" xml:space="preserve"><value>no status</value></data>
+  <data name="ReleaseNote" xml:space="preserve"><value>What has changed? (optional)</value></data>
+  <data name="ReleaseNoteHelp" xml:space="preserve"><value>Appears in the history and, for chapter documents, in the change log of the PDF.</value></data>
+  <data name="ReleaseStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ReleaseText" xml:space="preserve"><value>After that, this version is read-only and the PDF no longer carries the “ENTWURF” (draft) stamp. To make changes, create a new version.</value></data>
+  <data name="ReleaseTextMany" xml:space="preserve"><value>Only documents with the status “Draft” are released; the others stay as they are.</value></data>
+  <data name="ReleaseTitle" xml:space="preserve"><value>Release “{0}”</value></data>
+  <data name="ReleaseTitleMany" xml:space="preserve"><value>Release {0} documents</value></data>
+  <data name="ReleaseWithdraw" xml:space="preserve"><value>Withdraw release</value></data>
+  <data name="ReleaseWithdrawConfirm" xml:space="preserve"><value>Version {1} of “{0}” becomes a draft again and can be changed. PDFs already sent or filed do not change with it.</value></data>
+  <data name="ReleaseWithdrawn" xml:space="preserve"><value>“{0}” is a draft again.</value></data>
+  <data name="Release_draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Release_released" xml:space="preserve"><value>Released</value></data>
   <data name="Reload" xml:space="preserve"><value>Reload</value></data>
   <data name="Reminder" xml:space="preserve"><value>Remind me to cancel</value></data>
   <data name="ReminderHelp" xml:space="preserve"><value>Creates a task in time to decide whether to cancel or renew.</value></data>
@@ -1566,7 +1609,7 @@ these tasks have been overdue for 14 days and now go to the whole household:
   <data name="TemplatesIntro_layout" xml:space="preserve"><value>Layout templates (.dotx/.docx) provide design and branding for the PDF of chapter documents. The content goes to {{Inhalt}}; everything before it is the cover page.</value></data>
   <data name="TemplatesTitle" xml:space="preserve"><value>Templates</value></data>
   <data name="TextEditorTitle" xml:space="preserve"><value>Text file</value></data>
-  <data name="TextUnsaved" xml:space="preserve"><value>Unsaved</value></data>
+  <data name="TextUnsaved" xml:space="preserve"><value>Not saved yet</value></data>
   <data name="ThinningDailyHelp" xml:space="preserve"><value>After that one per month</value></data>
   <data name="ThinningDailyUntilDays" xml:space="preserve"><value>One version per day up to (days)</value></data>
   <data name="ThinningEnabled" xml:space="preserve"><value>Thin out old versions</value></data>

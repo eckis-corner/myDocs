@@ -30,6 +30,9 @@ public interface IDocumentWorker
     /// <summary>Schriften, die ein PDF tatsächlich enthält (223).</summary>
     Task<IReadOnlyList<string>> FontsAsync(WorkerInput pdf, CancellationToken ct);
 
+    /// <summary>PDF mit dem Stempel „ENTWURF“ auf jeder Seite (311).</summary>
+    Task<T> StampAsync<T>(WorkerInput pdf, Func<Stream, Task<T>> consume, CancellationToken ct);
+
     Task<bool> IsHealthyAsync(CancellationToken ct);
 }
 
@@ -44,6 +47,7 @@ public sealed class HttpDocumentWorker(IHttpClientFactory clients, Microsoft.Ext
     private const string ThumbnailPath = "/v1/thumbnail";
     private const string DocxPdfPath = "/v1/docx-pdf";
     private const string FontsPath = "/v1/fonts";
+    private const string StampPath = "/v1/stamp";
 
     public bool IsConfigured => !string.IsNullOrWhiteSpace(options.Value.WorkerUrl);
 
@@ -67,6 +71,8 @@ public sealed class HttpDocumentWorker(IHttpClientFactory clients, Microsoft.Ext
             using var reader = new StreamReader(stream, System.Text.Encoding.UTF8);
             return (await reader.ReadToEndAsync(ct)).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         }, ct);
+
+    public Task<T> StampAsync<T>(WorkerInput pdf, Func<Stream, Task<T>> consume, CancellationToken ct) => PostAsync(StampPath, pdf, consume, ct);
 
     public async Task<bool> IsHealthyAsync(CancellationToken ct)
     {

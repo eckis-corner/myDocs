@@ -236,6 +236,8 @@ Ursprünglicher Auftrag M7.5 (196, 204):
 
 **Anleitung im Hilfefenster ✅ (17.12.2026):** Wie in cleverDocs steht die Anleitung rechts neben der Arbeit; ein geöffnetes Thema bleibt beim Seitenwechsel stehen. Erste Schritte ohne Abhaken, Menügruppe **Hilfe** (Entscheidungen 270 bis 273).
 
+**Freigabe und Editor ✅ (31.12.2026, lokal):** Status Entwurf und Freigegeben für Markdown, Text und Office, Speichern überschreibt den Entwurf, neue Fassung nur aus Freigegebenem, Historie, Stempel „ENTWURF“ im PDF; Editor über die volle Fensterhöhe mit Markdown-Hilfe (Entscheidungen 310 bis 313).
+
 ## Als Nächstes
 
 1. ~~Abnahme auf der DS1520+~~ **erledigt (30.11.2026):** myDocs läuft auf der Synology.

@@ -32,7 +32,7 @@ Der Client merkt sich die Anmeldung im Schlüsselspeicher des Systems (Anmeldein
 ## 3. Office-Dateien bearbeiten
 
 - Bei einem Dokument **Bearbeiten** (Stift-Symbol): Die Datei wird ausgecheckt und mit der Standard-App geöffnet. Andere sehen „In Bearbeitung von …“.
-- **Jedes Speichern** wird eine neue Version; eine Benachrichtigung bestätigt es.
+- **Jedes Speichern** überschreibt den Entwurf auf dem Server; eine Benachrichtigung bestätigt es. Ein freigegebenes Dokument braucht zuerst **Neue Fassung**.
 - Ohne Netz weiterarbeiten geht: Die Änderung wird hochgeladen, sobald myDocs erreichbar ist, auch nach einem Neustart des Clients.
 - **Fertig** (Menü am Dokument oder Seite **In Bearbeitung**) lädt die letzte Fassung hoch und gibt das Dokument frei.
 - Hat jemand das Dokument in der Zwischenzeit geändert (etwa nach Aufheben der Sperre), wird nichts überschrieben: Die eigene Fassung erscheint als „… (Konflikt …)“ daneben.

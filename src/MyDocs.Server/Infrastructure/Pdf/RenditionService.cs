@@ -65,7 +65,7 @@ public sealed class RenditionService(MyDocsDbContext db, BlobStore blobs, IDocum
         var images = await ImagesAsync(documentId, ct);
         var input = new RenditionInput(file.Title, file.Front, file.Chapters, settings, values.Resolve, id => images.GetValueOrDefault(id))
         {
-            Watermark = watermark && settings.DraftWatermark == true,
+            Watermark = watermark,
         };
         return DocxBuilder.Build(await ReadAsync(layoutVersion.BlobHash, ct), input);
     }

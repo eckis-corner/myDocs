@@ -21,6 +21,15 @@ public static class AuditActions
     public const string ObjectViewed = "object-viewed";
     public const string DocumentUploaded = "document-uploaded";
     public const string DocumentVersionAdded = "document-version-added";
+
+    /// <summary>Entwurf gespeichert, also überschrieben (310); Details: Nummer und Datei.</summary>
+    public const string DocumentSaved = "document-saved";
+    public const string DocumentReleased = "document-released";
+    public const string DocumentReleaseWithdrawn = "document-release-withdrawn";
+
+    /// <summary>Neue Fassung aus einem freigegebenen Dokument (310) bzw. diese wieder verworfen.</summary>
+    public const string DocumentDraftCreated = "document-draft-created";
+    public const string DocumentDraftDiscarded = "document-draft-discarded";
     public const string DocumentDownloaded = "document-downloaded";
     public const string DocumentDeleted = "document-deleted";
     public const string DocumentRestored = "document-restored";

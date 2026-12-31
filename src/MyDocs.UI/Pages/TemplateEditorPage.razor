@@ -8,7 +8,7 @@
 @inject NavigationManager Navigation
 
 <PageTitle>@(_name ?? L["TemplatesTitle"]) – myDocs</PageTitle>
-<WindowHelp Window="vorlage-bearbeiten" Title="@(_name ?? L["TemplatesTitle"])" Topics="vorlagen, markdown, layoutvorlage" />
+<WindowHelp Window="vorlage-bearbeiten" Title="@(_name ?? L["TemplatesTitle"])" Topics="vorlagen, markdown-schreibweise, markdown, layoutvorlage" />
 <NavigationLock ConfirmExternalNavigation="_dirty" OnBeforeInternalNavigation="ConfirmLeaveAsync" />
 
 @if (_error is { } error)
@@ -22,7 +22,7 @@ else if (_content is null)
 }
 else
 {
-    <MudStack Spacing="2">
+    <div class="mydocs-editor-page">
         <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
             <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" aria-label="@L["Back"]" Href="templates" />
             <MudText Typo="Typo.h5" HtmlTag="h1">@_name</MudText>
@@ -59,7 +59,7 @@ else
             <MudTextField T="string" Value="_text" ValueChanged="TextChanged" Variant="Variant.Outlined" Lines="28" Immediate Class="text-editor"
                           UserAttributes="@(new() { ["data-testid"] = "template-text", ["spellcheck"] = "false" })" />
         }
-    </MudStack>
+    </div>
 }
 
 @code {

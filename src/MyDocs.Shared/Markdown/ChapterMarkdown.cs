@@ -62,7 +62,6 @@ public static partial class ChapterMarkdown
             Bool(yaml, "aenderungsverzeichnis", settings.ChangeLog);
             Bool(yaml, "tabellenGebaendert", settings.BandedTables);
             Bool(yaml, "leereKapitelAusblenden", settings.HideEmptyChapters);
-            Bool(yaml, "wasserzeichenEntwurf", settings.DraftWatermark);
             Bool(yaml, "brief", settings.LetterMode);
         }
 
@@ -455,7 +454,6 @@ public static partial class ChapterMarkdown
                 ChangeLog = B(pdf, "aenderungsverzeichnis"),
                 BandedTables = B(pdf, "tabellenGebaendert"),
                 HideEmptyChapters = B(pdf, "leereKapitelAusblenden"),
-                DraftWatermark = B(pdf, "wasserzeichenEntwurf"),
                 LetterMode = B(pdf, "brief"),
             };
         }

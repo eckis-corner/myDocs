@@ -59,6 +59,17 @@ public sealed class VersionThinningTests(ServerFixture server) : IClassFixture<S
         Assert.Empty(VersionThinning.Plan(versions.Take(2).ToList(), Now, Rule));
     }
 
+    /// <summary>Freigegebene Fassungen bleiben alle (310).</summary>
+    [Fact]
+    public void ReleasedVersionsAlwaysStay()
+    {
+        var versions = Enumerable.Range(1, 4).Select(n => V(n, TimeSpan.FromDays(50) - TimeSpan.FromMinutes(n))).Append(V(5, TimeSpan.Zero)).ToList();
+        Assert.Equal([2, 3], VersionThinning.Plan(versions, Now, Rule));
+
+        versions[2].ReleasedAt = Now;
+        Assert.Equal([2], VersionThinning.Plan(versions, Now, Rule));
+    }
+
     [Theory]
     [InlineData(30, 365, true)]
     [InlineData(30, 30, true)]
@@ -170,9 +181,9 @@ public sealed class VersionThinningTests(ServerFixture server) : IClassFixture<S
         for (var number = 1; number <= versions; number++)
         {
             using var form = new MultipartFormDataContent();
-            var file = new ByteArrayContent(Encoding.UTF8.GetBytes($"{name} Fassung {number} {Guid.NewGuid()}"));
-            file.Headers.ContentType = new MediaTypeHeaderValue("text/plain");
-            form.Add(file, "file", $"{name}.txt");
+            var file = new ByteArrayContent(Encoding.UTF8.GetBytes($"%PDF {name} Fassung {number} {Guid.NewGuid()}"));
+            file.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+            form.Add(file, "file", $"{name}.pdf");
             var path = number == 1 ? $"/api/objects/{objectId}/documents" : $"/api/documents/{id}/versions";
             var response = await client.PostAsync(new Uri(path, UriKind.Relative), form, Ct);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);

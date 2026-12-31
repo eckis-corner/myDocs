@@ -55,9 +55,14 @@
   <data name="Audit_document-created" xml:space="preserve"><value>Dokument angelegt</value></data>
   <data name="Audit_document-deleted" xml:space="preserve"><value>Dokument gelöscht</value></data>
   <data name="Audit_document-downloaded" xml:space="preserve"><value>Dokument geöffnet</value></data>
+  <data name="Audit_document-draft-created" xml:space="preserve"><value>Neue Fassung angelegt</value></data>
+  <data name="Audit_document-draft-discarded" xml:space="preserve"><value>Entwurf verworfen</value></data>
   <data name="Audit_document-kind-changed" xml:space="preserve"><value>Dokumentart geändert</value></data>
+  <data name="Audit_document-release-withdrawn" xml:space="preserve"><value>Freigabe zurückgenommen</value></data>
+  <data name="Audit_document-released" xml:space="preserve"><value>Dokument freigegeben</value></data>
   <data name="Audit_document-reminder-set" xml:space="preserve"><value>Wiedervorlage gesetzt</value></data>
   <data name="Audit_document-restored" xml:space="preserve"><value>Dokument wiederhergestellt</value></data>
+  <data name="Audit_document-saved" xml:space="preserve"><value>Entwurf gespeichert</value></data>
   <data name="Audit_document-unarchived" xml:space="preserve"><value>Dokument aus dem Archiv geholt</value></data>
   <data name="Audit_document-unassigned" xml:space="preserve"><value>Dokument vom Eintrag gelöst</value></data>
   <data name="Audit_document-uploaded" xml:space="preserve"><value>Dokument hochgeladen</value></data>
@@ -208,27 +213,25 @@
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="ChapterAdd" xml:space="preserve"><value>Kapitel dahinter</value></data>
   <data name="ChapterAddSub" xml:space="preserve"><value>Unterkapitel</value></data>
-  <data name="ChapterCommit" xml:space="preserve"><value>Fassung speichern</value></data>
-  <data name="ChapterCommitHelp" xml:space="preserve"><value>Steht im Änderungsverzeichnis des PDF.</value></data>
-  <data name="ChapterCommitNote" xml:space="preserve"><value>Was hat sich geändert?</value></data>
-  <data name="ChapterCommitted" xml:space="preserve"><value>Fassung gespeichert.</value></data>
+  <data name="ChapterCommitted" xml:space="preserve"><value>Gespeichert.</value></data>
   <data name="ChapterDelete" xml:space="preserve"><value>Kapitel löschen</value></data>
   <data name="ChapterDeleteConfirm" xml:space="preserve"><value>Kapitel „{0}“ samt {1} Unterkapitel(n) löschen?</value></data>
-  <data name="ChapterDiscard" xml:space="preserve"><value>Änderungen verwerfen</value></data>
-  <data name="ChapterDiscardConfirm" xml:space="preserve"><value>Den Arbeitsstand verwerfen und zur letzten Fassung zurückkehren?</value></data>
+  <data name="ChapterDiscard" xml:space="preserve"><value>Ungespeicherte Änderungen verwerfen</value></data>
+  <data name="ChapterDiscardConfirm" xml:space="preserve"><value>Die ungespeicherten Änderungen verwerfen und zum gespeicherten Stand zurückkehren?</value></data>
   <data name="ChapterDown" xml:space="preserve"><value>Nach unten</value></data>
   <data name="ChapterEditorTitle" xml:space="preserve"><value>Kapiteldokument</value></data>
-  <data name="ChapterError_conflict" xml:space="preserve"><value>Inzwischen gibt es eine neuere Version. Bitte neu öffnen.</value></data>
+  <data name="ChapterError_conflict" xml:space="preserve"><value>Das Dokument wurde inzwischen auf anderem Weg geändert. Bitte neu öffnen.</value></data>
   <data name="ChapterError_duplicate-key" xml:space="preserve"><value>Zwei Kapitel haben dieselbe Kennung.</value></data>
   <data name="ChapterError_invalid-image" xml:space="preserve"><value>Nur PNG oder JPEG bis 5 MB.</value></data>
   <data name="ChapterError_invalid-key" xml:space="preserve"><value>Ungültige Kennung eines Kapitels.</value></data>
   <data name="ChapterError_invalid-structure" xml:space="preserve"><value>Die Gliederung beginnt mit Ebene 1 und springt höchstens eine Ebene tiefer.</value></data>
   <data name="ChapterError_locked" xml:space="preserve"><value>Jemand anderes bearbeitet das Dokument gerade.</value></data>
-  <data name="ChapterError_no-draft" xml:space="preserve"><value>Es gibt keinen Arbeitsstand.</value></data>
+  <data name="ChapterError_no-draft" xml:space="preserve"><value>Es gibt nichts zu speichern.</value></data>
   <data name="ChapterError_no-file" xml:space="preserve"><value>Keine Datei ausgewählt.</value></data>
   <data name="ChapterError_not-chapter-document" xml:space="preserve"><value>Das ist kein Kapiteldokument bzw. keine Textdatei.</value></data>
   <data name="ChapterError_not-found" xml:space="preserve"><value>Das Dokument gibt es nicht (mehr).</value></data>
   <data name="ChapterError_not-locked" xml:space="preserve"><value>Du bearbeitest das Dokument gerade nicht (Sperre abgelaufen?). Bitte neu öffnen.</value></data>
+  <data name="ChapterError_released" xml:space="preserve"><value>Das Dokument ist freigegeben. Lege zum Ändern eine neue Fassung an.</value></data>
   <data name="ChapterError_title-required" xml:space="preserve"><value>Dokument und jedes Kapitel brauchen einen Titel (höchstens 200 Zeichen).</value></data>
   <data name="ChapterError_too-large" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
   <data name="ChapterError_too-long" xml:space="preserve"><value>Der Text ist zu lang.</value></data>
@@ -241,14 +244,14 @@
   <data name="ChapterOutline" xml:space="preserve"><value>Gliederung</value></data>
   <data name="ChapterPdfSettings" xml:space="preserve"><value>PDF-Einstellungen</value></data>
   <data name="ChapterPreview" xml:space="preserve"><value>Vorschau (PDF)</value></data>
-  <data name="ChapterRestore" xml:space="preserve"><value>Version {0} vom {1} zurückholen</value></data>
-  <data name="ChapterRestored" xml:space="preserve"><value>Version {0} ist jetzt der Arbeitsstand. „Fassung speichern“ macht sie zur neuen Version.</value></data>
-  <data name="ChapterSaving" xml:space="preserve"><value>Wird gespeichert …</value></data>
+  <data name="ChapterRestore" xml:space="preserve"><value>Inhalt von Fassung {0} vom {1} holen</value></data>
+  <data name="ChapterRestored" xml:space="preserve"><value>Der Inhalt von Fassung {0} ist im Editor. „Speichern“ übernimmt ihn in den Entwurf.</value></data>
+  <data name="ChapterSaving" xml:space="preserve"><value>Noch nicht gespeichert</value></data>
   <data name="ChapterSubtitle" xml:space="preserve"><value>Untertitel</value></data>
   <data name="ChapterTitle" xml:space="preserve"><value>Kapiteltitel</value></data>
-  <data name="ChapterUnsavedSince" xml:space="preserve"><value>Ungespeicherte Änderungen seit {0}</value></data>
+  <data name="ChapterUnsavedSince" xml:space="preserve"><value>Noch nicht gespeichert, gesichert seit {0}</value></data>
   <data name="ChapterUp" xml:space="preserve"><value>Nach oben</value></data>
-  <data name="ChapterUpToDate" xml:space="preserve"><value>Entspricht der letzten Fassung</value></data>
+  <data name="ChapterUpToDate" xml:space="preserve"><value>Gespeichert</value></data>
   <data name="ChapterWarning_deep-heading" xml:space="preserve"><value>Überschriften tiefer als Ebene 4 sind fetter Text geworden.</value></data>
   <data name="ChapterWarning_front-matter" xml:space="preserve"><value>Ein fremder Vorspann (YAML) wurde entfernt.</value></data>
   <data name="ChapterWarning_html" xml:space="preserve"><value>HTML wurde entfernt.</value></data>
@@ -260,7 +263,7 @@
   <data name="CheckoutOpen" xml:space="preserve"><value>Öffnen</value></data>
   <data name="CheckoutPending" xml:space="preserve"><value>Wartet auf Upload</value></data>
   <data name="CheckoutsEmpty" xml:space="preserve"><value>Keine Dateien in Bearbeitung.</value></data>
-  <data name="CheckoutsIntro" xml:space="preserve"><value>Diese Dateien sind auf diesem Rechner ausgecheckt. Jede Speicherung wird eine neue Version; „Fertig“ lädt die letzte hoch und hebt die Sperre auf.</value></data>
+  <data name="CheckoutsIntro" xml:space="preserve"><value>Diese Dateien sind auf diesem Rechner ausgecheckt. Jede Speicherung landet im Entwurf in myDocs; „Fertig“ lädt die letzte hoch und hebt die Sperre auf.</value></data>
   <data name="CheckoutsTitle" xml:space="preserve"><value>In Bearbeitung</value></data>
   <data name="CleanupEmpty" xml:space="preserve"><value>Nichts aufzuräumen.</value></data>
   <data name="CleanupIntro" xml:space="preserve"><value>Dokumente, deren vorgeschlagene Aufbewahrung abgelaufen ist. myDocs löscht nie selbst: Lege sie in den Papierkorb oder behalte sie länger. Die Fristen sind Vorschläge, keine Rechtsberatung.</value></data>
@@ -343,7 +346,7 @@
   <data name="DesktopNoticeConflict" xml:space="preserve"><value>Jemand hat das Dokument inzwischen geändert. Deine Fassung liegt als Konfliktdokument daneben.</value></data>
   <data name="DesktopNoticeInbox" xml:space="preserve"><value>Im Posteingang</value></data>
   <data name="DesktopNoticeOffline" xml:space="preserve"><value>Keine Verbindung: Die Änderung wird hochgeladen, sobald myDocs wieder erreichbar ist.</value></data>
-  <data name="DesktopNoticeUploaded" xml:space="preserve"><value>Gespeichert: neue Version hochgeladen.</value></data>
+  <data name="DesktopNoticeUploaded" xml:space="preserve"><value>Gespeichert und hochgeladen.</value></data>
   <data name="DesktopOffline" xml:space="preserve"><value>Keine Verbindung</value></data>
   <data name="DesktopRetry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="DesktopServer" xml:space="preserve"><value>Adresse</value></data>
@@ -422,6 +425,7 @@
   <data name="DocumentDeleteSharedAll" xml:space="preserve"><value>„{0}“ gehört zu mehreren Einträgen: {1}. Löschen nimmt es bei allen weg; alle Versionen kommen in den Papierkorb.</value></data>
   <data name="DocumentDiscardCheckout" xml:space="preserve"><value>Änderungen verwerfen</value></data>
   <data name="DocumentDocxDownload" xml:space="preserve"><value>Als Word herunterladen</value></data>
+  <data name="DocumentDraftSaved" xml:space="preserve"><value>Entwurf gespeichert.</value></data>
   <data name="DocumentEdit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="DocumentEditInApp" xml:space="preserve"><value>Im Editor bearbeiten</value></data>
   <data name="DocumentEditInLibreOffice" xml:space="preserve"><value>In LibreOffice bearbeiten</value></data>
@@ -437,11 +441,16 @@
   <data name="DocumentError_locked" xml:space="preserve"><value>Jemand anderes bearbeitet das Dokument gerade.</value></data>
   <data name="DocumentError_needs-object" xml:space="preserve"><value>Ein Dokument gehört zu mindestens einem Eintrag.</value></data>
   <data name="DocumentError_no-file" xml:space="preserve"><value>Keine Datei erhalten.</value></data>
+  <data name="DocumentError_no-release" xml:space="preserve"><value>Dateien dieser Art haben keinen Freigabestatus.</value></data>
   <data name="DocumentError_not-found" xml:space="preserve"><value>Dieses Dokument gibt es nicht oder du darfst es nicht sehen.</value></data>
   <data name="DocumentError_not-locked" xml:space="preserve"><value>Das Dokument ist nicht ausgecheckt.</value></data>
+  <data name="DocumentError_not-released" xml:space="preserve"><value>Das geht erst, wenn das Dokument freigegeben ist.</value></data>
+  <data name="DocumentError_only-version" xml:space="preserve"><value>Es gibt keine frühere Fassung, zu der das Dokument zurückkehren könnte.</value></data>
+  <data name="DocumentError_released" xml:space="preserve"><value>Das Dokument ist freigegeben. Lege zum Ändern eine neue Fassung an.</value></data>
   <data name="DocumentError_reminder-date" xml:space="preserve"><value>Das Datum der Wiedervorlage darf nicht in der Vergangenheit liegen.</value></data>
   <data name="DocumentError_reminder-invalid" xml:space="preserve"><value>Bitte Intervall (1 bis 120 Monate) und Hinweis prüfen.</value></data>
   <data name="DocumentError_reminder-person" xml:space="preserve"><value>Diese Person darf die Datei nicht sehen. Bitte eine andere wählen.</value></data>
+  <data name="DocumentError_stamp-failed" xml:space="preserve"><value>Der Stempel „ENTWURF“ lässt sich gerade nicht erzeugen. Bitte später noch einmal versuchen.</value></data>
   <data name="DocumentError_task-title-required" xml:space="preserve"><value>Bitte einen Titel für den Vorgang eingeben.</value></data>
   <data name="DocumentError_title-required" xml:space="preserve"><value>Bitte eine Bezeichnung eingeben.</value></data>
   <data name="DocumentError_too-large" xml:space="preserve"><value>Die Datei ist zu groß (höchstens {1} MB).</value></data>
@@ -460,6 +469,8 @@
   <data name="DocumentFilterVersionsFrom" xml:space="preserve"><value>Versionen von</value></data>
   <data name="DocumentFilterVersionsTo" xml:space="preserve"><value>Versionen bis</value></data>
   <data name="DocumentHasMacros" xml:space="preserve"><value>Enthält Makros: nur öffnen, wenn du dem Absender vertraust.</value></data>
+  <data name="DocumentHistory" xml:space="preserve"><value>Historie</value></data>
+  <data name="DocumentHistoryTitle" xml:space="preserve"><value>Historie von „{0}“</value></data>
   <data name="DocumentKind" xml:space="preserve"><value>Dokumentart</value></data>
   <data name="DocumentKindActivate" xml:space="preserve"><value>Aktivieren</value></data>
   <data name="DocumentKindActive" xml:space="preserve"><value>Aktiv: in den Auswahllisten anbieten</value></data>
@@ -530,6 +541,7 @@
   <data name="DocumentOriginalName" xml:space="preserve"><value>Name beim Hochladen</value></data>
   <data name="DocumentPdfDownload" xml:space="preserve"><value>Als PDF herunterladen</value></data>
   <data name="DocumentPdfFreeze" xml:space="preserve"><value>PDF als eigenes Dokument ablegen</value></data>
+  <data name="DocumentPdfFreezeDraft" xml:space="preserve"><value>Erst nach der Freigabe</value></data>
   <data name="DocumentPdfFrozen" xml:space="preserve"><value>„{0}“ abgelegt.</value></data>
   <data name="DocumentPdfRefresh" xml:space="preserve"><value>PDF mit aktueller Vorlage neu erzeugen</value></data>
   <data name="DocumentPdfRefreshing" xml:space="preserve"><value>Das PDF wird neu erzeugt.</value></data>
@@ -537,6 +549,7 @@
   <data name="DocumentProcessing" xml:space="preserve"><value>Wird verarbeitet …</value></data>
   <data name="DocumentProcessingFailed" xml:space="preserve"><value>Texterkennung und Vorschau fehlgeschlagen</value></data>
   <data name="DocumentReleaseLock" xml:space="preserve"><value>Sperre aufheben</value></data>
+  <data name="DocumentReplaceDraft" xml:space="preserve"><value>Entwurf durch eine Datei ersetzen</value></data>
   <data name="DocumentSource_camera" xml:space="preserve"><value>Kamera</value></data>
   <data name="DocumentSource_desktop" xml:space="preserve"><value>Desktop</value></data>
   <data name="DocumentSource_mail" xml:space="preserve"><value>Mail</value></data>
@@ -553,13 +566,13 @@
   <data name="DocumentUnlinkHere" xml:space="preserve"><value>Nur hier entfernen</value></data>
   <data name="DocumentUnlinked" xml:space="preserve"><value>„{0}“ gehört nicht mehr zu diesem Eintrag.</value></data>
   <data name="DocumentUpload" xml:space="preserve"><value>Hochladen</value></data>
+  <data name="DocumentUploadNextVersion" xml:space="preserve"><value>Neue Fassung hochladen</value></data>
   <data name="DocumentVersionAdded" xml:space="preserve"><value>Neue Version gespeichert.</value></data>
-  <data name="DocumentVersionDownload" xml:space="preserve"><value>Version {0} vom {1} ({2})</value></data>
   <data name="DocumentVersions" xml:space="preserve"><value>{0} Versionen</value></data>
   <data name="DocumentWebDavCopied" xml:space="preserve"><value>Adresse kopiert. Sie gilt nur für dich, bis 24 Stunden nach der letzten Nutzung oder bis du die Bearbeitung beendest.</value></data>
   <data name="DocumentWebDavCopy" xml:space="preserve"><value>Adresse zum Bearbeiten kopieren</value></data>
   <data name="DocumentWebDavCopyFailed" xml:space="preserve"><value>Kopieren nicht möglich. Adresse: {0}</value></data>
-  <data name="DocumentWebDavOpening" xml:space="preserve"><value>{0} öffnet das Dokument. Jedes Speichern legt eine neue Version an; Schließen beendet die Bearbeitung.</value></data>
+  <data name="DocumentWebDavOpening" xml:space="preserve"><value>{0} öffnet das Dokument. Jedes Speichern landet im Entwurf; Schließen beendet die Bearbeitung.</value></data>
   <data name="DocumentsAllArchived" xml:space="preserve"><value>Keine aktuellen Dokumente. Im Archiv: {0}.</value></data>
   <data name="DocumentsEmpty" xml:space="preserve"><value>Noch keine Dokumente. Lade Policen, Verträge, Schreiben oder Fotos hoch, je bis {0} MB.</value></data>
   <data name="DocumentsTitle" xml:space="preserve"><value>Dokumente</value></data>
@@ -567,6 +580,9 @@
   <data name="DownloadFailed" xml:space="preserve"><value>Das Herunterladen hat nicht geklappt. Bitte noch einmal versuchen.</value></data>
   <data name="DownloadSaved" xml:space="preserve"><value>„{0}“ liegt im Ordner „Downloads“.</value></data>
   <data name="DownloadShow" xml:space="preserve"><value>Im Ordner zeigen</value></data>
+  <data name="DraftDiscard" xml:space="preserve"><value>Entwurf verwerfen</value></data>
+  <data name="DraftDiscardConfirm" xml:space="preserve"><value>Fassung {1} von „{0}“ mit allen Änderungen verwerfen? Danach gilt wieder die vorige Fassung. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="DraftDiscarded" xml:space="preserve"><value>Entwurf verworfen. Für „{0}“ gilt wieder Fassung {1}.</value></data>
   <data name="DropZone" xml:space="preserve"><value>Dateien hierher ziehen oder klicken</value></data>
   <data name="Duplicate" xml:space="preserve"><value>Duplizieren</value></data>
   <data name="DuplicateAsVersion" xml:space="preserve"><value>Als neue Version ablegen</value></data>
@@ -586,6 +602,9 @@
   <data name="EditorAlignCenter" xml:space="preserve"><value>Spalte zentriert</value></data>
   <data name="EditorAlignLeft" xml:space="preserve"><value>Spalte linksbündig</value></data>
   <data name="EditorAlignRight" xml:space="preserve"><value>Spalte rechtsbündig</value></data>
+  <data name="EditorBackupDiscard" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="EditorBackupFound" xml:space="preserve"><value>Ungespeicherte Änderungen von {0} vom {1} sind noch da. Du kannst weiterarbeiten oder sie verwerfen.</value></data>
+  <data name="EditorBackupKeep" xml:space="preserve"><value>Weiterarbeiten</value></data>
   <data name="EditorBold" xml:space="preserve"><value>Fett (Strg+B)</value></data>
   <data name="EditorBullets" xml:space="preserve"><value>Aufzählung</value></data>
   <data name="EditorCode" xml:space="preserve"><value>Code</value></data>
@@ -612,6 +631,7 @@
   <data name="EditorLinkHelp" xml:space="preserve"><value>http, https oder mailto. Zuerst den Text markieren, der zum Link wird.</value></data>
   <data name="EditorMarkHelp" xml:space="preserve"><value>Kleinbuchstaben, Ziffern und Bindestrich.</value></data>
   <data name="EditorMarkName" xml:space="preserve"><value>Name der Textmarke</value></data>
+  <data name="EditorMarkdownHelp" xml:space="preserve"><value>Hilfe: alle Möglichkeiten von Markdown</value></data>
   <data name="EditorMarkdownOnly" xml:space="preserve"><value>Dieses Kapitel enthält etwas, das der Editor nicht darstellen kann. Es bleibt im Markdown-Modus, damit beim Speichern nichts verloren geht.</value></data>
   <data name="EditorNotStarted" xml:space="preserve"><value>Der Editor ließ sich nicht starten ({0}). Der Text lässt sich als Markdown bearbeiten.</value></data>
   <data name="EditorNothingFound" xml:space="preserve"><value>Nichts gefunden.</value></data>
@@ -624,6 +644,7 @@
   <data name="EditorRefEntry" xml:space="preserve"><value>Verweis auf einen Eintrag …</value></data>
   <data name="EditorRefMark" xml:space="preserve"><value>Verweis auf eine Textmarke …</value></data>
   <data name="EditorReference" xml:space="preserve"><value>Verweis, Textmarke oder Platzhalter</value></data>
+  <data name="EditorReleased" xml:space="preserve"><value>Dieses Dokument ist freigegeben und lässt sich nur lesen. Lege zum Ändern eine neue Fassung an.</value></data>
   <data name="EditorRemove" xml:space="preserve"><value>Entfernen</value></data>
   <data name="EditorRowAbove" xml:space="preserve"><value>Zeile darüber</value></data>
   <data name="EditorRowBelow" xml:space="preserve"><value>Zeile darunter</value></data>
@@ -745,7 +766,12 @@
   <data name="HelpTopicCountOne" xml:space="preserve"><value>1 Thema</value></data>
   <data name="HelpWholeGuide" xml:space="preserve"><value>Als Seite öffnen</value></data>
   <data name="HelpWindow" xml:space="preserve"><value>Hilfe zu diesem Fenster</value></data>
+  <data name="HistoryNote" xml:space="preserve"><value>Änderungsnotiz</value></data>
+  <data name="HistoryPreview" xml:space="preserve"><value>Ansehen</value></data>
+  <data name="HistoryReleasedBy" xml:space="preserve"><value>Freigegeben</value></data>
+  <data name="HistorySavedBy" xml:space="preserve"><value>Gespeichert</value></data>
   <data name="HistoryTitle" xml:space="preserve"><value>Änderungen</value></data>
+  <data name="HistoryVersion" xml:space="preserve"><value>Fassung</value></data>
   <data name="HomeAreas" xml:space="preserve"><value>Bereiche</value></data>
   <data name="HomeIntro" xml:space="preserve"><value>myDocs verwaltet die Unterlagen eures Haushalts: Versicherungen, Konten, Verträge und Abos als eigene Einträge mit ihren Dokumenten, mit Wiedervorlage und Zuständigkeit. Was im Ernstfall gebraucht wird, übernimmt myLife.</value></data>
   <data name="HomeStatusUnreachable" xml:space="preserve"><value>Der Server ist nicht erreichbar. Bitte versuche es später erneut.</value></data>
@@ -1022,6 +1048,8 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="NewDocumentInbox" xml:space="preserve"><value>Das Dokument kommt in deinen Posteingang; zuordnen kannst du es später.</value></data>
   <data name="NewDocumentLetter" xml:space="preserve"><value>Brief</value></data>
   <data name="NewDocumentNoTemplates" xml:space="preserve"><value>Es gibt noch keine sichtbaren Formate mit Vorlagen. Formate schaltet der Administrator unter Einstellungen frei, Vorlagen stehen unter „Vorlagen“.</value></data>
+  <data name="NewDraft" xml:space="preserve"><value>Neue Fassung</value></data>
+  <data name="NewDraftCreated" xml:space="preserve"><value>Fassung {1} von „{0}“ ist angelegt und lässt sich bearbeiten.</value></data>
   <data name="NewObject" xml:space="preserve"><value>Neu: {0}</value></data>
   <data name="No" xml:space="preserve"><value>Nein</value></data>
   <data name="NotFoundText" xml:space="preserve"><value>Die aufgerufene Seite gibt es nicht.</value></data>
@@ -1172,7 +1200,6 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="PdfDefaultLayout" xml:space="preserve"><value>Standard-Layoutvorlage</value></data>
   <data name="PdfDefaultsIntro" xml:space="preserve"><value>Grundeinstellungen für das PDF der Kapiteldokumente. Layoutvorlagen und einzelne Dokumente können sie überstimmen.</value></data>
   <data name="PdfDefaultsTitle" xml:space="preserve"><value>PDF</value></data>
-  <data name="PdfDraftWatermark" xml:space="preserve"><value>Wasserzeichen „Entwurf“ in der Vorschau</value></data>
   <data name="PdfHideEmptyChapters" xml:space="preserve"><value>Leere Kapitel ausblenden</value></data>
   <data name="PdfHideEmptyRelated" xml:space="preserve"><value>Mitgeltende ausblenden, wenn keine</value></data>
   <data name="PdfInherit" xml:space="preserve"><value>wie übergeordnet</value></data>
@@ -1238,6 +1265,22 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="RecoveryCodesIntro" xml:space="preserve"><value>Mit einem Wiederherstellungscode meldest du dich an, wenn das Gerät mit der Authenticator-App fehlt. Jeder Code gilt nur einmal.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Noch {0} von 10 Wiederherstellungscodes übrig.</value></data>
   <data name="RecoveryCodesTitle" xml:space="preserve"><value>Wiederherstellungscodes</value></data>
+  <data name="Release" xml:space="preserve"><value>Freigeben</value></data>
+  <data name="ReleaseDone" xml:space="preserve"><value>„{0}“ ist freigegeben.</value></data>
+  <data name="ReleaseDoneMany" xml:space="preserve"><value>Freigegeben: {0}, schon freigegeben oder ohne Status: {1}.</value></data>
+  <data name="ReleaseNone" xml:space="preserve"><value>ohne Status</value></data>
+  <data name="ReleaseNote" xml:space="preserve"><value>Was hat sich geändert? (freiwillig)</value></data>
+  <data name="ReleaseNoteHelp" xml:space="preserve"><value>Steht in der Historie und bei Kapiteldokumenten im Änderungsverzeichnis des PDF.</value></data>
+  <data name="ReleaseStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ReleaseText" xml:space="preserve"><value>Danach lässt sich diese Fassung nur noch lesen und das PDF trägt keinen Stempel „ENTWURF“ mehr. Zum Ändern legst du eine neue Fassung an.</value></data>
+  <data name="ReleaseTextMany" xml:space="preserve"><value>Freigegeben werden nur Dokumente im Status „Entwurf“; die übrigen bleiben, wie sie sind.</value></data>
+  <data name="ReleaseTitle" xml:space="preserve"><value>„{0}“ freigeben</value></data>
+  <data name="ReleaseTitleMany" xml:space="preserve"><value>{0} Dokumente freigeben</value></data>
+  <data name="ReleaseWithdraw" xml:space="preserve"><value>Freigabe zurücknehmen</value></data>
+  <data name="ReleaseWithdrawConfirm" xml:space="preserve"><value>Fassung {1} von „{0}“ wird wieder zum Entwurf und lässt sich ändern. Schon verschickte oder abgelegte PDF ändern sich nicht mit.</value></data>
+  <data name="ReleaseWithdrawn" xml:space="preserve"><value>„{0}“ ist wieder ein Entwurf.</value></data>
+  <data name="Release_draft" xml:space="preserve"><value>Entwurf</value></data>
+  <data name="Release_released" xml:space="preserve"><value>Freigegeben</value></data>
   <data name="Reload" xml:space="preserve"><value>Neu laden</value></data>
   <data name="Reminder" xml:space="preserve"><value>An Kündigung erinnern</value></data>
   <data name="ReminderHelp" xml:space="preserve"><value>Legt rechtzeitig einen Vorgang „Kündigen oder verlängern?“ an.</value></data>
@@ -1566,11 +1609,11 @@ diese Vorgänge sind seit 14 Tagen überfällig und gehen jetzt an den ganzen Ha
   <data name="TemplatesIntro_layout" xml:space="preserve"><value>Layoutvorlagen (.dotx/.docx) liefern Design und Branding für das PDF der Kapiteldokumente. Der Inhalt kommt an {{Inhalt}}, alles davor ist das Deckblatt.</value></data>
   <data name="TemplatesTitle" xml:space="preserve"><value>Vorlagen</value></data>
   <data name="TextEditorTitle" xml:space="preserve"><value>Textdatei</value></data>
-  <data name="TextUnsaved" xml:space="preserve"><value>Ungespeichert</value></data>
+  <data name="TextUnsaved" xml:space="preserve"><value>Noch nicht gespeichert</value></data>
   <data name="ThinningDailyHelp" xml:space="preserve"><value>Danach eine je Monat</value></data>
   <data name="ThinningDailyUntilDays" xml:space="preserve"><value>Je Tag eine Version bis (Tage)</value></data>
   <data name="ThinningEnabled" xml:space="preserve"><value>Alte Versionen ausdünnen</value></data>
-  <data name="ThinningIntro" xml:space="preserve"><value>Jede Speicherung eines Dokuments ist eine neue Version. Eingeschaltet dünnt myDocs einmal täglich aus: In den ersten Tagen bleibt jede Version, danach die letzte Version je Tag und nach Ablauf der zweiten Frist die letzte je Monat.</value></data>
+  <data name="ThinningIntro" xml:space="preserve"><value>Jede neue Fassung und jeder erneute Upload ist eine neue Version. Eingeschaltet dünnt myDocs einmal täglich aus: In den ersten Tagen bleibt jede Version, danach die letzte Version je Tag und nach Ablauf der zweiten Frist die letzte je Monat.</value></data>
   <data name="ThinningKeepAllDays" xml:space="preserve"><value>Alle Versionen behalten (Tage)</value></data>
   <data name="ThinningKeeps" xml:space="preserve"><value>Immer erhalten bleiben die erste und die aktuelle Version sowie Versionen mit Änderungsnotiz. Dokumente mit dauerhafter Aufbewahrung, ausgecheckte Dokumente und Dokumente aus dem Editor bleiben unberührt. Entfernte Versionen lassen sich nur aus einer älteren Sicherung zurückholen.</value></data>
   <data name="ThinningPreview" xml:space="preserve"><value>Vorschau</value></data>

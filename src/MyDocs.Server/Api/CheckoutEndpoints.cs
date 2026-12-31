@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using MyDocs.Server.Data;
 using MyDocs.Server.Infrastructure;
 using MyDocs.Server.Infrastructure.Audit;
+using MyDocs.Server.Infrastructure.Documents;
 using MyDocs.Server.Infrastructure.Files;
 using MyDocs.Server.Infrastructure.Objects;
 using MyDocs.Server.Infrastructure.Processing;
@@ -17,7 +18,7 @@ using MyDocs.Shared.Household;
 namespace MyDocs.Server.Api;
 
 /// <summary>
-/// Check-out und Check-in (17, 156): Wer ausgecheckt hat, lädt jede gespeicherte Fassung als neue Version hoch;
+/// Check-out und Check-in (17, 156): Jede Speicherung dessen, der ausgecheckt hat, überschreibt den Entwurf (310);
 /// andere sehen „in Bearbeitung von …“ und laden nichts hoch. Die Sperre hält 24 Stunden ab dem letzten Lebenszeichen.
 /// Hat sich das Dokument trotzdem geändert (Sperre abgelaufen oder aufgehoben), entsteht keine stille Überschreibung,
 /// sondern ein eigenes Konfliktdokument an denselben Einträgen.
@@ -34,7 +35,7 @@ internal static class CheckoutEndpoints
         return app;
     }
 
-    private static async Task<IResult> CheckOutAsync(Guid id, Guid? entry, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, AuditLog audit, CancellationToken ct)
+    private static async Task<IResult> CheckOutAsync(Guid id, Guid? entry, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, VersionWriter writer, AuditLog audit, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await EditableAsync(id, caller, access, db, ct) is not { } document)
@@ -48,14 +49,19 @@ internal static class CheckoutEndpoints
             return ApiProblems.Of(DocumentErrors.Locked, StatusCodes.Status409Conflict);
         }
 
+        var current = await writer.CurrentAsync(id, ct);
+        if (VersionWriter.IsReleased(current))
+        {
+            return ApiProblems.Of(DocumentErrors.Released, StatusCodes.Status409Conflict);
+        }
+
         document.LockedBy = caller.UserId;
         document.LockedAt = DocumentEndpoints.IsLocked(document, now) ? document.LockedAt : now;
         document.LockExpiresAt = now + CheckoutRules.LockLifetime;
         document.LockKind = LockKinds.Checkout;
-        var number = await db.DocumentVersions.Where(v => v.DocumentId == id).MaxAsync(v => v.Number, ct);
         audit.Add(AuditActions.DocumentCheckedOut, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title);
         await db.SaveChangesAsync(ct);
-        return TypedResults.Ok(new CheckoutDto(await DocumentEndpoints.ToDtoAsync(document, caller, access, db, ct, entry), number, document.LockExpiresAt.Value));
+        return TypedResults.Ok(new CheckoutDto(await DocumentEndpoints.ToDtoAsync(document, caller, access, db, ct, entry), current.Number, document.LockExpiresAt.Value) { BaseRevision = current.Revision });
     }
 
     /// <summary>Lebenszeichen des Clients: Die Sperre hält wieder 24 Stunden.</summary>
@@ -108,8 +114,8 @@ internal static class CheckoutEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<IResult> UploadAsync(Guid id, int baseVersion, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
-        BlobStore blobs, ProcessingScheduler processing, AuditLog audit, IOptions<MyDocsOptions> options, CancellationToken ct)
+    private static async Task<IResult> UploadAsync(Guid id, int baseVersion, int? baseRevision, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
+        BlobStore blobs, VersionWriter writer, ProcessingScheduler processing, AuditLog audit, IOptions<MyDocsOptions> options, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await EditableAsync(id, caller, access, db, ct) is not { } document)
@@ -124,24 +130,25 @@ internal static class CheckoutEndpoints
         }
 
         var now = access.Now;
-        var current = await db.DocumentVersions.Where(v => v.DocumentId == id).OrderByDescending(v => v.Number).FirstAsync(ct);
+        var current = await writer.CurrentAsync(id, ct);
         var latest = current.Number;
         // Die lokale Datei heißt nach dem Format; gemerkt bleibt, wie sie einmal hochgeladen wurde.
         upload = upload with { OriginalName = current.OriginalName };
         var holder = document.LockedBy == caller.UserId && DocumentEndpoints.IsLocked(document, now);
         var lockedByOther = DocumentEndpoints.IsLocked(document, now) && document.LockedBy != caller.UserId;
-        if (holder && latest == baseVersion)
+        if (holder && latest == baseVersion && (baseRevision is null || baseRevision == current.Revision) && !VersionWriter.IsReleased(current))
         {
-            db.DocumentVersions.Add(DocumentEndpoints.Version(id, latest + 1, upload, caller.UserId, now));
-            await processing.EnqueueAsync(upload.Hash, upload.FileName, ct);
+            // Der Entwurf wird überschrieben (310); Dateien ohne Freigabe bekommen weiter je Speicherung eine Version.
+            var overwrites = current.IsDraft;
+            var saved = await writer.SaveAsync(current, upload, caller.UserId, now, ct);
             document.ContentText = await processing.TextAsync(upload.Hash, ct);
             document.UpdatedAt = now;
             document.LockExpiresAt = now + CheckoutRules.LockLifetime;
             await SearchIndex.UpdateAsync(db, document, ct);
-            audit.Add(AuditActions.DocumentVersionAdded, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
-                details: $"{latest + 1}: {upload.FileName} (Check-out)");
+            audit.Add(overwrites ? AuditActions.DocumentSaved : AuditActions.DocumentVersionAdded, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
+                details: $"{saved.Number}: {upload.FileName} (Check-out)");
             await db.SaveChangesAsync(ct);
-            return TypedResults.Ok(new CheckoutUploadResult(await DocumentEndpoints.ToDtoAsync(document, caller, access, db, ct), false, latest + 1));
+            return TypedResults.Ok(new CheckoutUploadResult(await DocumentEndpoints.ToDtoAsync(document, caller, access, db, ct), false, saved.Number) { BaseRevision = saved.Revision });
         }
 
         // Konflikt: Jemand anderes hat inzwischen eine Version hochgeladen oder hält die Sperre. Nichts wird überschrieben.
@@ -174,7 +181,7 @@ internal static class CheckoutEndpoints
             Title = title.Length > 200 ? title[..200] : title,
             Kind = document.Kind,
             DocumentDate = document.DocumentDate,
-            Note = $"Konfliktversion zu „{document.Title}“: beim Speichern gab es dort schon Version {latest}{(lockedByOther ? ", in Bearbeitung von jemand anderem" : string.Empty)}.",
+            Note = $"Konfliktversion zu „{document.Title}“: beim Speichern war dort Version {latest} schon freigegeben oder von jemand anderem geändert{(lockedByOther ? ", in Bearbeitung von jemand anderem" : string.Empty)}.",
             CreatedAt = now,
             CreatedBy = userId,
             UpdatedAt = now,

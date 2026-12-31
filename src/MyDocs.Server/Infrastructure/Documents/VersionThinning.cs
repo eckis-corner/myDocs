@@ -14,7 +14,7 @@ namespace MyDocs.Server.Infrastructure.Documents;
 /// <summary>
 /// Ausdünnen alter Versionen (27, 250), einmal täglich mit dem Papierkorb, nur wenn der Administrator es eingeschaltet hat.
 /// Jünger als „alles behalten“ bleibt jede Version, bis „je Tag“ die letzte Version jedes Tages, danach die letzte jedes
-/// Monats. Immer bleiben die erste und die aktuelle Version sowie Versionen mit Änderungsnotiz. Ganz ausgenommen sind
+/// Monats. Immer bleiben die erste und die aktuelle Version, freigegebene Fassungen (310) sowie Versionen mit Änderungsnotiz. Ganz ausgenommen sind
 /// Dokumente mit dauerhafter Aufbewahrung, ausgecheckte Dokumente, Dokumente im Papierkorb und Markdown-Dokumente aus dem
 /// Editor, deren Fassungen das Änderungsverzeichnis bilden. Eine verschlüsselte Datei verschwindet erst, wenn keine Version
 /// mehr auf sie verweist.
@@ -40,7 +40,7 @@ public sealed partial class VersionThinning(IServiceProvider services, SettingsS
         foreach (var bucket in versions.Where(v => now - v.CreatedAt > keepAll).GroupBy(v => Bucket(v.CreatedAt, now - v.CreatedAt > daily)))
         {
             drop.AddRange(bucket.OrderByDescending(v => v.Number).Skip(1)
-                .Where(v => v.Number != first && v.Number != latest && string.IsNullOrWhiteSpace(v.Note))
+                .Where(v => v.Number != first && v.Number != latest && string.IsNullOrWhiteSpace(v.Note) && v.ReleasedAt is null)
                 .Select(v => v.Number));
         }
 

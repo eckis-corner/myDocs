@@ -109,6 +109,8 @@ public sealed class CompanyTests(ServerFixture server) : IClassFixture<ServerFix
     public async Task TheUpdateCreatesCompaniesOnceAndLinksThem()
     {
         var first = await CreateAsync("insurance", Insurance("Upgrade Versicherung"));
+        // Die Testuhr steht: Ohne Abstand ist offen, welcher Eintrag der ältere ist und der Firma die Schreibweise gibt.
+        server.Clock.Advance(TimeSpan.FromSeconds(1));
         var second = await CreateAsync("insurance", Insurance("upgrade versicherung"));
         var contact = await CreateAsync("contact", new ObjectData { Title = "Frau Muster", Fields = new() { ["name"] = "Muster", ["company"] = "Upgrade Makler GmbH" } });
         var lent = await CreateAsync("loan", new ObjectData { Title = "Privat verliehen", Fields = new() { ["loanDirection"] = "owedToMe", ["counterparty"] = "Upgrade Nachbar" } });

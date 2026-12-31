@@ -516,6 +516,7 @@ public static partial class HelpContent
                     "Händler, Kaufdatum, Preis und **Garantie bis** wie bei einer Anschaffung eintragen, den Kaufbeleg anhängen.",
                 ],
                 [
+                    "In der Liste steht unter **Art**, was es genau ist, etwa Fernseher, Server oder Service. Über das Feld **Art** oben filterst du danach, ein Klick auf die Spalte sortiert.",
                     "Passwörter gehören nicht in myDocs. Unter **Eintrag im Passwortmanager** steht nur, wo das Passwort liegt.",
                     "Beim Service ist **Initialer Login** der Zugang direkt nach der Installation. Für den Administrator wählst du den **Passwortmanager** und nennst den Eintrag darin. Passwörter vor dem Hochladen auch aus der Compose-Datei nehmen, etwa in eine `.env`.",
                     "Am Server und an der Domain zeigt der Abschnitt **Verknüpfungen**, welche Services dazugehören.",

@@ -782,6 +782,12 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 313 | Editorfläche und Markdown-Hilfe | Hauptmenü, Gliederung und Text stehen nebeneinander und reichen bis zum unteren Fensterrand; Gliederung und Text scrollen getrennt, auf schmalen Bildschirmen stehen sie untereinander. **?** in der Werkzeugleiste öffnet rechts die Übersicht aller Schreibweisen mit Ergebnis; ein Test prüft, dass der Editor jedes Beispiel annimmt. |
 | 314 | Gliederung | Unterkapitel stehen je Ebene eingerückt (vorher ging das in der deutschen Oberfläche durch ein Komma in der CSS-Angabe verloren). **Auswählen** über der Gliederung zeigt Kästchen, um mehrere Kapitel auf einmal zu löschen, mit einer Rückfrage. Ein Kapitel nimmt seine Unterkapitel mit; einzeln abgewählte bleiben und rücken auf. Ein Kapitel muss bleiben; endgültig wird das Löschen erst mit **Speichern** (312). |
 
+## Runde 84 (31.12.2026, Art in Technik & Netzwerk)
+
+| Nr. | Thema | Entscheidung |
+| --- | --- | --- |
+| 315 | Art in Technik & Netzwerk | Ergänzt 249 und 305: Die Spalte **Art** zeigt die genauere Art (Fernseher / Beamer, Server / NAS, Heimnetz …), darunter klein die Art des Eintrags; ein Service hat keine genauere und heißt **Service**. Die Spalte ist sortierbar. Ein Auswahlfeld **Art** über der Liste filtert nach Technikgerät, Netzwerk oder Service im Ganzen oder nach einer genaueren Art; angeboten wird nur, was in der Liste vorkommt. Weitere Bereiche mit mehreren Arten können das so bekommen (`KindFieldsByArea` in `AreaPage`). |
+
 ## Offen
 
 | Thema | Was fehlt |

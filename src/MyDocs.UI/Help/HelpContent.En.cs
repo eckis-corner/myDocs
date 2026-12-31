@@ -516,6 +516,7 @@ public static partial class HelpContent
                     "Enter retailer, purchase date, price and **Warranty until** as for a purchase, and attach the receipt.",
                 ],
                 [
+                    "In the list, **Type** says exactly what an entry is, such as TV, server or service. Use the **Type** field at the top to filter by it; click the column to sort.",
                     "Passwords don't belong in myDocs. **Entry in password manager** only says where the password is kept.",
                     "For a service, **Initial login** is the access right after installation. For the administrator, choose the **password manager** and name the entry in it. Remove passwords from the Compose file before uploading, for example into a `.env`.",
                     "The server and the domain show the services that belong to them under **Linked entries**.",

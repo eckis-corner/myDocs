@@ -399,6 +399,7 @@ Voraussetzung: Es gibt zwei Releases, etwa `v1.0.0` und `v1.0.1`, und die Synolo
 - [ ] Ein Gerät hat die Prüfung „alle 12 Monate“; mit **Garantie bis** in drei Wochen steht die Frist „Garantie oder Gewährleistung endet“ auf dem Dashboard
 - [ ] Kaufbeleg als **Rechnung** angehängt → kein Aufbewahrungsende; Gerät auf **abgegeben** → Ende 2 Jahre danach
 - [ ] Nach dem nächsten Abgleich mit myLife: keiner der Einträge ist dort; ein verknüpftes **Gerät** unter Digitales geht wie bisher
+- [ ] In der Liste steht unter **Art** etwa „Fernseher / Beamer“ oder „Service“; Klick auf die Spalte sortiert, das Feld **Art** filtert nach Technikgerät, Netzwerk, Service oder einer genaueren Art (315)
 
 ## 31. Ausdünnen alter Versionen (250, als A)
 

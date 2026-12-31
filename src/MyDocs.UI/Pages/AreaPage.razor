@@ -79,6 +79,17 @@ else
                 <ToolBarContent>
                     <MudTextField T="string" @bind-Value="_filter" Placeholder="@L["Filter"]" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
                                   Immediate Clearable Class="mt-0" />
+                    @if (_kindFields.Count > 0)
+                    {
+                        <MudSelect T="string" Value="_kind" ValueChanged="k => _kind = k ?? string.Empty" Label="@L["ObjectType"]" ToStringFunc="KindOption" Margin="Margin.Dense"
+                                   Class="mt-0 ml-4" Style="max-width: 320px" data-testid="kind-filter">
+                            <MudSelectItem T="string" Value="string.Empty">@KindOption(string.Empty)</MudSelectItem>
+                            @foreach (var option in KindOptions())
+                            {
+                                <MudSelectItem T="string" Value="option" Class="@(option.Contains('/') ? "pl-8" : null)">@KindOption(option)</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
                 </ToolBarContent>
                 <HeaderContent>
                     @if (_selection.Active)
@@ -90,6 +101,10 @@ else
                     {
                         <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="o => Terms(o).NextDebit ?? DateOnly.MaxValue">@L["ContractNextDebit"]</MudTableSortLabel></MudTh>
                         <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="CancelOrder">@L["ContractCancelBy"]</MudTableSortLabel></MudTh>
+                    }
+                    else if (_kindFields.Count > 0)
+                    {
+                        <MudTh><MudTableSortLabel T="ObjectSummaryDto" SortBy="Kind">@L["ObjectType"]</MudTableSortLabel></MudTh>
                     }
                     else if (_columns.Count == 0)
                     {
@@ -145,6 +160,16 @@ else
                             }
                         </MudTd>
                     }
+                    else if (_kindFields.Count > 0)
+                    {
+                        <MudTd DataLabel="@L["ObjectType"]" data-testid="row-kind">
+                            @Kind(context)
+                            @if (Kind(context) != Catalog.Type(context.TypeKey))
+                            {
+                                <MudText Typo="Typo.caption" HtmlTag="div" Class="mydocs-muted">@Catalog.Type(context.TypeKey)</MudText>
+                            }
+                        </MudTd>
+                    }
                     else if (_columns.Count == 0)
                     {
                         <MudTd DataLabel="@L["ObjectType"]">@Catalog.Type(context.TypeKey)</MudTd>
@@ -195,6 +220,20 @@ else
 
     private List<FieldDefinition> _columns = [];
 
+    /// <summary>
+    /// Bereiche mit mehreren Arten, deren Spalte „Art“ genauer ist (Fernseher statt Technikgerät) und sich filtern und sortieren
+    /// lässt (315): je Art des Eintrags das Feld dafür, <c>null</c> ohne eigenes Feld.
+    /// </summary>
+    private static readonly Dictionary<int, Dictionary<string, string?>> KindFieldsByArea = new()
+    {
+        [17] = new(StringComparer.Ordinal) { ["techDevice"] = "techDeviceKind", ["network"] = "networkKind", ["service"] = null },
+    };
+
+    private Dictionary<string, FieldDefinition?> _kindFields = [];
+
+    /// <summary>Gewählte Art: leer für alle, „techDevice“ für alle Technikgeräte, „techDevice/tv“ nur für Fernseher.</summary>
+    private string _kind = string.Empty;
+
     private decimal _next30Days;
     private Dictionary<Guid, ContractTerms> _terms = [];
 
@@ -220,6 +259,10 @@ else
         _contracts = _types is [{ Key: ContractTerms.TypeKey }];
         _columns = _types is [var only] && ColumnsByType.TryGetValue(only.Key, out var keys)
             ? [.. keys.Select(k => only.Fields.First(f => f.Key == k))]
+            : [];
+        _kind = string.Empty;
+        _kindFields = KindFieldsByArea.TryGetValue(Number, out var kinds)
+            ? _types.ToDictionary(t => t.Key, t => kinds.GetValueOrDefault(t.Key) is { } key ? t.Fields.First(f => f.Key == key) : null)
             : [];
         _canCreate = AuthState is not null && (await AuthState).User.IsInRole(HouseholdRoles.Member);
         await LoadAsync();
@@ -250,17 +293,44 @@ else
         }
 
         _items = items;
+        if (_kind.Length > 0 && !KindOptions().Contains(_kind))
+        {
+            _kind = string.Empty;
+        }
     }
 
-    private string Summary(ObjectSummaryDto item) => EntrySummary.Of(item, Catalog, Directory);
+    private string Summary(ObjectSummaryDto item) =>
+        EntrySummary.Of(item, Catalog, Directory, _kindFields.GetValueOrDefault(item.TypeKey) is { } field ? [field] : null);
+
+    /// <summary>Die genauere Art, etwa „Fernseher / Beamer“; ohne Angabe die Art des Eintrags.</summary>
+    private string Kind(ObjectSummaryDto item) =>
+        _kindFields.GetValueOrDefault(item.TypeKey) is { } field && Column(item, field) is { Length: > 0 } kind ? kind : Catalog.Type(item.TypeKey);
+
+    private string? KindValue(ObjectSummaryDto item) =>
+        _kindFields.GetValueOrDefault(item.TypeKey) is { } field && new ObjectData { Fields = item.Fields }.Get(field.Key) is { Length: > 0 } value ? $"{item.TypeKey}/{value}" : null;
+
+    /// <summary>Zur Wahl steht nur, was in der Liste vorkommt: je Art des Eintrags, darunter die genaueren.</summary>
+    private List<string> KindOptions() =>
+        [.. _types.Where(t => (_items ?? []).Any(o => o.TypeKey == t.Key)).SelectMany(t => (_items ?? []).Where(o => o.TypeKey == t.Key)
+            .Select(KindValue).OfType<string>().Distinct().OrderBy(KindOption, StringComparer.CurrentCultureIgnoreCase).Prepend(t.Key))];
+
+    private string KindOption(string? option) =>
+        string.IsNullOrEmpty(option) ? L["DocumentFilterAll"]
+        : option.Split('/') is [var type, var value] && _kindFields.GetValueOrDefault(type) is { } field ? Catalog.Display(field, value, Directory.TitleOf)
+        : Catalog.Type(option);
+
+    private bool MatchesKind(ObjectSummaryDto item) => _kind.Length == 0 || item.TypeKey == _kind || KindValue(item) == _kind;
 
     private string Column(ObjectSummaryDto item, FieldDefinition field) =>
         new ObjectData { Fields = item.Fields }.Get(field.Key) is { Length: > 0 } value ? Catalog.Display(field, value, Directory.TitleOf) : string.Empty;
 
-    private bool Matches(ObjectSummaryDto item) =>
+    private bool Matches(ObjectSummaryDto item) => MatchesKind(item) && MatchesText(item);
+
+    private bool MatchesText(ObjectSummaryDto item) =>
         string.IsNullOrWhiteSpace(_filter)
         || item.Title.Contains(_filter, StringComparison.CurrentCultureIgnoreCase)
         || Summary(item).Contains(_filter, StringComparison.CurrentCultureIgnoreCase)
+        || (_kindFields.Count > 0 && (Kind(item).Contains(_filter, StringComparison.CurrentCultureIgnoreCase) || Catalog.Type(item.TypeKey).Contains(_filter, StringComparison.CurrentCultureIgnoreCase)))
         || _columns.Any(f => Column(item, f).Contains(_filter, StringComparison.CurrentCultureIgnoreCase));
 
     /// <summary>Im Auswahlmodus kreuzt ein Klick auf die Zeile an, sonst öffnet er den Eintrag.</summary>

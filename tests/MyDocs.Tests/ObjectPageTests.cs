@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using MudBlazor;
 using MyDocs.ApiClient;
 using MyDocs.Shared.Auth;
 using MyDocs.Shared.Household;
@@ -38,6 +39,37 @@ public sealed class ObjectPageTests : BunitContext
             .OnJson("GET /api/info", new MyDocs.Shared.AppInfoDto("0.1.0", 100))
             .OnJson($"GET /api/objects/{PolicyId}/tasks", new List<MyDocs.Shared.Tasks.TaskDto>())
             .OnJson($"GET /api/objects/{PolicyId}/comments", new List<MyDocs.Shared.Tasks.CommentDto>());
+    }
+
+    [Fact]
+    public async Task TechAreaShowsSortsAndFiltersByKind()
+    {
+        ObjectSummaryDto Item(string type, string title, params (string Key, string Value)[] fields) =>
+            new(Guid.NewGuid(), type, title, null, null, null, DateTimeOffset.UtcNow, fields.ToDictionary(f => f.Key, f => f.Value));
+        _api.OnJson("GET /api/objects", new List<ObjectSummaryDto>
+        {
+            Item("techDevice", "Alpha", ("techDeviceKind", "tv"), ("makeModel", "LG C4")),
+            Item("techDevice", "Beta", ("techDeviceKind", "server")),
+            Item("network", "Gamma", ("networkKind", "home")),
+            Item("service", "Delta", ("ports", "32400")),
+        });
+        var page = Render<AreaPage>(p => p.Add(a => a.Number, 17));
+        page.WaitForElement("[data-testid=row-kind]");
+        List<string> Kinds() => [.. page.FindAll("[data-testid=row-kind]").Select(c => c.FirstChild!.TextContent.Trim())];
+        var select = page.FindComponents<MudSelect<string>>().Single();
+
+        Assert.Equal(["Fernseher / Beamer", "Server / NAS", "Service", "Heimnetz"], Kinds());
+        Assert.Contains("Technikgerät", page.FindAll("[data-testid=row-kind]")[0].TextContent, StringComparison.Ordinal);
+
+        page.FindAll("[data-testid=objects] th .mud-table-sort-label").Single(l => l.TextContent.Trim() == "Art").Click();
+        page.WaitForAssertion(() => Assert.Equal(["Fernseher / Beamer", "Heimnetz", "Server / NAS", "Service"], Kinds()));
+
+        await page.InvokeAsync(() => select.Instance.ValueChanged.InvokeAsync("techDevice"));
+        page.WaitForAssertion(() => Assert.Equal(["Fernseher / Beamer", "Server / NAS"], Kinds()));
+        await page.InvokeAsync(() => select.Instance.ValueChanged.InvokeAsync("techDevice/server"));
+        page.WaitForAssertion(() => Assert.Equal(["Server / NAS"], Kinds()));
+        await page.InvokeAsync(() => select.Instance.ValueChanged.InvokeAsync("service"));
+        page.WaitForAssertion(() => Assert.Equal(["Service"], Kinds()));
     }
 
     [Fact]

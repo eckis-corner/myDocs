@@ -11,12 +11,13 @@ using MyDocs.Shared.Household;
 using MyDocs.Shared.Markdown;
 using MyDocs.UI;
 using MyDocs.UI.Components;
+using MyDocs.UI.Components.Editor;
 using MyDocs.UI.Help;
 using MyDocs.UI.Pages;
 
 namespace MyDocs.Tests;
 
-/// <summary>Oberfläche der Freigabe (310), Sicherung im Texteditor (312) und Markdown-Hilfe (313).</summary>
+/// <summary>Oberfläche der Freigabe (310), Sicherung im Texteditor (312), Markdown-Hilfe (313) und Gliederung (314).</summary>
 public sealed class ReleasePageTests : BunitContext
 {
     private static readonly Guid ObjectId = Guid.NewGuid();
@@ -151,6 +152,37 @@ public sealed class ReleasePageTests : BunitContext
         Assert.True(page.Find("textarea").HasAttribute("readonly"));
         Assert.Empty(page.FindAll("[data-testid=text-save]"));
         Assert.NotNull(page.Find("[data-testid=text-new-draft]"));
+    }
+
+    [Fact]
+    public void TheOutlineIndentsSubchaptersAndDeletesSeveralAtOnce()
+    {
+        List<ChapterDto> chapters = [new("a", "A", 1, ""), new("a1", "A1", 2, ""), new("a2", "A2", 2, ""), new("b", "B", 1, ""), new("b1", "B1", 2, "")];
+        var changes = 0;
+        var dialogs = Render<MudDialogProvider>();
+        Render<MudPopoverProvider>();
+        var workspace = Render<ChapterWorkspace>(p => p.Add(w => w.Chapters, chapters).Add(w => w.Editing, true).Add(w => w.Changed, () => changes++));
+
+        // Eine Ebene als ganze Zahl: Ein deutsches Komma in der Angabe ließ den Einzug früher verschwinden.
+        Assert.Equal(["0", "1", "1", "0", "1"], workspace.FindAll("[data-testid=chapter-item]").Select(e => e.GetAttribute("style")!.Split(": ")[1]));
+
+        workspace.Find("[data-testid=chapter-choose] input, input[data-testid=chapter-choose]").Change(true);
+        Tick(0, true);
+        Assert.Contains("(3)", workspace.Find("[data-testid=chapter-delete-chosen]").TextContent, StringComparison.Ordinal);
+        Tick(3, true);
+        Assert.True(workspace.Find("[data-testid=chapter-delete-chosen]").HasAttribute("disabled"));
+        Assert.NotEmpty(workspace.FindAll("[data-testid=chapter-keep-one]"));
+        Tick(2, false);
+        Tick(4, false);
+
+        workspace.Find("[data-testid=chapter-delete-chosen]").Click();
+        Assert.Equal(5, chapters.Count);
+        dialogs.WaitForElement(".mud-message-box__yes-button").Click();
+        workspace.WaitForAssertion(() => Assert.Equal([("a2", 1), ("b1", 1)], chapters.Select(c => (c.Key, c.Level))));
+        workspace.WaitForAssertion(() => Assert.Empty(workspace.FindAll("[data-testid=chapter-check]")));
+        Assert.Equal(1, changes);
+
+        void Tick(int index, bool on) => workspace.FindAll("[data-testid=chapter-item]")[index].QuerySelector("input")!.Change(on);
     }
 
     /// <summary>Die Hilfe zeigt nur, was der Editor auch annimmt, und in beiden Sprachen dasselbe.</summary>

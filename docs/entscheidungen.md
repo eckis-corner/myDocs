@@ -780,6 +780,7 @@ Festlegungen, die bei der Umsetzung nötig wurden.
 | 311 | Stempel | Ändert 199 (Schalter „Wasserzeichen“ entfällt): Solange ein Dokument Entwurf ist, steht **„ENTWURF“** groß, halbtransparent und schräg auf jeder Seite, in der Vorschau und im PDF, auch bei Word und Excel. Den Stempel setzt der Worker (`/v1/stamp`, pikepdf) auf eine eigene Ableitung; die Originaldatei bleibt unverändert. **PDF als eigenes Dokument ablegen** geht erst nach der Freigabe. |
 | 312 | Speichern und Sicherung | Ändert 192 und 205: Nur **Speichern** ändert das Dokument. Ungespeichertes sichern beide Editoren 1,5 Sekunden nach der letzten Eingabe im Hintergrund und bieten es beim nächsten Öffnen an, **Weiterarbeiten** oder **Verwerfen**. |
 | 313 | Editorfläche und Markdown-Hilfe | Hauptmenü, Gliederung und Text stehen nebeneinander und reichen bis zum unteren Fensterrand; Gliederung und Text scrollen getrennt, auf schmalen Bildschirmen stehen sie untereinander. **?** in der Werkzeugleiste öffnet rechts die Übersicht aller Schreibweisen mit Ergebnis; ein Test prüft, dass der Editor jedes Beispiel annimmt. |
+| 314 | Gliederung | Unterkapitel stehen je Ebene eingerückt (vorher ging das in der deutschen Oberfläche durch ein Komma in der CSS-Angabe verloren). **Auswählen** über der Gliederung zeigt Kästchen, um mehrere Kapitel auf einmal zu löschen, mit einer Rückfrage. Ein Kapitel nimmt seine Unterkapitel mit; einzeln abgewählte bleiben und rücken auf. Ein Kapitel muss bleiben; endgültig wird das Löschen erst mit **Speichern** (312). |
 
 ## Offen
 

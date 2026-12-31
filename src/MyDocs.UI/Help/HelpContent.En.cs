@@ -858,6 +858,7 @@ public static partial class HelpContent
                 [
                     "On the document, choose **Edit in the editor**. The **Outline** is on the left, the text on the right.",
                     "Add chapters with **Chapter after this one** and **Subchapter**, and arrange them with **Indent**, **Outdent**, **Move up** and **Move down**.",
+                    "Delete several chapters at once: switch on **Select** above the outline, tick them and choose **Delete**. A chapter takes its subchapters with it; any you untick again stay and move up one level.",
                     "Format in the toolbar, **Insert table (3 × 3)**, **Insert image** with a caption, add a **Footnote** or a **Reference to a chapter …**, a bookmark, a document or an entry.",
                     "**Save** takes your changes over into the draft. Until then, the top shows \"Not saved yet\".",
                     "When the document is finished, choose **Release**; see \"Releasing documents and creating new versions\".",

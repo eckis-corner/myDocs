@@ -215,7 +215,10 @@
   <data name="ChapterAddSub" xml:space="preserve"><value>Unterkapitel</value></data>
   <data name="ChapterCommitted" xml:space="preserve"><value>Gespeichert.</value></data>
   <data name="ChapterDelete" xml:space="preserve"><value>Kapitel löschen</value></data>
+  <data name="ChapterDeleteChosen" xml:space="preserve"><value>Löschen ({0})</value></data>
   <data name="ChapterDeleteConfirm" xml:space="preserve"><value>Kapitel „{0}“ samt {1} Unterkapitel(n) löschen?</value></data>
+  <data name="ChapterDeleteMany" xml:space="preserve"><value>Kapitel löschen</value></data>
+  <data name="ChapterDeleteManyConfirm" xml:space="preserve"><value>Die ausgewählten Kapitel ({0}) mit ihrem Text löschen?</value></data>
   <data name="ChapterDiscard" xml:space="preserve"><value>Ungespeicherte Änderungen verwerfen</value></data>
   <data name="ChapterDiscardConfirm" xml:space="preserve"><value>Die ungespeicherten Änderungen verwerfen und zum gespeicherten Stand zurückkehren?</value></data>
   <data name="ChapterDown" xml:space="preserve"><value>Nach unten</value></data>
@@ -236,6 +239,7 @@
   <data name="ChapterError_too-large" xml:space="preserve"><value>Die Datei ist zu groß.</value></data>
   <data name="ChapterError_too-long" xml:space="preserve"><value>Der Text ist zu lang.</value></data>
   <data name="ChapterIndent" xml:space="preserve"><value>Einrücken</value></data>
+  <data name="ChapterKeepOne" xml:space="preserve"><value>Ein Kapitel muss bleiben.</value></data>
   <data name="ChapterLayout" xml:space="preserve"><value>Layoutvorlage</value></data>
   <data name="ChapterLayoutDefault" xml:space="preserve"><value>Standard-Layoutvorlage</value></data>
   <data name="ChapterMobileReadOnly" xml:space="preserve"><value>Auf schmalen Bildschirmen lässt sich nur lesen. Zum Bearbeiten ein Tablet oder einen Computer nehmen.</value></data>

@@ -21,6 +21,16 @@ public sealed record DocumentVersionDto(int Number, string FileName, string Cont
     public string? PreviewType { get; init; }
 
     public bool HasThumbnail { get; init; }
+
+    /// <summary>Status (<see cref="ReleaseStates"/>, 310); null bei Dateien ohne Freigabe, etwa Scans.</summary>
+    public string? Status { get; init; }
+
+    public DateTimeOffset? ReleasedAt { get; init; }
+
+    public string? ReleasedByName { get; init; }
+
+    /// <summary>Zählt, wie oft der Entwurf überschrieben wurde; die Nummer der Fassung bleibt dabei gleich.</summary>
+    public int Revision { get; init; }
 }
 
 /// <summary>Stand der Verarbeitung (24): wartet, fertig (auch wenn ein Schritt nicht ging) oder aufgegeben.</summary>
@@ -36,6 +46,12 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
     IReadOnlyList<Guid> ObjectIds, bool CanEdit, DateTimeOffset UpdatedAt, DateTimeOffset? DeletedAt)
 {
     public DocumentVersionDto Current => Versions[0];
+
+    /// <summary>Status der aktuellen Fassung (<see cref="ReleaseStates"/>, 310); null ohne Freigabe.</summary>
+    public string? Status => Current.Status;
+
+    /// <summary>Freigegeben und damit nur zu lesen, bis eine neue Fassung entsteht (310).</summary>
+    public bool IsReleased => Status == ReleaseStates.Released;
 
     /// <summary>Dokumentnummer (234) wie <c>D-000123</c>.</summary>
     public string? Number { get; init; }
@@ -97,13 +113,20 @@ public sealed record DocumentDto(Guid Id, string Title, DateOnly? DocumentDate, 
 public sealed record DocumentObjectRefDto(Guid Id, string Title, string TypeKey);
 
 /// <summary>Check-out (17, 156): ausgecheckte Version und wie lange die Sperre hält.</summary>
-public sealed record CheckoutDto(DocumentDto Document, int BaseVersion, DateTimeOffset ExpiresAt);
+public sealed record CheckoutDto(DocumentDto Document, int BaseVersion, DateTimeOffset ExpiresAt)
+{
+    /// <summary>Stand des Entwurfs beim Auschecken (<see cref="DocumentVersionDto.Revision"/>).</summary>
+    public int BaseRevision { get; init; }
+}
 
 /// <summary>
 /// Ergebnis eines Uploads aus dem Check-out. Bei <see cref="Conflict"/> gab es inzwischen eine neuere Version oder die
 /// Sperre war weg; die Datei liegt dann als eigenes Dokument vor, an dem weitergearbeitet wird.
 /// </summary>
-public sealed record CheckoutUploadResult(DocumentDto Document, bool Conflict, int BaseVersion);
+public sealed record CheckoutUploadResult(DocumentDto Document, bool Conflict, int BaseVersion)
+{
+    public int BaseRevision { get; init; }
+}
 
 /// <summary>Art einer Sperre (156, 193).</summary>
 public static class LockKinds
@@ -316,6 +339,21 @@ public static class DocumentErrors
 
     /// <summary>Im Archiv, weil alle Einträge nicht mehr laufen (259); von Hand nicht zurückzuholen.</summary>
     public const string ArchivedByEntry = "archived-by-entry";
+
+    /// <summary>Freigegeben (310): Bearbeiten geht erst mit einer neuen Fassung.</summary>
+    public const string Released = "released";
+
+    /// <summary>Verlangt ein freigegebenes Dokument, dieses ist noch Entwurf (310).</summary>
+    public const string NotReleased = "not-released";
+
+    /// <summary>Dateien dieser Art haben keine Freigabe (310), etwa Scans.</summary>
+    public const string NoRelease = "no-release";
+
+    /// <summary>Verwerfen geht nur, wenn es eine frühere Fassung gibt (310).</summary>
+    public const string OnlyVersion = "only-version";
+
+    /// <summary>Der Stempel „ENTWURF“ ließ sich nicht setzen; ohne ihn zeigt myDocs das PDF nicht (311).</summary>
+    public const string StampFailed = "stamp-failed";
 }
 
 /// <summary>Ins Archiv legen oder zurückholen (259).</summary>
@@ -334,7 +372,11 @@ public sealed record ShelfFilter(string? Query = null, int? Area = null, int? Ta
 
 /// <summary>Dokument im Archiv oder Papierkorb (259).</summary>
 public sealed record ShelfDocumentDto(Guid Id, string Number, string Title, string? Kind, DateOnly? DocumentDate, string FileName, string ContentType, string? PreviewType,
-    IReadOnlyList<DocumentObjectRefDto> Objects, bool CanEdit, bool ArchivedManually, DateTimeOffset? DeletedAt);
+    IReadOnlyList<DocumentObjectRefDto> Objects, bool CanEdit, bool ArchivedManually, DateTimeOffset? DeletedAt)
+{
+    /// <summary>Status der aktuellen Fassung (<see cref="ReleaseStates"/>, 310).</summary>
+    public string? Status { get; init; }
+}
 
 /// <summary>Was der Browser direkt anzeigen darf. Alles andere nur als Download, vor allem kein SVG und kein HTML.</summary>
 public static class Previews

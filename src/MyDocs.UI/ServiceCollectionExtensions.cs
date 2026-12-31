@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DocumentKindDirectory>();
         services.AddScoped<BulkRunner>();
         services.AddScoped<ReminderEditor>();
+        services.AddScoped<DocumentReleases>();
         services.AddScoped<DocumentAnalyzer>();
         services.AddScoped<AdminViewService>();
         services.AddScoped<Help.HelpState>();

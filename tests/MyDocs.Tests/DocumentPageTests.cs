@@ -137,14 +137,14 @@ public sealed class DocumentPageTests : BunitContext
         var list = Render<DocumentList>(p => p.Add(d => d.ObjectId, ObjectId).Add(d => d.CanEdit, true));
         list.WaitForAssertion(() => Assert.Equal(2, list.FindAll("tr.mydocs-document-row").Count));
 
-        Assert.Equal(6, list.FindAll("thead .mud-table-sort-label").Count);
+        Assert.Equal(7, list.FindAll("thead .mud-table-sort-label").Count);
         list.FindAll("thead .mud-table-sort-label")[1].Click();
         list.WaitForAssertion(() => Assert.Equal(["Haushaltsbuch", "Police 2026"], Titles(list)));
         list.FindAll("thead .mud-table-sort-label")[1].Click();
         list.WaitForAssertion(() => Assert.Equal(["Police 2026", "Haushaltsbuch"], Titles(list)));
 
         // Größe: aufsteigend steht das kleine Haushaltsbuch vorn.
-        list.FindAll("thead .mud-table-sort-label")[4].Click();
+        list.FindAll("thead .mud-table-sort-label")[5].Click();
         list.WaitForAssertion(() => Assert.Equal(["Haushaltsbuch", "Police 2026"], Titles(list)));
     }
 
@@ -183,7 +183,7 @@ public sealed class DocumentPageTests : BunitContext
         list.Find("[data-testid=document-filter-reset]").Click();
         list.WaitForAssertion(() => Assert.Equal(2, Titles(list).Count));
 
-        var kindSelect = list.FindComponents<MudBlazor.MudSelect<string>>()[1];
+        var kindSelect = list.FindComponents<MudBlazor.MudSelect<string>>()[2];
         await list.InvokeAsync(kindSelect.Instance.OpenMenu);
         popover.WaitForElement(".mud-list-item").Click();
         list.WaitForAssertion(() => Assert.Equal(["Police 2026"], Titles(list)));

@@ -113,7 +113,7 @@ internal static class PdfEndpoints
         var front = JsonSerializer.Deserialize<ChapterFrontDto>(draft.Front, Json) ?? new ChapterFrontDto();
         var name = await db.Users.Where(u => u.Id == caller.UserId).Select(u => u.DisplayName).FirstAsync(ct);
         var file = new ChapterFile(draft.Title, front, chapters);
-        var info = new VersionInfo(draft.BaseVersion + 1, DateOnly.FromDateTime(access.Now.UtcDateTime), name);
+        var info = new VersionInfo(draft.BaseVersion, DateOnly.FromDateTime(access.Now.UtcDateTime), name);
         var docx = await renditions.BuildAsync(id, file, info, watermark: true, currentLayout: true, ct);
         try
         {
@@ -133,8 +133,8 @@ internal static class PdfEndpoints
     }
 
     /// <summary>„Als PDF herunterladen“ (198): das PDF der aktuellen Fassung.</summary>
-    private static async Task<IResult> PdfAsync(Guid id, Guid? entry, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs, AuditLog audit,
-        HttpResponse response, CancellationToken ct)
+    private static async Task<IResult> PdfAsync(Guid id, Guid? entry, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db, BlobStore blobs, DraftStamp stamp,
+        AuditLog audit, HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await DocumentEndpoints.FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document
@@ -143,9 +143,16 @@ internal static class PdfEndpoints
             return NotFound();
         }
 
-        if (await db.BlobDerivatives.AsNoTracking().FirstOrDefaultAsync(d => d.SourceHash == version.BlobHash && d.Kind == DerivativeKinds.Pdf, ct) is not { } pdf)
+        if (await db.BlobDerivatives.AsNoTracking().FirstOrDefaultAsync(d => d.SourceHash == version.BlobHash && d.Kind == DerivativeKinds.Pdf, ct) is not { } stored)
         {
             return ApiProblems.Of(DocumentErrors.NotFound, StatusCodes.Status404NotFound);
+        }
+
+        // Nicht freigegeben: nur mit dem Stempel „ENTWURF“ (311).
+        var pdf = version.IsDraft ? await stamp.ForAsync(stored, ct) : stored;
+        if (pdf is null)
+        {
+            return ApiProblems.Of(DocumentErrors.StampFailed, StatusCodes.Status503ServiceUnavailable);
         }
 
         await audit.WriteAsync(AuditActions.DocumentDownloaded, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
@@ -170,7 +177,7 @@ internal static class PdfEndpoints
         }
 
         var file = await ChapterEndpoints.ReadAsync(blobs, version, document.Title, ct);
-        var docx = await renditions.BuildAsync(id, file, await renditions.VersionInfoAsync(version, ct), watermark: false, document.RenderCurrentLayout, ct);
+        var docx = await renditions.BuildAsync(id, file, await renditions.VersionInfoAsync(version, ct), watermark: version.IsDraft, document.RenderCurrentLayout, ct);
         await audit.WriteAsync(AuditActions.DocumentDownloaded, caller.UserId, await DocumentEndpoints.OwnerAsync(db, id, ct), documentId: id, title: document.Title,
             details: $"{version.Number}: Word", ct: ct);
         return File(response, docx.Docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -210,6 +217,12 @@ internal static class PdfEndpoints
             || await ChapterEndpoints.CurrentAsync(db, id, ct) is not { } version)
         {
             return NotFound();
+        }
+
+        // Ein festes PDF gibt es nur von einer freigegebenen Fassung (311).
+        if (version.IsDraft)
+        {
+            return ApiProblems.Of(DocumentErrors.NotReleased, StatusCodes.Status409Conflict);
         }
 
         if (await db.BlobDerivatives.AsNoTracking().FirstOrDefaultAsync(d => d.SourceHash == version.BlobHash && d.Kind == DerivativeKinds.Pdf, ct) is not { } pdf)

@@ -411,17 +411,35 @@ public static partial class HelpContent
                     "Open the entry and choose **Upload** under **Documents**, or drag files onto the drop zone.",
                     "\"Processing …\" shows briefly. Afterwards, hovering over the icon before the name shows a thumbnail.",
                     "Clicking the document opens the **Preview**; **Download** (down arrow) always gives you the original file. The button is there wherever documents are listed, including search, taxes, archive and trash.",
-                    "For a revised copy, choose **Upload new version** (up arrow) in the document's row. The **Versions** column counts along; you download older versions from the menu (⋮).",
+                    "For a revised file, choose the up arrow in the document's row. A draft is replaced; otherwise a new version is created. The **Versions** column counts along; older ones are in the menu (⋮) under **History**.",
                 ],
                 [
                     "Office files get a PDF as preview; the original file stays unchanged.",
                     "Excel and Word files with macros carry a warning that they contain macros.",
                     "A document can sit on several entries, such as an invoice on both a purchase and an insurance policy; see \"One document on several entries, and moving it\".",
-                    "Click a column heading to sort the list; click it again to reverse the order. The filter icon on the right shows filters for type, title, document type and date below the headings, and from–to ranges for size (in MB) and versions.",
+                    "Click a column heading to sort the list; click it again to reverse the order. The filter icon on the right shows filters for type, title, status, document type and date below the headings, and from–to ranges for size (in MB) and versions.",
                     "Deleted documents go to the trash with all their versions.",
                     "If a file is already there, myDocs asks on **Upload**; see \"Recognising documents that are already there\". At most 20 files go at once.",
                     "The administrator decides what the files are called, at first for example \"Home contents - Policy - 2026-03-09.pdf\".",
                     "If text recognition fails, the row says so. If a file is checked out in the desktop client, the row shows who is editing it.",
+                ]),
+
+            new("freigabe", "Releasing documents and creating new versions", Icons.Material.Outlined.Verified,
+                "Members",
+                "Markdown, text and Office documents have a status. As a **Draft** they can be edited, and every save overwrites the previous state. Once **Released** they are read-only. A new version is only created from a released document. Scans, photos and PDFs have no status.",
+                [
+                    "Edit and save the document as often as you like. The list shows **Draft**.",
+                    "When it is finished, choose **Release** in the editor or in the document menu (⋮). A change note is optional.",
+                    "For later changes, choose **New version**. It starts with the content of the released one and is a draft again.",
+                    "**History** in the menu (⋮) shows all versions with status, person, date and change note.",
+                ],
+                [
+                    "The PDF of a draft carries the stamp \"ENTWURF\" (draft) diagonally on every page, in the preview and when downloaded as a PDF. The original file, such as the Word document, stays without a stamp.",
+                    "Everyone who may edit the document may release it. While someone else is editing it, that is not possible.",
+                    "**Withdraw release** turns the same version into a draft again as long as there is no newer one. **Discard draft** deletes a new version; the previous one then applies again.",
+                    "While a new version is a draft, the list, preview and search show the draft. myLife always gets the last released version.",
+                    "Newly created and newly uploaded documents start as a draft. Whatever existed before this feature counts as released.",
+                    "Several at once: turn on **Select**, tick them and choose **Release**.",
                 ]),
 
             new("doppelte-dokumente", "Recognising documents that are already there", Icons.Material.Outlined.FileCopy,
@@ -841,12 +859,14 @@ public static partial class HelpContent
                     "On the document, choose **Edit in the editor**. The **Outline** is on the left, the text on the right.",
                     "Add chapters with **Chapter after this one** and **Subchapter**, and arrange them with **Indent**, **Outdent**, **Move up** and **Move down**.",
                     "Format in the toolbar, **Insert table (3 × 3)**, **Insert image** with a caption, add a **Footnote** or a **Reference to a chapter …**, a bookmark, a document or an entry.",
-                    "Your work in progress is saved as you go (\"Unsaved changes since …\").",
-                    "**Save version** with a note under **What has changed?**. This creates a new version.",
+                    "**Save** takes your changes over into the draft. Until then, the top shows \"Not saved yet\".",
+                    "When the document is finished, choose **Release**; see \"Releasing documents and creating new versions\".",
                 ],
                 [
-                    "While you edit, the document is locked for others. Closing the editor releases the lock; your work in progress stays.",
-                    "**Discard changes** goes back to the last version; you bring an older version back as work in progress with **Bring back version …**.",
+                    "While you edit, the document is locked for others. Closing the editor releases the lock.",
+                    "myDocs backs up unsaved changes in the background. The next time you open the document, you can carry on with them or discard them.",
+                    "In the menu (⋮), **Discard unsaved changes** returns to the saved state, and **Get the content of version …** loads an older version into the editor.",
+                    "The **?** in the toolbar shows everything Markdown can do, with notation and result.",
                     "On narrow screens you can only read.",
                     "Images are PNG or JPEG up to 5 MB.",
                 ]),
@@ -856,16 +876,16 @@ public static partial class HelpContent
                 "A chapter document becomes a PDF in the design of a layout template: with cover page, table of contents, numbered chapters, header and footer, related documents and a change log.",
                 [
                     "In the editor, open **PDF settings**: **Layout template**, **Table of contents**, **Cover page**, **Number chapters**, **Related documents at the end** and more. \"as inherited\" takes the setting from the template.",
-                    "**Preview (PDF)** shows your work in progress, with a \"draft\" watermark while that setting is on.",
-                    "After **Save version**, choose **Download as PDF** or **Download as Word** in the document menu (⋮).",
-                    "**File the PDF as a document of its own** puts the PDF on the same entry as a fixed document.",
+                    "**Preview (PDF)** shows the state in the editor with the \"ENTWURF\" (draft) stamp.",
+                    "After **Save**, choose **Download as PDF** or **Download as Word** in the document menu (⋮). They come without the stamp only after **Release**.",
+                    "**File the PDF as a document of its own** puts the PDF of a released version on the same entry as a fixed document.",
                 ],
                 [
                     "A version remembers the version of the layout template. A new logo appears only in the next version or with **Recreate the PDF with the current template**.",
                     "**Letter (DIN 5008)** lays out address, date and subject like a business letter; chapters are then only sections.",
                     "Related documents come from the references to documents, with number, title and date. In Markdown, a reference also works by number: `[[dokument:D-000123|Text]]`.",
                     "The placeholder `{{Dokumentnummer}}` shows the document's number, for example on the cover page or in the footer of a layout template.",
-                    "Further PDF settings: **Level-1 chapters on a new page**, **Change log**, **Hide related documents if there are none**, **Hide empty chapters**, **Banded tables** and **\"Draft\" watermark in the preview**.",
+                    "Further PDF settings: **Level-1 chapters on a new page**, **Change log**, **Hide related documents if there are none**, **Hide empty chapters** and **Banded tables**.",
                     "The closest level that sets something applies: the document before the layout template, which comes before **Settings → PDF**. Chapter templates bring their PDF settings under **Edit name and details**.",
                 ]),
 
@@ -906,15 +926,29 @@ public static partial class HelpContent
 
             new("markdown", "Taking over a Markdown file", Icons.Material.Outlined.Code,
                 "Members",
-                "An existing .md file, for example from another program, becomes a chapter document when uploaded. Version 1 remains the original file.",
+                "An existing .md file, for example from another program, becomes a chapter document when uploaded. It starts as a draft.",
                 [
                     "Upload the .md file into the inbox or onto an entry.",
                     "Open the document: the headings have become chapters.",
                     "What was lost in the takeover is shown at the top of the editor, such as front matter, HTML or images from other servers.",
-                    "Insert missing images in the editor and choose **Save version**.",
+                    "Insert missing images in the editor and choose **Save**.",
                 ],
                 [
                     "Embedded images, tables and footnotes are kept. Headings deeper than level 4 become bold text.",
+                    "The original file stays until you save in the editor for the first time. To keep it, release it first and create a new version.",
+                ]),
+
+            new("markdown-schreibweise", "Everything Markdown can do", Icons.Material.Outlined.HelpOutline,
+                "Members",
+                "In the chapter editor, you format with the toolbar or write Markdown directly. Here is every notation with its result; you can keep writing next to it.",
+                [
+                    "To type Markdown, turn on **Markdown** in the toolbar. The preview is on the right.",
+                    "Take the notation from the overview and adapt the text.",
+                    "Turn **Markdown** off again and choose **Save**.",
+                ],
+                [
+                    "Do not write headings into the text: that is what the **Outline** on the left is for. Horizontal rules and HTML are not possible.",
+                    "If the editor cannot show something without loss, the chapter stays in Markdown mode.",
                 ]),
         ]),
 
@@ -939,10 +973,10 @@ public static partial class HelpContent
 
             new("office-bearbeiten", "Editing Office files", Icons.Material.Outlined.FileOpen,
                 "Members, in the desktop client",
-                "With **Edit** you check out a file: it opens in Word, Excel or the matching app, and every save becomes a new version. Meanwhile, others cannot change it.",
+                "With **Edit** you check out a file: it opens in Word, Excel or the matching app, and every save goes into the draft. Meanwhile, others cannot change it.",
                 [
                     "Choose **Edit** (pencil icon) on the document. The file opens in the default app.",
-                    "Change and save. A notification confirms that a new version was uploaded.",
+                    "Change and save. A notification confirms that the file was saved and uploaded.",
                     "When you have finished, choose **Done: check in** in the document menu or under **Being edited**.",
                 ],
                 [
@@ -950,7 +984,8 @@ public static partial class HelpContent
                     "If someone has changed the document in the meantime, nothing is overwritten: your version sits next to it as a conflict document.",
                     "The lock expires after 24 hours without a sign of life. Whoever holds it, and every administrator, can also release it in the browser with **Release lock**.",
                     "**Open** shows a file read-only. **Download** puts a copy in your Downloads folder; changes to it do not reach myDocs.",
-                    "Under **Being edited**, \"Waiting for upload\" shows what still has to be uploaded and \"Conflict document\" where a second version was created. **Discard changes** gives up the check-out without a new version.",
+                    "Under **Being edited**, \"Waiting for upload\" shows what still has to be uploaded and \"Conflict document\" where a second version was created. **Discard changes** gives up the check-out without uploading anything.",
+                    "A released document cannot be checked out. Create a **New version** first.",
                 ]),
 
             new("eingangsordner", "Watching an inbox folder", Icons.Material.Outlined.FolderSpecial,
@@ -1216,7 +1251,7 @@ public static partial class HelpContent
 
             new("versionen-ausduennen", "Thinning out old versions", Icons.Material.Outlined.AutoDelete,
                 "Administrators",
-                "Every time a document is saved, especially when editing in the desktop client, a new version is created. So that storage and backups do not grow forever, myDocs can thin out old versions once a day. This is off by default.",
+                "The number of versions grows with every new version of a document and every renewed upload of a scan or PDF. So that storage and backups do not grow forever, myDocs can thin out old versions once a day. This is off by default.",
                 [
                     "Open the **General** tab in **Settings**.",
                     "Check the periods under **Old versions**: for the first **30 days** every version stays, up to **365 days** the last version of each day, after that the last one of each month.",
@@ -1224,7 +1259,7 @@ public static partial class HelpContent
                     "Switch on **Thin out old versions** and **Save**. The first run comes with the next emptying of the trash, within a day at the latest.",
                 ],
                 [
-                    "The first version (the original), the current version and versions with a change note always stay.",
+                    "The first version (the original), the current version, released versions and versions with a change note always stay.",
                     "Documents kept permanently, checked-out documents, documents in the trash and documents from the editor, whose versions make up the change log, are not thinned out at all.",
                     "The remaining versions keep their numbers, so some numbers are missing in the list. The document's log shows “Old versions thinned out” with the removed numbers.",
                     "What is removed only exists in older backups. The file itself only goes once no other version uses it.",

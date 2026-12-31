@@ -120,11 +120,12 @@ public sealed class DocumentTests(ServerFixture server) : IClassFixture<ServerFi
     }
 
     [Fact]
-    public async Task NewVersionsKeepTheOldOnes()
+    public async Task NewVersionsOfReleasedDocumentsKeepTheOldOnes()
     {
         var item = await ObjectAsync(_admin, null, _adminPerson);
         var document = await UploadOkAsync(_admin, item, Encoding.UTF8.GetBytes("Fassung 1"), "Liste.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
+        Assert.Equal(HttpStatusCode.OK, (await _admin.PostAsJsonAsync($"/api/documents/{document.Id}/release", new ReleaseRequest(null), Ct)).StatusCode);
         var second = await UploadAsync(_member, $"/api/documents/{document.Id}/versions", Encoding.UTF8.GetBytes("Fassung 2"), "Liste.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         var updated = (await second.Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
 

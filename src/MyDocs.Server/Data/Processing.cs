@@ -52,6 +52,9 @@ public static class DerivativeKinds
 {
     public const string Pdf = "pdf";
     public const string Thumbnail = "thumbnail";
+
+    /// <summary>Das PDF mit dem Stempel „ENTWURF“ (311); entsteht beim ersten Ansehen.</summary>
+    public const string DraftPdf = "pdf-draft";
 }
 
 /// <summary>Erkannter Text eines Inhalts (pdftotext bzw. OCR), gekürzt auf <see cref="Infrastructure.Processing.DocumentProcessor.MaxTextLength"/> Zeichen.</summary>

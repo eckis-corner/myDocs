@@ -174,8 +174,8 @@ Anleitung: [desktop.md](desktop.md). Je System:
 - [ ] Web-App → Konto → **Geräte** zeigt den Rechner als „Dieses Gerät“ nur im Client, im Browser ohne Markierung
 - [ ] Konto → Geräte (247): Tabelle mit Symbol je System, Angemeldet am, Zuletzt aktiv und Letzte Adresse, nach Spalten sortierbar; Widerrufen über das Symbol am Zeilenende mit Rückfrage; bei „Dieses Gerät“ warnt die Rückfrage, dass sich der Client abmeldet; ohne Geräte führt „Anleitung öffnen“ zu „Den Desktop-Client verbinden“
 - [ ] Vorschaubilder und PDF-Vorschau erscheinen im Client; **Herunterladen** öffnet die Datei schreibgeschützt in der Standard-App
-- [ ] Eine Excel-Liste: **Bearbeiten**, ändern, speichern → Benachrichtigung, im Browser „2 Versionen“; C bzw. A sieht „In Bearbeitung von B“ und kann keine Version hochladen
-- [ ] WLAN aus, weiter ändern und speichern → Benachrichtigung „keine Verbindung“; Client beenden (Rückfrage), WLAN an, Client starten → die Änderung ist als Version da
+- [ ] Eine Excel-Liste: **Bearbeiten**, ändern, speichern → Benachrichtigung, im Browser ist die Änderung da, weiter als eine Version im Status **Entwurf**; C bzw. A sieht „In Bearbeitung von B“ und kann keine Version hochladen
+- [ ] WLAN aus, weiter ändern und speichern → Benachrichtigung „keine Verbindung“; Client beenden (Rückfrage), WLAN an, Client starten → die Änderung ist im Entwurf da
 - [ ] A hebt die Sperre auf und lädt selbst eine Version hoch; B speichert danach → Benachrichtigung „Konflikt“, „… (Konflikt B …)“ steht am Eintrag, nichts ist überschrieben
 - [ ] **Fertig**: Die Sperre ist weg, die Datei verschwindet aus „In Bearbeitung“
 - [ ] Posteingang → **Ordner wählen**, eine PDF hineinlegen → nach wenigen Sekunden im Posteingang, die Datei liegt in `hochgeladen`
@@ -183,7 +183,7 @@ Anleitung: [desktop.md](desktop.md). Je System:
 - [ ] Gerät in der Web-App widerrufen → der Client zeigt wieder „Verbinden“
 - [ ] **Abmelden** im Client → das Gerät verschwindet aus der Liste
 
-**Abnahme M4:** Eine Excel-Liste lässt sich auf allen drei Systemen öffnen, ändern und speichern, und jede Speicherung ist eine Version.
+**Abnahme M4:** Eine Excel-Liste lässt sich auf allen drei Systemen öffnen, ändern und speichern, und jede Speicherung steht im Entwurf auf dem Server (310).
 
 ## 19. Abgleich mit myLife (M5, als B, myLife ab 1.2)
 
@@ -241,14 +241,14 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Desktop-Client: Eintrag „Privathaftpflicht“ → Dokumente **Neu** → Vorlage „Kündigung“; der Dialog fragt nach Absender und Empfänger; Empfänger aus den Kontakten „Muster Versicherung AG“ → **Anlegen**
 - [ ] Das Dokument steht am Eintrag mit Dokumentart „Kündigung“ und öffnet sich sofort in Word (Check-out)
 - [ ] Im Brief: Absender mit Anschrift oben rechts, Anschrift der Versicherung mehrzeilig, Datum von heute, Betreff „Kündigung meiner Privathaftpflicht, Versicherungsnummer PHV-55443“, im Text Policennummer und Versicherer; **nirgends ein `{{…}}`**
-- [ ] Einen Satz ändern, speichern, **Fertig** → am Eintrag „2 Versionen“
+- [ ] Einen Satz ändern, speichern, **Fertig** → am Eintrag ist die Änderung da, Status **Entwurf**
 
 **Punkt 2: Kapiteldokument „Dokumentation“ im Browser**
 
 - [ ] Im Browser am Eintrag des Hauses (oder im Posteingang) **Neu** → Kapitelvorlage „Dokumentation“ → der Editor öffnet sich mit der Gliederung der Vorlage
 - [ ] Text schreiben, ein Kapitel hinzufügen und einrücken, eine Tabelle, ein Bild (PNG oder JPEG) mit Beschriftung und eine Fußnote einfügen
-- [ ] Neu laden: Der Arbeitsstand ist da („Ungespeicherte Änderungen seit …“)
-- [ ] **Fassung speichern** mit Änderungsnotiz → „Fassung gespeichert.“, am Dokument Version 2
+- [ ] Neu laden: myDocs bietet den ungespeicherten Text an, **Weiterarbeiten** behält ihn
+- [ ] **Speichern** → „Gespeichert.“, am Dokument weiter Version 1 im Status **Entwurf**
 
 **Punkt 3: Markdown-Datei wird Kapiteldokument**
 
@@ -258,7 +258,7 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] Das eingebettete Bild (rot und grün) ist im Kapitel „Elektrik“ zu sehen; die beiden anderen Bilder sind nur noch als Text da
 - [ ] Die Tabelle steht im Kapitel „Heizung“, die Spalte „Baujahr“ rechtsbündig
 - [ ] Die Fußnote steht im Kapitel „Heizung“ als Fußnote, nicht als `[^wartung]` im Text, obwohl ihr Text in der .md ganz am Ende steht
-- [ ] Version 1 ist die Originaldatei (Download liefert die .md unverändert); erst **Fassung speichern** macht Version 2 im eigenen Format
+- [ ] Version 1 ist die Originaldatei (Download liefert die .md unverändert); **Freigeben**, **Neue Fassung** und **Speichern** machen Version 2 im eigenen Format
 
 **Punkt 4: PDF im Design einer eigenen Layoutvorlage**
 
@@ -267,7 +267,7 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] **Probe-PDF ansehen**: blaues Logo auf dem Deckblatt und klein in der Kopfzeile, Überschriften blau
 - [ ] In der „Dokumentation“: **Verweis auf ein Dokument …** auf „Heizung und Haustechnik“ und auf den Kündigungsbrief aus Punkt 1
 - [ ] In beiden Kapiteldokumenten **PDF-Einstellungen** → Layoutvorlage „Abnahme-Layout“; **Vorschau (PDF)** zeigt das Design mit Wasserzeichen „Entwurf“, auch in Safari
-- [ ] In beiden **Fassung speichern**, dann **Als PDF herunterladen**. Im PDF:
+- [ ] In beiden **Speichern** und **Freigeben**, dann **Als PDF herunterladen**. Im PDF:
   - Deckblatt mit blauem Logo, Titel, Autor, Datum und Fassung
   - Inhaltsverzeichnis mit Seitenzahlen, die stimmen
   - jedes Kapitel der Ebene 1 auf einer neuen Seite, nummeriert
@@ -283,7 +283,7 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 
 - [ ] Layoutvorlage „Abnahme-Layout“ → **Neue Version hochladen**: `Abnahme-Layout v2.dotx` → „2 Versionen“, Probe-PDF mit orangem Logo
 - [ ] „Dokumentation“ → **Als PDF herunterladen**: weiterhin **blaues** Logo (die Fassung merkt sich Version 1 der Vorlage)
-- [ ] Eine Kleinigkeit ändern, **Fassung speichern**, **Als PDF herunterladen**: jetzt **orangenes** Logo
+- [ ] **Neue Fassung**, eine Kleinigkeit ändern, **Speichern**, **Als PDF herunterladen**: jetzt **orangenes** Logo
 - [ ] „Heizung und Haustechnik“ (ohne neue Fassung) zeigt noch blau; im Menü des Dokuments **PDF mit aktueller Vorlage neu erzeugen** → nach kurzer Zeit orange, ohne neue Version des Dokuments
 - [ ] Das abgelegte PDF aus Punkt 4 bleibt blau
 
@@ -355,7 +355,7 @@ Wer mag, prüft Punkt 4 und 5 zusätzlich mit einer echten, in Word gebauten Vor
 - [ ] **Bearbeiten** am Dokument zeigt oben „Dokumentnummer: D-…“
 - [ ] Suche nach `D-000001` und nach `d1` findet genau dieses Dokument; das private Dokument von C findet B auch mit der Nummer nicht
 - [ ] Word-Vorlage mit `{{Dokumentnummer}}` → das neue Dokument enthält seine eigene Nummer
-- [ ] Kapiteldokument mit `[[dokument:D-…|Text]]` im Markdown-Modus, Fassung speichern → PDF mit „Mitgeltende Dokumente“ und Spalte **Nr.**
+- [ ] Kapiteldokument mit `[[dokument:D-…|Text]]` im Markdown-Modus, **Speichern** → PDF mit „Mitgeltende Dokumente“ und Spalte **Nr.**
 - [ ] Nach einer Rücksicherung bekommt ein neues Dokument eine höhere Nummer als alle zurückgeholten
 
 ## 27. Korrespondenz und Schule / Ausbildung (236, 237, als B)
@@ -402,7 +402,7 @@ Voraussetzung: Es gibt zwei Releases, etwa `v1.0.0` und `v1.0.1`, und die Synolo
 
 ## 31. Ausdünnen alter Versionen (250, als A)
 
-Voraussetzung: Ein Word-Dokument mit vielen Versionen, etwa durch mehrmaliges Speichern im Desktop-Client über einige Tage.
+Voraussetzung: Ein Dokument ohne Freigabe, etwa ein PDF, mit vielen Versionen durch mehrmaliges Hochladen über einige Tage. Freigegebene Fassungen bleiben immer (310).
 
 - [ ] **Einstellungen → Allgemein → Alte Versionen**: Der Schalter ist aus, die Fristen stehen auf 30 und 365 Tagen
 - [ ] **Je Tag eine Version bis** auf 10 Tage → **Vorschau** markiert die Fristen als Fehler; zurück auf 365 → **Vorschau** nennt eine Zahl (mit frischen Versionen meist „keine Version“)
@@ -431,12 +431,12 @@ Voraussetzung: Microsoft Office auf Windows und/oder Mac, LibreOffice zum Vergle
 
 - [ ] Am Word-Dokument im Browser **In Word bearbeiten** → Rückfrage des Browsers bestätigen → Word öffnet das Dokument ohne Anmeldung
 - [ ] Im zweiten Browser als A: „In Bearbeitung von B“, kein **In Word bearbeiten** und kein Hochladen einer Version
-- [ ] In Word ändern und speichern → am Dokument Version 2 von B; nochmal speichern → Version 3
+- [ ] In Word ändern und speichern → am Dokument ist die Änderung von B da, weiter Version 1 im Status **Entwurf**; nochmal speichern ebenso
 - [ ] Word schließen → nach dem Neuladen ist das Dokument frei
 - [ ] Gleiches mit Excel (xlsx) und PowerPoint (pptx)
 - [ ] Im Menü **In LibreOffice bearbeiten** → LibreOffice öffnet und speichert zurück
 - [ ] **Adresse zum Bearbeiten kopieren**, **Sperre aufheben**, die Adresse in Word über **Datei → Öffnen** eingeben → sie geht nicht mehr
-- [ ] Im Protokoll: „Ausgecheckt“ mit WebDAV, die Versionen mit „(WebDAV)“; im Container-Protokoll steht der Schlüssel nicht, nur `/dav/…/Datei.docx`
+- [ ] Im Protokoll: „Ausgecheckt“ mit WebDAV, „Gespeichert“ mit „(WebDAV)“; im Container-Protokoll steht der Schlüssel nicht, nur `/dav/…/Datei.docx`
 - [ ] Im Desktop-Client gibt es den Knopf nicht; **Bearbeiten** checkt dort weiter aus
 
 ## 34. Dokumentarten (253, als A)
@@ -495,9 +495,24 @@ Voraussetzung: Scan-Ordner und Mail-Eingang wie in Teil 16 und 17 eingerichtet; 
 - [ ] **Einstellungen → Dateinamen**: Das Beispiel ändert sich beim Tippen, ein falscher Platzhalter wird gemeldet
 - [ ] Ein Dokument an einem Eintrag herunterladen: Der Name lautet „Eintrag - Titel - Datum“
 - [ ] Titel ändern: Der Name in der Liste ändert sich mit; unter **Bearbeiten** steht der Name beim Hochladen
-- [ ] Im Desktop-Client auschecken und in Word bearbeiten: Das Fenster zeigt den neuen Namen, Speichern ergibt eine neue Version
+- [ ] Im Desktop-Client auschecken und in Word bearbeiten: Das Fenster zeigt den neuen Namen, Speichern ändert den Entwurf
 - [ ] Dieselbe Datei noch einmal hochladen: myDocs fragt nach; mit gleichem Namen und anderem Inhalt gibt es **Als neue Version ablegen**
 - [ ] Dieselbe Datei über den Scan-Ordner: Im Posteingang steht **Schon vorhanden** mit Link
+
+## 39. Freigabe, Stempel und Editor (310–313, als B)
+
+Voraussetzung: App und Worker sind auf demselben Stand; der Stempel braucht den neuen Worker.
+
+- [ ] Nach dem Update sind alle vorhandenen Markdown-, Text- und Office-Dokumente **Freigegeben**, Scans und PDFs haben keinen Status
+- [ ] Eine Word-Datei hochladen: Status **Entwurf**, die Vorschau zeigt auf jeder Seite schräg „ENTWURF“; der Download der Word-Datei selbst hat keinen Stempel
+- [ ] **Freigeben** mit Änderungsnotiz: Status **Freigegeben**, Vorschau ohne Stempel, **In Word bearbeiten** fehlt
+- [ ] **Neue Fassung**: Version 2 als Entwurf mit Stempel; **Historie** zeigt beide Fassungen mit Person, Datum und Notiz
+- [ ] **Entwurf verwerfen** → wieder Version 1, freigegeben; **Freigabe zurücknehmen** → Version 1 ist wieder Entwurf
+- [ ] Mehrere Entwürfe **Auswählen** und zusammen **Freigeben**
+- [ ] Im Kapitel-Editor reichen Gliederung und Text bis zum unteren Fensterrand; ein langer Text scrollt, die Gliederung bleibt stehen
+- [ ] **?** in der Werkzeugleiste öffnet rechts die Markdown-Übersicht, daneben lässt sich weiterschreiben
+- [ ] Etwas tippen, ohne **Speichern** schließen: Das Dokument ist unverändert, beim nächsten Öffnen bietet myDocs den Text an
+- [ ] Für myLife markiertes Dokument mit neuer Fassung als Entwurf: Der Abgleich überträgt weiter die freigegebene
 
 ## Ergebnis
 

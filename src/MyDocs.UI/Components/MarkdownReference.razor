@@ -1,0 +1,51 @@
+@using MyDocs.UI.Help
+@* Alles, was ein Kapiteltext kann (313): je Schreibweise das Getippte und darunter das Ergebnis aus der echten Vorschau. *@
+
+<div data-testid="markdown-reference">
+    @foreach (var group in MarkdownSamples.Current)
+    {
+        <MudText Typo="Typo.subtitle2" HtmlTag="h4" Class="mt-4 mb-2">@group.Title</MudText>
+        @foreach (var sample in group.Samples)
+        {
+            <div class="mydocs-md-item" data-testid="markdown-sample">
+                <div class="mydocs-md-name">@sample.Name</div>
+                <pre>@sample.Markdown</pre>
+                @if (sample.Rendered)
+                {
+                    <div class="markdown-vorschau">@((MarkupString)Markdown.ToHtml(sample.Markdown, new MarkdownService.HtmlOptionen(Kontext: Example)))</div>
+                }
+                @if (sample.Hint is { } hint)
+                {
+                    <div class="mydocs-md-hint @(sample.Rendered ? null : "pt-2")">@((MarkupString)HelpMarkdown.ToHtml(hint))</div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Die Anleitung, unter der diese Übersicht steht.</summary>
+    public const string TopicId = "markdown-schreibweise";
+
+    private static readonly MarkdownService Markdown = new();
+
+    /// <summary>Ein gedachtes Dokument, damit Verweise und Platzhalter in der Übersicht etwas zeigen.</summary>
+    internal static VerweisKontext Example { get; } = ExampleContext();
+
+    private static VerweisKontext ExampleContext()
+    {
+        var context = VerweisKontext.Aus([new DocumentSectionView("Kündigung", "kuendigung", 1, "{{marke:frist}}")]);
+        return new VerweisKontext
+        {
+            Gliederung = context.Gliederung,
+            Marken = context.Marken,
+            Felder = new Dictionary<string, string>
+            {
+                ["Titel"] = "Mietvertrag", ["Untertitel"] = "Wohnung", ["Datum"] = "31.12.2026", ["Autor"] = "Alex Muster", ["Fassung"] = "2", ["Dokumentnummer"] = "D-000123",
+                ["Eintrag.Titel"] = "Hausratversicherung", ["Eintrag.policyNumber"] = "HR-4711",
+                ["Absender.Name"] = "Alex Muster", ["Absender.Adresse"] = "Musterstraße 1, 12345 Musterstadt", ["Empfänger.Name"] = "Beispiel AG", ["Empfänger.Adresse"] = "Hauptstraße 5, 54321 Beispielstadt",
+                ["Betreff"] = "Kündigung zum Jahresende",
+            },
+        };
+    }
+}

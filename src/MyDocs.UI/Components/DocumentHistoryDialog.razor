@@ -1,0 +1,78 @@
+@* Historie eines Dokuments (310): alle Fassungen mit Status, wer sie gespeichert und freigegeben hat, und der Änderungsnotiz. *@
+@inject IStringLocalizer<SharedResource> L
+@inject DocumentLinks Links
+@inject IDialogService Dialogs
+
+<MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Window="dialog-historie" Topics="freigabe, dokumente" />
+    </TitleContent>
+    <DialogContent>
+        <MudTable T="DocumentVersionDto" Items="Document.Versions" Dense Striped Hover Elevation="0" Breakpoint="Breakpoint.Sm" data-testid="document-history-table">
+            <HeaderContent>
+                <MudTh>@L["HistoryVersion"]</MudTh>
+                @if (Document.Status is not null)
+                {
+                    <MudTh>@L["ReleaseStatus"]</MudTh>
+                }
+                <MudTh>@L["HistorySavedBy"]</MudTh>
+                @if (Document.Status is not null)
+                {
+                    <MudTh>@L["HistoryReleasedBy"]</MudTh>
+                }
+                <MudTh>@L["HistoryNote"]</MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate Context="version">
+                <MudTd DataLabel="@L["HistoryVersion"]"><span data-testid="history-number">@version.Number</span></MudTd>
+                @if (Document.Status is not null)
+                {
+                    <MudTd DataLabel="@L["ReleaseStatus"]"><ReleaseChip Status="@version.Status" /></MudTd>
+                }
+                <MudTd DataLabel="@L["HistorySavedBy"]">@When(version.CreatedAt), @version.CreatedByName</MudTd>
+                @if (Document.Status is not null)
+                {
+                    <MudTd DataLabel="@L["HistoryReleasedBy"]">@(version.ReleasedAt is { } at ? $"{When(at)}, {version.ReleasedByName ?? "?"}" : "–")</MudTd>
+                }
+                <MudTd DataLabel="@L["HistoryNote"]" Style="overflow-wrap: anywhere">@(version.Note ?? "–")</MudTd>
+                <MudTd Style="text-align: right; white-space: nowrap">
+                    @if (version.PreviewType is not null)
+                    {
+                        <MudTooltip Text="@L["HistoryPreview"]">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Visibility" Size="Size.Small" aria-label="@L["HistoryPreview"]" OnClick="() => PreviewAsync(version)" data-testid="history-preview" />
+                        </MudTooltip>
+                    }
+                    <DownloadButton Path="@DocumentClient.ContentUrl(Document.Id, version.Number, download: true, Entry)" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Close()">@L["Close"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public DocumentDto Document { get; set; } = default!;
+
+    /// <summary>Der Eintrag, aus dessen Liste die Historie kommt; er steht im Dateinamen.</summary>
+    [Parameter] public Guid? Entry { get; set; }
+
+    private static string When(DateTimeOffset at) => at.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+
+    private Task PreviewAsync(DocumentVersionDto version)
+    {
+        var parameters = new DialogParameters<DocumentPreviewDialog>
+        {
+            { d => d.Url, Links.Preview(Document.Id, version.Number) },
+            { d => d.DownloadPath, DocumentClient.ContentUrl(Document.Id, version.Number, download: true, Entry) },
+            { d => d.FileName, version.DownloadName ?? version.FileName },
+            { d => d.Title, Document.Title },
+            { d => d.ContentType, version.PreviewType ?? version.ContentType },
+        };
+        return Dialogs.ShowAsync<DocumentPreviewDialog>($"{Document.Title} ({L["HistoryVersion"]} {version.Number})", parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true });
+    }
+}

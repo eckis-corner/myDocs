@@ -15,6 +15,9 @@ public static class WorkerPaths
 
     /// <summary>Schriften in einem PDF (pdffonts), eine je Zeile (223).</summary>
     public const string Fonts = "/v1/fonts";
+
+    /// <summary>PDF → PDF mit dem Stempel „ENTWURF“ auf jeder Seite (311).</summary>
+    public const string Stamp = "/v1/stamp";
 }
 
 /// <summary>Ein Werkzeug ist mit Fehler beendet worden; die App versucht es mit derselben Datei nicht noch einmal.</summary>
@@ -141,6 +144,10 @@ public sealed partial class Tools(ILogger<Tools> logger) : IDisposable
         var directory = Path.GetDirectoryName(input)!;
         return RunToolAsync("python3", [Path.Combine(AppContext.BaseDirectory, "convert.py"), input, output, Path.Combine(directory, "profile")], directory, OfficeTimeout, ct);
     }
+
+    /// <summary>Stempel „ENTWURF“ schräg über jede Seite (311), mit pikepdf aus dem Paket von OCRmyPDF.</summary>
+    public Task StampAsync(string input, string output, CancellationToken ct) =>
+        RunToolAsync("python3", [Path.Combine(AppContext.BaseDirectory, "stamp.py"), input, output], Path.GetDirectoryName(input)!, ShortTimeout, ct);
 
     /// <summary>Namen der Schriften in einem PDF (ohne Präfix der Teilmenge), je Zeile eine (223).</summary>
     public async Task FontsAsync(string input, string output, CancellationToken ct)

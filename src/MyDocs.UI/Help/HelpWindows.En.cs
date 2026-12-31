@@ -57,7 +57,7 @@ public static partial class HelpContent
         new("in-bearbeitung", "Being edited",
             "Files you are currently editing in the desktop client. Nobody else can change them in the meantime.",
             [
-                ("Open", "Opens the file again in its program. Every save becomes a new version."),
+                ("Open", "Opens the file again in its program. Every save goes into the draft."),
                 ("Done: check in", "Uploads the latest state and releases the file."),
                 ("Discard changes", "Releases the file without taking over anything not yet uploaded."),
                 ("Waiting for upload", "The server cannot be reached right now; the client uploads later by itself."),
@@ -152,9 +152,10 @@ public static partial class HelpContent
                 ("Review", "When the entry was last reviewed and when it is due again. **Review now** creates the task right away."),
                 ("Linked entries", "All entries that refer to this one, grouped by type. **New** creates another one with this entry already filled in."),
                 ("Documents: New / Upload", "Creates a document from a template or uploads files."),
-                ("Documents: Upload new version", "Replaces the current copy; the old versions are kept."),
+                ("Documents: up arrow", "Replaces a draft with a file. For released documents, scans and PDFs, a new version is added."),
+                ("Documents: status", "A **Draft** can be edited, **Released** is read-only. Release, withdraw release, new version and discard draft are in the menu on the row."),
                 ("Documents: Download", "Fetches the original file. In the desktop client it goes to your Downloads folder."),
-                ("Documents: menu on the row", "Set a follow-up, assign to entries, move, archive, copy to myLife and earlier versions."),
+                ("Documents: menu on the row", "Set a follow-up, assign to entries, move, archive, copy to myLife and the **History** of all versions."),
                 ("Tasks: New", "Creates a task that belongs to this entry."),
                 ("Sharing", "Private entries only: who may read or edit the entry."),
                 ("Keep in myLife", "Whether the entry is taken over to myLife when syncing."),
@@ -192,21 +193,24 @@ public static partial class HelpContent
             ]),
 
         new("kapiteleditor", "Chapter document",
-            "Write a document in chapters. Your working copy is saved continuously; a version is only created with **Save version**.",
+            "Write a document in chapters. **Save** overwrites the draft. A released document is read-only here.",
             [
                 ("Outline", "Add, move, indent and delete chapters."),
-                ("Toolbar", "Formatting, tables, images, footnotes, references and placeholders."),
-                ("Preview (PDF)", "Shows the current working copy as a PDF."),
+                ("Toolbar", "Formatting, tables, images, footnotes, references and placeholders. The **?** shows everything Markdown can do, with notation and result."),
+                ("Preview (PDF)", "Shows the state in the editor as a PDF with the \"ENTWURF\" (draft) stamp."),
                 ("PDF settings", "Layout and, for letters, sender, recipient and subject."),
-                ("Save version", "Turns the working copy into a new version. Your note appears in the change log of the PDF."),
-                ("Discard changes", "Returns to the last saved version."),
+                ("Save", "Takes your changes over into the draft. myDocs backs up unsaved changes in the background and offers them the next time you open the document."),
+                ("Release", "Saves and fixes the version; the stamp in the PDF goes away. Your note appears in the change log of the PDF."),
+                ("New version", "Only for released documents: creates the next draft."),
+                ("Discard unsaved changes", "Returns to the saved state."),
             ]),
 
         new("texteditor", "Text file",
             "Edits a text file directly in the browser.",
             [
                 ("Download", "Fetches the last saved version of the file."),
-                ("Save", "Creates a new version of the document; the old ones are kept."),
+                ("Save", "Overwrites the draft. myDocs backs up unsaved changes in the background and offers them the next time you open the file."),
+                ("Release", "Saves and fixes the version. After that, continue with **New version**."),
             ]),
 
         new("haushalt", "Household",
@@ -238,7 +242,7 @@ public static partial class HelpContent
             [
                 ("Address of myDocs", "Needed for links in emails and push messages."),
                 ("Largest file (MB)", "myDocs rejects larger files on upload."),
-                ("Thin out old versions", "Deletes intermediate versions after the periods you set. The first and current version and those with a change note always stay."),
+                ("Thin out old versions", "Deletes intermediate versions after the periods you set. The first and current version, released versions and those with a change note always stay."),
                 ("Preview", "Shows beforehand how many versions would be removed."),
             ]),
 
@@ -583,6 +587,21 @@ public static partial class HelpContent
             [
                 ("Download", "Fetches exactly this version."),
                 ("Restore", "Makes an earlier version the current one again."),
+            ]),
+
+        new("dialog-freigabe", "Release",
+            "Fixes a version. After that, it is read-only.",
+            [
+                ("What has changed?", "Optional note for the history and, for chapter documents, for the change log in the PDF."),
+                ("Release", "Sets the status to **Released** and removes the \"ENTWURF\" (draft) stamp from the PDF."),
+            ]),
+
+        new("dialog-historie", "History",
+            "All versions of a document, the latest first.",
+            [
+                ("Status", "Whether the version is released, by whom and when. Scans and PDFs have no status."),
+                ("View", "Shows exactly this version."),
+                ("Download", "Fetches exactly this version as the original file."),
             ]),
     ];
 }

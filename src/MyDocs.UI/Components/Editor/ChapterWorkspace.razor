@@ -1,19 +1,19 @@
 @* Kapitel bearbeiten (191–195): links die Gliederung, rechts Titel und Text des gewählten Kapitels. Ändert die übergebene
-   Liste; für Kapiteldokumente und Kapitelvorlagen (264). *@
+   Liste; für Kapiteldokumente und Kapitelvorlagen (264). Beide Spalten füllen die Höhe und scrollen für sich (313). *@
 @inject IStringLocalizer<SharedResource> L
 @inject IDialogService Dialogs
 
-<MudGrid Spacing="2">
-    <MudItem xs="12" md="3">
-        <MudPaper Class="pa-2 chapter-outline" Elevation="1">
-            <MudStack Row AlignItems="AlignItems.Center" Spacing="0">
-                <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@L["ChapterOutline"]</MudText>
-                @if (Editing)
-                {
-                    <MudTooltip Text="@L["ChapterAdd"]"><MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" OnClick="() => AddAsync(false)" data-testid="chapter-add" /></MudTooltip>
-                    <MudTooltip Text="@L["ChapterAddSub"]"><MudIconButton Icon="@Icons.Material.Filled.SubdirectoryArrowRight" Size="Size.Small" Disabled="@(Chapters[_selected].Level >= SectionOutline.MaxLevel)" OnClick="() => AddAsync(true)" /></MudTooltip>
-                }
-            </MudStack>
+<div class="chapter-workspace">
+    <MudPaper Class="pa-2 chapter-outline" Elevation="1" data-testid="chapter-outline">
+        <MudStack Row AlignItems="AlignItems.Center" Spacing="0">
+            <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@L["ChapterOutline"]</MudText>
+            @if (Editing)
+            {
+                <MudTooltip Text="@L["ChapterAdd"]"><MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" OnClick="() => AddAsync(false)" data-testid="chapter-add" /></MudTooltip>
+                <MudTooltip Text="@L["ChapterAddSub"]"><MudIconButton Icon="@Icons.Material.Filled.SubdirectoryArrowRight" Size="Size.Small" Disabled="@(Chapters[_selected].Level >= SectionOutline.MaxLevel)" OnClick="() => AddAsync(true)" /></MudTooltip>
+            }
+        </MudStack>
+        <div class="chapter-list">
             @{ var numbers = SectionOutline.Numbers(Chapters.Select(c => c.Level).ToList()); }
             @for (var i = 0; i < Chapters.Count; i++)
             {
@@ -23,37 +23,35 @@
                     <MudText Typo="Typo.body2">@numbers[index] @Chapters[index].Title</MudText>
                 </div>
             }
-            @if (Editing)
-            {
-                <MudStack Row Spacing="0" Class="mt-2" Wrap="Wrap.Wrap">
-                    <MudTooltip Text="@L["ChapterUp"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="@(Move(-1) is null)" OnClick="() => MoveAsync(-1)" /></MudTooltip>
-                    <MudTooltip Text="@L["ChapterDown"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="@(Move(1) is null)" OnClick="() => MoveAsync(1)" /></MudTooltip>
-                    <MudTooltip Text="@L["ChapterIndent"]"><MudIconButton Icon="@Icons.Material.Filled.FormatIndentIncrease" Size="Size.Small" Disabled="@(!SectionOutline.CanIndent(Levels, _selected))" OnClick="() => ShiftAsync(1)" /></MudTooltip>
-                    <MudTooltip Text="@L["ChapterOutdent"]"><MudIconButton Icon="@Icons.Material.Filled.FormatIndentDecrease" Size="Size.Small" Disabled="@(Chapters[_selected].Level <= 1)" OnClick="() => ShiftAsync(-1)" /></MudTooltip>
-                    <MudSpacer />
-                    <MudTooltip Text="@L["ChapterDelete"]"><MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Color="Color.Error" Disabled="@(Chapters.Count <= 1)" OnClick="DeleteAsync" data-testid="chapter-delete" /></MudTooltip>
-                </MudStack>
-                <MudTextField T="string" Value="Subtitle" ValueChanged="SubtitleChanged" Label="@L["ChapterSubtitle"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-3" Immediate />
-            }
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12" md="9">
-        <MudPaper Class="pa-3" Elevation="1">
-            @if (Editing)
-            {
-                <MudTextField T="string" Value="Chapters[_selected].Title" ValueChanged="ChapterTitleChanged" Label="@L["ChapterTitle"]" Variant="Variant.Outlined"
-                              Margin="Margin.Dense" Class="mb-3" Immediate MaxLength="200" UserAttributes="@(new() { ["data-testid"] = "chapter-title" })" />
-                <ChapterBodyEditor @ref="_editor" DocumentId="DocumentId" Context="Context" Attachments="Attachments" EntryFields="EntryFields"
-                                   Changed="Changed" ImageAdded="ImageAdded" />
-            }
-            else
-            {
-                <MudText Typo="Typo.h6">@Chapters[_selected].Title</MudText>
-                <div class="markdown-vorschau mt-2" data-testid="chapter-preview">@((MarkupString)Preview(Chapters[_selected].Body))</div>
-            }
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+        </div>
+        @if (Editing)
+        {
+            <MudStack Row Spacing="0" Class="mt-2" Wrap="Wrap.Wrap">
+                <MudTooltip Text="@L["ChapterUp"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="@(Move(-1) is null)" OnClick="() => MoveAsync(-1)" /></MudTooltip>
+                <MudTooltip Text="@L["ChapterDown"]"><MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="@(Move(1) is null)" OnClick="() => MoveAsync(1)" /></MudTooltip>
+                <MudTooltip Text="@L["ChapterIndent"]"><MudIconButton Icon="@Icons.Material.Filled.FormatIndentIncrease" Size="Size.Small" Disabled="@(!SectionOutline.CanIndent(Levels, _selected))" OnClick="() => ShiftAsync(1)" /></MudTooltip>
+                <MudTooltip Text="@L["ChapterOutdent"]"><MudIconButton Icon="@Icons.Material.Filled.FormatIndentDecrease" Size="Size.Small" Disabled="@(Chapters[_selected].Level <= 1)" OnClick="() => ShiftAsync(-1)" /></MudTooltip>
+                <MudSpacer />
+                <MudTooltip Text="@L["ChapterDelete"]"><MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Color="Color.Error" Disabled="@(Chapters.Count <= 1)" OnClick="DeleteAsync" data-testid="chapter-delete" /></MudTooltip>
+            </MudStack>
+            <MudTextField T="string" Value="Subtitle" ValueChanged="SubtitleChanged" Label="@L["ChapterSubtitle"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-3" Immediate />
+        }
+    </MudPaper>
+    <MudPaper Class="pa-3 chapter-body" Elevation="1">
+        @if (Editing)
+        {
+            <MudTextField T="string" Value="Chapters[_selected].Title" ValueChanged="ChapterTitleChanged" Label="@L["ChapterTitle"]" Variant="Variant.Outlined"
+                          Margin="Margin.Dense" Class="mb-3" Immediate MaxLength="200" UserAttributes="@(new() { ["data-testid"] = "chapter-title" })" />
+            <ChapterBodyEditor @ref="_editor" DocumentId="DocumentId" Context="Context" Attachments="Attachments" EntryFields="EntryFields"
+                               Changed="Changed" ImageAdded="ImageAdded" />
+        }
+        else
+        {
+            <MudText Typo="Typo.h6">@Chapters[_selected].Title</MudText>
+            <div class="markdown-vorschau mt-2 chapter-reading" data-testid="chapter-preview">@((MarkupString)Preview(Chapters[_selected].Body))</div>
+        }
+    </MudPaper>
+</div>
 
 @code {
     private static readonly MarkdownService Markdown = new();

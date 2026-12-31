@@ -7,6 +7,11 @@
 <MudText Typo="Typo.subtitle2" HtmlTag="h4" Class="mb-1">@L["HelpHowTo"]</MudText>
 <div class="mydocs-help-text mb-3">@Html(Numbered(Topic.Steps))</div>
 
+@if (Topic.Id == MarkdownReference.TopicId)
+{
+    <MarkdownReference />
+}
+
 @if (Topic.Notes.Length > 0)
 {
     <MudAlert Severity="Severity.Info" Dense Class="mb-3">

@@ -1,8 +1,8 @@
 namespace MyDocs.Server.Data;
 
 /// <summary>
-/// Arbeitsstand eines Kapiteldokuments (192): entsteht beim Öffnen im Editor aus der letzten Fassung und wird
-/// verzögert gespeichert. „Fassung speichern“ schreibt ihn als .md in eine neue Version und verwirft ihn.
+/// Arbeitsstand eines Kapiteldokuments (192) oder einer Textdatei (dort ein einziges Kapitel): entsteht beim Bearbeiten und
+/// wird verzögert im Hintergrund gesichert (312). „Speichern“ schreibt ihn in den Entwurf und verwirft ihn.
 /// </summary>
 public sealed class DocumentDraft
 {
@@ -10,6 +10,9 @@ public sealed class DocumentDraft
 
     /// <summary>Version, aus der der Arbeitsstand entstand.</summary>
     public int BaseVersion { get; set; }
+
+    /// <summary>Stand des Entwurfs (<see cref="DocumentVersion.Revision"/>), aus dem der Arbeitsstand entstand.</summary>
+    public int BaseRevision { get; set; }
 
     public string Title { get; set; } = string.Empty;
 

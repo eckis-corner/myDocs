@@ -1,7 +1,8 @@
 @page "/documents/{Id:guid}/edit"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = HouseholdRoles.Member)]
 @* Kapiteldokument bearbeiten (191–195): links die Gliederung, rechts Titel und Text des Kapitels. Der Arbeitsstand
-   speichert sich verzögert; „Fassung speichern“ schreibt eine neue Version. Öffnen sperrt wie ein Check-out (193). *@
+   wird verzögert gesichert; „Speichern“ übernimmt ihn in den Entwurf (310, 312). Öffnen sperrt wie ein Check-out (193),
+   Freigegebenes ist nur zu lesen. Die Seite füllt das Fenster neben dem Hauptmenü (313). *@
 @implements IAsyncDisposable
 @inject IStringLocalizer<SharedResource> L
 @inject ChapterClient Chapters
@@ -12,9 +13,10 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 @inject DocumentLinks Links
+@inject DocumentReleases Releases
 
 <PageTitle>@(_title ?? L["ChapterEditorTitle"]) – myDocs</PageTitle>
-<WindowHelp Window="kapiteleditor" Title="@(_title ?? L["ChapterEditorTitle"])" Topics="kapiteldokument, pdf, markdown" />
+<WindowHelp Window="kapiteleditor" Title="@(_title ?? L["ChapterEditorTitle"])" Topics="kapiteldokument, markdown-schreibweise, freigabe, pdf, markdown" />
 
 @if (_error is { } error)
 {
@@ -27,22 +29,28 @@ else if (_chapters is null)
 }
 else
 {
-    <MudStack Spacing="2">
+    <div class="mydocs-editor-page">
         <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Spacing="2">
             <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" aria-label="@L["Back"]" OnClick="BackAsync" />
             <MudTextField T="string" Value="_title" ValueChanged="TitleChanged" Label="@L["DocumentTitle"]" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate
                           ReadOnly="!_editing" Style="min-width: 280px" UserAttributes="@(new() { ["data-testid"] = "chapter-doc-title" })" />
+            <ReleaseChip Status="@_document?.Status" />
             <MudSpacer />
-            <MudText Typo="Typo.caption" Class="mydocs-muted" data-testid="chapter-status">@Status</MudText>
+            @if (_editing)
+            {
+                <MudText Typo="Typo.caption" Class="@(Unsaved ? "mydocs-unsaved" : "mydocs-muted")" data-testid="chapter-status">@Status</MudText>
+            }
             @if (_editing)
             {
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Preview" Disabled="_busy" OnClick="PreviewAsync" data-testid="chapter-preview-pdf">@L["ChapterPreview"]</MudButton>
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Tune" Disabled="_busy || _narrow" OnClick="PdfSettingsAsync" data-testid="chapter-pdf-settings">@L["ChapterPdfSettings"]</MudButton>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" Disabled="_busy" OnClick="CommitAsync"
-                           data-testid="chapter-commit">@L["ChapterCommit"]</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" Disabled="@(_busy || !Unsaved)" OnClick="CommitAsync"
+                           data-testid="chapter-commit">@L["Save"]</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Outlined.Verified" Disabled="_busy" OnClick="ReleaseAsync"
+                           data-testid="chapter-release">@L["Release"]</MudButton>
                 <MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
-                    <MudMenuItem Icon="@Icons.Material.Outlined.Undo" OnClick="DiscardAsync" Disabled="_changedSince is null" data-testid="chapter-discard">@L["ChapterDiscard"]</MudMenuItem>
-                    @foreach (var version in _versions.Skip(1))
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Undo" OnClick="DiscardAsync" Disabled="!Unsaved" data-testid="chapter-discard">@L["ChapterDiscard"]</MudMenuItem>
+                    @foreach (var version in (_document?.Versions ?? []).Skip(1))
                     {
                         <MudMenuItem Icon="@Icons.Material.Outlined.History" OnClick="() => RestoreAsync(version)">
                             @L["ChapterRestore", version.Number, version.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]
@@ -50,10 +58,23 @@ else
                     }
                 </MudMenu>
             }
+            else if (_document is { IsReleased: true, CanEdit: true, LockedByName: null })
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.PostAdd" Disabled="_busy" OnClick="NewDraftAsync"
+                           data-testid="chapter-new-draft">@L["NewDraft"]</MudButton>
+            }
         </MudStack>
         @if (!_editing)
         {
             <MudAlert Severity="Severity.Info" Dense data-testid="chapter-readonly">@_readOnlyReason</MudAlert>
+        }
+        @if (_editing && _backup is { } backup)
+        {
+            <MudAlert Severity="Severity.Warning" Dense data-testid="editor-backup">
+                @backup
+                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" OnClick="() => _backup = null" data-testid="editor-backup-keep">@L["EditorBackupKeep"]</MudButton>
+                <MudButton Size="Size.Small" Variant="Variant.Text" Disabled="_busy" OnClick="DiscardAsync" data-testid="editor-backup-discard">@L["EditorBackupDiscard"]</MudButton>
+            </MudAlert>
         }
         @if (_warnings.Count > 0)
         {
@@ -76,7 +97,7 @@ else
 
         <ChapterWorkspace @ref="_workspace" Chapters="_chapters" DocumentId="Id" Editing="EditingHere" Subtitle="@_subtitle" SubtitleChanged="SubtitleChanged"
                           Attachments="_attachments" EntryFields="_entryFields" Changed="MarkDirty" ImageAdded="a => _attachments.Add(a)" />
-    </MudStack>
+    </div>
 }
 
 @code {
@@ -84,7 +105,10 @@ else
     private List<ChapterDto>? _chapters;
     private List<AttachmentDto> _attachments = [];
     private IReadOnlyList<string> _warnings = [];
-    private List<DocumentVersionDto> _versions = [];
+    private DocumentDto? _document;
+
+    /// <summary>Hinweis auf Ungespeichertes vom letzten Mal (312).</summary>
+    private string? _backup;
     private IReadOnlyList<string> _entryFields = [];
     private ChapterFrontDto _front = new();
     private string? _title;
@@ -110,16 +134,21 @@ else
 
     private void NarrowChanged(bool hidden) => _narrow = hidden;
 
+    /// <summary>Weicht der Editor vom gespeicherten Dokument ab?</summary>
+    private bool Unsaved => _dirty || _changedSince is not null;
+
     private string Status => _dirty ? L["ChapterSaving"]
         : _changedSince is { } since ? L["ChapterUnsavedSince", since.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]
         : L["ChapterUpToDate"];
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync() => OpenAsync();
+
+    private async Task OpenAsync()
     {
         try
         {
-            var document = await Documents.GetAsync(Id);
-            _versions = [.. document.Versions];
+            var document = _document = await Documents.GetAsync(Id);
+            _readOnlyReason = null;
             if (document.ObjectIds.FirstOrDefault() is var objectId && objectId != Guid.Empty)
             {
                 _entryFields = await EntryFieldsAsync(objectId);
@@ -134,9 +163,17 @@ else
             {
                 _readOnlyReason = L["DocumentLockedBy", document.LockedByName ?? "?", document.LockedAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? string.Empty];
             }
+            catch (ApiException exception) when (exception.Code == ChapterErrors.Released)
+            {
+                _readOnlyReason = L["EditorReleased"];
+            }
 
-            Apply(await Chapters.GetAsync(Id));
-            if (_editing)
+            var content = await Chapters.GetAsync(Id);
+            Apply(content);
+            _backup = content is { Editing: true, ChangedSince: not null }
+                ? L["EditorBackupFound", content.ChangedByName ?? "?", content.ChangedSince.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)].Value
+                : null;
+            if (_editing && _heartbeat is null)
             {
                 _heartbeat = new PeriodicTimer(TimeSpan.FromMinutes(10));
                 _ = HeartbeatAsync(_heartbeat);
@@ -188,7 +225,7 @@ else
 
     // ----- Speichern -----
 
-    /// <summary>Geändert: in 1,5 s speichern, wenn nichts mehr kommt.</summary>
+    /// <summary>Geändert: in 1,5 s im Hintergrund sichern (312), wenn nichts mehr kommt. Das Dokument ändert erst „Speichern“.</summary>
     private void MarkDirty()
     {
         _dirty = true;
@@ -238,11 +275,60 @@ else
         }
     }
 
+    /// <summary>„Speichern“ (310): der Arbeitsstand überschreibt den Entwurf.</summary>
     private async Task CommitAsync()
     {
-        var parameters = new DialogParameters<TextPromptDialog> { { d => d.Label, L["ChapterCommitNote"].Value }, { d => d.Help, L["ChapterCommitHelp"].Value }, { d => d.Lines, 2 } };
-        var dialog = await Dialogs.ShowAsync<TextPromptDialog>(L["ChapterCommit"], parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
-        if (await dialog.Result is not { Canceled: false, Data: string note })
+        _busy = true;
+        try
+        {
+            if (await StoreAsync())
+            {
+                Snackbar.Add(L["ChapterCommitted"], Severity.Success);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Sichern und, wenn etwas geändert ist, ins Dokument übernehmen.</summary>
+    private async Task<bool> StoreAsync()
+    {
+        _saveDelay?.Cancel();
+        if (!await SaveAsync())
+        {
+            return false;
+        }
+
+        if (_changedSince is null)
+        {
+            return true;
+        }
+
+        try
+        {
+            Apply(await Chapters.CommitAsync(Id));
+            _backup = null;
+            _document = await Documents.GetAsync(Id);
+            return true;
+        }
+        catch (ApiException exception)
+        {
+            Snackbar.Add(L[$"ChapterError_{exception.Code}"], Severity.Error);
+        }
+        catch (HttpRequestException)
+        {
+            Snackbar.Add(L["DesktopOffline"], Severity.Warning);
+        }
+
+        return false;
+    }
+
+    /// <summary>„Freigeben“ (310): vorher speichern, danach ist das Dokument nur noch zu lesen.</summary>
+    private async Task ReleaseAsync()
+    {
+        if (await Releases.AskNoteAsync(_title ?? string.Empty, _document?.Current.Note) is not { } note)
         {
             return;
         }
@@ -250,18 +336,27 @@ else
         _busy = true;
         try
         {
-            if (!await SaveAsync())
+            if (await StoreAsync() && await Releases.ReleaseAsync(Id, note) is not null)
             {
-                return;
+                _editing = false;
+                await OpenAsync();
             }
-
-            Apply(await Chapters.CommitAsync(Id, note));
-            _versions = [.. (await Documents.GetAsync(Id)).Versions];
-            Snackbar.Add(L["ChapterCommitted"], Severity.Success);
         }
-        catch (ApiException exception)
+        finally
         {
-            Snackbar.Add(L[$"ChapterError_{exception.Code}"], Severity.Error);
+            _busy = false;
+        }
+    }
+
+    private async Task NewDraftAsync()
+    {
+        _busy = true;
+        try
+        {
+            if (await Releases.NewDraftAsync(Id) is not null)
+            {
+                await OpenAsync();
+            }
         }
         finally
         {
@@ -347,6 +442,7 @@ else
         _saveDelay?.Cancel();
         _dirty = false;
         Apply(await Chapters.DiscardAsync(Id));
+        _backup = null;
     }
 
     private async Task RestoreAsync(DocumentVersionDto version)
@@ -384,7 +480,7 @@ else
         await JS.InvokeVoidAsync("history.back");
     }
 
-    /// <summary>Arbeitsstand speichern und die Sperre aufheben; der Arbeitsstand bleibt (192).</summary>
+    /// <summary>Ungespeichertes sichern und die Sperre aufheben; die Sicherung bleibt bis zum nächsten Mal (192, 312).</summary>
     private async Task CloseAsync()
     {
         if (_closed)

@@ -741,8 +741,6 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
     margin-bottom: .5rem;
 }
 
-.editor-flaeche.editor-vollbild { max-height: calc(100vh - 290px); }
-
 .editor-flaeche:focus-within { border-color: var(--mud-palette-primary); }
 
 /* Absaetze im Editor so eng wie im PDF (6 pt nach jedem Absatz). Ein Zeilenumbruch ohne neuen
@@ -864,6 +862,62 @@ html.mydocs-light .mud-chip-outlined.mud-chip-color-primary {
 .chapter-outline .chapter-item { cursor: pointer; border-radius: 4px; padding: 2px 4px; }
 .chapter-outline .chapter-item:hover { background-color: var(--mud-palette-action-default-hover); }
 .chapter-outline .chapter-item.selected { background-color: var(--mud-palette-primary-hover); }
+
+/* ---------- Editorseite ----------
+   Neben dem Hauptmenue fuellt der Editor das ganze Fenster (313): Gliederung und Text reichen bis
+   zum unteren Rand und scrollen fuer sich. Auf schmalen Bildschirmen scrollt die Seite normal. */
+.mydocs-unsaved { color: var(--mud-palette-warning-darken); font-weight: 600; }
+.mydocs-editor-page { display: flex; flex-direction: column; gap: 8px; }
+.chapter-workspace { display: flex; flex-direction: column; gap: 12px; }
+.editor-vorschau { border: 1px solid var(--mud-palette-divider); min-height: 340px; }
+
+@media screen and (min-width: 960px) {
+    .mydocs-main:has(.mydocs-editor-page) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+    .mydocs-main:has(.mydocs-editor-page) > .mydocs-footer { display: none; }
+    .mydocs-main:has(.mydocs-editor-page) > #main-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 0;
+        max-width: none;
+        padding: 12px !important;
+    }
+
+    .mydocs-editor-page { flex: 1 1 0; min-height: 0; }
+    .mydocs-editor-page > * { flex: 0 0 auto; }
+    .mydocs-editor-page > .chapter-workspace { flex: 1 1 0; min-height: 0; flex-direction: row; }
+    .chapter-outline { flex: 0 0 clamp(220px, 22%, 340px); display: flex; flex-direction: column; min-height: 0; }
+    .chapter-outline > * { flex: 0 0 auto; }
+    .chapter-outline > .chapter-list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+    .chapter-body { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+    .chapter-body > * { flex: 0 0 auto; }
+    .chapter-body > .editor-flaeche { flex: 1 1 0; min-height: 160px; max-height: none; margin-bottom: 0; }
+    .chapter-body > .editor-fussnoten { max-height: 25%; overflow-y: auto; margin: .5rem 0 0; }
+    .chapter-body .kapitel-editor { min-height: 100%; }
+
+    /* Markdown-Modus: Quelltext und Vorschau nebeneinander, beide ueber die ganze Hoehe. */
+    .chapter-body > .editor-quelltext { flex: 1 1 0; min-height: 0; flex-wrap: nowrap; }
+    .editor-quelltext > .mud-grid-item { min-height: 0; max-height: 100%; }
+    .editor-quelltext .editor-vorschau { height: calc(100% - 12px); min-height: 0; overflow-y: auto; }
+
+    .mydocs-editor-page > .text-editor,
+    .editor-quelltext .markdown-eingabe { flex: 1 1 0; min-height: 0; }
+    .mydocs-editor-page > .text-editor .mud-input-control-input-container,
+    .mydocs-editor-page > .text-editor .mud-input,
+    .editor-quelltext .markdown-eingabe .mud-input-control-input-container,
+    .editor-quelltext .markdown-eingabe .mud-input { flex: 1 1 0; min-height: 0; height: 100%; }
+    .mydocs-editor-page > .text-editor textarea,
+    .editor-quelltext .markdown-eingabe textarea { height: 100% !important; max-height: none !important; resize: none; }
+}
+
+/* Markdown-Uebersicht im Hilfefenster: Schreibweise oben, Ergebnis darunter. */
+.mydocs-md-item { border: 1px solid var(--mud-palette-lines-default); border-radius: var(--mud-default-borderradius); margin-bottom: 10px; overflow: hidden; }
+.mydocs-md-item > .mydocs-md-name { padding: 6px 10px; font-weight: 600; font-size: .85rem; background: var(--mud-palette-background-gray); }
+.mydocs-md-item > pre { margin: 0; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; border-bottom: 1px dashed var(--mud-palette-lines-default); }
+.mydocs-md-item > .markdown-vorschau { padding: 8px 10px; font-size: .875rem; overflow-x: auto; }
+.mydocs-md-item > .markdown-vorschau > :last-child { margin-bottom: 0; }
+.mydocs-md-item > .mydocs-md-hint { padding: 0 10px 8px; font-size: .8rem; color: var(--mud-palette-text-secondary); }
+
 .text-editor textarea { font-family: "JetBrains Mono NL", "Cascadia Mono", Consolas, "Courier New", monospace; font-size: .9rem; line-height: 1.5; }
 
 /* Anleitungen und Hilfe (224, 293): Texte aus HelpMarkdown. */

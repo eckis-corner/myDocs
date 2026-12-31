@@ -16,7 +16,7 @@ namespace MyDocs.Server.Infrastructure.Pdf;
 public sealed record RenditionInput(string Title, ChapterFrontDto Front, IReadOnlyList<ChapterDto> Chapters, PdfSettingsDto Settings,
     Func<string, string?> Placeholder, Func<Guid, ImageData?> Image)
 {
-    /// <summary>Vorschau des Arbeitsstands: Wasserzeichen „Entwurf“ (199).</summary>
+    /// <summary>Nicht freigegeben: Wasserzeichen „Entwurf“ (199, 311).</summary>
     public bool Watermark { get; init; }
 }
 

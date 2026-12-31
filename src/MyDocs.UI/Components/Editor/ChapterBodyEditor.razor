@@ -6,6 +6,7 @@
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
 @inject DocumentLinks Links
+@inject MyDocs.UI.Help.HelpState Help
 
 <div class="editor-leiste" role="toolbar" aria-label="@L["EditorToolbar"]">
     @if (!_markdownMode)
@@ -74,6 +75,9 @@
     <MudSwitch T="bool" Value="_markdownMode" ValueChanged="ToggleMarkdownAsync" Color="Color.Primary" Size="Size.Small" Disabled="@(_editorId == 0)" data-testid="editor-markdown">
         <MudText Typo="Typo.caption">Markdown</MudText>
     </MudSwitch>
+    <span data-testid="editor-markdown-help">
+        <EditorButton Title="@L["EditorMarkdownHelp"]" Icon="@Icons.Material.Filled.QuestionMark" OnClick="() => Help.ShowTopicAsync(MarkdownReference.TopicId)" />
+    </span>
 </div>
 
 @if (_notice is { } notice)
@@ -99,13 +103,13 @@
 
 @if (_markdownMode)
 {
-    <MudGrid Spacing="2">
+    <MudGrid Spacing="2" Class="editor-quelltext">
         <MudItem xs="12" md="6" Class="d-flex flex-column">
             <MudTextField T="string" @bind-Value="_body" Label="Markdown" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="16" Immediate
                           DebounceInterval="250" OnDebounceIntervalElapsed="MarkdownChangedAsync" Class="markdown-eingabe" UserAttributes="@(new() { ["data-testid"] = "editor-markdown-text" })" />
         </MudItem>
         <MudItem xs="12" md="6">
-            <MudPaper Elevation="0" Class="pa-3 mt-2 mb-1 markdown-vorschau" Style="border:1px solid var(--mud-palette-divider); min-height:340px;">
+            <MudPaper Elevation="0" Class="pa-3 mt-2 mb-1 markdown-vorschau editor-vorschau">
                 @((MarkupString)_preview)
             </MudPaper>
         </MudItem>

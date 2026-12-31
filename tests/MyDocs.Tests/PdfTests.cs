@@ -188,6 +188,15 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
         var preview = await _member.GetStringAsync($"/api/documents/{document}/preview", Ct);
         Assert.StartsWith(FakeWorker.OcrMarker, preview, StringComparison.Ordinal);
         Assert.Contains("Der Schuppen hat zwei Türen.", preview, StringComparison.Ordinal);
+        // Nicht freigegeben: Vorschau, PDF und Word tragen den Stempel (311).
+        Assert.EndsWith(FakeWorker.StampMarker, preview, StringComparison.Ordinal);
+        Assert.EndsWith(FakeWorker.StampMarker, await _member.GetStringAsync($"/api/documents/{document}/pdf", Ct), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Conflict, (await _member.PostAsync($"/api/documents/{document}/pdf/freeze", null, Ct)).StatusCode);
+        // Freigegeben mit Notiz: neu gesetzt, weil sie im Änderungsverzeichnis steht, und ohne Stempel.
+        Assert.Equal(HttpStatusCode.OK, (await _member.PostAsJsonAsync($"/api/documents/{document}/release", new ReleaseRequest("Erste Fassung"), Ct)).StatusCode);
+        await ProcessAsync();
+        preview = await _member.GetStringAsync($"/api/documents/{document}/preview", Ct);
+        Assert.DoesNotContain(FakeWorker.StampMarker, preview, StringComparison.Ordinal);
         // Platzhalter und Deckblatt aus der Layoutvorlage „myDocs Standard“
         Assert.Contains("Gartenhaus", preview, StringComparison.Ordinal);
 
@@ -208,7 +217,7 @@ public sealed class PdfTests(ServerFixture server) : IClassFixture<ServerFixture
         var copy = (await frozen.Content.ReadFromJsonAsync<DocumentDto>(Ct))!;
         Assert.Equal("application/pdf", copy.Current.ContentType);
         Assert.Equal(dto.ObjectIds, copy.ObjectIds);
-        Assert.StartsWith("Gartenhaus (PDF, Fassung 2)", copy.Title, StringComparison.Ordinal);
+        Assert.StartsWith("Gartenhaus (PDF, Fassung 1)", copy.Title, StringComparison.Ordinal);
     }
 
     [Fact]

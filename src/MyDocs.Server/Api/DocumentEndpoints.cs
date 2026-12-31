@@ -122,7 +122,7 @@ internal static class DocumentEndpoints
     }
 
     private static async Task<IResult> AddVersionAsync(Guid id, HttpRequest request, ClaimsPrincipal principal, ObjectAccess access, MyDocsDbContext db,
-        BlobStore blobs, ProcessingScheduler queue, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time, CancellationToken ct)
+        BlobStore blobs, VersionWriter writer, ProcessingScheduler queue, AuditLog audit, IOptions<MyDocsOptions> options, TimeProvider time, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await FindVisibleAsync(id, caller, access, db, ct) is not { IsDeleted: false } document)
@@ -147,15 +147,16 @@ internal static class DocumentEndpoints
             return problem;
         }
 
-        var number = await db.DocumentVersions.Where(v => v.DocumentId == id).MaxAsync(v => v.Number, ct) + 1;
+        // Ein Entwurf wird ersetzt; aus einem freigegebenen Dokument wird eine neue Fassung (310).
         var now = time.GetUtcNow();
-        db.DocumentVersions.Add(Version(id, number, upload, caller.UserId, now));
-        await queue.EnqueueAsync(upload.Hash, upload.FileName, ct);
+        var current = await writer.CurrentAsync(id, ct);
+        var saved = await writer.SaveAsync(current, upload, caller.UserId, now, ct);
         // Der Text gehört zur aktuellen Version; ist der neue Inhalt noch nicht verarbeitet, gilt bis dahin keiner.
         document.ContentText = await queue.TextAsync(upload.Hash, ct);
         document.UpdatedAt = now;
         await SearchIndex.UpdateAsync(db, document, ct);
-        audit.Add(AuditActions.DocumentVersionAdded, caller.UserId, await OwnerAsync(db, id, ct), documentId: id, title: document.Title, details: $"{number}: {upload.FileName}");
+        audit.Add(ReferenceEquals(saved, current) ? AuditActions.DocumentSaved : AuditActions.DocumentVersionAdded, caller.UserId, await OwnerAsync(db, id, ct), documentId: id,
+            title: document.Title, details: $"{saved.Number}: {upload.FileName}");
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(await ToDtoAsync(document, caller, access, db, ct));
     }
@@ -180,7 +181,7 @@ internal static class DocumentEndpoints
     /// wenn der Browser es gefahrlos zeigen kann.
     /// </summary>
     private static async Task<IResult> PreviewAsync(Guid id, int? version, ClaimsPrincipal principal, ObjectAccess access,
-        MyDocsDbContext db, BlobStore blobs, AuditLog audit, HttpResponse response, CancellationToken ct)
+        MyDocsDbContext db, BlobStore blobs, Infrastructure.Pdf.DraftStamp stamp, AuditLog audit, HttpResponse response, CancellationToken ct)
     {
         var caller = await access.CallerAsync(principal, ct);
         if (await OpenAsync(id, version, caller, access, db, audit, "preview", null, ct) is not ({ } file, var name))
@@ -191,7 +192,14 @@ internal static class DocumentEndpoints
         var pdf = await db.BlobDerivatives.AsNoTracking().FirstOrDefaultAsync(d => d.SourceHash == file.BlobHash && d.Kind == DerivativeKinds.Pdf, ct);
         if (pdf is not null)
         {
-            return Stream(response, blobs, pdf.BlobHash, pdf.Size, "application/pdf", Path.ChangeExtension(name, ".pdf"), inline: true);
+            // Nicht freigegeben: nur mit dem Stempel „ENTWURF“ (311).
+            var shown = file.IsDraft ? await stamp.ForAsync(pdf, ct) : pdf;
+            if (shown is null)
+            {
+                return ApiProblems.Of(DocumentErrors.StampFailed, StatusCodes.Status503ServiceUnavailable);
+            }
+
+            return Stream(response, blobs, shown.BlobHash, shown.Size, "application/pdf", Path.ChangeExtension(name, ".pdf"), inline: true);
         }
 
         return Previews.InlineTypes.Contains(file.ContentType)
@@ -612,6 +620,8 @@ internal static class DocumentEndpoints
         Size = upload.Size,
         CreatedAt = at,
         CreatedBy = user,
+        // Neues und Hochgeladenes beginnt als Entwurf (310).
+        IsDraft = ReleaseRules.Applies(upload.FileName),
     };
 
     /// <summary>Sichtbare Objekte einschließlich Papierkorb: Dokumente bleiben über ein gelöschtes Objekt erreichbar.</summary>
@@ -651,9 +661,11 @@ internal static class DocumentEndpoints
         var rows = await (from v in db.DocumentVersions
                           join u in db.Users on v.CreatedBy equals u.Id into users
                           from user in users.DefaultIfEmpty()
+                          join r in db.Users on v.ReleasedBy equals (Guid?)r.Id into releasers
+                          from releaser in releasers.DefaultIfEmpty()
                           where v.DocumentId == document.Id
                           orderby v.Number descending
-                          select new { Version = v, v.Number, v.FileName, v.ContentType, v.Size, v.CreatedAt, v.BlobHash, v.Note, Name = user != null ? user.DisplayName : "?" }).ToListAsync(ct);
+                          select new { Version = v, ReleasedByName = releaser != null ? releaser.DisplayName : null, v.Number, v.FileName, v.ContentType, v.Size, v.CreatedAt, v.BlobHash, v.Note, Name = user != null ? user.DisplayName : "?" }).ToListAsync(ct);
         var hashes = rows.Select(r => r.BlobHash).Distinct().ToList();
         var states = await db.ProcessingJobs.Where(j => hashes.Contains(j.SourceHash)).ToDictionaryAsync(j => j.SourceHash, j => j.State, ct);
         var derived = (await db.BlobDerivatives.Where(d => hashes.Contains(d.SourceHash)).Select(d => new { d.SourceHash, d.Kind }).ToListAsync(ct))
@@ -667,6 +679,10 @@ internal static class DocumentEndpoints
             HasThumbnail = derived.Contains((r.BlobHash, DerivativeKinds.Thumbnail)),
             Note = r.Note,
             OriginalName = r.Version.OriginalName,
+            Status = ReleaseRules.StateOf(r.FileName, r.Version.IsDraft),
+            Revision = r.Version.Revision,
+            ReleasedAt = r.Version.ReleasedAt,
+            ReleasedByName = r.ReleasedByName,
             DownloadName = naming.Download(document, r.Version, rows[0].Number, entry),
         }).ToList();
         var visible = VisibleObjects(access, caller).Select(o => o.Id);

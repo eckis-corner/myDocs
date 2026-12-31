@@ -104,12 +104,12 @@ public sealed class OfflineStoreTests(ServerFixture server) : IClassFixture<Serv
             Assert.True(await db.AuditLog.AnyAsync(a => a.Action == AuditActions.DocumentDownloaded && a.DocumentId == police && a.Details!.EndsWith("(offline)"), Ct));
         }
 
-        // Neue Version: Der Abgleich holt sie und entfernt die alte Kopie.
+        // Neuer Stand desselben Entwurfs (310): Der Abgleich holt ihn und entfernt die alte Kopie.
         await UploadAsync($"/api/documents/{police}/versions", "Police Fassung 2", "Police.pdf");
         var before = Directory.GetFiles(Path.Combine(store.Root, "files")).Length;
         Assert.True(await store.SyncAsync(Ct));
         var copy = store.Entries.Single().Documents.Single(d => d.Id == police);
-        Assert.Equal(2, copy.Version);
+        Assert.Equal(1, copy.Version);
         Assert.Equal("Police Fassung 2", await File.ReadAllTextAsync(await store.ExtractAsync(copy, Directory.CreateDirectory(Path.Combine(_root, "open2")).FullName, Ct), Ct));
         Assert.Equal(before, Directory.GetFiles(Path.Combine(store.Root, "files")).Length);
 

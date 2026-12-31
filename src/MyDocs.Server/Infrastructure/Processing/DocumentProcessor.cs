@@ -40,6 +40,13 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
         {
             await ProcessAsync(job, ct);
         }
+        catch (SourceGoneException)
+        {
+            // Der Entwurf wurde währenddessen überschrieben (310): Auftrag und Ableitungen sind mit dem Inhalt weg.
+            db.ChangeTracker.Clear();
+            LogGone(logger, job.SourceHash[..12]);
+            return true;
+        }
         catch (WorkerUnavailableException exception)
         {
             job.Attempts++;
@@ -60,12 +67,17 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
         return true;
     }
 
+    /// <summary>Den Inhalt gibt es nicht mehr, etwa weil der Entwurf inzwischen neu gespeichert wurde (310).</summary>
+    private sealed class SourceGoneException : Exception;
+
+    private Task<bool> IsGoneAsync(string hash, CancellationToken ct) => db.Blobs.AsNoTracking().AllAsync(b => b.Hash != hash, ct);
+
     private async Task ProcessAsync(ProcessingJob job, CancellationToken ct)
     {
         // Ein abgebrochener Durchlauf (Neustart, Worker weg) kann Ableitungen hinterlassen haben: von vorn beginnen.
         await ResetAsync(job.SourceHash, ct);
 
-        var source = await db.Blobs.AsNoTracking().FirstAsync(b => b.Hash == job.SourceHash, ct);
+        var source = await db.Blobs.AsNoTracking().FirstOrDefaultAsync(b => b.Hash == job.SourceHash, ct) ?? throw new SourceGoneException();
         var header = await blobs.ReadPrefixAsync(job.SourceHash, FileKinds.HeaderLength, ct);
         var kind = FileKinds.Detect(header, job.FileName);
         job.Kind = kind;
@@ -107,6 +119,11 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
                 }
 
                 break;
+        }
+
+        if (await IsGoneAsync(job.SourceHash, ct))
+        {
+            throw new SourceGoneException();
         }
 
         var clean = Normalize(text);
@@ -223,6 +240,20 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
     /// <summary>Gleich speichern: Bricht der Durchlauf danach ab, findet <see cref="ResetAsync"/> den Blob wieder.</summary>
     private async Task AddDerivativeAsync(string sourceHash, string kind, string hash, string contentType, long size, CancellationToken ct)
     {
+        if (await IsGoneAsync(sourceHash, ct))
+        {
+            // Die gerade abgelegte Ableitung hängt sonst an nichts.
+            db.ChangeTracker.Clear();
+            var unused = await blobs.ReleaseAsync(new Dictionary<string, int> { [hash] = 1 }, ct);
+            await db.SaveChangesAsync(ct);
+            foreach (var file in unused)
+            {
+                blobs.Delete(file);
+            }
+
+            throw new SourceGoneException();
+        }
+
         db.BlobDerivatives.Add(new BlobDerivative { SourceHash = sourceHash, Kind = kind, BlobHash = hash, ContentType = contentType, Size = size, CreatedAt = time.GetUtcNow() });
         await db.SaveChangesAsync(ct);
     }
@@ -278,6 +309,9 @@ public sealed partial class DocumentProcessor(MyDocsDbContext db, BlobStore blob
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Verarbeitet {Hash}: {Kind}, PDF {Pdf}, {Length} Zeichen Text, {Errors} Fehler.")]
     private static partial void LogDone(ILogger logger, string hash, string kind, bool pdf, int length, int errors);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Verarbeitung von {Hash} abgebrochen: Der Inhalt wurde inzwischen ersetzt.")]
+    private static partial void LogGone(ILogger logger, string hash);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Verarbeitung von {Hash} nach {Attempts} Versuchen aufgegeben.")]
     private static partial void LogGaveUp(ILogger logger, string hash, int attempts);

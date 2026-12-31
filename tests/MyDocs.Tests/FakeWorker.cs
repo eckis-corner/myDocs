@@ -75,6 +75,12 @@ public sealed class FakeWorker : IDocumentWorker
         return await consume(new MemoryStream([.. PngSignature, .. Encoding.UTF8.GetBytes(text[..Math.Min(text.Length, 40)])]));
     }
 
+    public const string StampMarker = "\n[ENTWURF]";
+
+    /// <summary>„Stempel“: hängt eine Kennung an.</summary>
+    public async Task<T> StampAsync<T>(WorkerInput pdf, Func<Stream, Task<T>> consume, CancellationToken ct) =>
+        await consume(new MemoryStream(Encoding.UTF8.GetBytes(await EnterAsync("stamp", pdf, ct) + StampMarker)));
+
     /// <summary>„PDF“ aus einem DOCX: die Kennung und der Text aller Absätze, Kopf- und Fußzeilen; so prüfen Tests den Inhalt.</summary>
     public async Task<T> DocxToPdfAsync<T>(WorkerInput docx, Func<Stream, Task<T>> consume, CancellationToken ct)
     {

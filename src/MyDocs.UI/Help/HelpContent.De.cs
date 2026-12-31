@@ -411,17 +411,35 @@ public static partial class HelpContent
                     "Den Eintrag öffnen und unter **Dokumente** **Hochladen** wählen oder Dateien in die Ablagefläche ziehen.",
                     "Kurz steht „Wird verarbeitet …“. Danach zeigt das Symbol vor dem Namen beim Darüberfahren ein Vorschaubild.",
                     "Mit einem Klick auf das Dokument öffnet sich die **Vorschau**; **Herunterladen** (Pfeil nach unten) liefert immer die Originaldatei. Den Knopf gibt es überall, wo Dokumente stehen, auch in Suche, Steuern, Archiv und Papierkorb.",
-                    "Für eine überarbeitete Fassung in der Zeile des Dokuments **Neue Version hochladen** (Pfeil nach oben). Die Spalte **Versionen** zählt mit; ältere Versionen lädst du im Menü (⋮) herunter.",
+                    "Für eine überarbeitete Datei in der Zeile des Dokuments den Pfeil nach oben wählen. Ein Entwurf wird dabei ersetzt, sonst entsteht eine neue Fassung. Die Spalte **Versionen** zählt mit; ältere stehen im Menü (⋮) unter **Historie**.",
                 ],
                 [
                     "Office-Dateien haben als Vorschau ein PDF, die Originaldatei bleibt unverändert.",
                     "Excel- und Word-Dateien mit Makros tragen den Hinweis „Enthält Makros“.",
                     "Ein Dokument kann an mehreren Einträgen hängen, etwa eine Rechnung an Anschaffung und Versicherung; siehe „Ein Dokument an mehreren Einträgen und verschieben“.",
-                    "Ein Klick auf eine Spaltenüberschrift sortiert die Liste, ein zweiter dreht die Reihenfolge um. Das Filtersymbol rechts blendet unter den Überschriften Filter für Typ, Titel, Dokumentart und Datum ein, für Größe (in MB) und Versionen jeweils von–bis.",
+                    "Ein Klick auf eine Spaltenüberschrift sortiert die Liste, ein zweiter dreht die Reihenfolge um. Das Filtersymbol rechts blendet unter den Überschriften Filter für Typ, Titel, Status, Dokumentart und Datum ein, für Größe (in MB) und Versionen jeweils von–bis.",
                     "Gelöschte Dokumente kommen mit allen Versionen in den Papierkorb.",
                     "Ist eine Datei schon vorhanden, fragt myDocs beim **Hochladen** nach; siehe „Schon vorhandene Dokumente erkennen“. Höchstens 20 Dateien gehen auf einmal.",
                     "Wie die Dateien heißen, legt der Administrator fest, anfangs etwa „Hausrat - Police - 2026-03-09.pdf“.",
                     "Scheitert die Texterkennung, steht das an der Zeile. Ist eine Datei im Desktop-Client ausgecheckt, steht „In Bearbeitung von …“ dabei.",
+                ]),
+
+            new("freigabe", "Dokumente freigeben und neue Fassungen anlegen", Icons.Material.Outlined.Verified,
+                "Mitglieder",
+                "Markdown-, Text- und Office-Dokumente haben einen Status. Als **Entwurf** lassen sie sich bearbeiten, und jedes Speichern überschreibt den bisherigen Stand. **Freigegeben** lassen sie sich nur noch lesen. Eine neue Fassung entsteht nur aus einem freigegebenen Dokument. Scans, Fotos und PDFs haben keinen Status.",
+                [
+                    "Das Dokument bearbeiten und speichern, so oft du willst. In der Liste steht **Entwurf**.",
+                    "Ist es fertig, im Editor oder im Menü am Dokument (⋮) **Freigeben** wählen. Eine Änderungsnotiz ist freiwillig.",
+                    "Für spätere Änderungen **Neue Fassung** wählen. Sie beginnt mit dem Inhalt der freigegebenen und ist wieder ein Entwurf.",
+                    "**Historie** im Menü (⋮) zeigt alle Fassungen mit Status, Person, Datum und Änderungsnotiz.",
+                ],
+                [
+                    "Das PDF eines Entwurfs trägt auf jeder Seite schräg den Stempel „ENTWURF“, in der Vorschau und beim Herunterladen als PDF. Die Originaldatei, etwa das Word-Dokument, bleibt ohne Stempel.",
+                    "Freigeben darf jeder, der das Dokument bearbeiten darf. Solange es jemand anderes bearbeitet, geht es nicht.",
+                    "**Freigabe zurücknehmen** macht dieselbe Fassung wieder zum Entwurf, solange es keine neue gibt. **Entwurf verwerfen** löscht eine neue Fassung; dann gilt wieder die vorige.",
+                    "Solange eine neue Fassung Entwurf ist, zeigen Liste, Vorschau und Suche den Entwurf. Nach myLife geht immer die letzte freigegebene Fassung.",
+                    "Neu angelegte und neu hochgeladene Dokumente beginnen als Entwurf. Was es vor dieser Funktion schon gab, gilt als freigegeben.",
+                    "Mehrere auf einmal: **Auswählen** einschalten, ankreuzen und **Freigeben**.",
                 ]),
 
             new("doppelte-dokumente", "Schon vorhandene Dokumente erkennen", Icons.Material.Outlined.FileCopy,
@@ -841,12 +859,14 @@ public static partial class HelpContent
                     "Am Dokument **Im Editor bearbeiten** wählen. Links steht die **Gliederung**, rechts der Text.",
                     "Kapitel mit **Kapitel dahinter** und **Unterkapitel** anlegen, mit **Einrücken**, **Ausrücken**, **Nach oben** und **Nach unten** ordnen.",
                     "In der Leiste formatieren, **Tabelle einfügen**, **Bild einfügen** mit Beschriftung, **Fußnote** setzen oder einen **Verweis auf ein Kapitel**, eine Textmarke, ein Dokument oder einen Eintrag.",
-                    "Der Arbeitsstand wird laufend gesichert („Ungespeicherte Änderungen seit …“).",
-                    "**Fassung speichern** mit einer Notiz unter **Was hat sich geändert?**. Daraus wird eine neue Version.",
+                    "**Speichern** übernimmt deine Änderungen in den Entwurf. Bis dahin steht oben „Noch nicht gespeichert“.",
+                    "Ist das Dokument fertig, **Freigeben**; siehe „Dokumente freigeben und neue Fassungen anlegen“.",
                 ],
                 [
-                    "Während du bearbeitest, ist das Dokument für andere gesperrt. Den Editor schließen hebt die Sperre auf; der Arbeitsstand bleibt.",
-                    "**Änderungen verwerfen** kehrt zur letzten Fassung zurück; eine ältere Version holst du mit **Version … zurückholen** als Arbeitsstand zurück.",
+                    "Während du bearbeitest, ist das Dokument für andere gesperrt. Den Editor schließen hebt die Sperre auf.",
+                    "Ungespeichertes sichert myDocs im Hintergrund. Beim nächsten Öffnen kannst du damit weiterarbeiten oder es verwerfen.",
+                    "Im Menü (⋮) kehrt **Ungespeicherte Änderungen verwerfen** zum gespeicherten Stand zurück, und **Inhalt von Fassung … holen** lädt eine ältere Fassung in den Editor.",
+                    "Das **?** in der Werkzeugleiste zeigt alle Möglichkeiten von Markdown mit Schreibweise und Ergebnis.",
                     "Auf schmalen Bildschirmen lässt sich nur lesen.",
                     "Bilder sind PNG oder JPEG bis 5 MB.",
                 ]),
@@ -856,16 +876,16 @@ public static partial class HelpContent
                 "Aus einem Kapiteldokument entsteht ein PDF im Design einer Layoutvorlage: mit Deckblatt, Inhaltsverzeichnis, nummerierten Kapiteln, Kopf- und Fußzeile, Mitgeltenden Dokumenten und Änderungsverzeichnis.",
                 [
                     "Im Editor **PDF-Einstellungen** öffnen: **Layoutvorlage**, **Inhaltsverzeichnis**, **Deckblatt**, **Kapitel nummerieren**, **Mitgeltende Dokumente am Ende** und mehr. „wie übergeordnet“ übernimmt die Einstellung der Vorlage.",
-                    "**Vorschau (PDF)** zeigt den Arbeitsstand, solange die Einstellung an ist mit dem Wasserzeichen „Entwurf“.",
-                    "Nach **Fassung speichern** im Menü am Dokument (⋮) **Als PDF herunterladen** oder **Als Word herunterladen**.",
-                    "**PDF als eigenes Dokument ablegen** legt das PDF als festes Dokument an denselben Eintrag.",
+                    "**Vorschau (PDF)** zeigt den Stand im Editor mit dem Stempel „ENTWURF“.",
+                    "Nach dem **Speichern** im Menü am Dokument (⋮) **Als PDF herunterladen** oder **Als Word herunterladen**. Ohne Stempel geht das erst nach **Freigeben**.",
+                    "**PDF als eigenes Dokument ablegen** legt das PDF einer freigegebenen Fassung als festes Dokument an denselben Eintrag.",
                 ],
                 [
                     "Eine Fassung merkt sich die Version der Layoutvorlage. Ein neues Logo erscheint erst in der nächsten Fassung oder mit **PDF mit aktueller Vorlage neu erzeugen**.",
                     "**Brief (DIN 5008)** setzt Anschrift, Datum und Betreff wie in einem Geschäftsbrief; Kapitel sind dann nur Abschnitte.",
                     "Mitgeltende Dokumente entstehen aus den Verweisen auf Dokumente, mit Nummer, Titel und Datum. Im Markdown geht ein Verweis auch per Nummer: `[[dokument:D-000123|Text]]`.",
                     "Der Platzhalter `{{Dokumentnummer}}` zeigt die Nummer des Dokuments, etwa im Deckblatt oder in der Fußzeile einer Layoutvorlage.",
-                    "Weitere PDF-Einstellungen: **Kapitel der Ebene 1 auf neuer Seite**, **Änderungsverzeichnis**, **Mitgeltende ausblenden, wenn keine**, **Leere Kapitel ausblenden**, **Tabellen gebändert** und **Wasserzeichen „Entwurf“ in der Vorschau**.",
+                    "Weitere PDF-Einstellungen: **Kapitel der Ebene 1 auf neuer Seite**, **Änderungsverzeichnis**, **Mitgeltende ausblenden, wenn keine**, **Leere Kapitel ausblenden** und **Tabellen gebändert**.",
                     "Es gilt die nächste Stufe, die etwas festlegt: das Dokument vor der Layoutvorlage, diese vor **Einstellungen → PDF**. Kapitelvorlagen bringen ihre PDF-Einstellungen unter **Name und Angaben bearbeiten** mit.",
                 ]),
 
@@ -906,15 +926,29 @@ public static partial class HelpContent
 
             new("markdown", "Eine Markdown-Datei übernehmen", Icons.Material.Outlined.Code,
                 "Mitglieder",
-                "Eine vorhandene .md-Datei, etwa aus einem anderen Programm, wird beim Hochladen zum Kapiteldokument. Version 1 bleibt die Originaldatei.",
+                "Eine vorhandene .md-Datei, etwa aus einem anderen Programm, wird beim Hochladen zum Kapiteldokument. Sie beginnt als Entwurf.",
                 [
                     "Die .md-Datei in den Posteingang oder an einen Eintrag hochladen.",
                     "Das Dokument öffnen: Die Überschriften sind zu Kapiteln geworden.",
                     "Was beim Übernehmen verloren ging, steht oben im Editor, etwa Vorspann, HTML oder Bilder von fremden Servern.",
-                    "Fehlende Bilder im Editor einfügen und **Fassung speichern**.",
+                    "Fehlende Bilder im Editor einfügen und **Speichern**.",
                 ],
                 [
                     "Eingebettete Bilder, Tabellen und Fußnoten bleiben erhalten. Überschriften tiefer als Ebene 4 werden fetter Text.",
+                    "Die Originaldatei bleibt, bis du im Editor zum ersten Mal speicherst. Soll sie erhalten bleiben, gib sie vorher frei und lege eine neue Fassung an.",
+                ]),
+
+            new("markdown-schreibweise", "Alles, was Markdown kann", Icons.Material.Outlined.HelpOutline,
+                "Mitglieder",
+                "Im Kapitel-Editor formatierst du über die Werkzeugleiste oder schreibst Markdown direkt. Hier steht jede Schreibweise mit ihrem Ergebnis; du kannst daneben weiterschreiben.",
+                [
+                    "Zum Tippen von Markdown in der Werkzeugleiste **Markdown** einschalten. Rechts steht die Vorschau.",
+                    "Die Schreibweise aus der Übersicht übernehmen und den Text anpassen.",
+                    "**Markdown** wieder ausschalten und **Speichern**.",
+                ],
+                [
+                    "Überschriften schreibst du nicht in den Text: Dafür gibt es die **Gliederung** links. Trennlinien und HTML gehen nicht.",
+                    "Kann der Editor etwas nicht verlustfrei zeigen, bleibt das Kapitel im Markdown-Modus.",
                 ]),
         ]),
 
@@ -939,10 +973,10 @@ public static partial class HelpContent
 
             new("office-bearbeiten", "Office-Dateien bearbeiten", Icons.Material.Outlined.FileOpen,
                 "Mitglieder, im Desktop-Client",
-                "Mit **Bearbeiten** checkst du eine Datei aus: Sie öffnet sich in Word, Excel oder der passenden App, und jede Speicherung wird eine neue Version. Andere können sie solange nicht ändern.",
+                "Mit **Bearbeiten** checkst du eine Datei aus: Sie öffnet sich in Word, Excel oder der passenden App, und jede Speicherung landet im Entwurf. Andere können sie solange nicht ändern.",
                 [
                     "Am Dokument **Bearbeiten** (Stift-Symbol) wählen. Die Datei öffnet sich in der Standard-App.",
-                    "Ändern und speichern. Eine Benachrichtigung bestätigt „Gespeichert: neue Version hochgeladen.“",
+                    "Ändern und speichern. Eine Benachrichtigung bestätigt „Gespeichert und hochgeladen.“",
                     "Zum Schluss im Menü am Dokument oder unter **In Bearbeitung** **Fertig: einchecken**.",
                 ],
                 [
@@ -950,7 +984,8 @@ public static partial class HelpContent
                     "Hat jemand das Dokument inzwischen geändert, wird nichts überschrieben: Deine Fassung liegt als „… (Konflikt …)“ daneben.",
                     "Die Sperre läuft nach 24 Stunden ohne Lebenszeichen ab. Wer sie hält, und jeder Administrator, kann sie mit **Sperre aufheben** auch im Browser lösen.",
                     "**Öffnen** zeigt eine Datei nur schreibgeschützt. **Herunterladen** legt eine Kopie in den Ordner „Downloads“; Änderungen daran kommen nicht nach myDocs.",
-                    "Unter **In Bearbeitung** zeigt „Wartet auf Upload“, was noch hochgehen muss, und „Konfliktdokument“, wo eine zweite Fassung entstand. **Änderungen verwerfen** gibt den Check-out ohne neue Version auf.",
+                    "Unter **In Bearbeitung** zeigt „Wartet auf Upload“, was noch hochgehen muss, und „Konfliktdokument“, wo eine zweite Fassung entstand. **Änderungen verwerfen** gibt den Check-out auf, ohne etwas hochzuladen.",
+                    "Ein freigegebenes Dokument lässt sich nicht auschecken. Lege dafür zuerst eine **Neue Fassung** an.",
                 ]),
 
             new("eingangsordner", "Einen Eingangsordner beobachten", Icons.Material.Outlined.FolderSpecial,
@@ -1216,7 +1251,7 @@ public static partial class HelpContent
 
             new("versionen-ausduennen", "Alte Versionen ausdünnen", Icons.Material.Outlined.AutoDelete,
                 "Administratoren",
-                "Jede Speicherung eines Dokuments, besonders beim Bearbeiten im Desktop-Client, ist eine neue Version. Damit Speicher und Sicherungen nicht endlos wachsen, kann myDocs alte Versionen einmal täglich ausdünnen. Standardmäßig ist das aus.",
+                "Mit jeder neuen Fassung und jedem erneuten Hochladen eines Scans oder PDF wächst die Zahl der Versionen. Damit Speicher und Sicherungen nicht endlos wachsen, kann myDocs alte Versionen einmal täglich ausdünnen. Standardmäßig ist das aus.",
                 [
                     "In den **Einstellungen** den Reiter **Allgemein** öffnen.",
                     "Unter **Alte Versionen** die Fristen prüfen: In den ersten **30 Tagen** bleibt jede Version, bis **365 Tage** die letzte Version je Tag, danach die letzte je Monat.",
@@ -1224,7 +1259,7 @@ public static partial class HelpContent
                     "**Alte Versionen ausdünnen** einschalten und **Speichern**. Der erste Lauf kommt mit dem nächsten Leeren des Papierkorbs, spätestens nach einem Tag.",
                 ],
                 [
-                    "Immer erhalten bleiben die erste Version (das Original), die aktuelle Version und Versionen mit Änderungsnotiz.",
+                    "Immer erhalten bleiben die erste Version (das Original), die aktuelle Version, freigegebene Fassungen und Versionen mit Änderungsnotiz.",
                     "Gar nicht ausgedünnt werden Dokumente mit dauerhafter Aufbewahrung, ausgecheckte Dokumente, Dokumente im Papierkorb und Dokumente aus dem Editor, deren Fassungen das Änderungsverzeichnis bilden.",
                     "Die Nummern der übrigen Versionen bleiben; in der Liste fehlen dann einzelne Nummern. Am Dokument steht im Protokoll „Alte Versionen ausgedünnt“ mit den entfernten Nummern.",
                     "Was entfernt ist, gibt es nur noch in älteren Sicherungen. Die Datei selbst verschwindet erst, wenn keine andere Version sie mehr nutzt.",

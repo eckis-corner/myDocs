@@ -1,0 +1,36 @@
+@* Freigeben (310): sagt, was sich ändert, und nimmt die Änderungsnotiz auf. *@
+@inject IStringLocalizer<SharedResource> L
+
+<MudDialog>
+    <TitleContent>
+        <HelpDialogTitle Dialog="Dialog" Window="dialog-freigabe" Topics="freigabe" />
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.body2">@L["ReleaseText"]</MudText>
+            @if (Many)
+            {
+                <MudText Typo="Typo.body2">@L["ReleaseTextMany"]</MudText>
+            }
+            <MudTextField T="string" @bind-Value="_note" Label="@L["ReleaseNote"]" HelperText="@L["ReleaseNoteHelp"]" Variant="Variant.Outlined" Lines="2" Immediate AutoFocus
+                          MaxLength="ReleaseRules.MaxNoteLength" UserAttributes="@(new() { ["data-testid"] = "release-note" })" />
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Cancel"]</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => Dialog.Close(DialogResult.Ok(_note ?? string.Empty))" data-testid="release-ok">@L["Release"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private string? _note;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    /// <summary>Die Notiz, die schon an der Fassung steht.</summary>
+    [Parameter] public string? Note { get; set; }
+
+    [Parameter] public bool Many { get; set; }
+
+    protected override void OnInitialized() => _note = Note;
+}

@@ -143,7 +143,8 @@ public sealed class OfflineStore(DesktopPaths paths, ISecretStore secrets, Func<
                 foreach (var document in await documents.ListAsync(id, ct))
                 {
                     var current = document.Current;
-                    var file = $"{document.Id:N}-{current.Number}.bin";
+                    // Ein Entwurf behält beim Speichern seine Nummer (310); der Stand gehört deshalb mit in den Namen.
+                    var file = current.Revision == 0 ? $"{document.Id:N}-{current.Number}.bin" : $"{document.Id:N}-{current.Number}-{current.Revision}.bin";
                     if (!File.Exists(Path.Combine(Files, file)))
                     {
                         await DownloadAsync(http, document.Id, current.Number, file, ct);

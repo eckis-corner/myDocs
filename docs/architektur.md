@@ -125,7 +125,7 @@ flowchart LR
 - Jede Datei wird mit einem eigenen Schlüssel per AES-256-GCM verschlüsselt, in Blöcken von 1 MiB wie bei myLife. Der Dateischlüssel ist mit dem **Server-Hauptschlüssel** verpackt.
 - Der Hauptschlüssel liegt in `data/app/keys`, nicht in der Datenbank. Er wird zusätzlich als 24 Wörter ausgedruckt und in myLife geführt (46).
 - Ablage unter `files/<sha256 des Klartexts>`. Gleiche Inhalte werden nur einmal gespeichert. Damit der Hash nichts verrät, wird er mit einem Server-Geheimnis per HMAC gebildet.
-- Jede Version ist unveränderlich. Ein Dokument hat eine aktuelle Version und eine Liste älterer Versionen, die sich wiederherstellen lassen.
+- Eine freigegebene Version ist unveränderlich; einen Entwurf (Markdown, Text, Office) überschreibt das Speichern (310). Ein Dokument hat eine aktuelle Version und eine Liste älterer Versionen, die sich wiederherstellen lassen.
 
 ### 6.2 Verarbeitung (23, 24)
 
@@ -203,7 +203,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    ED["Editor (Tiptap)<br/>Kapitel als Arbeitsstand"] -->|Fassung speichern| MD["Version: .md<br/>YAML-Vorspann + Kapitel"]
+    ED["Editor (Tiptap)<br/>Kapitel als Sicherung"] -->|Speichern| MD["Entwurf der Fassung: .md<br/>YAML-Vorspann + Kapitel"]
     MD --> IDX["Suche (Text aus .md)"]
     MD --> B["App: DOCX bauen (OpenXML)"]
     LV["Layoutvorlage .dotx<br/>(Version)"] --> B
@@ -219,6 +219,7 @@ flowchart LR
   - Alles vor `{{Inhalt}}` ist Deckblatt, Kopf- und Fußzeilen bleiben aus der Vorlage.
   - Platzhalter `{{…}}` werden nach dem Zusammenfügen der Textläufe ersetzt.
   - Fehlende Formatvorlagen ergänzt myDocs mit eigenen Definitionen.
+- **Stempel (311):** Ist die Fassung Entwurf, legt der Worker „ENTWURF“ über jede Seite; das gestempelte PDF ist eine eigene Ableitung (`pdf-draft`).
 - **Ableitung je Fassung:** Schlüssel aus Inhalt, Version der Layoutvorlage und Hash der Einstellungen. Eine neue Version der Vorlage gilt erst für die nächste Fassung oder nach „PDF mit aktueller Vorlage neu erzeugen“ (189).
 - **Editor im WebAssembly-Client:** Tiptap-Bündel aus `MyDocs.UI/wwwroot/lib/editor` (CSP `script-src 'self'` genügt). Markdig, `EditorMarkdown` und `MarkdownNormalizer` laufen im Client; der Server prüft beim Speichern der Fassung die .md noch einmal.
 - **Sperre:** dieselben Sperrfelder am Dokument wie der Check-out, mit der Art „Editor“ (193, 218).
@@ -279,7 +280,7 @@ sequenceDiagram
 | `templates` (M7) | Id, Art (Datei, Kapitel, Layout), Name, Beschreibung, Format, DocumentKind, Owner (Haushalt oder PersonId), LayoutTemplateId, PdfSettings (`jsonb`), Mitgeliefert, Ausgeblendet, IsDeleted (187–190) |
 | `template_versions` (M7) | Id, TemplateId, Nummer, BlobHash, CreatedBy, CreatedAt, Prüfergebnis (Schriften, unbekannte Platzhalter, 203) |
 | `document_chapters` (M7) | Id, DocumentId, Kennung, Titel, Ebene, Reihenfolge, Body (Markdown); Arbeitsstand (191, 192) |
-| `document_drafts` (M7) | DocumentId, BaseVersion, Title, Front (`jsonb`: Layoutvorlage, Einstellungen, Brief, Mitgeltende, Fassungen), ChangedSince, UpdatedAt, UpdatedBy |
+| `document_drafts` (M7) | DocumentId, BaseVersion, BaseRevision, Title, Front (`jsonb`: Layoutvorlage, Einstellungen, Brief, Mitgeltende, Fassungen), ChangedSince, UpdatedAt, UpdatedBy |
 | `document_attachments` (M7) | Id, DocumentId, BlobHash, Name, Breite, Maße (Bilder im Editor, 194) |
 | `search_index` | Ressource, tsvector, Owner, Rechte-Kontext |
 | `jobs` | Id, Art, Ressource, State, Versuche, NextAttemptAt, Fehler |
